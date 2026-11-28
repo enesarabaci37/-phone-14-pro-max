@@ -146,3 +146,12 @@ Veli madde madde konu yerine **her ders için içinde dolaşılan bir oyun düny
 - ✅ **Hayat Bilgisi: Keşif Yolculuğu** (`hayat/index.html`). Arı Vız 🐝 rehber. 10 durak: 🏛️ Tarihî ve Doğal Yerler, 🏢 Yönetim Binası, 🎓 Atatürk'ün Okulu, 🎉 Bayram Meydanı, 🌦️ Hava İstasyonu, 🧭 Yön Bulma Kampı, 🌋 Afet Eğitim Merkezi, 💧 Yeşil Ev (israfı bul, geri dönüşüm), 🔬 Bilim Müzesi, 🎨 Sanat Atölyesi. Görev türleri: çoktan seçmeli, kutulara ayırma, eşleştirme, sıralama, doğru kartları bulma, pusula. Kayıt: `kesif-yolculugu-v1`; ana kayda `stars.kesif`, `level.kesif`.
 - Dört ders dünyası tamamlandı. Sonraki fikirler: kızın geri bildirimine göre zorluk ayarı, yeni hikâyeler ve sorular, dünyaların açılma kuralı (şimdi 1 yıldız yeterli).
 - Bu oyun sayfaları Claude linkinde açılmaz (ayrı sayfa); yalnızca GitHub Pages'te çalışır.
+
+## Gerçekçi ses: ElevenLabs (28-29 Kasım 2026)
+
+Veli, cihaz sesi yerine ElevenLabs ile gerçekçi bir Türkçe ses istedi ve **Gökçe Deniz** sesini seçti (İngilizce cümleler için Amerikan aksanlı **Jessica**). Veli ElevenLabs paketini Creator'a yükseltti.
+- Ses modeli indirilemez; cümleler önceden kaydedilip Pages deposuna konur. iPad ElevenLabs'e hiç bağlanmaz, anahtar hiçbir dosyada yok.
+- `ses/ses.js` yedi sayfanın (ana sayfa, 4 dünya, orman, blok) ortak ses katmanıdır. `ses/manifest.json` "dil|metin" → `ses/k/xx/<hash>.mp3`. Sırası: tam kayıt → sayı ve kalıp parçalarından birleştirme (ör. "53" + "artı" + "6" + "kaç eder?") → yoksa cihaz sesi.
+- 5.680 kayıt (yaklaşık 134 MB): sabit cümleler, sık sayılı cümleler, sayılar (ekli hâlleri) ve kalıp parçaları. Kısa oyun turlarında okunan cümlelerin yaklaşık %98'i bu sesle çıkıyor.
+- Ses dosyaları yalnızca Pages deposunda; bu dalda sadece kod ve araçlar var (`tools/ses/`). Yeni metin eklenince: tarayıcı betikleriyle (`crawl_main.js`, `crawl_worlds.js`) cümleleri topla, `gen_missing.py plan` ile bak, `run` ile üret. Metinler değişirse eski kayıt çalmaz, cihaz sesine düşer; yeniden üretmek gerekir.
+- ElevenLabs API anahtarında "Per credit refresh period" sınırı 160.000'e çıkarıldı. Kalan hak yaklaşık 48.000 karakter (yeni içerik için yedek).
