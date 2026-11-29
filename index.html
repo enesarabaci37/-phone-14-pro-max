@@ -1,471 +1,650 @@
 <!doctype html>
 <html lang="tr">
+<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Baskı Fiyatı">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" type="image/png" href="apple-touch-icon.png">
-<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}</style>
-<title>X2D Baskı Maliyeti</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Arabacı Reklam</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="theme-color" content="#14181d">
+<meta name="description" content="Taşköprü / Kastamonu'da dijital baskı, branda, mesh, folyo baskı ve kesim, kanvas ve kumaş baskı, 3D baskı, tişört baskı. Araç cam filmi ve PPF boya koruma.">
+<link rel="canonical" href="https://arabacireklam.com/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Arabacı Reklam · Taşköprü">
+<meta property="og:description" content="Dijital baskı, branda, folyo baskı ve kesim. Araç cam filmi ve PPF kaplama.">
+<meta property="og:image" content="https://arabacireklam.com/assets/img/dukkan-drone.jpg">
+<meta property="og:locale" content="tr_TR">
+<meta name="theme-color" content="#0f1215">
+<link rel="icon" type="image/svg+xml" href="assets/logo/amblem-renkli.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
-<style>
-/* Layout: müşteri ekranı (iş bilgisi + fiyat kartı) ve ayrı Yönetim ekranı (maliyet, marj, ayarlar). Telefonda tek sütun + altta sabit fiyat çubuğu. */
-:root{
-  --bg:#F2F3F5; --card:#FFFFFF; --field:#F6F7F9; --line:#E1E4E8; --ink:#14181D; --muted:#646D78;
-  --accent:#E2570B; --accent-soft:#FDEBDF; --accent-ink:#FFFFFF;
-  --ok:#0E7A4A; --ok-soft:#E3F4EA; --bad:#C2321F;
-  --c1:#E2570B; --c2:#2F6FDB; --c3:#7A5AD8; --c4:#1F9E8F; --c5:#C9A227; --c6:#8A93A0;
-  --ui:"Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --num:"JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
-  --r:14px;
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@500;600;700;800&family=Figtree:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "LocalBusiness",
+  "name": "Arabacı Reklam",
+  "url": "https://arabacireklam.com/",
+  "image": "https://arabacireklam.com/assets/img/dukkan-drone.jpg",
+  "logo": "https://arabacireklam.com/assets/logo/dikey-renkli.svg",
+  "telephone": "+90 534 080 26 79",
+  "foundingDate": "2017-01-21",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Tabakhane Mah., Taş Cami Sk. No: 11/A",
+    "addressLocality": "Taşköprü",
+    "addressRegion": "Kastamonu",
+    "postalCode": "37400",
+    "addressCountry": "TR"
+  },
+  "areaServed": ["Taşköprü", "Kastamonu"],
+  "openingHoursSpecification": [
+    {"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday"], "opens": "09:00", "closes": "17:00"},
+    {"@type": "OpeningHoursSpecification", "dayOfWeek": "Saturday", "opens": "12:00", "closes": "17:00"}
+  ],
+  "sameAs": [
+    "https://www.instagram.com/arabacireklam/",
+    "https://www.facebook.com/arabacireklam"
+  ]
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#0F1216; --card:#181C22; --field:#1F242B; --line:#2A3038; --ink:#E9ECEF; --muted:#9AA3AE;
-  --accent:#FF7A33; --accent-soft:#3A2214; --accent-ink:#1A0C04;
-  --ok:#4CC98A; --ok-soft:#12301F; --bad:#FF7461;
-  --c1:#FF7A33; --c2:#5B93F0; --c3:#9D84EE; --c4:#3CC2B1; --c5:#E0BC45; --c6:#8E97A3;
-  color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#0F1216; --card:#181C22; --field:#1F242B; --line:#2A3038; --ink:#E9ECEF; --muted:#9AA3AE;
-  --accent:#FF7A33; --accent-soft:#3A2214; --accent-ink:#1A0C04;
-  --ok:#4CC98A; --ok-soft:#12301F; --bad:#FF7461;
-  --c1:#FF7A33; --c2:#5B93F0; --c3:#9D84EE; --c4:#3CC2B1; --c5:#E0BC45; --c6:#8E97A3;
-  color-scheme:dark}
-*{box-sizing:border-box}
-html,body{background:var(--bg);color:var(--ink)}
-body{font:600 15px/1.45 var(--ui);-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
-button,input,select{font:inherit;color:inherit}
-.wrap{max-width:1040px;margin:0 auto;padding-block:20px 120px;
-  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
-header.top{display:flex;align-items:center;gap:12px;margin-bottom:18px}
-.logo{width:40px;height:40px;border-radius:11px;background:var(--ink);display:grid;place-items:center;flex:none}
-.logo svg{width:24px;height:24px}
-.ttl{flex:1;min-width:0}
-h1{font-size:21px;font-weight:800;margin:0;letter-spacing:-.2px;line-height:1.15;text-wrap:balance}
-.sub{color:var(--muted);font-size:13px;margin:2px 0 0}
-.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
-@media (min-width:900px){.grid{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.wrap{padding-bottom:40px}}
-.col{display:flex;flex-direction:column;gap:14px;min-width:0}
-@media (min-width:900px){#vMain .grid{grid-template-areas:"j q" "h q"}#vMain .ga-q{grid-area:q}#vMain .ga-h{grid-area:h}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
-.card h2{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 12px}
-.f{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.f .full{grid-column:1/-1}
-label{display:block;font-size:12.5px;color:var(--muted);font-weight:700;margin-bottom:5px}
-.in{position:relative}
-.in input,.in select{width:100%;min-width:0;background:var(--field);border:1px solid var(--line);border-radius:11px;padding:12px;font-size:16px;font-weight:700}
-.in input.n{font-family:var(--num);font-weight:700;padding-right:52px}
-.in .u{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:13px;font-weight:700;pointer-events:none}
-.in input:focus,.in select:focus{outline:2px solid var(--accent);outline-offset:-1px;background:var(--card)}
-.hint{font-size:12px;color:var(--muted);margin:5px 0 0;font-weight:600}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{border:1px solid var(--line);background:var(--field);border-radius:999px;padding:9px 14px;font-weight:700;font-size:14px;cursor:pointer;min-height:42px}
-.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-.chip:focus-visible,.btn:focus-visible,.hi:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.btn{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:12px 14px;font-weight:800;cursor:pointer;min-height:46px}
-.btn.pri{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-.btn.sm{padding:7px 11px;min-height:36px;font-size:13px}
-.btn.ghost{background:none;border-color:transparent;color:var(--muted)}
-.gear{flex:none;display:flex;align-items:center;gap:6px}
-.gear svg{width:18px;height:18px}
+</script>
+<style>
+/* Layout: koyu atölye vitrini. Tam genişlik fotoğraflı giriş, fotoğraflı hizmet kartları, 4 adımlı iş akışı, bento galeri. Renk yalnızca logonun üç renginde; turkuaz tek vurgu. */
+:root {
+  color-scheme: dark;
+  --bg: #0f1215;
+  --bg-2: #14181c;
+  --surface: #191e23;
+  --fg: #eef1f3;
+  --muted: #98a4ab;
+  --line: #252c32;
+  --teal: #19b3aa;
+  --red: #e94443;
+  --green: #9cb628;
+  --cyan: #0bada4;
+  --wa: #1c9a57;
+  --star: #f2b01e;
+  --font-display: "Saira Semi Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
+  --font-body: "Figtree", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --step--1: 0.875rem;
+  --step-0: 1rem;
+  --step-1: 1.2rem;
+  --step-2: 1.6rem;
+  --step-3: clamp(2rem, 1.3rem + 2.8vw, 3.4rem);
+  --step-4: clamp(2.6rem, 1.5rem + 4.6vw, 5.2rem);
+  --radius: 10px;
+  --wrap: 1200px;
+}
 
-/* müşteri fiyat kartı */
-.sticky{position:static}
-@media (min-width:900px){.sticky{position:sticky;top:16px}}
-.quote{padding:0;overflow:hidden}
-.qtop{background:var(--accent);color:var(--accent-ink);padding:18px 18px 16px}
-.qtop .k{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;opacity:.85}
-.qtop .v{font-family:var(--num);font-weight:700;font-size:clamp(34px,11vw,46px);line-height:1.05;margin-top:4px;word-break:break-word}
-.qtop .s{font-family:var(--num);font-size:13px;margin-top:4px;opacity:.9}
-.qbody{padding:14px 18px 18px}
-.spec{display:grid;grid-template-columns:auto 1fr;gap:9px 14px;font-variant-numeric:tabular-nums}
-.spec dt{color:var(--muted);font-weight:700;font-size:13.5px}
-.spec dd{margin:0;text-align:right;font-family:var(--num);font-weight:700;min-width:0;overflow-wrap:anywhere}
-.qname{font-size:18px;font-weight:800;margin:0 0 12px;line-height:1.25;overflow-wrap:anywhere}
-.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
-#copyFall{width:100%;margin-top:10px;min-height:120px;border-radius:10px;border:1px solid var(--line);background:var(--field);padding:10px;font:500 13px/1.5 var(--num)}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: var(--step-0); line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+img { max-width: 100%; height: auto; display: block; }
+[hidden] { display: none !important; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; border-radius: 3px; }
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.04; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+p { margin: 0; }
 
-/* kayıtlar */
-.hi{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:11px 0;border-top:1px solid var(--line);cursor:pointer}
-.hi:first-child{border-top:0}
-.hi .t{font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.hi .m{color:var(--muted);font-size:12.5px;font-family:var(--num);grid-column:1}
-.hi .p{font-family:var(--num);font-weight:700;text-align:right;grid-row:1/3;grid-column:2;align-self:center}
-.hi .p small{display:block;color:var(--muted);font-weight:500;font-size:11.5px}
-.empty{color:var(--muted);font-size:13.5px;padding:6px 0;margin:0}
-.hhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
-.hhead h2{margin:0}
-.confirm{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--bad)}
+.wrap {
+  max-width: var(--wrap); margin-inline: auto;
+  padding-left: max(20px, env(safe-area-inset-left, 0px));
+  padding-right: max(20px, env(safe-area-inset-right, 0px));
+}
+.eyebrow {
+  font-family: var(--font-mono); font-size: 0.74rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted);
+  display: inline-flex; align-items: center; gap: 10px;
+}
+.colorbar { display: inline-flex; }
+.colorbar i { width: 12px; height: 4px; display: block; }
+.colorbar i:nth-child(1) { background: var(--red); }
+.colorbar i:nth-child(2) { background: var(--green); }
+.colorbar i:nth-child(3) { background: var(--cyan); }
 
-/* yönetim */
-.abar{display:flex;align-items:center;gap:10px;margin-bottom:16px}
-.abar h1{flex:1}
-.lock{display:inline-flex;align-items:center;gap:6px;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:800}
-.hero{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px}
-.big{border-radius:12px;padding:10px 12px;background:var(--field);min-width:0}
-.big .k{font-size:11.5px;font-weight:700;color:var(--muted)}
-.big .v{font-family:var(--num);font-weight:700;font-size:clamp(14px,4.4vw,19px);line-height:1.2;margin-top:2px;overflow-wrap:anywhere}
-.big.ok .v{color:var(--ok)} .big.neg .v{color:var(--bad)}
-.bar{display:flex;height:10px;border-radius:6px;overflow:hidden;background:var(--line);margin:4px 0 14px}
-.bar i{display:block;height:100%}
-.rows{display:grid;grid-template-columns:auto 1fr auto auto;gap:8px 10px;align-items:center;font-variant-numeric:tabular-nums}
-.rows .dot{width:10px;height:10px;border-radius:3px}
-.rows .nm{min-width:0}
-.rows .nm small{display:block;color:var(--muted);font-size:11.5px;font-weight:600;font-family:var(--num)}
-.rows .pc{color:var(--muted);font-family:var(--num);font-size:12px;text-align:right}
-.rows .v{font-family:var(--num);font-weight:700;text-align:right;white-space:nowrap}
-.rows .sep{grid-column:1/-1;border-top:1px dashed var(--line)}
-.rows .tot{font-weight:800}
-.msum{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.msum div{background:var(--field);border-radius:10px;padding:8px 10px;min-width:0}
-.msum .k{font-size:11.5px;color:var(--muted);font-weight:700}
-.msum .v{font-family:var(--num);font-weight:700;font-size:15px;overflow-wrap:anywhere}
-.formula{font-size:12.5px;color:var(--muted);background:var(--field);border-radius:10px;padding:10px 12px;line-height:1.6;margin-top:14px}
-.formula b{color:var(--ink)}
-.frow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1.1fr) auto;gap:8px;align-items:end;padding:10px 0;border-top:1px solid var(--line)}
-.frow:first-child{border-top:0;padding-top:0}
-.frow .del{min-height:48px;padding:0 10px;color:var(--bad)}
-@media (max-width:560px){.frow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.frow .pc2{grid-column:1/2}.frow .del{grid-column:2/3;justify-self:end}}
-.frow .confirm{grid-column:1/-1}
-.addf{width:100%;margin-top:12px;border-style:dashed;color:var(--accent)}
+.btn {
+  display: inline-flex; align-items: center; gap: 10px; justify-content: center;
+  font-family: var(--font-display); font-weight: 700; font-size: 1.06rem; letter-spacing: 0.02em;
+  padding: 13px 22px; border-radius: 999px; text-decoration: none; border: 1.5px solid transparent;
+  transition: transform .2s ease, background-color .2s ease, border-color .2s ease;
+}
+.btn:hover { transform: translateY(-2px); }
+.btn svg { width: 20px; height: 20px; flex: none; }
+.btn-wa { background: var(--wa); color: #fff; }
+.btn-wa:hover { background: #20ad62; }
+.btn-ghost { border-color: rgb(255 255 255 / .35); color: var(--fg); }
+.btn-ghost:hover { border-color: var(--fg); }
 
-/* alt sabit çubuk (telefon, sadece müşteri ekranı) */
-.dock{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--card);border-top:1px solid var(--line);
-  padding-top:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom, 0px));
-  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
-.dock .in2{max-width:1040px;margin:0 auto;display:flex;align-items:center;gap:12px}
-.dock .d{flex:1;min-width:0}
-.dock .k{font-size:11.5px;color:var(--muted);font-weight:700}
-.dock .v{font-family:var(--num);font-weight:700;font-size:20px;white-space:nowrap;color:var(--accent);overflow:hidden;text-overflow:ellipsis}
-@media (min-width:900px){.dock{display:none}}
-#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom, 0px));z-index:20;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;max-width:calc(100vw - 32px)}
-#toast.show{opacity:1}
-@media (min-width:900px){#toast{bottom:24px}}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* üst bar */
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--bg); }
+.top {
+  position: fixed; left: 0; right: 0; top: env(safe-area-inset-top, 0px); z-index: 20;
+  transition: background-color .3s ease, border-color .3s ease;
+  border-bottom: 1px solid transparent;
+}
+.top.scrolled { background: rgb(15 18 21 / .88); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom-color: var(--line); }
+.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 14px; }
+.brand img { height: 42px; width: auto; }
+.nav { display: flex; align-items: center; gap: 28px; }
+.nav a { text-decoration: none; font-weight: 500; color: rgb(238 241 243 / .78); font-size: 0.97rem; }
+.nav a:hover { color: var(--fg); }
+.nav .btn { padding: 9px 16px; font-size: 0.95rem; color: #fff; }
+@media (max-width: 860px) { .nav a:not(.btn) { display: none; } .brand img { height: 34px; } }
+
+/* hero: tam genişlik fotoğraf */
+.hero { position: relative; isolation: isolate; overflow: hidden; background: var(--bg); }
+.hero-img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 60% 50%; }
+.hero::after {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background:
+    linear-gradient(90deg, rgb(15 18 21 / .96) 0%, rgb(15 18 21 / .82) 42%, rgb(15 18 21 / .25) 75%, rgb(15 18 21 / .15) 100%),
+    linear-gradient(0deg, var(--bg) 0%, transparent 30%);
+}
+.hero .wrap { padding-block: clamp(130px, 16vw, 190px) clamp(70px, 9vw, 120px); display: grid; gap: 26px; }
+.hero h1 { font-size: var(--step-4); font-weight: 800; max-width: 13ch; }
+.hero h1 em { font-style: normal; color: var(--teal); }
+.hero .lead { font-size: var(--step-1); color: rgb(238 241 243 / .8); max-width: 40ch; }
+.ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+.hero .rating { display: flex; align-items: center; gap: 10px; font-size: var(--step--1); color: rgb(238 241 243 / .8); }
+.hero .rating .stars { color: var(--star); letter-spacing: 2px; }
+@media (max-width: 700px) {
+  .hero-img { object-position: 68% 50%; }
+  .hero::after { background: linear-gradient(0deg, var(--bg) 4%, rgb(15 18 21 / .82) 45%, rgb(15 18 21 / .55) 100%); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-img { animation: settle 1.6s ease-out both; }
+  @keyframes settle { from { transform: scale(1.06); } to { transform: scale(1); } }
+}
+
+/* güven şeridi */
+.facts { border-block: 1px solid var(--line); background: var(--bg-2); }
+.facts .wrap { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.fact { padding: 26px 0 26px 22px; border-left: 1px solid var(--line); display: grid; gap: 2px; min-width: 0; }
+.fact:first-child { border-left: 0; padding-left: 0; }
+.fact b { font-family: var(--font-display); font-size: var(--step-2); font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.fact span { color: var(--muted); font-size: var(--step--1); }
+@media (max-width: 760px) {
+  .facts .wrap { grid-template-columns: 1fr 1fr; }
+  .fact { padding: 18px 0 18px 16px; }
+  .fact:nth-child(3) { border-left: 0; padding-left: 0; }
+  .fact:nth-child(n+3) { border-top: 1px solid var(--line); }
+}
+
+section { scroll-margin-top: 80px; }
+.sec { padding-block: clamp(64px, 9vw, 120px); }
+.sec-head { display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap; margin-bottom: clamp(28px, 4vw, 48px); }
+.sec-head > div { display: grid; gap: 14px; max-width: 58ch; }
+.sec-head h2 { font-size: var(--step-3); font-weight: 800; }
+.sec-head p { color: var(--muted); }
+.link-arrow { font-weight: 600; text-decoration: none; color: var(--teal); white-space: nowrap; }
+.link-arrow:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+/* hizmet kartları */
+.services { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.svc {
+  position: relative; isolation: isolate; overflow: hidden; border-radius: var(--radius);
+  min-height: 380px; display: flex; flex-direction: column; justify-content: flex-end; padding: 24px;
+  background: var(--surface); border: 1px solid var(--line);
+}
+.svc > img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; }
+.svc::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(15 18 21 / .05) 15%, rgb(15 18 21 / .7) 55%, rgb(15 18 21 / .96) 100%); }
+.svc:hover > img { transform: scale(1.05); }
+.svc .tag { position: absolute; top: 18px; left: 18px; width: 10px; height: 10px; border-radius: 50%; }
+.svc h3 { font-size: var(--step-2); font-weight: 700; margin-bottom: 10px; }
+.svc ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.svc li { font-size: 0.82rem; font-weight: 500; padding: 4px 10px; border-radius: 999px; background: rgb(255 255 255 / .1); border: 1px solid rgb(255 255 255 / .14); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.svc .note { font-family: var(--font-mono); font-size: 0.72rem; color: rgb(238 241 243 / .7); margin-top: 12px; }
+.svc-plain { background: linear-gradient(160deg, #1b2228 0%, #12161a 100%); }
+.svc-plain::after { display: none; }
+.svc-plain > img.mark { inset: auto; right: -50px; top: -40px; width: 260px; height: auto; object-fit: contain; opacity: .07; }
+@media (max-width: 980px) { .services { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 620px) { .services { grid-template-columns: 1fr; } .svc { min-height: 300px; } }
+
+/* iş akışı */
+.process { background: var(--bg-2); border-block: 1px solid var(--line); }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; counter-reset: s; }
+.steps li { counter-increment: s; padding-top: 22px; border-top: 2px solid var(--line); display: grid; gap: 10px; align-content: start; min-width: 0; }
+.steps li:first-child { border-top-color: var(--teal); }
+.steps li::before { content: counter(s, decimal-leading-zero); font-family: var(--font-mono); font-size: 0.8rem; color: var(--teal); }
+.steps h3 { font-size: var(--step-1); font-weight: 700; }
+.steps p { color: var(--muted); font-size: 0.95rem; }
+@media (max-width: 860px) { .steps { grid-template-columns: 1fr 1fr; gap: 28px 18px; } }
+@media (max-width: 520px) { .steps { grid-template-columns: 1fr; } }
+
+/* bento galeri */
+.bento { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 210px; gap: 12px; grid-auto-flow: dense; }
+.bento button { all: unset; cursor: zoom-in; position: relative; overflow: hidden; border-radius: var(--radius); background: var(--surface); }
+.bento button:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
+.bento img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; }
+.bento button:hover img { transform: scale(1.05); }
+.bento .tall { grid-row: span 2; }
+.bento .big { grid-row: span 2; grid-column: span 2; }
+.bento .cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 28px 14px 12px; font-size: 0.85rem; font-weight: 600; background: linear-gradient(0deg, rgb(10 12 14 / .85), transparent); }
+.bento .cap small { display: block; font-weight: 500; color: rgb(238 241 243 / .7); font-size: 0.76rem; }
+@media (max-width: 860px) { .bento { grid-template-columns: 1fr 1fr; grid-auto-rows: 180px; } .bento .big { grid-column: span 2; } }
+
+.lightbox { position: fixed; inset: 0; z-index: 50; background: rgb(6 8 9 / .94); display: grid; place-items: center; padding: max(20px, env(safe-area-inset-top, 0px)) max(20px, env(safe-area-inset-right, 0px)) max(20px, env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px)); }
+.lightbox img { max-height: 84vh; width: auto; margin-inline: auto; border-radius: 8px; }
+.lightbox p { margin-top: 12px; color: var(--muted); text-align: center; }
+.lightbox .close { position: absolute; top: calc(14px + env(safe-area-inset-top, 0px)); right: calc(14px + env(safe-area-inset-right, 0px)); width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--fg); font-size: 1.4rem; cursor: pointer; }
+
+/* oto film */
+.oto { background: #0a0c0e; border-block: 1px solid var(--line); }
+.oto .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 80px); align-items: center; }
+.oto-text { display: grid; gap: 24px; min-width: 0; }
+.oto-mark { width: min(360px, 85%); height: auto; }
+.oto h2 { font-size: var(--step-3); font-weight: 700; }
+.oto p { color: var(--muted); max-width: 46ch; }
+.oto-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.oto-list li { padding: 18px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-2); display: grid; gap: 4px; align-content: start; }
+.oto-list strong { font-family: var(--font-display); font-size: var(--step-1); font-weight: 700; }
+.oto-list span { color: var(--muted); font-size: 0.88rem; }
+.oto-photos { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; height: clamp(420px, 48vw, 600px); }
+.oto-photos img { width: 100%; height: 100%; min-height: 0; object-fit: cover; object-position: 50% 72%; border-radius: var(--radius); }
+.oto-photos img:first-child { grid-row: span 2; }
+@media (max-width: 900px) { .oto .wrap { grid-template-columns: 1fr; } .oto-photos { height: 460px; } }
+@media (max-width: 520px) { .oto-list { grid-template-columns: 1fr; } }
+
+/* atölye */
+.machines { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+.machine { display: grid; gap: 14px; align-content: start; min-width: 0; }
+.machine img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 60%; border-radius: var(--radius); }
+.machine h3 { font-size: var(--step-1); font-weight: 700; }
+.ticket { font-family: var(--font-mono); font-size: 0.74rem; color: var(--muted); display: grid; gap: 4px; border-top: 1px dashed var(--line); padding-top: 10px; }
+.ticket span { display: flex; justify-content: space-between; gap: 10px; }
+.ticket b { color: var(--fg); font-weight: 500; text-align: right; }
+@media (max-width: 960px) { .machines { grid-template-columns: 1fr 1fr; } }
+
+/* dükkan */
+.shopfront .wrap { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(20px, 3vw, 36px); align-items: stretch; }
+.shop-video { position: relative; border-radius: var(--radius); overflow: hidden; background: var(--surface); border: 1px solid var(--line); aspect-ratio: 9 / 16; max-height: 720px; width: 100%; justify-self: center; }
+.shop-video video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.shop-video .badge { position: absolute; left: 14px; top: 14px; font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: .12em; text-transform: uppercase; padding: 6px 10px; border-radius: 999px; background: rgb(10 12 14 / .7); color: var(--fg); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.shop-side { display: grid; gap: 22px; align-content: start; min-width: 0; }
+.shop-side h2 { font-size: var(--step-3); font-weight: 800; }
+.shop-side > p { color: var(--muted); max-width: 52ch; }
+.shop-photos { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 12px; }
+.shop-photos img { width: 100%; height: 100%; object-fit: cover; border-radius: var(--radius); aspect-ratio: 16 / 10; }
+.shop-photos img.bina { aspect-ratio: auto; object-position: 50% 40%; }
+@media (max-width: 900px) {
+  .shopfront .wrap { grid-template-columns: 1fr; }
+  .shop-video { aspect-ratio: 4 / 5; max-height: none; }
+  .shop-video video { object-position: 50% 45%; }
+  .shop-side { order: -1; }
+}
+@media (max-width: 520px) { .shop-photos { grid-template-columns: 1fr 1fr; } .shop-photos img, .shop-photos img.bina { aspect-ratio: 3 / 4; } }
+
+/* yorum + çağrı */
+.cta-band { position: relative; isolation: isolate; overflow: hidden; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); }
+.cta-band::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(700px 320px at 100% 0%, rgb(25 179 170 / .16), transparent 70%); }
+.cta-band .inner { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: clamp(28px, 5vw, 64px); padding: clamp(28px, 5vw, 56px); align-items: center; }
+.quote { display: grid; gap: 14px; }
+.quote .stars { color: var(--star); letter-spacing: 3px; }
+.quote p { font-family: var(--font-display); font-size: var(--step-2); font-weight: 600; line-height: 1.2; }
+.quote cite { font-style: normal; color: var(--muted); font-size: 0.92rem; }
+.cta-side { display: grid; gap: 16px; justify-items: start; }
+.cta-side h2 { font-size: var(--step-3); font-weight: 800; }
+.cta-side p { color: var(--muted); }
+@media (max-width: 820px) { .cta-band .inner { grid-template-columns: 1fr; } }
+
+/* iletişim */
+.contact .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.contact-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: clamp(22px, 4vw, 36px); display: grid; gap: 22px; align-content: start; min-width: 0; }
+.contact-card h2 { font-size: var(--step-3); font-weight: 800; }
+.contact dl { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.contact dl > div { min-width: 0; }
+.contact dt { font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.contact dd { margin: 4px 0 0; font-size: 1.05rem; font-weight: 500; overflow-wrap: anywhere; }
+.contact dd a { text-decoration: none; }
+.contact dd a:hover { color: var(--teal); }
+.contact dd.hours { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 2px 18px; font-size: 0.98rem; }
+.hours b { font-family: var(--font-mono); font-weight: 500; font-size: 0.9rem; }
+.hours .off { color: var(--muted); }
+.map { border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); min-height: 360px; background: var(--surface); }
+.map iframe { width: 100%; height: 100%; min-height: 360px; border: 0; display: block; filter: grayscale(.4) invert(.9) hue-rotate(180deg) contrast(.9); }
+@media (max-width: 860px) { .contact .wrap { grid-template-columns: 1fr; } }
+@media (max-width: 460px) { .contact dl { grid-template-columns: 1fr; } }
+
+footer { border-top: 1px solid var(--line); background: #0a0c0e; color: var(--muted); font-size: var(--step--1); }
+footer .cols { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 28px; padding-block: 48px 32px; }
+footer .cols > div { display: grid; gap: 10px; align-content: start; min-width: 0; }
+footer h4 { margin: 0 0 4px; font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: .12em; text-transform: uppercase; color: var(--fg); font-weight: 500; }
+footer a { color: var(--muted); text-decoration: none; }
+footer a:hover { color: var(--fg); }
+footer .logos { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+footer .logos img:first-child { height: 40px; width: auto; }
+footer .logos img:last-child { height: 22px; width: auto; opacity: .8; }
+footer .bottom { border-top: 1px solid var(--line); padding-block: 18px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+@media (max-width: 860px) { footer .cols { grid-template-columns: 1fr 1fr; } }
+
+.fab {
+  position: fixed; z-index: 15;
+  right: calc(16px + env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  width: 58px; height: 58px; border-radius: 50%; background: var(--wa); color: #fff;
+  display: none; place-items: center; box-shadow: 0 8px 24px rgb(0 0 0 / .4);
+}
+.fab svg { width: 30px; height: 30px; }
+@media (max-width: 860px) { .fab { display: grid; } }
+
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } }
 </style>
+</head>
+<body>
 
-<!-- ============ MÜŞTERİ EKRANI ============ -->
-<div class="wrap" id="vMain">
-  <header class="top">
-    <div class="logo" aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none"><path d="M5 4h14v4H5z" fill="#FF7A33"/><path d="M9 8h6l-2 5h-2z" fill="#E9ECEF"/><path d="M4 18h16v2H4z" fill="#E9ECEF"/><path d="M8 16h8" stroke="#FF7A33" stroke-width="2" stroke-linecap="round"/></svg>
-    </div>
-    <div class="ttl">
-      <h1>3D Baskı Fiyatı</h1>
-      <p class="sub">Bambu Lab X2D ile özel üretim</p>
-    </div>
-    <button class="btn sm gear" id="toAdmin" type="button" aria-label="Yönetim">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
-    </button>
-  </header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="wa" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.1 5.1 0 0 0 1.1 2.7 11.6 11.6 0 0 0 4.4 3.9c1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.6-.3Z"/></symbol>
+</svg>
 
-  <div class="grid">
-    <div class="col">
-      <section class="card" aria-labelledby="h-job">
-        <h2 id="h-job">Baskı bilgisi</h2>
-        <div class="f">
-          <div class="full"><label for="jName">Ürün / iş adı</label><div class="in"><input id="jName" placeholder="ör. Telefon standı" autocomplete="off"></div></div>
-          <div class="full"><label>Filament</label><div class="chips" id="matChips" role="group" aria-label="Filament"></div></div>
-          <div><label for="jG">Ağırlık</label><div class="in"><input class="n" id="jG" inputmode="decimal" placeholder="0"><span class="u">g</span></div></div>
-          <div><label for="jQ">Adet</label><div class="in"><input class="n" id="jQ" inputmode="numeric" placeholder="1"><span class="u">ad</span></div></div>
-          <div><label for="jH">Baskı süresi</label><div class="in"><input class="n" id="jH" inputmode="numeric" placeholder="0"><span class="u">sa</span></div></div>
-          <div><label for="jM">&nbsp;</label><div class="in"><input class="n" id="jM" inputmode="numeric" placeholder="0" aria-label="Dakika"><span class="u">dk</span></div></div>
+<header class="top" id="top">
+  <div class="wrap">
+    <a class="brand" href="#" aria-label="Arabacı Reklam ana sayfa"><img src="assets/logo/yatay-beyaz.svg" alt="Arabacı Reklam" width="190" height="52"></a>
+    <nav class="nav" aria-label="Ana menü">
+      <a href="#hizmetler">Hizmetler</a>
+      <a href="#isler">İşlerimiz</a>
+      <a href="#oto-film">Cam Filmi &amp; PPF</a>
+      <a href="#atolye">Atölye</a>
+      <a href="#iletisim">İletişim</a>
+      <a class="btn btn-wa" href="https://wa.me/905340802679" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#wa"/></svg>WhatsApp</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <img class="hero-img" src="assets/img/hero-baski.jpg" srcset="assets/img/hero-baski-sm.jpg 1000w, assets/img/hero-baski.jpg 2000w" sizes="100vw" alt="Geniş format dijital baskı makinesinde renkli branda baskısı" width="2000" height="1121" fetchpriority="high">
+    <div class="wrap">
+      <span class="eyebrow"><span class="colorbar" aria-hidden="true"><i></i><i></i><i></i></span>Taşköprü · Kastamonu</span>
+      <h1>Baskıda ölçü sizden, <em>işçilik bizden.</em></h1>
+      <p class="lead">Branda, mesh, folyo, kanvas ve kumaş baskıyı kendi atölyemizde 3,2 metre ene kadar basıyoruz. Araçlarınız için cam filmi ve PPF boya koruma uyguluyoruz.</p>
+      <div class="ctas">
+        <a class="btn btn-wa" href="https://wa.me/905340802679?text=Merhaba%2C%20fiyat%20bilgisi%20almak%20istiyorum." target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#wa"/></svg>WhatsApp'tan fiyat al</a>
+        <a class="btn btn-ghost" href="#hizmetler">Hizmetlerimiz</a>
+      </div>
+      <div class="rating"><span class="stars" aria-hidden="true">★★★★★</span><span>Google'da 5,0 puan · 7 yorum</span></div>
+    </div>
+  </section>
+
+  <div class="facts">
+    <div class="wrap">
+      <div class="fact"><b>2017</b><span>yılından beri Taşköprü'de</span></div>
+      <div class="fact"><b>320 cm</b><span>tek parça baskı eni</span></div>
+      <div class="fact"><b>4 kafa</b><span>Konica solvent baskı</span></div>
+      <div class="fact"><b>5,0 ★</b><span>Google müşteri puanı</span></div>
+    </div>
+  </div>
+
+  <section class="sec" id="hizmetler">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="eyebrow">Hizmetler</span>
+          <h2>Tasarımdan uygulamaya tek atölye</h2>
+          <p>Ölçünüzü ve adedinizi WhatsApp'tan yazın, aynı gün fiyat verelim.</p>
         </div>
-      </section>
+      </div>
+      <div class="services">
+        <article class="svc">
+          <img loading="lazy" src="assets/img/atolye-solvent-baski-sm.jpg" alt="" width="700" height="1244" style="object-position:50% 55%">
+          <span class="tag" style="background:var(--cyan)"></span>
+          <h3>Dijital Baskı</h3>
+          <ul><li>Branda Baskı</li><li>Mesh Baskı</li><li>Folyo Baskı</li><li>Kanvas Baskı</li><li>Kumaş Baskı</li></ul>
+          <p class="note">Solvent · 320 cm'e kadar tek parça</p>
+        </article>
+        <article class="svc">
+          <img loading="lazy" src="assets/img/summa-plotter-sm.jpg" alt="" width="700" height="1244" style="object-position:50% 55%">
+          <span class="tag" style="background:var(--green)"></span>
+          <h3>Folyo &amp; Kesim</h3>
+          <ul><li>Folyo Baskı + Kesim</li><li>Folyo Kesim</li><li>Renkli Folyo Kesim</li><li>Sticker &amp; Etiket</li><li>Araç Yazıları</li></ul>
+          <p class="note">Summa D120 plotter</p>
+        </article>
+        <article class="svc">
+          <img loading="lazy" src="assets/img/oto-mercedes-e-on-sm.jpg" alt="" width="700" height="1244" style="object-position:50% 68%">
+          <span class="tag" style="background:var(--red)"></span>
+          <h3>Cam Filmi &amp; PPF</h3>
+          <ul><li>Araç Cam Filmi</li><li>PPF Boya Koruma</li></ul>
+          <p class="note">arabacı · kapalı uygulama alanı</p>
+        </article>
+        <article class="svc">
+          <img loading="lazy" src="assets/img/3d-baski-bust-sm.jpg" alt="" width="700" height="1244" style="object-position:50% 40%">
+          <span class="tag" style="background:var(--cyan)"></span>
+          <h3>3D Baskı</h3>
+          <ul><li>Özel Parça</li><li>Figür</li><li>İsimlik</li><li>Hediyelik</li></ul>
+          <p class="note">Bambu Lab X2D</p>
+        </article>
+        <article class="svc">
+          <img loading="lazy" src="assets/img/tisort-pres-sm.jpg" alt="" width="700" height="1244" style="object-position:50% 50%">
+          <span class="tag" style="background:var(--green)"></span>
+          <h3>Tişört Baskı</h3>
+          <ul><li>Firma Tişörtü</li><li>Etkinlik</li><li>Takım</li></ul>
+          <p class="note">Transfer baskı · en az 10 adet</p>
+        </article>
+        <article class="svc svc-plain">
+          <img class="mark" src="assets/logo/amblem-beyaz.svg" alt="" width="260" height="257">
+          <span class="tag" style="background:var(--red)"></span>
+          <h3>Grafik Tasarım</h3>
+          <ul><li>Logo</li><li>Kartvizit</li><li>Afiş &amp; Broşür</li><li>Baskıya Hazırlık</li></ul>
+          <p class="note">Dosyanız yoksa tasarımı biz yapalım</p>
+        </article>
+      </div>
     </div>
+  </section>
 
-    <div class="col sticky ga-q">
-      <section class="card quote" id="quoteCard" aria-labelledby="h-price">
-        <div class="qtop">
-          <div class="k" id="h-price">Fiyat</div>
-          <div class="v" id="qSale">0</div>
-          <div class="s" id="qPer"></div>
+  <section class="sec process">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="eyebrow">Nasıl çalışıyoruz</span>
+          <h2>Dört adımda teslim</h2>
         </div>
-        <div class="qbody">
-          <p class="qname" id="qName"></p>
-          <dl class="spec" id="qSpec"></dl>
-          <div class="acts">
-            <button class="btn" id="copyBtn" type="button">Teklifi kopyala</button>
-            <button class="btn pri" id="saveBtn" type="button">Kaydet</button>
+      </div>
+      <ol class="steps">
+        <li><h3>Yazın</h3><p>Ölçü, adet ve varsa fotoğrafı WhatsApp'tan gönderin.</p></li>
+        <li><h3>Fiyat ve tasarım</h3><p>Fiyatı verelim, tasarımı birlikte netleştirelim.</p></li>
+        <li><h3>Üretim</h3><p>Baskı, kesim ya da uygulama kendi atölyemizde yapılır.</p></li>
+        <li><h3>Teslim</h3><p>İşinizi dükkandan teslim alın ya da montajı biz yapalım.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="sec" id="isler">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="eyebrow">İşlerimiz</span>
+          <h2>Atölyeden çıkanlar</h2>
+        </div>
+        <a class="link-arrow" href="https://www.instagram.com/arabacireklam/" target="_blank" rel="noopener">Instagram'da daha fazlası →</a>
+      </div>
+      <div class="bento" id="bento">
+        <button class="big" type="button" data-full="assets/img/oto-mercedes-e-on.jpg"><img loading="lazy" src="assets/img/oto-mercedes-e-on-sm.jpg" alt="Mercedes E, cam filmi ve PPF sonrası" width="700" height="1244" style="object-position:50% 70%"><span class="cap">Mercedes E<small>Cam filmi &amp; PPF</small></span></button>
+        <button class="big" type="button" data-full="assets/img/3d-baski-bust.jpg"><img loading="lazy" src="assets/img/3d-baski-bust-sm.jpg" alt="3D baskı büst figür" width="700" height="1244"><span class="cap">Büst figür<small>3D baskı</small></span></button>
+        <button class="tall" type="button" data-full="assets/img/oto-uygulama.jpg"><img loading="lazy" src="assets/img/oto-uygulama-sm.jpg" alt="Isı tabancasıyla cam filmi uygulaması" width="700" height="1244"><span class="cap">Cam filmi uygulaması<small>Atölyede</small></span></button>
+        <button type="button" data-full="assets/img/oto-hyundai-tucson.jpg"><img loading="lazy" src="assets/img/oto-hyundai-tucson-sm.jpg" alt="Hyundai Tucson" width="700" height="1244" style="object-position:50% 70%"><span class="cap">Hyundai Tucson<small>Cam filmi &amp; PPF</small></span></button>
+        <button type="button" data-full="assets/img/3d-baski-saksi.jpg"><img loading="lazy" src="assets/img/3d-baski-saksi-sm.jpg" alt="Renkli 3D baskı saksılar" width="700" height="1244"><span class="cap">Saksılar<small>3D baskı</small></span></button>
+        <button class="tall" type="button" data-full="assets/img/oto-mercedes-s-arka.jpg"><img loading="lazy" src="assets/img/oto-mercedes-s-arka-sm.jpg" alt="Mercedes, arka görünüm" width="700" height="1244" style="object-position:50% 70%"><span class="cap">Mercedes<small>Cam filmi &amp; PPF</small></span></button>
+        <button type="button" data-full="assets/img/oto-renault-megane.jpg"><img loading="lazy" src="assets/img/oto-renault-megane-sm.jpg" alt="Renault Megane" width="700" height="1244" style="object-position:50% 70%"><span class="cap">Renault Megane<small>Cam filmi &amp; PPF</small></span></button>
+        <button type="button" data-full="assets/img/3d-baski-vazo.jpg"><img loading="lazy" src="assets/img/3d-baski-vazo-sm.jpg" alt="3D baskı vazo" width="700" height="1244"><span class="cap">Vazo<small>3D baskı</small></span></button>
+        <button type="button" data-full="assets/img/oto-vw-touareg.jpg"><img loading="lazy" src="assets/img/oto-vw-touareg-sm.jpg" alt="VW Touareg" width="700" height="1244" style="object-position:50% 65%"><span class="cap">VW Touareg<small>Cam filmi &amp; PPF</small></span></button>
+        <button type="button" data-full="assets/img/3d-baski-isim.jpg"><img loading="lazy" src="assets/img/3d-baski-isim-sm.jpg" alt="3D baskı isimlik" width="700" height="1244"><span class="cap">İsimlik<small>3D baskı</small></span></button>
+        <button type="button" data-full="assets/img/oto-mercedes-e.jpg"><img loading="lazy" src="assets/img/oto-mercedes-e-sm.jpg" alt="Mercedes E, ön görünüm" width="700" height="1244" style="object-position:50% 70%"><span class="cap">Mercedes E<small>Cam filmi &amp; PPF</small></span></button>
+        <button type="button" data-full="assets/img/showroom.jpg"><img loading="lazy" src="assets/img/showroom-sm.jpg" alt="Uygulama alanı ve folyo ruloları" width="700" height="1244" style="object-position:50% 75%"><span class="cap">Uygulama alanı<small>Atölye</small></span></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec oto" id="oto-film">
+    <div class="wrap">
+      <div class="oto-text">
+        <img class="oto-mark" src="assets/logo/arabaci-oto/arabaci-beyaz-aciklamali.svg" alt="arabacı, Paint Protection Films, Window Films" width="360" height="81">
+        <h2>Aracınıza kapalı alanda, temiz uygulama</h2>
+        <p>Araç işlerimizi arabacı markasıyla yapıyoruz. Aracınızı tozsuz uygulama alanımıza alıyor, filmi kenar ve köşelere kadar düzgün şekilde uyguluyoruz.</p>
+        <ul class="oto-list">
+          <li><strong>Cam Filmi</strong><span>Isı ve güneş kontrolü, mahremiyet, UV koruması</span></li>
+          <li><strong>PPF Boya Koruma</strong><span>Taş izi ve çiziklere karşı şeffaf koruma filmi</span></li>
+        </ul>
+        <div class="ctas">
+          <a class="btn btn-wa" href="https://wa.me/905340802679?text=Merhaba%2C%20arac%C4%B1m%20i%C3%A7in%20cam%20filmi%20%2F%20PPF%20fiyat%C4%B1%20almak%20istiyorum." target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#wa"/></svg>Aracım için fiyat al</a>
+        </div>
+      </div>
+      <div class="oto-photos">
+        <img loading="lazy" src="assets/img/oto-mercedes-e-arka-sm.jpg" alt="Mercedes E 250, cam filmi" width="700" height="1244" style="object-position:50% 50%">
+        <img loading="lazy" src="assets/img/oto-hyundai-tucson-sm.jpg" alt="Hyundai Tucson" width="700" height="1244">
+        <img loading="lazy" src="assets/img/oto-uygulama-sm.jpg" alt="Cam filmi uygulaması" width="700" height="1244" style="object-position:50% 40%">
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="atolye">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="eyebrow">Atölye</span>
+          <h2>İşiniz dışarıda değil, burada üretilir</h2>
+          <p>Makineler bizim olduğu için hem fiyat hem teslim süresi elimizde.</p>
+        </div>
+      </div>
+      <div class="machines">
+        <div class="machine">
+          <img loading="lazy" src="assets/img/solvent-baski-kafalar-sm.jpg" alt="Partner solvent baskı makinesi, Konica kafalar" width="700" height="1244">
+          <h3>Solvent baskı</h3>
+          <div class="ticket"><span>Marka <b>Partner</b></span><span>Kafa <b>4 × Konica</b></span><span>En <b>320 cm</b></span></div>
+        </div>
+        <div class="machine">
+          <img loading="lazy" src="assets/img/summa-plotter-sm.jpg" alt="Summa D120 kesim plotteri" width="700" height="1244">
+          <h3>Plotter kesim</h3>
+          <div class="ticket"><span>Marka <b>Summa</b></span><span>Model <b>D120</b></span><span>İş <b>folyo, sticker</b></span></div>
+        </div>
+        <div class="machine">
+          <img loading="lazy" src="assets/img/bambu-3d-yazici-sm.jpg" alt="Bambu Lab X2D 3D yazıcı" width="700" height="1244">
+          <h3>3D yazıcı</h3>
+          <div class="ticket"><span>Marka <b>Bambu Lab</b></span><span>Model <b>X2D</b></span><span>İş <b>parça, figür</b></span></div>
+        </div>
+        <div class="machine">
+          <img loading="lazy" src="assets/img/tisort-pres-sm.jpg" alt="Tişört transfer presi" width="700" height="1244">
+          <h3>Transfer pres</h3>
+          <div class="ticket"><span>İş <b>tişört baskı</b></span><span>Adet <b>en az 10</b></span><span>Baskı <b>transfer</b></span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec shopfront" id="dukkan" style="padding-top:0">
+    <div class="wrap">
+      <div class="shop-video">
+        <video autoplay muted playsinline preload="metadata" poster="assets/video/dukkan-drone-poster.jpg" aria-label="Dükkanın drone ile çekilmiş görüntüsü">
+          <source src="assets/video/dukkan-drone.mp4" type="video/mp4">
+        </video>
+        <span class="badge">Taşköprü · Drone</span>
+      </div>
+      <div class="shop-side">
+        <span class="eyebrow">Dükkanımız</span>
+        <h2>Taşköprü merkezde, Taş Cami Sokak'ta</h2>
+        <p>Atölyemiz ve araç uygulama alanımız aynı binada. Baskınızı yerinde görebilir, aracınızı doğrudan kapalı alana bırakabilirsiniz.</p>
+        <div class="shop-photos">
+          <img loading="lazy" src="assets/img/dukkan-drone-sm.jpg" srcset="assets/img/dukkan-drone-sm.jpg 1000w, assets/img/dukkan-drone.jpg 2000w" sizes="(max-width: 900px) 100vw, 40vw" alt="Arabacı Reklam dükkanının havadan çekilmiş ön cephesi" width="1000" height="563">
+          <img class="bina" loading="lazy" src="assets/img/dukkan-bina-sm.jpg" alt="Arabacı Reklam'ın bulunduğu bina" width="700" height="1244">
+        </div>
+        <div class="ctas">
+          <a class="btn btn-ghost" href="https://www.google.com/maps/search/?api=1&amp;query=ARABACI+REKLAM+Ta%C5%9Fk%C3%B6pr%C3%BC" target="_blank" rel="noopener">Yol tarifi al</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" style="padding-top:0">
+    <div class="wrap">
+      <div class="cta-band">
+        <div class="inner">
+          <div class="quote">
+            <span class="stars" aria-label="5 üzerinden 5 yıldız">★★★★★</span>
+            <p>“Mükemmel işçiliğin adresi, araç kaplama ve araç filminde uzman.”</p>
+            <cite>Murat Okcu · Google yorumu</cite>
           </div>
-          <textarea id="copyFall" hidden readonly aria-label="Teklif metni"></textarea>
+          <div class="cta-side">
+            <h2>Aklınızdaki işi yazın</h2>
+            <p>Ölçü ve adet yeterli. Fiyatı aynı gün dönüyoruz.</p>
+            <a class="btn btn-wa" href="https://wa.me/905340802679?text=Merhaba%2C%20fiyat%20bilgisi%20almak%20istiyorum." target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#wa"/></svg>WhatsApp'tan yazın</a>
+          </div>
         </div>
-      </section>
+      </div>
     </div>
+  </section>
 
-    <div class="col ga-h">
-      <section class="card" aria-labelledby="h-hist">
-        <div class="hhead"><h2 id="h-hist">Verilen teklifler</h2><button class="btn sm" id="newBtn" type="button">Yeni teklif</button></div>
-        <div id="hList"></div>
-      </section>
+  <section class="sec contact" id="iletisim" style="padding-top:0">
+    <div class="wrap">
+      <div class="contact-card">
+        <span class="eyebrow">İletişim</span>
+        <h2>Uğrayın ya da arayın</h2>
+        <dl>
+          <div><dt>Telefon · WhatsApp</dt><dd><a href="tel:+905340802679">0534 080 26 79</a></dd></div>
+          <div><dt>Instagram</dt><dd><a href="https://www.instagram.com/arabacireklam/" target="_blank" rel="noopener">@arabacireklam</a></dd></div>
+          <div><dt>Adres</dt><dd>Tabakhane Mah., Taş Cami Sk. No: 11/A, 37400 Taşköprü / Kastamonu</dd></div>
+          <div><dt>Çalışma saatleri</dt><dd class="hours"><span>Pzt – Cuma</span><b>09:00 – 17:00</b><span>Cumartesi</span><b>12:00 – 17:00</b><span class="off">Pazar</span><b class="off">Kapalı</b></dd></div>
+        </dl>
+        <div class="ctas">
+          <a class="btn btn-wa" href="https://wa.me/905340802679" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#wa"/></svg>WhatsApp</a>
+          <a class="btn btn-ghost" href="https://www.google.com/maps/search/?api=1&amp;query=ARABACI+REKLAM+Ta%C5%9Fk%C3%B6pr%C3%BC" target="_blank" rel="noopener">Yol tarifi al</a>
+        </div>
+      </div>
+      <div class="map">
+        <iframe title="Arabacı Reklam konumu" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=ARABACI+REKLAM,+Ta%C5%9F+Cami+Sk.+11,+Ta%C5%9Fk%C3%B6pr%C3%BC&amp;output=embed"></iframe>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap cols">
+    <div>
+      <div class="logos"><img src="assets/logo/yatay-beyaz.svg" alt="Arabacı Reklam" width="146" height="40"><img src="assets/logo/arabaci-oto/arabaci-beyaz.svg" alt="arabacı" width="138" height="22"></div>
+      <p>Taşköprü'de 2017'den beri dijital baskı, folyo kesim, cam filmi ve PPF.</p>
+    </div>
+    <div>
+      <h4>Hizmetler</h4>
+      <a href="#hizmetler">Dijital Baskı</a><a href="#hizmetler">Folyo &amp; Kesim</a><a href="#oto-film">Cam Filmi &amp; PPF</a><a href="#hizmetler">3D Baskı</a>
+    </div>
+    <div>
+      <h4>Saatler</h4>
+      <span>Pzt – Cuma 09:00 – 17:00</span><span>Cumartesi 12:00 – 17:00</span><span>Pazar kapalı</span>
+    </div>
+    <div>
+      <h4>Bize ulaşın</h4>
+      <a href="tel:+905340802679">0534 080 26 79</a>
+      <a href="https://www.instagram.com/arabacireklam/" target="_blank" rel="noopener">Instagram</a>
+      <a href="https://www.facebook.com/arabacireklam" target="_blank" rel="noopener">Facebook</a>
     </div>
   </div>
+  <div class="wrap bottom"><span>© <span id="yil">2026</span> Arabacı Reklam</span><span>Tabakhane Mah., Taş Cami Sk. No: 11/A, Taşköprü / Kastamonu</span></div>
+</footer>
+
+<a class="fab" href="https://wa.me/905340802679" target="_blank" rel="noopener" aria-label="WhatsApp'tan yazın"><svg aria-hidden="true"><use href="#wa"/></svg></a>
+
+<div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Fotoğraf">
+  <button class="close" type="button" id="lb-close" aria-label="Kapat">×</button>
+  <figure style="margin:0"><img id="lb-img" alt=""><p id="lb-cap"></p></figure>
 </div>
-
-<div class="dock" id="dock">
-  <div class="in2">
-    <div class="d"><div class="k" id="dK">Fiyat</div><div class="v" id="dSale">0</div></div>
-    <button class="btn pri" id="dockBtn" type="button">Teklifi gör</button>
-  </div>
-</div>
-
-<!-- ============ YÖNETİM EKRANI ============ -->
-<div class="wrap" id="vAdmin" hidden>
-  <div class="abar">
-    <button class="btn sm" id="toMain" type="button">‹ Teklife dön</button>
-    <h1>Yönetim</h1>
-    <span class="lock">Sadece sen</span>
-  </div>
-
-  <div class="grid">
-    <div class="col">
-      <section class="card" aria-labelledby="h-cost">
-        <h2 id="h-cost">Bu işin maliyeti</h2>
-        <p class="qname" id="aName" style="font-size:16px"></p>
-        <div class="hero">
-          <div class="big"><div class="k">Maliyet</div><div class="v" id="oCost"></div></div>
-          <div class="big"><div class="k">Satış</div><div class="v" id="oSale"></div></div>
-          <div class="big ok" id="oProfitBox"><div class="k">Kâr</div><div class="v" id="oProfit"></div></div>
-        </div>
-        <div class="bar" id="oBar" aria-hidden="true"></div>
-        <div class="rows" id="oRows"></div>
-      </section>
-
-      <section class="card" aria-labelledby="h-mg">
-        <h2 id="h-mg">Kâr marjı</h2>
-        <div class="chips" id="mgChips" role="group" aria-label="Kâr marjı"></div>
-        <div class="f" style="margin-top:12px">
-          <div><label for="jP">Özel marj</label><div class="in"><input class="n" id="jP" inputmode="decimal"><span class="u">%</span></div></div>
-          <div><label for="jFix">Ya da sabit fiyat</label><div class="in"><input class="n" id="jFix" inputmode="decimal" placeholder="boş"><span class="u">₺</span></div></div>
-          <div class="full"><label for="sRnd">Fiyatı yukarı yuvarla</label><div class="in"><select id="sRnd"><option value="0">Yuvarlama</option><option value="1">1 ₺</option><option value="5">5 ₺</option><option value="10">10 ₺</option><option value="50">50 ₺</option></select></div></div>
-        </div>
-        <p class="hint">Sabit fiyat girersen marj yerine o fiyat kullanılır, kâr ona göre çıkar.</p>
-      </section>
-
-      <section class="card" aria-labelledby="h-ex">
-        <h2 id="h-ex">Bu işin ek giderleri</h2>
-        <div class="f">
-          <div><label for="jW">Atık (flush, prime tower)</label><div class="in"><input class="n" id="jW" inputmode="decimal" placeholder="0"><span class="u">g</span></div></div>
-          <div><label for="jL">Hazırlık / işçilik</label><div class="in"><input class="n" id="jL" inputmode="numeric" placeholder="0"><span class="u">dk</span></div></div>
-          <div class="full"><label for="jX">Ek masraf (kutu, vida, mıknatıs, boya…)</label><div class="in"><input class="n" id="jX" inputmode="decimal" placeholder="0"><span class="u">₺</span></div></div>
-        </div>
-      </section>
-    </div>
-
-    <div class="col">
-      <section class="card" aria-labelledby="h-mo">
-        <h2 id="h-mo">Bu ay</h2>
-        <div class="msum" id="mSum"></div>
-      </section>
-
-      <section class="card" aria-labelledby="h-set">
-        <h2 id="h-set">Makine ayarları</h2>
-        <div class="f">
-          <div><label for="sKwh">Elektrik fiyatı</label><div class="in"><input class="n" id="sKwh" inputmode="decimal"><span class="u">₺/kWh</span></div></div>
-          <div><label for="sW">Ortalama güç</label><div class="in"><input class="n" id="sW" inputmode="decimal"><span class="u">W</span></div></div>
-          <div><label for="sMp">Makine fiyatı</label><div class="in"><input class="n" id="sMp" inputmode="decimal"><span class="u">₺</span></div></div>
-          <div><label for="sLife">Makine ömrü</label><div class="in"><input class="n" id="sLife" inputmode="decimal"><span class="u">saat</span></div></div>
-          <div><label for="sMt">Bakım / parça</label><div class="in"><input class="n" id="sMt" inputmode="decimal"><span class="u">₺/sa</span></div></div>
-          <div><label for="sFail">Fire payı</label><div class="in"><input class="n" id="sFail" inputmode="decimal"><span class="u">%</span></div></div>
-          <div class="full"><label for="sLab">İşçilik ücreti</label><div class="in"><input class="n" id="sLab" inputmode="decimal"><span class="u">₺/sa</span></div></div>
-        </div>
-      </section>
-
-      <section class="card" aria-labelledby="h-fp">
-        <h2 id="h-fp">Filamentler (1 kg fiyatı)</h2>
-        <div id="matPrices"></div>
-        <button class="btn addf" id="addFil" type="button">+ Filament ekle</button>
-        <div class="formula">
-          <b>Filament</b> = (gram + atık) × kg fiyatı ÷ 1000<br>
-          <b>Elektrik</b> = saat × güç ÷ 1000 × ₺/kWh<br>
-          <b>Yıpranma</b> = saat × makine fiyatı ÷ ömür<br>
-          <b>Bakım</b> = saat × bakım ₺/sa (nozul, tabla, kayış, yağ)<br>
-          <b>Fire</b> = üstteki dördünün toplamı × fire %<br>
-          <b>Satış</b> = toplam maliyet × (1 + marj %)
-        </div>
-        <div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn sm ghost" id="resetSet" type="button">Varsayılan ayarlara dön</button></div>
-      </section>
-    </div>
-  </div>
-</div>
-<div id="toast" role="status" aria-live="polite"></div>
 
 <script>
-"use strict";
-const $=s=>document.querySelector(s);
-const KEY='x2d-baski-maliyeti-v1';
-const DEF_FILS=[{id:'f1',brand:'Bambu Lab',type:'PLA',p:900},{id:'f2',brand:'BIQU',type:'PLA',p:700},{id:'f3',brand:'Porima',type:'PLA',p:650}];
-const DEF={kwh:6.6,w:250,mp:75000,life:6000,mt:1.5,fail:5,lab:200,rnd:5};
-const MARGINS=[30,50,75,100,150];
-let S={...structuredClone(DEF),fils:structuredClone(DEF_FILS)};
-let J={name:'Örnek: Telefon standı',fil:'f1',g:86,w:0,h:3,m:40,q:1,l:10,x:0,mg:75,fix:0};
-let H=[];
-try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){S=Object.assign(structuredClone(DEF),d.S||{});delete S.prices;if(!Array.isArray(S.fils))S.fils=structuredClone(DEF_FILS);if(d.J)J=Object.assign(J,d.J);if(Array.isArray(d.H))H=d.H;}}catch(e){}
-let tm=null;const persist=()=>{clearTimeout(tm);tm=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify({S,J,H}))}catch(e){}},250)};
+(function () {
+  var y = document.getElementById('yil'); if (y) y.textContent = new Date().getFullYear();
+  var top = document.getElementById('top');
+  function onScroll() { top.classList.toggle('scrolled', window.scrollY > 40); }
+  onScroll(); window.addEventListener('scroll', onScroll, { passive: true });
 
-const tl=new Intl.NumberFormat('tr-TR',{style:'currency',currency:'TRY',minimumFractionDigits:2,maximumFractionDigits:2});
-const tl0=new Intl.NumberFormat('tr-TR',{style:'currency',currency:'TRY',maximumFractionDigits:0});
-const nf=new Intl.NumberFormat('tr-TR',{maximumFractionDigits:2});
-const money=v=>tl.format(isFinite(v)?v:0);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function num(v){let s=String(v??'').trim().replace(/\s|₺/g,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');const x=parseFloat(s);return isFinite(x)?x:0}
-const fin=v=>v?String(Math.round(v*100)/100).replace('.',','):'';
-const dur=(h,m)=>{const t=Math.round(h*60+m);const hh=Math.floor(t/60),mm=t%60;return hh?`${hh} sa ${mm} dk`:`${mm} dk`};
-const filOf=id=>S.fils.find(f=>f.id===id);
-const filLabel=f=>f?([f.brand,f.type].filter(Boolean).join(' ')||'İsimsiz filament'):'';
-const matLabel=j=>{const f=filOf(j.fil);return f?filLabel(f):(j.matName||j.mat||'-')};
-function fixSel(){if(!filOf(J.fil)&&S.fils.length&&!J.ppk){J.fil=S.fils[0].id;delete J.mat;delete J.matName}}
-const cleanName=n=>String(n||'').replace(/^Örnek:\s*/,'');
-function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),2200)}
-
-function calc(j=J){
-  const hrs=j.h+j.m/60, ppk=(filOf(j.fil)||{}).p||j.ppk||0, fg=j.g+j.w;
-  const fil=fg*ppk/1000, ele=hrs*S.w/1000*S.kwh, wear=S.life>0?hrs*S.mp/S.life:0, mt=hrs*S.mt;
-  const fire=(fil+ele+wear+mt)*S.fail/100, lab=j.l/60*S.lab, ext=j.x;
-  const cost=fil+ele+wear+mt+fire+lab+ext;
-  let sale;
-  if(j.fix>0) sale=j.fix;
-  else{ sale=cost*(1+j.mg/100); if(S.rnd>0&&sale>0) sale=Math.ceil(sale/S.rnd-1e-9)*S.rnd; }
-  const q=Math.max(1,Math.round(j.q)||1);
-  return {hrs,ppk,fg,fil,ele,wear,mt,fire,lab,ext,cost,sale,q,profit:sale-cost};
-}
-
-/* ---------- ekranlar ---------- */
-function showView(admin){
-  $('#vMain').hidden=admin;$('#dock').hidden=admin;$('#vAdmin').hidden=!admin;
-  scrollTo(0,0);
-}
-$('#toAdmin').addEventListener('click',()=>showView(true));
-$('#toMain').addEventListener('click',()=>showView(false));
-
-/* ---------- form ---------- */
-const jobFields={jName:'name',jG:'g',jW:'w',jH:'h',jM:'m',jQ:'q',jL:'l',jX:'x',jP:'mg',jFix:'fix'};
-const setFields={sKwh:'kwh',sW:'w',sMp:'mp',sLife:'life',sMt:'mt',sFail:'fail',sLab:'lab'};
-function fillForm(){
-  for(const [id,k] of Object.entries(jobFields)){const e=$('#'+id);e.value=k==='name'?J.name:(k==='q'?(J.q>1?J.q:''):fin(J[k]))}
-  for(const [id,k] of Object.entries(setFields))$('#'+id).value=fin(S[k]);
-  $('#sRnd').value=String(S.rnd);
-  drawMats();drawMargins();drawPrices();
-}
-function drawMats(){$('#matChips').innerHTML=S.fils.length?S.fils.map(f=>`<button type="button" class="chip" data-mat="${f.id}" aria-pressed="${J.fil===f.id}">${esc(filLabel(f))}</button>`).join(''):'<p class="empty">Filament yok. ⚙️ Yönetim ekranından marka ve fiyat ekle.</p>'}
-function drawMargins(){$('#mgChips').innerHTML=MARGINS.map(p=>`<button type="button" class="chip" data-mg="${p}" aria-pressed="${!J.fix&&J.mg===p}">%${p}</button>`).join('')}
-const pid=id=>'pr-'+id.replace(/\W/g,'');
-let pendingFil=null;
-function drawPrices(){$('#matPrices').innerHTML=S.fils.length?S.fils.map(f=>`<div class="frow">
-  <div><label for="fb-${f.id}">Marka</label><div class="in"><input id="fb-${f.id}" data-fid="${f.id}" data-fk="brand" value="${esc(f.brand)}" placeholder="ör. Bambu Lab" autocomplete="off"></div></div>
-  <div><label for="ft-${f.id}">Tür</label><div class="in"><input id="ft-${f.id}" data-fid="${f.id}" data-fk="type" value="${esc(f.type)}" placeholder="ör. PLA" autocomplete="off"></div></div>
-  <div class="pc2"><label for="fp-${f.id}">Fiyat</label><div class="in"><input class="n" id="fp-${f.id}" data-fid="${f.id}" data-fk="p" inputmode="decimal" value="${fin(f.p)}" placeholder="0"><span class="u">₺/kg</span></div></div>
-  ${pendingFil===f.id?`<span class="confirm">Silinsin mi? <button class="btn sm" data-fdel="${f.id}" type="button">Evet, sil</button><button class="btn sm ghost" data-fkeep type="button">Vazgeç</button></span>`:`<button class="btn ghost del" data-fask="${f.id}" type="button" aria-label="${esc(filLabel(f))} sil">Sil</button>`}
-</div>`).join(''):'<p class="empty">Henüz filament yok. Aşağıdan ekle.</p>'}
-$('#addFil').addEventListener('click',()=>{const id='f'+Date.now().toString(36);S.fils.push({id,brand:'',type:'PLA',p:0});if(!filOf(J.fil))J.fil=id;drawPrices();drawMats();render();persist();$('#fb-'+id).focus()});
-$('#matPrices').addEventListener('click',e=>{
-  const a=e.target.closest('[data-fask]'),d=e.target.closest('[data-fdel]'),k=e.target.closest('[data-fkeep]');
-  if(a){pendingFil=a.dataset.fask;drawPrices();return}
-  if(k){pendingFil=null;drawPrices();return}
-  if(d){S.fils=S.fils.filter(f=>f.id!==d.dataset.fdel);pendingFil=null;if(!filOf(J.fil)&&S.fils.length)J.fil=S.fils[0].id;drawPrices();drawMats();render();persist();toast('Filament silindi')}
-});
-document.addEventListener('input',e=>{
-  const t=e.target,id=t.id;
-  if(jobFields[id]){const k=jobFields[id];J[k]=k==='name'?t.value:num(t.value);if(k==='mg'){J.fix=0;$('#jFix').value='';}if(k==='mg'||k==='fix')drawMargins();}
-  else if(setFields[id]){S[setFields[id]]=num(t.value)}
-  else if(t.dataset.fid){const f=filOf(t.dataset.fid);if(!f)return;const k=t.dataset.fk;f[k]=k==='p'?num(t.value):t.value;if(k!=='p')drawMats()}
-  else return;
-  render();persist();
-});
-$('#sRnd').addEventListener('change',e=>{S.rnd=num(e.target.value);render();persist()});
-$('#matChips').addEventListener('click',e=>{const b=e.target.closest('[data-mat]');if(!b)return;J.fil=b.dataset.mat;delete J.matName;delete J.mat;delete J.ppk;drawMats();render();persist()});
-$('#mgChips').addEventListener('click',e=>{const b=e.target.closest('[data-mg]');if(!b)return;J.mg=+b.dataset.mg;J.fix=0;$('#jP').value=fin(J.mg);$('#jFix').value='';drawMargins();render();persist()});
-$('#resetSet').addEventListener('click',()=>{S={...structuredClone(DEF),fils:S.fils};fillForm();render();persist();toast('Ayarlar varsayılana döndü')});
-
-/* ---------- çizim ---------- */
-function render(){
-  const c=calc();
-  // müşteri kartı: sadece fiyat ve iş bilgisi
-  $('#qSale').textContent=money(c.sale);
-  $('#qPer').textContent=c.q>1?`${c.q} adet · adet başı ${money(c.sale/c.q)}`:'KDV ve kargo hariç';
-  $('#qName').textContent=cleanName(J.name)||'3D baskı';
-  $('#qSpec').innerHTML=`<dt>Filament</dt><dd>${esc(matLabel(J))}</dd><dt>Ağırlık</dt><dd>${nf.format(J.g)} g</dd><dt>Baskı süresi</dt><dd>${dur(J.h,J.m)}</dd><dt>Adet</dt><dd>${c.q}</dd>`;
-  $('#dSale').textContent=money(c.sale);
-  $('#dK').textContent=c.q>1?`Fiyat · ${c.q} adet`:'Fiyat';
-
-  // yönetim
-  $('#aName').textContent=cleanName(J.name)||'3D baskı';
-  const parts=[
-    ['Filament',c.fil,'--c1',`${nf.format(c.fg)} g × ${nf.format(c.ppk)} ₺/kg`],
-    ['Elektrik',c.ele,'--c2',`${nf.format(c.hrs*S.w/1000)} kWh`],
-    ['Makine yıpranması',c.wear,'--c3',dur(J.h,J.m)],
-    ['Bakım',c.mt,'--c4',`${nf.format(S.mt)} ₺/sa`],
-    ['Fire payı',c.fire,'--c5',`%${nf.format(S.fail)}`],
-    ['İşçilik',c.lab,'--c6',`${nf.format(J.l)} dk`],
-    ['Ek masraf',c.ext,'--muted','']
-  ].filter(p=>p[1]>0||p[0]==='Filament');
-  const tot=c.cost||1;
-  $('#oBar').innerHTML=parts.map(p=>`<i style="width:${p[1]/tot*100}%;background:var(${p[2]})"></i>`).join('');
-  $('#oRows').innerHTML=parts.map(p=>`<span class="dot" style="background:var(${p[2]})"></span><span class="nm">${p[0]}${p[3]?`<small>${esc(p[3])}</small>`:''}</span><span class="pc">%${Math.round(p[1]/tot*100)}</span><span class="v">${money(p[1])}</span>`).join('')
-    +`<span class="sep"></span><span></span><span class="nm tot">Toplam maliyet</span><span></span><span class="v tot">${money(c.cost)}</span>`
-    +(c.q>1?`<span></span><span class="nm">Adet maliyeti</span><span></span><span class="v">${money(c.cost/c.q)}</span>`:'');
-  $('#oCost').textContent=money(c.cost);
-  $('#oSale').textContent=money(c.sale);
-  $('#oProfit').textContent=money(c.profit)+(c.cost>0?` · %${Math.round(c.profit/c.cost*100)}`:'');
-  $('#oProfitBox').className='big '+(c.profit<0?'neg':'ok');
-}
-
-/* ---------- teklif kopyala ---------- */
-function quote(){
-  const c=calc();
-  const L=[cleanName(J.name)||'3D baskı',`Filament: ${matLabel(J)} · ${nf.format(J.g)} g`,`Baskı süresi: ${dur(J.h,J.m)}`];
-  if(c.q>1)L.push(`Adet: ${c.q} · adet fiyatı ${money(c.sale/c.q)}`);
-  L.push(`Fiyat: ${money(c.sale)}`);
-  return L.join('\n');
-}
-$('#copyBtn').addEventListener('click',()=>{
-  const t=quote(),fb=$('#copyFall');
-  const fall=()=>{fb.value=t;fb.hidden=false;fb.focus();fb.select();toast('Metni seçip kopyala')};
-  try{navigator.clipboard.writeText(t).then(()=>{fb.hidden=true;toast('Teklif kopyalandı')},fall)}catch(e){fall()}
-});
-$('#dockBtn').addEventListener('click',()=>$('#quoteCard').scrollIntoView({behavior:'smooth',block:'start'}));
-
-/* ---------- kayıtlar ---------- */
-$('#saveBtn').addEventListener('click',()=>{
-  const c=calc();
-  H.unshift({id:Date.now().toString(36),d:new Date().toISOString(),j:{...J,matName:matLabel(J),ppk:c.ppk},cost:c.cost,sale:c.sale});
-  H=H.slice(0,300);persist();drawHist();toast('Kaydedildi');
-});
-$('#newBtn').addEventListener('click',()=>{
-  J={name:'',fil:J.fil,g:0,w:0,h:0,m:0,q:1,l:J.l,x:0,mg:J.mg,fix:0};
-  fillForm();render();persist();scrollTo({top:0,behavior:'smooth'});$('#jName').focus({preventScroll:true});
-});
-let pendingDel=null;
-function drawHist(){
-  $('#hList').innerHTML=H.length?H.map(h=>`<div class="hi" role="button" tabindex="0" data-id="${h.id}">
-      <span class="t">${esc(cleanName(h.j.name)||'İsimsiz baskı')}</span>
-      <span class="m">${new Date(h.d).toLocaleDateString('tr-TR',{day:'numeric',month:'short'})} · ${esc(matLabel(h.j))} · ${nf.format(h.j.g)} g · ${dur(h.j.h,h.j.m)}</span>
-      <span class="p">${money(h.sale)}${(h.j.q||1)>1?`<small>${h.j.q} adet</small>`:''}</span>
-      ${pendingDel===h.id?`<span class="confirm" style="grid-column:1/-1">Silinsin mi? <button class="btn sm" data-del="${h.id}" type="button">Evet, sil</button><button class="btn sm ghost" data-keep type="button">Vazgeç</button></span>`:`<span style="grid-column:1/-1"><button class="btn sm ghost" data-ask="${h.id}" type="button" style="padding-left:0">Sil</button></span>`}
-    </div>`).join(''):'<p class="empty">Henüz kayıt yok. Hesapladığın teklifi “Kaydet” ile buraya ekle.</p>';
-  const now=new Date(),mo=H.filter(h=>{const d=new Date(h.d);return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear()});
-  const sum=k=>mo.reduce((s,h)=>s+h[k],0);
-  $('#mSum').innerHTML=`<div><div class="k">Kayıtlı iş</div><div class="v">${mo.length}</div></div><div><div class="k">Ciro</div><div class="v">${tl0.format(sum('sale'))}</div></div><div><div class="k">Maliyet</div><div class="v">${tl0.format(sum('cost'))}</div></div><div><div class="k">Kâr</div><div class="v">${tl0.format(sum('sale')-sum('cost'))}</div></div>`;
-}
-$('#hList').addEventListener('click',e=>{
-  const a=e.target.closest('[data-ask]'),d=e.target.closest('[data-del]'),k=e.target.closest('[data-keep]');
-  if(a){pendingDel=a.dataset.ask;drawHist();return}
-  if(k){pendingDel=null;drawHist();return}
-  if(d){H=H.filter(h=>h.id!==d.dataset.del);pendingDel=null;persist();drawHist();toast('Kayıt silindi');return}
-  const it=e.target.closest('.hi');if(!it)return;
-  const h=H.find(x=>x.id===it.dataset.id);if(!h)return;
-  J={...J,...h.j};fillForm();render();persist();scrollTo({top:0,behavior:'smooth'});toast('Forma yüklendi');
-});
-$('#hList').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('hi'))e.target.click()});
-
-fixSel();fillForm();render();drawHist();
+  var lb = document.getElementById('lightbox'), lbImg = document.getElementById('lb-img'), lbCap = document.getElementById('lb-cap'), last = null;
+  function close() { lb.hidden = true; lbImg.removeAttribute('src'); if (last) last.focus(); }
+  document.getElementById('bento').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    last = b; var img = b.querySelector('img');
+    lbImg.src = b.getAttribute('data-full'); lbImg.alt = img.alt; lbCap.textContent = img.alt;
+    lb.hidden = false; document.getElementById('lb-close').focus();
+  });
+  document.getElementById('lb-close').addEventListener('click', close);
+  lb.addEventListener('click', function (e) { if (e.target === lb) close(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !lb.hidden) close(); });
+})();
 </script>
-
+</body>
 </html>
