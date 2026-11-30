@@ -541,6 +541,8 @@ function ayarlarHTML(){
     ${alan("iban","Aidat IBAN")}${alan("iban_ad","IBAN hesap sahibi")}
     ${alan("acilis_banka","Başlangıçta bankadaki para (TL)")}${alan("acilis_nakit","Başlangıçta eldeki para (TL)")}
     <div class="small muted" style="margin-bottom:10px">Başlangıç parası: programa başladığınızda kasada para varsa yazın, yoksa 0 bırakın.</div>
+    <div class="f"><label for="a-rapor_notu">Raporların altındaki not</label><textarea id="a-rapor_notu" rows="4" style="resize:vertical">${esc(A.rapor_notu===undefined?VARS_NOT:A.rapor_notu)}</textarea>
+      <div class="small muted">Bütün PDF'lerin ilk sayfasının en altında çıkar. Sonuna yönetici telefonu kendiliğinden eklenir. Boş bırakırsanız not çıkmaz.</div></div>
     <button class="btn pri" data-is="ayar-kaydet">Kaydet</button></div></div>
   <div style="display:flex;flex-direction:column;gap:14px">
     <div class="card" style="padding-bottom:14px"><h2>Aidat nasıl hesaplanıyor?</h2><div style="padding:0 16px">
@@ -902,6 +904,9 @@ function pdfBasla(yatay){
   const doc=new jspdf.jsPDF({orientation:yatay?"landscape":"portrait",unit:"mm",format:"a4"});
   return{doc,W:doc.internal.pageSize.getWidth(),H:doc.internal.pageSize.getHeight(),y:30};
 }
+const VARS_NOT="Birlikte yaşadığımız bu apartmanı ve size gönderdiğimiz bu raporları sizin için daha kullanışlı yapmak istiyoruz. Her öneriniz bizi mutlu eder. Bize WhatsApp'tan yazabilirsiniz:";
+function raporNotu(){const A=S.ayar||{};let t=(A.rapor_notu===undefined?VARS_NOT:String(A.rapor_notu||"")).trim();if(!t)return"";const tel=(A.yonetici_tel||"").trim();return tel?t+" "+tel:t.replace(/:\s*$/,".")}
+const altBosluk=()=>raporNotu()?32:20;
 function pdfCerceve(r){
   const{doc,W,H}=r,A=S.ayar,n=doc.getNumberOfPages();
   for(let i=1;i<=n;i++){doc.setPage(i);
@@ -909,18 +914,20 @@ function pdfCerceve(r){
     doc.setFont("DV","normal");doc.setFontSize(8.5);if(A.adres)doc.text(A.adres.slice(0,110),15,14.3);doc.text("Rapor tarihi: "+tarihYaz(bugun()),W-15,10.5,{align:"right"});
     doc.setDrawColor(...P.cizgi);doc.line(15,H-14,W-15,H-14);doc.setTextColor(...P.gri);doc.setFontSize(8);
     const alt=[];if(A.yonetici_ad)alt.push("Yönetici: "+A.yonetici_ad+(A.yonetici_tel?"  ·  "+A.yonetici_tel:""));if(A.iban)alt.push("Aidat IBAN: "+A.iban+(A.iban_ad?"  ("+A.iban_ad+")":""));
-    alt.forEach((s,j)=>doc.text(s,15,H-10+j*3.6));doc.text("Sayfa "+i,W-15,H-10,{align:"right"})}
+    alt.forEach((s,j)=>doc.text(s,15,H-10+j*3.6));doc.text("Sayfa "+i,W-15,H-10,{align:"right"});
+    const not=raporNotu();if(i===1&&not){doc.setFont("DV","normal");doc.setFontSize(8.5);const sat=doc.splitTextToSize(not,W-60),lh=3.9,y0=H-17-(sat.length-1)*lh;
+      doc.setDrawColor(...P.cizgi);doc.line(W/2-18,y0-5.5,W/2+18,y0-5.5);doc.setTextColor(70,92,120);sat.forEach((t,j)=>doc.text(t,W/2,y0+j*lh,{align:"center"}))}}
 }
 function pBaslik(r,b,alt){const{doc}=r;doc.setTextColor(...P.laci);doc.setFont("DV","bold");doc.setFontSize(SIKI?15:18);doc.text(b,15,r.y);r.y+=SIKI?5:6;
   if(alt){doc.setFont("DV","normal");doc.setFontSize(SIKI?8.5:9.5);doc.setTextColor(...P.gri);doc.text(alt,15,r.y);r.y+=SIKI?4:5}r.y+=SIKI?2:3}
-function pH2(r,t){if(r.y>r.H-40){r.doc.addPage();r.y=26}const{doc}=r;doc.setTextColor(...P.laci);doc.setFont("DV","bold");doc.setFontSize(SIKI?10.5:12);doc.text(t,15,r.y+(SIKI?3.5:4));r.y+=SIKI?6:8}
+function pH2(r,t){if(r.y>r.H-altBosluk()-20){r.doc.addPage();r.y=26}const{doc}=r;doc.setTextColor(...P.laci);doc.setFont("DV","bold");doc.setFontSize(SIKI?10.5:12);doc.text(t,15,r.y+(SIKI?3.5:4));r.y+=SIKI?6:8}
 function pKartlar(r,l){const{doc,W}=r,g=(W-30)/l.length,h=SIKI?13:18;l.forEach(([v,e,c],i)=>{const x=15+i*g;doc.setFillColor(250,251,252);doc.setDrawColor(...P.cizgi);doc.rect(x+1,r.y,g-2,h,"FD");
   doc.setFont("DV","bold");doc.setFontSize(SIKI?12:14);doc.setTextColor(...(c||P.laci));doc.text(v,x+g/2,r.y+(SIKI?6:8.5),{align:"center"});doc.setFont("DV","normal");doc.setFontSize(SIKI?7.5:8);doc.setTextColor(...P.gri);doc.text(e,x+g/2,r.y+(SIKI?10.5:14),{align:"center"})});r.y+=h+(SIKI?3:5)}
 function pKutu(r,metin){const{doc,W}=r;const fs=SIKI===2?8.3:SIKI?9:10,lh=fs*0.45;doc.setFont("DV","normal");doc.setFontSize(fs);const sat=doc.splitTextToSize(metin,W-38);const h=sat.length*lh+(SIKI?3.5:6);
-  if(r.y+h>r.H-20){doc.addPage();r.y=26}doc.setFillColor(...P.acik);doc.setDrawColor(207,217,230);doc.rect(15,r.y,W-30,h,"FD");doc.setTextColor(23,32,44);doc.text(sat,19,r.y+lh+(SIKI?1:2),{lineHeightFactor:1.25});r.y+=h+(SIKI?3:5)}
+  if(r.y+h>r.H-altBosluk()){doc.addPage();r.y=26}doc.setFillColor(...P.acik);doc.setDrawColor(207,217,230);doc.rect(15,r.y,W-30,h,"FD");doc.setTextColor(23,32,44);doc.text(sat,19,r.y+lh+(SIKI?1:2),{lineHeightFactor:1.25});r.y+=h+(SIKI?3:5)}
 function pNot(r,t){const{doc,W}=r;doc.setFont("DV","normal");doc.setFontSize(8);doc.setTextColor(...P.gri);const s=doc.splitTextToSize(t,W-30);doc.text(s,15,r.y+3);r.y+=s.length*3.6+3}
 function pTablo(r,head,body,o={}){
-  r.doc.autoTable({startY:r.y,head:[head],body,foot:o.foot?[o.foot]:undefined,theme:"plain",margin:{left:15,right:15,top:24,bottom:20,...(o.margin||{})},showFoot:"lastPage",
+  r.doc.autoTable({startY:r.y,head:[head],body,foot:o.foot?[o.foot]:undefined,theme:"plain",margin:{left:15,right:15,top:24,bottom:altBosluk(),...(o.margin||{})},showFoot:"lastPage",
     styles:{font:"DV",fontSize:SIKI===2?7.2:SIKI?7.9:o.kucuk?8.5:9.5,cellPadding:SIKI===2?0.8:SIKI?1.2:o.kucuk?1.8:2.6,textColor:[23,32,44],lineColor:P.cizgi,lineWidth:{bottom:0.2}},
     headStyles:{fillColor:P.laci,textColor:255,fontStyle:"bold",lineWidth:0},footStyles:{fillColor:P.acik,fontStyle:"bold",lineWidth:{top:0.5},lineColor:P.laci},
     alternateRowStyles:{fillColor:[247,249,251]},columnStyles:o.kol||{},
@@ -1240,7 +1247,7 @@ async function daireCikar(did){
     sh.querySelector("#c-e").addEventListener("click",()=>islem(sh,async()=>{await yaz("daireler",did,{...temiz(d),aktif:false});kapat();toast("Daire çıkarıldı.")}))});
 }
 async function ayarKaydet(){
-  const v={};for(const k of["apartman_adi","adres","yonetici_ad","yonetici_tel","iban","iban_ad"])v[k]=document.getElementById("a-"+k).value.trim();
+  const v={};for(const k of["apartman_adi","adres","yonetici_ad","yonetici_tel","iban","iban_ad","rapor_notu"])v[k]=document.getElementById("a-"+k).value.trim();
   for(const k of["acilis_banka","acilis_nakit"]){const s=document.getElementById("a-"+k).value.trim();const n=s?sayiOku(s):0;if(n==null)return toast("Başlangıç parası sayı olmalı.");v[k]=n}
   if(!v.apartman_adi)return toast("Apartman adını yazın.");
   try{await ayarYaz(v);toast("Ayarlar kaydedildi.")}catch(e){toast("Kaydedilemedi: "+(e.message||e.code))}
