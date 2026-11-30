@@ -870,7 +870,7 @@ async function resimYukle(id){
 }
 async function pdfFisler(r,m){
   const gs=C.ayOzeti(m).giderler.slice().sort((a,b)=>a.tarih.localeCompare(b.tarih));const l=[];for(const g of gs)for(const f of g.fisler||[])l.push([g,f]);
-  if(!l.length)return;const{doc,W,H}=r;const SAYFA_BASI=10,alanW=W-30;
+  if(!l.length)return;const{doc,W,H}=r;const SAYFA_BASI=12,alanW=W-30;
   const resimler=await Promise.all(l.map(([,f])=>resimYukle(f).catch(()=>null)));
   for(let s0=0;s0<l.length;s0+=SAYFA_BASI){
     const grup=l.slice(s0,s0+SAYFA_BASI),n=grup.length;
