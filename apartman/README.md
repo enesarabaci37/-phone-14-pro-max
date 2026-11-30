@@ -18,9 +18,9 @@ Bir dairenin özel aidatına 0 yazılırsa o daire aidattan muaf olur.
 ## Ekranlar
 - **Bu Ay:** Seçilen ayda kim ödedi, kim ödemedi. Satırlar renkli: yeşil ödedi, turuncu eksik ödedi, kırmızı ödemedi. Satıra çift tıklayınca o daireden ödeme alınır. Üstte toplanan para, beklenen para ve kasa görünür. Ay oklarla değiştirilir.
 - **Daireler:** Oturanlar, telefonlar, borç durumu. Sağda seçili dairenin bütün aidat ve ödemeleri listelenir. Buradan kiracı değişimi yapılır.
-- **Giderler:** O ayın harcamaları, bankadaki ve eldeki para.
+- **Giderler:** O ayın harcamaları, bankadaki ve eldeki para. **Her ay tekrarlanan giderler** (temizlikçi, asansör bakımı…) bir kere tanımlanır ve her ayın başında kendiliğinden eklenir. Ekstra giderler **Ekstra Gider Ekle** ile girilir.
 - **Raporlar (PDF):** Dört rapor, hepsi tek tıkla çıkar:
-  - **Aylık Rapor:** Kim ödedi, kim ödemedi; o ay ne harcandı; kasada ne kaldı.
+  - **Aylık Rapor:** Kim ödedi, kim ödemedi; geçen aylardan kalan borçlar (hangi gider için, hangi daireler); o ay ne harcandı; kasada ne kaldı ve geçen aydan kalanın neyden oluştuğu.
   - **Yıllık Ödeme Çizelgesi:** Bütün daireler ve 12 ay tek sayfada (✔ ödedi, ✘ ödemedi). Arkasında yılın gelir-gider özeti.
   - **Borçlu Listesi:** Sadece borcu olan daireler ve ödemedikleri aylar.
   - **Daire Hesap Dökümü:** Tek bir dairenin bütün hareketleri.

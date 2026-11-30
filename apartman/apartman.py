@@ -35,7 +35,7 @@ except ImportError:  # pragma: no cover
     PDF_VAR = False
 
 UYGULAMA_ADI = "Apartman Yönetimi"
-SURUM = "2.1.0"
+SURUM = "2.2.0"
 SIFRE_TUZ = "apartman-yonetimi::"
 APP_ID = "ArabaciReklam.ApartmanYonetimi"
 TABLOLAR = ["daireler", "sakinler", "tarifeler", "borclar", "odemeler", "giderler", "ekler", "duzenliler", "kategoriler"]
@@ -650,6 +650,44 @@ def gider_bolusumu(v, donem):
     return toplam, kat
 
 
+def gider_ozeti(v, donem):
+    """'Asansör bakımı 1.500 TL, Temizlikçi 1.600 TL' gibi (aynı kalemler toplanır)."""
+    kat = {}
+    for g in v.d["giderler"]:
+        if g["tarih"][:7] == donem:
+            kat[g["kategori"]] = kat.get(g["kategori"], 0) + g["tutar"]
+    return ", ".join(f"{k} {para_kisa(t)}" for k, t in sorted(kat.items(), key=lambda x: -x[1]))
+
+
+def duzenli_giderleri_yaz(v):
+    """Her ay tekrarlanan giderleri, başladıkları aydan bu aya kadar eksik olan aylara ekler. Eklenen sayısını döner."""
+    eklenen = 0
+    silinen = v.d["_silinen"].get("giderler", {})
+    for z in list(v.d["duzenliler"]):
+        if not z.get("aktif", True):
+            continue
+        if not z.get("baslangic"):
+            z = v.yaz("duzenliler", dict(z, baslangic=bu_donem()), False)
+        for m in donemler(z["baslangic"], bu_donem()):
+            kimlik = f"duz-{z['id']}-{m}"
+            if v.bul("giderler", kimlik) or kimlik in silinen:
+                continue
+            if any(g.get("duzenli_id") == z["id"] and g["tarih"][:7] == m for g in v.d["giderler"]):
+                continue
+            elle = next((g for g in v.d["giderler"] if g["tarih"][:7] == m and not g.get("duzenli_id")
+                         and g["kategori"].strip().lower() == z["kategori"].strip().lower()), None)
+            if elle:  # o ay aynı gider elle girilmiş: tekrar eklenmez, ona bağlanır
+                v.yaz("giderler", dict(elle, duzenli_id=z["id"]), False)
+                continue
+            gun = min(28, max(1, int(z.get("gun") or 1)))
+            v.yaz("giderler", {"id": kimlik, "kategori": z["kategori"], "aciklama": z.get("aciklama", ""), "tutar": z["tutar"],
+                               "odeme": z.get("odeme", "Nakit"), "tarih": f"{m}-{gun:02d}", "duzenli_id": z["id"]}, False)
+            eklenen += 1
+    if eklenen:
+        v.kaydet()
+    return eklenen
+
+
 def giderleri_bol(v):
     """Giderlere göre aidat: her ayın giderlerini dairelere böler, borçları günceller. Değişiklik olduysa True."""
     if not gider_modu(v):
@@ -674,7 +712,8 @@ def giderleri_bol(v):
         for di, (t, sid) in hedef.items():
             eski = mevcut.get(di)
             yeni = {"id": f"gider-{di}-{m}", "daire_id": di, "sakin_id": eski["sakin_id"] if eski and eski["tutar"] else sid,
-                    "donem": m, "tur": "Aidat", "baslik": f"{donem_adi(m)} gider payı", "tutar": t, "ek_id": "", "tarih": m + "-01"}
+                    "donem": m, "tur": "Aidat", "baslik": f"{donem_adi(m)} gider payı ({gider_ozeti(v, m)})", "tutar": t, "ek_id": "",
+                    "tarih": m + "-01"}
             if eski and all(eski.get(k) == x for k, x in yeni.items()):
                 continue
             v.yaz("borclar", yeni, False)
@@ -982,14 +1021,35 @@ def rapor_aylik(v, donem, yol, isim=True):
                 ["c", "r", "r", "c", "r"], [0.12, 0.2, 0.2, 0.2, 0.28], hucre_renk=renk, kucuk=True,
                 toplam=["Toplam", para(sum(s["istenen"] for s in satirlar)), para(sum(s["odenen"] for s in satirlar)), "", ""])
     r.aciklama([(YESIL_ZEMIN, YESIL_YAZI, "ÖDEDİ"), (TURUNCU_ZEMIN, TURUNCU_YAZI, "EKSİK ÖDEDİ"), (KIRMIZI_ZEMIN, KIRMIZI_YAZI, "ÖDEMEDİ")]
-               + ([("#eceff3", "#5b6573", "EV SAHİBİ (boş daire)")] if any(s["durum"] == "bos" for s in satirlar) else []))
+               + ([("#eceff3", "#5b6573", "EV SAHİBİ")] if any(s["durum"] == "bos" for s in satirlar) else []))
     r.p("“Genel durum” sütunu bugüne kadarki bütün ayları kapsar: geçmiş aylardan kalan borcu ya da peşin ödenmiş tutarı gösterir.", "not")
+
+    no = 2
+    gecmis = {}
+    for s_ in satirlar:
+        for b in s_["acik"]:
+            if b["donem"] < donem:
+                gecmis.setdefault((b["donem"], b["id"].split("-")[0], b["baslik"]), []).append((s_["daire"], b["kalan"]))
+    if gecmis:
+        r.h2(f"{no}. Geçen aylardan kalan borçlar")
+        no += 1
+        tab = []
+        for (m, tur, baslik), l in sorted(gecmis.items()):
+            ne = f"Gider payı: {esc(gider_ozeti(v, m))}" if tur == "gider" else esc(baslik)
+            tutarlar = {round(t, 2) for _d, t in l}
+            kim = ", ".join(esc(d["no"]) for d, _t in l)
+            kim = (f"Daire {kim}" + (f" (her biri {para_kisa(l[0][1])})" if len(tutarlar) == 1 else "")) if len(tutarlar) == 1 else \
+                ", ".join(f"Daire {esc(d['no'])}: {para_kisa(t)}" for d, t in l)
+            tab.append([donem_adi(m), ne, kim, renkli(para(sum(t for _d, t in l)), KIRMIZI_YAZI, True)])
+        r.tablo(["Ay", "Ne için", "Ödemeyen", "Kalan"], tab, ["", "", "", "r"], [0.14, 0.38, 0.32, 0.16], kucuk=True,
+                toplam=["", "", "Toplam", para(sum(t for l in gecmis.values() for _d, t in l))])
 
     ekler = [e for e in v.d["ekler"] if e["donem"] == donem]
     if ekler:
         r.p("Bu ay aidata ek olarak istenenler: " + "; ".join(f"<b>{esc(e['baslik'])}</b> (toplam {para(e['toplam'])})" for e in ekler), "not")
 
-    r.h2("2. Bu ay ne harcandı?")
+    r.h2(f"{no}. Bu ay ne harcandı?")
+    no += 1
     if o["giderler"]:
         r.tablo(["Tarih", "Ne için", "Açıklama", "Tutar"],
                 [[tarih_yaz(g["tarih"]), esc(g["kategori"]), esc(g.get("aciklama", "")), para(g["tutar"])]
@@ -998,10 +1058,23 @@ def rapor_aylik(v, donem, yol, isim=True):
     else:
         r.p("Bu ay harcama yapılmadı.", "not")
 
-    r.h2("3. Kasa")
-    r.tablo(["Kasa hesabı", "Tutar"], [["Geçen aydan kalan", para(onceki["toplam"])],
+    r.h2(f"{no}. Kasa")
+    om = donem_kaydir(donem, -1)
+    oo = v.donem_ozeti(om)
+    devir = v.kasa(ay_son_gunu(donem_kaydir(donem, -2)))["toplam"]
+    detay = []
+    if abs(devir) > 0.004:
+        detay.append(f"{donem_adi(donem_kaydir(donem, -2))} sonu kasa {para_kisa(devir)}")
+    detay.append(f"{donem_adi(om)} ayında toplanan {para_kisa(oo['toplanan'])}")
+    if oo["harcanan"]:
+        detay.append(f"harcanan {para_kisa(oo['harcanan'])} ({gider_ozeti(v, om)})")
+    gecen = f"Geçen aydan kalan<br/><font size=8 color='{GRI}'>{esc(' · '.join(detay))}</font>"
+    if onceki["toplam"] < -0.004:
+        gecen += f"<br/><font size=8 color='{GRI}'>Eksi tutar: bu para apartman adına cepten ödendi, aidatlar toplandıkça kapanır.</font>"
+    r.tablo(["Kasa hesabı", "Tutar"], [[gecen, para(onceki["toplam"])],
                             ["Bu ay gelen para (aidat ödemeleri)", renkli("+ " + para(o["toplanan"]), YESIL_YAZI)],
-                            ["Bu ay harcanan para", renkli("− " + para(o["harcanan"]), KIRMIZI_YAZI)]],
+                            [f"Bu ay harcanan para<br/><font size=8 color='{GRI}'>{esc(gider_ozeti(v, donem))}</font>"
+                             if o["harcanan"] else "Bu ay harcanan para", renkli("− " + para(o["harcanan"]), KIRMIZI_YAZI)]],
             ["", "r"], [0.7, 0.3], toplam=[f"Ay sonunda kasada kalan <font size=8 color='{GRI}'>(bankada {para_kisa(sonra['banka'])}, "
                                 f"elde {para_kisa(sonra['nakit'])})</font>", para(sonra["toplam"])], kucuk=True)
     r.kaydet(yol)
@@ -1463,6 +1536,8 @@ class Uygulama(tk.Tk):
 
     def otomatik(self):
         yazilan = self.v.aidatlari_yaz()
+        if duzenli_giderleri_yaz(self.v):
+            self.durum("Bu ayın tekrarlanan giderleri eklendi.")
         giderleri_bol(self.v)
         if yazilan:
             self.durum(", ".join(donem_adi(m) for m in yazilan) + " aidatları dairelere yazıldı.")
@@ -1472,6 +1547,7 @@ class Uygulama(tk.Tk):
         try:
             if self.v.yenile():
                 self.v.aidatlari_yaz()
+                duzenli_giderleri_yaz(self.v)
                 giderleri_bol(self.v)
                 self.ciz()
         except Exception:
@@ -2265,9 +2341,18 @@ class Uygulama(tk.Tk):
             k.grid(row=0, column=n, sticky="nsew", padx=(0 if n == 0 else 10, 0))
             kartlar.columnconfigure(n, weight=1)
             self.g[a] = deger
+        tek = self.kart(p, padx=14, pady=10)
+        tek.pack(fill="x", pady=(12, 0))
+        ust = tk.Frame(tek, bg=KART)
+        ust.pack(fill="x")
+        tk.Label(ust, text="🔁  Her ay tekrarlanan giderler", bg=KART, fg=LACI, font=(self.fa, 12, "bold")).pack(side="left")
+        tk.Label(ust, text="Her ayın başında kendiliğinden eklenir. Değiştirmek için üstüne tıklayın.", bg=KART, fg=GRI,
+                 font=(self.fa, 9)).pack(side="left", padx=12)
+        self.f_duzenli = tk.Frame(tek, bg=KART)
+        self.f_duzenli.pack(fill="x", pady=(8, 0))
         islem = tk.Frame(p, bg=ARKA)
-        islem.pack(fill="x", pady=(14, 10))
-        dugme(islem, "－  Gider Ekle", self.gider_formu, KIRMIZI, True).pack(side="left")
+        islem.pack(fill="x", pady=(12, 10))
+        dugme(islem, "－  Ekstra Gider Ekle", self.gider_formu, KIRMIZI, True).pack(side="left")
         kutu = self.kart(p)
         kutu.pack(fill="both", expand=True)
         self.v_gider_baslik = tk.StringVar()
@@ -2294,9 +2379,71 @@ class Uygulama(tk.Tk):
         self.v_gider_baslik.set(f"{donem_adi(m)} harcamaları")
         self.t_gider.delete(*self.t_gider.get_children())
         for g in sorted(o["giderler"], key=lambda g: g["tarih"], reverse=True):
-            self.t_gider.insert("", "end", iid=g["id"], values=(tarih_yaz(g["tarih"]), g["kategori"], g.get("aciklama", ""),
-                                                                g["odeme"], para(g["tutar"])))
+            self.t_gider.insert("", "end", iid=g["id"], values=(tarih_yaz(g["tarih"]), ("🔁 " if g.get("duzenli_id") else "") + g["kategori"],
+                                                                g.get("aciklama", ""), g["odeme"], para(g["tutar"])))
+        for w in self.f_duzenli.winfo_children():
+            w.destroy()
+        for z in sorted(v.d["duzenliler"], key=lambda z: z["kategori"]):
+            if not z.get("aktif", True):
+                continue
+            tk.Button(self.f_duzenli, text=f"{z['kategori']}  ·  {para_kisa(z['tutar'])}  ✎", command=lambda i=z["id"]: self.duzenli_formu(i),
+                      bg=ACIK_LACI, fg=YAZI, relief="flat", bd=0, highlightthickness=0, font=(self.fa, 11), padx=12, pady=6,
+                      cursor="hand2", activebackground="#dde5ef").pack(side="left", padx=(0, 8))
+        gri_dugme(self.f_duzenli, "＋ Tekrarlanan gider ekle", self.duzenli_formu).pack(side="left")
         self.v_gider_top.set(f"Toplam: {para(o['harcanan'])}" if o["giderler"] else "Bu ay harcama yok")
+
+    def duzenli_formu(self, zid=None):
+        v = self.v
+        z = v.bul("duzenliler", zid) if zid else None
+        kategoriler = [k["ad"] for k in v.d["kategoriler"]]
+        f = Form(self, "Her ay tekrarlanan gider", 520)
+        f.baslik("🔁 Her ay tekrarlanan gider", "Temizlikçi, asansör bakımı gibi her ay aynı olan giderler. "
+                                               "Bir kere yazın, her ayın başında kendiliğinden giderlere eklenir.")
+        kat = f.secim("Ne için?", kategoriler, z["kategori"] if z else "", serbest=True)
+        tutar = f.giris("Aylık tutar (TL)", sayi_yaz(z["tutar"]) if z else "", sag=True)
+        odeme = f.radyo("Nereden ödeniyor?", ["Banka", "Nakit"], z.get("odeme", "Nakit") if z else "Nakit")
+        gun = f.giris("Her ayın kaçında?", str(z.get("gun", 1)) if z else "1", sag=True)
+        aylar = ay_listesi(12, 3)
+        ay = f.secim("Hangi aydan başlasın?", [donem_adi(a) for a in aylar], donem_adi(z.get("baslangic") or bu_donem()) if z else donem_adi(bu_donem()))
+        if z:
+            f.not_("Tutarı değiştirirseniz bu ayın ve sonraki ayların gideri yeni tutarla güncellenir; geçmiş aylar değişmez.")
+        else:
+            f.not_("Başladığı ayda aynı gideri zaten elle girdiyseniz ikinci kez eklenmez.")
+
+        def kaydet():
+            try:
+                t = sayi_al(tutar, "Tutar", ebeveyn=f)
+                gn = int(sayi_al(gun, "Gün", ebeveyn=f) or 1)
+            except ValueError:
+                return
+            if not t or not kat.get().strip():
+                return messagebox.showwarning("Eksik", "Ne için ve tutarı yazın.", parent=f)
+            bas = aylar[[donem_adi(x) for x in aylar].index(ay.get())]
+            k = v.yaz("duzenliler", dict(z or {}, kategori=kat.get().strip(), aciklama=z.get("aciklama", "") if z else "", tutar=t,
+                                         gun=min(28, max(1, gn)), odeme=odeme.get(), aktif=True, baslangic=bas), False)
+            if kat.get().strip() not in kategoriler:
+                v.yaz("kategoriler", {"ad": kat.get().strip()}, False)
+            if z:
+                for g in v.d["giderler"]:
+                    if g.get("duzenli_id") == k["id"] and g["tarih"][:7] >= bu_donem():
+                        v.yaz("giderler", dict(g, tutar=t, kategori=k["kategori"], odeme=k["odeme"]), False)
+            v.kaydet()
+            f.destroy()
+            self.otomatik()
+            self.durum(f"“{k['kategori']}” her ay {para_kisa(t)} olarak eklenecek.")
+
+        def sil():
+            if messagebox.askyesno("Kaldır", f"“{z['kategori']}” bundan sonra her ay eklenmesin mi?\n"
+                                             "Daha önce eklenmiş aylar silinmez (isterseniz gider listesinden tek tek silebilirsiniz).", parent=f):
+                v.yaz("duzenliler", dict(z, aktif=False))
+                f.destroy()
+                self.otomatik()
+
+        dug = [("Kaydet", kaydet, MAVI), ("Vazgeç", f.destroy, None)]
+        if z:
+            dug.insert(1, ("Artık eklenmesin", sil, KIRMIZI))
+        f.dugmeler(*dug)
+        f.ac()
 
     def gider_formu(self, gider_id=None):
         v = self.v
