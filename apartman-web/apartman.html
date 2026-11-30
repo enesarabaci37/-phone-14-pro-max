@@ -865,19 +865,32 @@ function pdfAylik(r,m,isim){
 }
 async function resimYukle(id){
   const res=await fetch(fisUrl(id));if(!res.ok)throw new Error("yok");const bmp=await createImageBitmap(await res.blob());
-  const o=Math.min(1,1400/Math.max(bmp.width,bmp.height));const c=document.createElement("canvas");c.width=Math.round(bmp.width*o);c.height=Math.round(bmp.height*o);
-  const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(bmp,0,0,c.width,c.height);return{data:c.toDataURL("image/jpeg",0.8),w:c.width,h:c.height};
+  const o=Math.min(1,1100/Math.max(bmp.width,bmp.height));const c=document.createElement("canvas");c.width=Math.round(bmp.width*o);c.height=Math.round(bmp.height*o);
+  const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(bmp,0,0,c.width,c.height);return{data:c.toDataURL("image/jpeg",0.78),w:c.width,h:c.height};
 }
 async function pdfFisler(r,m){
   const gs=C.ayOzeti(m).giderler.slice().sort((a,b)=>a.tarih.localeCompare(b.tarih));const l=[];for(const g of gs)for(const f of g.fisler||[])l.push([g,f]);
-  if(!l.length)return;const{doc,W,H}=r;const kutuH=(H-24-20-6)/2;
-  for(let i=0;i<l.length;i++){
-    if(i%2===0){doc.addPage();r.y=26;if(i===0){doc.setFont("DV","bold");doc.setFontSize(14);doc.setTextColor(...P.laci);doc.text(`${ayAdi(m)} – fişler ve faturalar`,15,r.y+2);r.y+=6}}
-    const[g,f]=l[i],y0=i%2===0?r.y:26+kutuH+6;
-    doc.setFont("DV","bold");doc.setFontSize(10);doc.setTextColor(23,32,44);doc.text(`Ek ${i+1}  ·  ${tarihYaz(g.tarih)}  ·  ${g.kategori}  ·  ${para(g.tutar)}`,15,y0+4);
-    const alanW=W-30,alanH=kutuH-(i%2===0&&i===0?14:10);
-    try{const im=await resimYukle(f);const o=Math.min(alanW/im.w,alanH/im.h);const w=im.w*o,h=im.h*o;doc.addImage(im.data,"JPEG",15+(alanW-w)/2,y0+7,w,h)}
-    catch(_){doc.setFont("DV","normal");doc.setFontSize(9);doc.setTextColor(...P.gri);doc.text("Fotoğraf yüklenemedi.",15,y0+12)}
+  if(!l.length)return;const{doc,W,H}=r;const SAYFA_BASI=10,alanW=W-30;
+  const resimler=await Promise.all(l.map(([,f])=>resimYukle(f).catch(()=>null)));
+  for(let s0=0;s0<l.length;s0+=SAYFA_BASI){
+    const grup=l.slice(s0,s0+SAYFA_BASI),n=grup.length;
+    doc.addPage();let y=26;
+    doc.setFont("DV","bold");doc.setFontSize(13);doc.setTextColor(...P.laci);doc.text(`${ayAdi(m)} – fişler ve faturalar`+(l.length>SAYFA_BASI?` (${s0/SAYFA_BASI+1}/${Math.ceil(l.length/SAYFA_BASI)})`:""),15,y+2);y+=7;
+    const alanH=H-20-y,yaziH=7,bosluk=3;
+    let en=null;
+    for(let k=1;k<=5;k++){const sat=Math.ceil(n/k),cw=(alanW-(k-1)*bosluk)/k,ch=(alanH-(sat-1)*bosluk)/sat-yaziH;if(ch<20)continue;
+      const w=Math.min(cw,ch*0.7),puan=w*(w/0.7);if(!en||puan>en.puan)en={k,sat,cw,ch,puan}}
+    if(!en)en={k:5,sat:Math.ceil(n/5),cw:(alanW-4*bosluk)/5,ch:(alanH-(Math.ceil(n/5)-1)*bosluk)/Math.ceil(n/5)-yaziH};
+    grup.forEach(([g],i)=>{
+      const no=s0+i+1,c=i%en.k,sr=Math.floor(i/en.k),x=15+c*(en.cw+bosluk),yy=y+sr*(en.ch+yaziH+bosluk);
+      doc.setDrawColor(...P.cizgi);doc.setFillColor(250,251,252);doc.rect(x,yy,en.cw,en.ch+yaziH,"FD");
+      const im=resimler[s0+i];
+      if(im){const o=Math.min((en.cw-2)/im.w,(en.ch-2)/im.h),w=im.w*o,h=im.h*o;doc.addImage(im.data,"JPEG",x+(en.cw-w)/2,yy+1+(en.ch-2-h)/2,w,h)}
+      else{doc.setFont("DV","normal");doc.setFontSize(8);doc.setTextColor(...P.gri);doc.text("Fotoğraf yüklenemedi",x+en.cw/2,yy+en.ch/2,{align:"center"})}
+      doc.setFont("DV","bold");doc.setFontSize(en.k>=4?6.5:7.5);doc.setTextColor(23,32,44);
+      const yazi=doc.splitTextToSize(`Ek ${no} · ${tarihYaz(g.tarih).slice(0,5)} · ${g.kategori} · ${paraK(g.tutar)}`,en.cw-3)[0];
+      doc.text(yazi,x+en.cw/2,yy+en.ch+4.6,{align:"center"});
+    });
   }
 }
 function pdfYillik(r,yil,isim){
