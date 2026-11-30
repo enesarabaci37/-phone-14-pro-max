@@ -6,6 +6,15 @@ Tek yöneticinin kullandığı, sade bir aidat ve gider takip programı. Giriş 
 GitHub deposundaki **Releases** bölümünden en son `Apartman-Yonetimi.zip` dosyasını indirin. Zip'e sağ tıklayıp **Tümünü ayıkla** deyin, açılan klasördeki `Apartman-Yonetimi.exe` dosyasını çalıştırın.
 1. sürümü kullanıyorsanız kayıtlarınız olduğu gibi açılır, hiçbir şey kaybolmaz.
 
+## Aidat nasıl hesaplanır?
+Ayarlar'da ya da Bu Ay ekranındaki **Yöntemi değiştir** düğmesiyle seçilir:
+- **Giderlere göre (otomatik):** O ay girilen bütün giderler (temizlikçi, asansör, malzeme…) toplanır ve dairelere eşit bölünür. Gider ekledikçe, düzelttikçe ya da sildikçe dairelerin borcu kendiliğinden güncellenir.
+  - *Bütün dairelere:* Boş dairelerin payı ev sahibine düşer. Bu daireler gri "EV SAHİBİ" olarak görünür ve borçlu sayılmaz. **Ev sahibi payını öde** düğmesi bu payı tek seferde kasaya ekler.
+  - *Sadece dolu dairelere:* Masrafın tamamını oturanlar öder.
+- **Sabit tutar:** Her ay her daireye aynı aidat yazılır.
+
+Bir dairenin özel aidatına 0 yazılırsa o daire aidattan muaf olur.
+
 ## Ekranlar
 - **Bu Ay:** Seçilen ayda kim ödedi, kim ödemedi. Satırlar renkli: yeşil ödedi, turuncu eksik ödedi, kırmızı ödemedi. Satıra çift tıklayınca o daireden ödeme alınır. Üstte toplanan para, beklenen para ve kasa görünür. Ay oklarla değiştirilir.
 - **Daireler:** Oturanlar, telefonlar, borç durumu. Sağda seçili dairenin bütün aidat ve ödemeleri listelenir. Buradan kiracı değişimi yapılır.
