@@ -739,6 +739,7 @@ async function yedekIndir(){
 
 /* ================================================================ PDF */
 let fontYuklu=null;
+let SIKI=0; // 0 normal, 1 sıkı, 2 çok sıkı: aylık raporu tek sayfaya sığdırmak için
 async function fontlar(doc){
   if(!fontYuklu)fontYuklu=Promise.all(["fonts/DejaVuSans.ttf","fonts/DejaVuSans-Bold.ttf"].map(async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());let s="";for(let i=0;i<b.length;i+=0x8000)s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(s)}));
   const[n,k]=await fontYuklu;
@@ -759,37 +760,37 @@ function pdfCerceve(r){
     const alt=[];if(A.yonetici_ad)alt.push("Yönetici: "+A.yonetici_ad+(A.yonetici_tel?"  ·  "+A.yonetici_tel:""));if(A.iban)alt.push("Aidat IBAN: "+A.iban+(A.iban_ad?"  ("+A.iban_ad+")":""));
     alt.forEach((s,j)=>doc.text(s,15,H-10+j*3.6));doc.text("Sayfa "+i,W-15,H-10,{align:"right"})}
 }
-function pBaslik(r,b,alt){const{doc}=r;doc.setTextColor(...P.laci);doc.setFont("DV","bold");doc.setFontSize(18);doc.text(b,15,r.y);r.y+=6;
-  if(alt){doc.setFont("DV","normal");doc.setFontSize(9.5);doc.setTextColor(...P.gri);doc.text(alt,15,r.y);r.y+=5}r.y+=3}
-function pH2(r,t){if(r.y>r.H-40){r.doc.addPage();r.y=26}const{doc}=r;doc.setTextColor(...P.laci);doc.setFont("DV","bold");doc.setFontSize(12);doc.text(t,15,r.y+4);r.y+=8}
-function pKartlar(r,l){const{doc,W}=r,g=(W-30)/l.length;l.forEach(([v,e,c],i)=>{const x=15+i*g;doc.setFillColor(250,251,252);doc.setDrawColor(...P.cizgi);doc.rect(x+1,r.y,g-2,18,"FD");
-  doc.setFont("DV","bold");doc.setFontSize(14);doc.setTextColor(...(c||P.laci));doc.text(v,x+g/2,r.y+8.5,{align:"center"});doc.setFont("DV","normal");doc.setFontSize(8);doc.setTextColor(...P.gri);doc.text(e,x+g/2,r.y+14,{align:"center"})});r.y+=23}
-function pKutu(r,metin){const{doc,W}=r;doc.setFont("DV","normal");doc.setFontSize(10);const sat=doc.splitTextToSize(metin,W-38);const h=sat.length*5+6;
-  if(r.y+h>r.H-20){doc.addPage();r.y=26}doc.setFillColor(...P.acik);doc.setDrawColor(207,217,230);doc.rect(15,r.y,W-30,h,"FD");doc.setTextColor(23,32,44);doc.text(sat,19,r.y+6);r.y+=h+5}
+function pBaslik(r,b,alt){const{doc}=r;doc.setTextColor(...P.laci);doc.setFont("DV","bold");doc.setFontSize(SIKI?15:18);doc.text(b,15,r.y);r.y+=SIKI?5:6;
+  if(alt){doc.setFont("DV","normal");doc.setFontSize(SIKI?8.5:9.5);doc.setTextColor(...P.gri);doc.text(alt,15,r.y);r.y+=SIKI?4:5}r.y+=SIKI?2:3}
+function pH2(r,t){if(r.y>r.H-40){r.doc.addPage();r.y=26}const{doc}=r;doc.setTextColor(...P.laci);doc.setFont("DV","bold");doc.setFontSize(SIKI?10.5:12);doc.text(t,15,r.y+(SIKI?3.5:4));r.y+=SIKI?6:8}
+function pKartlar(r,l){const{doc,W}=r,g=(W-30)/l.length,h=SIKI?13:18;l.forEach(([v,e,c],i)=>{const x=15+i*g;doc.setFillColor(250,251,252);doc.setDrawColor(...P.cizgi);doc.rect(x+1,r.y,g-2,h,"FD");
+  doc.setFont("DV","bold");doc.setFontSize(SIKI?12:14);doc.setTextColor(...(c||P.laci));doc.text(v,x+g/2,r.y+(SIKI?6:8.5),{align:"center"});doc.setFont("DV","normal");doc.setFontSize(SIKI?7.5:8);doc.setTextColor(...P.gri);doc.text(e,x+g/2,r.y+(SIKI?10.5:14),{align:"center"})});r.y+=h+(SIKI?3:5)}
+function pKutu(r,metin){const{doc,W}=r;const fs=SIKI===2?8.3:SIKI?9:10,lh=fs*0.45;doc.setFont("DV","normal");doc.setFontSize(fs);const sat=doc.splitTextToSize(metin,W-38);const h=sat.length*lh+(SIKI?3.5:6);
+  if(r.y+h>r.H-20){doc.addPage();r.y=26}doc.setFillColor(...P.acik);doc.setDrawColor(207,217,230);doc.rect(15,r.y,W-30,h,"FD");doc.setTextColor(23,32,44);doc.text(sat,19,r.y+lh+(SIKI?1:2),{lineHeightFactor:1.25});r.y+=h+(SIKI?3:5)}
 function pNot(r,t){const{doc,W}=r;doc.setFont("DV","normal");doc.setFontSize(8);doc.setTextColor(...P.gri);const s=doc.splitTextToSize(t,W-30);doc.text(s,15,r.y+3);r.y+=s.length*3.6+3}
 function pTablo(r,head,body,o={}){
   r.doc.autoTable({startY:r.y,head:[head],body,foot:o.foot?[o.foot]:undefined,theme:"plain",margin:{left:15,right:15,top:24,bottom:20},showFoot:"lastPage",
-    styles:{font:"DV",fontSize:o.kucuk?8.5:9.5,cellPadding:o.kucuk?1.8:2.6,textColor:[23,32,44],lineColor:P.cizgi,lineWidth:{bottom:0.2}},
+    styles:{font:"DV",fontSize:SIKI===2?7.2:SIKI?7.9:o.kucuk?8.5:9.5,cellPadding:SIKI===2?0.8:SIKI?1.2:o.kucuk?1.8:2.6,textColor:[23,32,44],lineColor:P.cizgi,lineWidth:{bottom:0.2}},
     headStyles:{fillColor:P.laci,textColor:255,fontStyle:"bold",lineWidth:0},footStyles:{fillColor:P.acik,fontStyle:"bold",lineWidth:{top:0.5},lineColor:P.laci},
     alternateRowStyles:{fillColor:[247,249,251]},columnStyles:o.kol||{},
     didParseCell:d=>{const k=(o.kol||{})[d.column.index];if(d.section!=="body"&&k&&k.halign)d.cell.styles.halign=k.halign;if(d.section==="body"&&o.hucre)o.hucre(d)}});
-  r.y=r.doc.lastAutoTable.finalY+4;
+  r.y=r.doc.lastAutoTable.finalY+(SIKI?2.5:4);
 }
 const sag={halign:"right"},orta={halign:"center"};
-function pAciklama(r,l){const{doc}=r;let x=15;l.forEach(([b,y,t])=>{doc.setFillColor(...b);doc.rect(x,r.y,40,6,"F");doc.setFont("DV","bold");doc.setFontSize(8);doc.setTextColor(...y);doc.text(t,x+20,r.y+4.1,{align:"center"});x+=42});r.y+=9}
+function pAciklama(r,l){const{doc}=r,h=SIKI?4.6:6;let x=15;l.forEach(([b,y,t])=>{doc.setFillColor(...b);doc.rect(x,r.y,40,h,"F");doc.setFont("DV","bold");doc.setFontSize(SIKI?7:8);doc.setTextColor(...y);doc.text(t,x+20,r.y+h*0.68,{align:"center"});x+=42});r.y+=h+(SIKI?2:3)}
 
 async function pdfYap(tur,arg={}){
   if(!window.jspdf||!window.jspdf.jsPDF?.API?.autoTable)return toast("PDF aracı yüklenemedi. İnternet bağlantınızı kontrol edip sayfayı yenileyin.");
   if(!downloads)return toast("Bu görünümde dosya kaydedilemiyor. Sayfayı claude.ai'de ya da Claude uygulamasında açın.");
   toast("PDF hazırlanıyor…");
-  try{
+  try{SIKI=0;
     let r,ad;const isim=UI.isim,A=S.ayar;
-    if(tur==="aylik"){r=pdfBasla();await fontlar(r.doc);pdfAylik(r,arg.ay,isim);ad=`${ayAdi(arg.ay)} Aidat Raporu`}
+    if(tur==="aylik"){for(SIKI=0;SIKI<=2;SIKI++){r=pdfBasla();await fontlar(r.doc);pdfAylik(r,arg.ay,isim);if(r.doc.getNumberOfPages()===1)break}SIKI=Math.min(SIKI,2);ad=`${ayAdi(arg.ay)} Aidat Raporu`}
     else if(tur==="yillik"){r=pdfBasla(true);await fontlar(r.doc);pdfYillik(r,arg.yil,isim);ad=`${arg.yil} Yillik Aidat Cizelgesi`}
     else if(tur==="borclu"){r=pdfBasla();await fontlar(r.doc);pdfBorclu(r,isim);ad=`Borclu Listesi ${bugun()}`}
     else if(tur==="dokum"){r=pdfBasla();await fontlar(r.doc);pdfDokum(r,arg.id);ad=`Daire ${S.daireler[arg.id].no} Hesap Dokumu`}
     else if(tur==="makbuz"){r=pdfBasla();await fontlar(r.doc);pdfMakbuz(r,arg.id);const o=S.odemeler[arg.id];ad=`Makbuz Daire ${S.daireler[o.daire_id].no} ${o.tarih}`}
-    pdfCerceve(r);
+    pdfCerceve(r);SIKI=0;
     const blob=r.doc.output("blob");
     const dosya=(A.apartman_adi+" - "+ad).replace(/[\\/:*?"<>|]/g,"_")+".pdf";
     try{await downloads.save({filename:dosya,data:blob});toast("PDF hazır.")}
