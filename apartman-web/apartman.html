@@ -769,7 +769,7 @@ function pKutu(r,metin){const{doc,W}=r;const fs=SIKI===2?8.3:SIKI?9:10,lh=fs*0.4
   if(r.y+h>r.H-20){doc.addPage();r.y=26}doc.setFillColor(...P.acik);doc.setDrawColor(207,217,230);doc.rect(15,r.y,W-30,h,"FD");doc.setTextColor(23,32,44);doc.text(sat,19,r.y+lh+(SIKI?1:2),{lineHeightFactor:1.25});r.y+=h+(SIKI?3:5)}
 function pNot(r,t){const{doc,W}=r;doc.setFont("DV","normal");doc.setFontSize(8);doc.setTextColor(...P.gri);const s=doc.splitTextToSize(t,W-30);doc.text(s,15,r.y+3);r.y+=s.length*3.6+3}
 function pTablo(r,head,body,o={}){
-  r.doc.autoTable({startY:r.y,head:[head],body,foot:o.foot?[o.foot]:undefined,theme:"plain",margin:{left:15,right:15,top:24,bottom:20},showFoot:"lastPage",
+  r.doc.autoTable({startY:r.y,head:[head],body,foot:o.foot?[o.foot]:undefined,theme:"plain",margin:{left:15,right:15,top:24,bottom:20,...(o.margin||{})},showFoot:"lastPage",
     styles:{font:"DV",fontSize:SIKI===2?7.2:SIKI?7.9:o.kucuk?8.5:9.5,cellPadding:SIKI===2?0.8:SIKI?1.2:o.kucuk?1.8:2.6,textColor:[23,32,44],lineColor:P.cizgi,lineWidth:{bottom:0.2}},
     headStyles:{fillColor:P.laci,textColor:255,fontStyle:"bold",lineWidth:0},footStyles:{fillColor:P.acik,fontStyle:"bold",lineWidth:{top:0.5},lineColor:P.laci},
     alternateRowStyles:{fillColor:[247,249,251]},columnStyles:o.kol||{},
@@ -786,7 +786,7 @@ async function pdfYap(tur,arg={}){
   try{SIKI=0;
     let r,ad;const isim=UI.isim,A=S.ayar;
     if(tur==="aylik"){for(SIKI=0;SIKI<=2;SIKI++){r=pdfBasla();await fontlar(r.doc);pdfAylik(r,arg.ay,isim);if(r.doc.getNumberOfPages()===1)break}SIKI=Math.min(SIKI,2);ad=`${ayAdi(arg.ay)} Aidat Raporu`}
-    else if(tur==="yillik"){r=pdfBasla(true);await fontlar(r.doc);pdfYillik(r,arg.yil,isim);ad=`${arg.yil} Yillik Aidat Cizelgesi`}
+    else if(tur==="yillik"){for(SIKI=0;SIKI<=2;SIKI++){r=pdfBasla(true);await fontlar(r.doc);pdfYillik(r,arg.yil,isim);if(r.doc.getNumberOfPages()===1)break}ad=`${arg.yil} Yillik Aidat Cizelgesi`}
     else if(tur==="borclu"){r=pdfBasla();await fontlar(r.doc);pdfBorclu(r,isim);ad=`Borclu Listesi ${bugun()}`}
     else if(tur==="dokum"){r=pdfBasla();await fontlar(r.doc);pdfDokum(r,arg.id);ad=`Daire ${S.daireler[arg.id].no} Hesap Dokumu`}
     else if(tur==="makbuz"){r=pdfBasla();await fontlar(r.doc);pdfMakbuz(r,arg.id);const o=S.odemeler[arg.id];ad=`Makbuz Daire ${S.daireler[o.daire_id].no} ${o.tarih}`}
@@ -844,13 +844,18 @@ function pdfYillik(r,yil,isim){
     hucre:d=>{const o=dl[d.row.index],i=d.column.index-bas;if(i>=0&&i<12){const a=o.x[i];if(DR[a.durum]&&!(ay12[i]>son&&a.durum==="yok")){d.cell.styles.fillColor=DR[a.durum][0];d.cell.styles.textColor=DR[a.durum][1];d.cell.styles.fontStyle="bold"}}
       if(d.column.index===bas+13)d.cell.styles.textColor=o.h.toplam<-0.004?P.bY:P.okY}});
   pAciklama(r,[[P.okB,P.okY,"✔  Ödedi"],[P.wB,P.wY,"◐  Eksik ödedi"],[P.bB,P.bY,"✘  Ödemedi"],[P.iB,P.iY,"ES  Boş, ev sahibi"]]);
-  const satir=[];let tt=0,th=0,sonAy=null;
-  for(const m of ay12){if(m>son)break;const o=C.ayOzeti(m);tt+=o.toplanan;th+=o.harcanan;sonAy=m;satir.push([AYLAR[+m.slice(5)-1],para(o.toplanan),para(o.harcanan),para(C.kasa(m+"-31").toplam)])}
-  if(satir.length){r.doc.addPage();r.y=30;pBaslik(r,`${yil} Yılı Gelir – Gider Özeti`);
-    pKartlar(r,[[paraK(C.kasa((+yil-1)+"-12-31").toplam),"yıl başında kasada",P.laci],[paraK(tt),"yıl içinde toplanan",P.okY],[paraK(th),"yıl içinde harcanan",P.bY],[paraK(C.kasa(sonAy+"-31").toplam),"şu an kasada",P.laci]]);
-    pH2(r,"Ay ay gelen ve giden para");pTablo(r,["Ay","Gelen (ödemeler)","Giden (harcamalar)","Ay sonu kasa"],satir,{kucuk:true,kol:{1:sag,2:sag,3:sag},foot:["Toplam",para(tt),para(th),""]});
-    const kat={};for(const g of C.giderler)if(g.tarih.startsWith(yil))kat[g.kategori]=(kat[g.kategori]||0)+g.tutar;
-    if(Object.keys(kat).length){pH2(r,"Para en çok nereye harcandı?");pTablo(r,["Ne için","Tutar","Payı"],Object.entries(kat).sort((a,b)=>b[1]-a[1]).map(([k,t])=>[k,para(t),"%"+Math.round(t/th*100)]),{kucuk:true,kol:{1:sag,2:sag},foot:["Toplam",para(th),"%100"]})}}
+  const satir=[];let tt=0,th=0,sonAy=null;const basAy=S.ayar.baslangic_donem||"0000-00";
+  const son2=C.giderler.filter(g=>g.tarih.startsWith(yil)).reduce((x,g)=>g.tarih.slice(0,7)>x?g.tarih.slice(0,7):x,son);
+  for(const m of ay12){if(m>son2)break;const o=C.ayOzeti(m);if(m<basAy&&!o.toplanan&&!o.harcanan)continue;tt+=o.toplanan;th+=o.harcanan;sonAy=m;satir.push([AYLAR[+m.slice(5)-1],para(o.toplanan),para(o.harcanan),para(C.kasa(m+"-31").toplam)])}
+  if(satir.length){
+    pH2(r,`${yil} yılı gelir – gider özeti`);
+    pKutu(r,`Yıl başında kasada ${para(C.kasa((+yil-1)+"-12-31").toplam)}  ·  yıl içinde toplanan ${para(tt)}  ·  yıl içinde harcanan ${para(th)}  ·  ${sonAy>son?ayAdi(sonAy)+" sonunda":"şu an"} kasada ${para(C.kasa(sonAy+"-31").toplam)}`);
+    const y0=r.y,orta2=r.W/2;
+    pTablo(r,["Ay","Gelen (ödemeler)","Giden (harcamalar)","Ay sonu kasa"],satir,{kucuk:true,kol:{1:sag,2:sag,3:sag},foot:["Toplam",para(tt),para(th),""],margin:{left:15,right:orta2+3}});
+    const y1=r.y;r.y=y0;
+    const kat={};for(const g of C.giderler)if(g.tarih.startsWith(yil)&&g.tarih.slice(0,7)<=son2)kat[g.kategori]=(kat[g.kategori]||0)+g.tutar;
+    if(Object.keys(kat).length)pTablo(r,["Para nereye harcandı?","Tutar","Payı"],Object.entries(kat).sort((a,b)=>b[1]-a[1]).map(([k,t])=>[k,para(t),"%"+Math.round(t/th*100)]),{kucuk:true,kol:{1:sag,2:sag},foot:["Toplam",para(th),"%100"],margin:{left:orta2+3,right:15}});
+    r.y=Math.max(y1,r.y)}
 }
 function pdfBorclu(r,isim){
   const l=[];let top=0,bosTop=0;
