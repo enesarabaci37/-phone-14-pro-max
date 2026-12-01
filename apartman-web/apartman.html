@@ -83,6 +83,7 @@ main{flex:1;min-width:0;padding-block:20px 40px;padding-left:max(16px,env(safe-a
 .mini .num{text-align:right;font-variant-numeric:tabular-nums}
 .muted{color:var(--muted)} .small{font-size:13px}
 .empty{padding:22px 16px;color:var(--muted)}
+.mini.kisa{grid-template-columns:64px minmax(0,1fr) auto} .mini.grupbas{background:var(--soft);padding-top:7px;padding-bottom:7px;font-family:var(--f-head)} .mini.toplam{border-top:2px solid var(--line)}
 .secim{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
 .chk{display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:14px}
 .chk:has(input:checked){background:var(--soft);border-color:var(--accent)} .chk input{accent-color:var(--accent)}
@@ -506,24 +507,60 @@ function dairelerHTML(){
   <div class="grid2"><div class="card"><h2>Daireler ve oturanlar</h2><div class="list">${liste||`<div class="empty">Henüz daire yok.</div>`}</div></div>${detay}</div>`;
 }
 /* ================================================================ GİDERLER */
+function giderAyGrup(m){
+  const o=C.ayOzeti(m),tum=o.tumGiderler.slice(),kullanildi=new Set(),her=[];
+  const zl=Object.values(S.duzenliler).filter(z=>z.baslangic&&z.baslangic<=m&&(!z.bitis||z.bitis>=m)).sort((a,b)=>a.kategori.localeCompare(b.kategori,"tr"));
+  for(const z of zl){
+    let g=tum.find(x=>!kullanildi.has(x.id)&&x.duzenli_id===z.id)||tum.find(x=>!kullanildi.has(x.id)&&!x.duzenli_id&&norm(x.kategori)===norm(z.kategori));
+    if(g)kullanildi.add(g.id);
+    const tl=(z.tutarlar||[]).filter(t=>t.bas<=m).sort((a,b)=>a.bas.localeCompare(b.bas)),te=tl[tl.length-1]||z.tutarlar?.[0]||{tutar:0};
+    her.push({z,g,te,atlandi:(z.atla||[]).includes(m)&&!g});
+  }
+  const ozel=tum.filter(x=>!kullanildi.has(x.id)).sort((a,b)=>a.tarih.localeCompare(b.tarih));
+  return{o,her,ozel};
+}
+function bolYazi(g){
+  if(g.sahip)return"ev sahibi ödedi, aidata eklenmedi";
+  if(g.sanal&&g.aciklama)return g.aciklama;
+  const d=g.daireler||[];return d.includes("@dolu")?"dolu dairelere":d.length?d.length+" daireye":C.aktif.length+" daireye";
+}
 function giderlerHTML(){
-  const m=UI.ay,o=C.ayOzeti(m),k=C.kasa();
-  const duz=Object.values(S.duzenliler).filter(z=>!z.bitis||z.bitis>=buAy()).sort((a,b)=>a.kategori.localeCompare(b.kategori,"tr"));
-  const tutarNow=z=>{const tl=(z.tutarlar||[]).filter(t=>t.bas<=buAy()).sort((a,b)=>a.bas.localeCompare(b.bas)),te=tl[tl.length-1]||z.tutarlar?.[0]||{tutar:0};return te.tip==="daire_basi"?"daire başı "+paraK(te.tutar):paraK(te.tutar)};
+  const m=UI.ay,k=C.kasa(),{o,her,ozel}=giderAyGrup(m),gelecek=m>buAy();
+  const satirHer=({z,g,te,atlandi})=>{
+    const plan=te.tip==="daire_basi"?"dolu daire başı "+paraK(te.tutar):paraK(te.tutar);
+    if(!g)return `<button class="mini click kisa" data-duzsatir="${esc(z.id)}|"><span class="muted">${atlandi?"bu ay yok":"ay başında"}</span><span class="muted">↻ ${esc(z.kategori)} <span class="small">· ${atlandi?"bu ay eklenmedi":"eklenecek ("+plan+")"}</span></span><span class="num muted">—</span></button>`;
+    return `<button class="mini click kisa" data-duzsatir="${esc(z.id)}|${esc(g.id)}"><span>${tarihYaz(g.tarih).slice(0,5)}</span><span>↻ ${esc(g.kategori)}${(g.fisler||[]).length?` <span title="Fiş var">📎</span>`:""} <span class="small muted">· ${esc(bolYazi(g))}</span></span><span class="num${g.sahip?" muted":""}">${para(g.tutar)}</span></button>`};
+  const satirOzel=g=>`<button class="mini click kisa" data-gider="${esc(g.id)}"><span>${tarihYaz(g.tarih).slice(0,5)}</span><span>${esc(g.kategori)}${(g.fisler||[]).length?` <span title="Fiş var">📎${g.fisler.length>1?g.fisler.length:""}</span>`:""}${g.aciklama?` <span class="small muted">${esc(g.aciklama)}</span>`:""} <span class="small muted">· ${esc(bolYazi(g))}</span></span><span class="num${g.sahip?" muted":""}">${para(g.tutar)}</span></button>`;
   return ayBasi("Giderler")+`
-  <div class="kpis"><div class="kpi"><div class="v bad">${paraK(o.harcanan)}</div><div class="l">bu ay harcanan</div></div>
-    <div class="kpi"><div class="v ok">${paraK(o.toplanan)}</div><div class="l">bu ay gelen</div></div>
+  <div class="kpis"><div class="kpi"><div class="v bad">${paraK(o.harcanan)}</div><div class="l">bu ay aidata bölünen</div></div>
+    <div class="kpi"><div class="v ok">${paraK(o.toplanan)}</div><div class="l">bu ay gelen aidat</div></div>
     <div class="kpi"><div class="v">${paraK(k.banka)}</div><div class="l">bankada</div></div>
     <div class="kpi"><div class="v">${paraK(k.nakit)}</div><div class="l">elde (nakit)</div></div></div>
-  ${giderGrafik(m)}
-  <div class="card"><h2>Her ay tekrarlanan giderler</h2><div class="sub">Her ayın başında kendiliğinden eklenir. Değiştirmek için üstüne dokunun.</div>
-    <div class="chips">${duz.map(z=>`<button class="chip" data-duz="${esc(z.id)}">${esc(z.kategori)} · ${tutarNow(z)} ✎</button>`).join("")}<button class="chip add" data-is="duz-yeni">＋ Tekrarlanan gider ekle</button></div></div>
-  <div class="actions"><button class="btn big stop" data-is="gider">－ Ekstra gider ekle</button></div>
-  <div class="card"><h2>${ayAdi(m)} harcamaları</h2><div class="sub">Düzeltmek ya da silmek için bir gidere dokunun. ↻ işaretliler tekrarlanan giderdir.</div>
-    <div class="list">${o.tumGiderler.length?o.tumGiderler.slice().sort((a,b)=>b.tarih.localeCompare(a.tarih)).map(g=>`<button class="mini click" data-gider="${esc(g.id)}"><span>${tarihYaz(g.tarih)}</span><span>${g.duzenli_id?"↻ ":""}${esc(g.kategori)}${(g.fisler||[]).length?` <span title="Fiş var">📎${g.fisler.length>1?g.fisler.length:""}</span>`:""}${g.aciklama?` <span class="small muted">${esc(g.aciklama)}</span>`:""} <span class="small muted">· ${g.sahip?"ev sahibi ödedi, aidata eklenmedi":esc(g.odeme)+((g.daireler||[]).includes("@dolu")?" · dolu dairelere":(g.daireler||[]).length?" · "+g.daireler.length+" daireye":"")}</span></span><span class="num${g.sahip?" muted":""}">${para(g.tutar)}</span></button>`).join("")
-      +`<div class="mini"><span></span><b>Aidata bölünen toplam</b><b class="num">${para(o.harcanan)}</b></div>`+(o.sahipler.length?`<div class="mini"><span></span><span class="muted">Ev sahibinin ödediği (aidata eklenmedi)</span><span class="num muted">${para(o.sahipToplam)}</span></div>`:""):`<div class="empty">Bu ay harcama yok.</div>`}</div></div>`;
+  <div class="actions"><button class="btn big stop" data-is="gider">＋ Ekstra gider ekle</button><button class="btn big" data-is="duz-yeni">＋ Her ay olan gider ekle</button></div>
+  <div class="card"><h2>${ayAdi(m)} giderleri</h2><div class="sub">Bir gidere dokunun: düzeltin ya da silin.</div>
+    <div class="list">
+      <div class="mini kisa grupbas"><span></span><b>↻ Her ay olanlar</b><span class="small muted num">${her.length?"":"yok"}</span></div>
+      ${her.length?her.map(satirHer).join(""):`<div class="empty" style="padding:10px 16px">Henüz her ay olan gider yok. Temizlikçi, asansör bakımı gibi giderleri “Her ay olan gider ekle” ile bir kere girin.</div>`}
+      <div class="mini kisa grupbas"><span></span><b>Bu aya özel</b><span></span></div>
+      ${ozel.length?ozel.map(satirOzel).join(""):`<div class="empty" style="padding:10px 16px">Bu ay ekstra gider yok.</div>`}
+      <div class="mini kisa toplam"><span></span><b>Aidata bölünen toplam</b><b class="num">${para(o.harcanan)}</b></div>
+      ${o.sahipler.length?`<div class="mini kisa"><span></span><span class="muted">Ev sahibinin ödediği (aidata eklenmedi)</span><span class="num muted">${para(o.sahipToplam)}</span></div>`:""}
+    </div>
+    ${gelecek?`<div class="small muted" style="padding:10px 16px">“Her ay olanlar” o ayın başında listeye kendiliğinden eklenir.</div>`:""}</div>
+  ${giderGrafik(m)}`;
 }
-
+function duzSatirMenu(zid,gid){
+  const z=S.duzenliler[zid];if(!z)return;
+  if(!gid)return duzenliFormu(zid);
+  ac(`<h2>↻ ${esc(z.kategori)}</h2><p class="note">Bu gider her ay kendiliğinden ekleniyor. Neyi değiştirmek istiyorsunuz?</p>
+    <div class="actions" style="flex-direction:column;align-items:stretch">
+      <button class="btn big" id="ds-bu">Sadece bu ayı değiştir<br><span class="small muted" style="font-weight:400">Örneğin bu ay fatura farklı geldi, fişini eklemek istiyorum</span></button>
+      <button class="btn big" id="ds-her">Her ay için değiştir<br><span class="small muted" style="font-weight:400">Örneğin ücret değişti, kime bölüneceği değişti, artık olmayacak</span></button>
+      <button class="btn" data-kapat>Vazgeç</button></div>`,sh=>{
+    sh.querySelector("#ds-bu").addEventListener("click",()=>giderFormu(gid));
+    sh.querySelector("#ds-her").addEventListener("click",()=>duzenliFormu(zid));
+  });
+}
 function giderGrafik(m){
   const dar=window.matchMedia("(max-width:820px)").matches,n=dar?6:12;
   const ayl=aylar(kaydir(m,-(n-1)),m),v=ayl.map(a=>C.ayOzeti(a).harcanan),mx=Math.max(...v,0);
@@ -1157,7 +1194,8 @@ function pdfMakbuz(r,oid,kira){
 
 /* ================================================================ olaylar */
 document.addEventListener("click",e=>{
-  const t=e.target.closest("[data-git],[data-ay],[data-is],[data-daire],[data-dsec],[data-odeme],[data-gider],[data-duz],[data-ek],[data-kira],[data-kodeme],[data-ay-git]");if(!t)return;
+  const t=e.target.closest("[data-git],[data-ay],[data-is],[data-daire],[data-dsec],[data-odeme],[data-gider],[data-duz],[data-ek],[data-kira],[data-kodeme],[data-ay-git],[data-duzsatir]");if(!t)return;
+  if(t.dataset.duzsatir){const[z,g]=t.dataset.duzsatir.split("|");duzSatirMenu(z,g);return}
   if(t.dataset.ayGit){UI.ay=t.dataset.ayGit;ciz();return}
   if(t.dataset.kira){tahsilatFormu(S.sakinler[t.dataset.kira]?.daire_id);return}
   if(t.dataset.kodeme){kiraOdemeFormu(null,t.dataset.kodeme);return}
