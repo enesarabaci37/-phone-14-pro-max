@@ -93,7 +93,7 @@ Tüm bitmiş dosyalar `StitchAnatolia_TUM_DOSYALAR/` klasöründe. Her ürünün
 - Kullanıcı bazen Etsy ile Pinterest'i karıştırıyor: Pinterest pinleri Etsy ilanlarına giden reklamlar, Etsy'de değişiklik gerekmez. Her akşam o günün dosyalarını SendUserFile ile direkt gönder. Tüm dosyalar tek zip olarak (StitchAnatolia_TUM_DOSYALAR.zip) 21 Kasım'da gönderildi.
 
 ## Bekleyen küçük işler
-- 5'li paketin (SA-BUNDLE-01) PDF'i yenilendi (içindekiler sayfasına sayfa numarası notu). Kullanıcı Etsy'de sadece PDF'i değiştirecek — yapıldı mı sor.
+- 5'li paketin (SA-BUNDLE-01) PDF'i yenilendi (içindekiler sayfasına sayfa numarası notu). ✅ 1 Aralık'ta Etsy'de değiştirildi (15,41 MB).
 - Paket pinleri (pin_noel_paket, pin_nazar_paket) sonraki haftalık pin planına eklenecek (8-14 Aralık).
 
 ## ⚠️ Kalite kuralları (22 Kasım'dan itibaren ZORUNLU)
