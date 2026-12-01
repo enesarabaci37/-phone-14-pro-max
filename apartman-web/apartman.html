@@ -224,8 +224,10 @@ function hesapla(){
       if((z.atla||[]).includes(m))continue;
       if(gercek.some(g=>g.tarih.slice(0,7)===m&&(g.duzenli_id===z.id||(!g.duzenli_id&&norm(g.kategori)===norm(z.kategori)))))continue;
       const tl=(z.tutarlar||[]).filter(t=>t.bas<=m).sort((a,b)=>a.bas.localeCompare(b.bas));
-      const tutar=tl.length?tl[tl.length-1].tutar:(z.tutarlar?.[0]?.tutar||0);
-      giderler.push({id:"v:"+z.id+":"+m,sanal:true,duzenli_id:z.id,kategori:z.kategori,daireler:z.daireler||[],aciklama:"",tutar,odeme:z.odeme||"Nakit",tarih:m+"-"+pad(Math.min(28,Math.max(1,+z.gun||1)))});
+      const te=tl.length?tl[tl.length-1]:(z.tutarlar?.[0]||{tutar:0});let tutar=te.tutar,dl=z.daireler||[],aciklama="";
+      if(te.tip==="daire_basi"){const dolu=aktif.filter(d=>(d.baslangic_donem||"0000-00")<=m&&sakinOAy(d.id,m));if(!dolu.length)continue;
+        tutar=yuv(te.tutar*dolu.length);dl=dolu.map(d=>d.id);aciklama=`${dolu.length} dolu daire × ${paraK(te.tutar)}`}
+      giderler.push({id:"v:"+z.id+":"+m,sanal:true,duzenli_id:z.id,kategori:z.kategori,daireler:dl,aciklama,tutar,odeme:z.odeme||"Nakit",tarih:m+"-"+pad(Math.min(28,Math.max(1,+z.gun||1)))});
     }
   }
   const gAy={};for(const g of giderler){const m=g.tarih.slice(0,7);(gAy[m]=gAy[m]||[]).push(g)}
@@ -507,7 +509,7 @@ function dairelerHTML(){
 function giderlerHTML(){
   const m=UI.ay,o=C.ayOzeti(m),k=C.kasa();
   const duz=Object.values(S.duzenliler).filter(z=>!z.bitis||z.bitis>=buAy()).sort((a,b)=>a.kategori.localeCompare(b.kategori,"tr"));
-  const tutarNow=z=>{const tl=(z.tutarlar||[]).filter(t=>t.bas<=buAy()).sort((a,b)=>a.bas.localeCompare(b.bas));return(tl[tl.length-1]||z.tutarlar?.[0]||{tutar:0}).tutar};
+  const tutarNow=z=>{const tl=(z.tutarlar||[]).filter(t=>t.bas<=buAy()).sort((a,b)=>a.bas.localeCompare(b.bas)),te=tl[tl.length-1]||z.tutarlar?.[0]||{tutar:0};return te.tip==="daire_basi"?"daire başı "+paraK(te.tutar):paraK(te.tutar)};
   return ayBasi("Giderler")+`
   <div class="kpis"><div class="kpi"><div class="v bad">${paraK(o.harcanan)}</div><div class="l">bu ay harcanan</div></div>
     <div class="kpi"><div class="v ok">${paraK(o.toplanan)}</div><div class="l">bu ay gelen</div></div>
@@ -515,7 +517,7 @@ function giderlerHTML(){
     <div class="kpi"><div class="v">${paraK(k.nakit)}</div><div class="l">elde (nakit)</div></div></div>
   ${giderGrafik(m)}
   <div class="card"><h2>Her ay tekrarlanan giderler</h2><div class="sub">Her ayın başında kendiliğinden eklenir. Değiştirmek için üstüne dokunun.</div>
-    <div class="chips">${duz.map(z=>`<button class="chip" data-duz="${esc(z.id)}">${esc(z.kategori)} · ${paraK(tutarNow(z))} ✎</button>`).join("")}<button class="chip add" data-is="duz-yeni">＋ Tekrarlanan gider ekle</button></div></div>
+    <div class="chips">${duz.map(z=>`<button class="chip" data-duz="${esc(z.id)}">${esc(z.kategori)} · ${tutarNow(z)} ✎</button>`).join("")}<button class="chip add" data-is="duz-yeni">＋ Tekrarlanan gider ekle</button></div></div>
   <div class="actions"><button class="btn big stop" data-is="gider">－ Ekstra gider ekle</button></div>
   <div class="card"><h2>${ayAdi(m)} harcamaları</h2><div class="sub">Düzeltmek ya da silmek için bir gidere dokunun. ↻ işaretliler tekrarlanan giderdir.</div>
     <div class="list">${o.tumGiderler.length?o.tumGiderler.slice().sort((a,b)=>b.tarih.localeCompare(a.tarih)).map(g=>`<button class="mini click" data-gider="${esc(g.id)}"><span>${tarihYaz(g.tarih)}</span><span>${g.duzenli_id?"↻ ":""}${esc(g.kategori)}${(g.fisler||[]).length?` <span title="Fiş var">📎${g.fisler.length>1?g.fisler.length:""}</span>`:""}${g.aciklama?` <span class="small muted">${esc(g.aciklama)}</span>`:""} <span class="small muted">· ${g.sahip?"ev sahibi ödedi, aidata eklenmedi":esc(g.odeme)+((g.daireler||[]).length?" · "+g.daireler.length+" daireye":"")}</span></span><span class="num${g.sahip?" muted":""}">${para(g.tutar)}</span></button>`).join("")
@@ -713,24 +715,31 @@ async function kucult(file){
 }
 function duzenliFormu(zid){
   const z=zid?S.duzenliler[zid]:null;
-  const simdi=z?((z.tutarlar||[]).filter(t=>t.bas<=buAy()).sort((a,b)=>a.bas.localeCompare(b.bas)).pop()||z.tutarlar?.[0]||{}).tutar:"";
+  const te=z?((z.tutarlar||[]).filter(t=>t.bas<=buAy()).sort((a,b)=>a.bas.localeCompare(b.bas)).pop()||z.tutarlar?.[0]||{}):{};const simdi=z?te.tutar:"",simdiTip=te.tip==="daire_basi"?"daire_basi":"toplam";
+  const doluSay=C.aktif.filter(d=>C.sakinOAy(d.id,buAy())).length;
   const kat=S.ayar.kategoriler||VARSAYILAN_KAT;
   ac(`<h2>Her ay tekrarlanan gider</h2><p class="note">Temizlikçi, asansör bakımı gibi her ay aynı olan giderler. Bir kere yazın, her ayın başında kendiliğinden giderlere eklenir.</p>
     <div class="f"><label for="z-k">Ne için?</label><input id="z-k" list="z-kl" value="${esc(z?.kategori||"")}"><datalist id="z-kl">${kat.map(k=>`<option value="${esc(k)}">`).join("")}</datalist></div>
-    <div class="f"><label for="z-t">Aylık tutar (TL)</label><input id="z-t" inputmode="decimal" value="${simdi!==""?NF2.format(simdi):""}"></div>
+    <div class="f"><label>Ücret nasıl?</label>${seg("z-u",["Aylık toplam tutar","Daire başı (sadece dolu daireler)"],simdiTip==="daire_basi"?"Daire başı (sadece dolu daireler)":"Aylık toplam tutar")}</div>
+    <div class="f"><label for="z-t" id="z-tl">Aylık tutar (TL)</label><input id="z-t" inputmode="decimal" value="${simdi!==""&&simdi!=null?NF2.format(simdi):""}"><div class="small muted" id="z-ton"></div></div>
     <div class="f"><label>Nereden ödeniyor?</label>${seg("z-o",["Banka","Nakit"],z?.odeme||"Nakit")}</div>
     <div class="f"><label for="z-g">Her ayın kaçında?</label><input id="z-g" type="number" min="1" max="28" value="${z?.gun||1}"></div>
     ${bolusumHTML("z",z?.daireler||[])}
     ${z?`<p class="note">Tutarı değiştirirseniz bu ay ve sonrası yeni tutarla hesaplanır; geçmiş aylar değişmez.</p>`:`<div class="f"><label for="z-b">Hangi aydan başlasın?</label><select id="z-b">${ayOps(12,3,buAy())}</select></div><p class="note">O ay aynı gideri zaten elle girdiyseniz ikinci kez eklenmez.</p>`}
     <div class="actions"><button class="btn pri" id="z-s">Kaydet</button>${z?`<button class="btn stop" id="z-d">Artık eklenmesin</button>`:""}<button class="btn" data-kapat>Vazgeç</button></div>`,sh=>{
     const daireSec=bolusumBagla(sh,"z","z-t");
+    const db_=()=>secili(sh,"z-u")!=="Aylık toplam tutar";
+    const ug=()=>{const d=db_();sh.querySelector("#z-tl").textContent=d?"Daire başı ücret (TL)":"Aylık tutar (TL)";sh.querySelector("#z-bol").hidden=d;
+      const t=sayiOku(deger(sh,"z-t"));sh.querySelector("#z-ton").textContent=d?(t>0?`Şu an ${doluSay} dolu daire × ${para(t)} = ${para(t*doluSay)}. Kiracı girip çıktıkça her ay kendiliğinden değişir; boş daireye pay yazılmaz.`:"Her dolu daireden alınacak tutarı yazın."):""};
+    sh.querySelectorAll('input[name="z-u"],#z-t').forEach(x=>{x.addEventListener("change",ug);x.addEventListener("input",ug)});ug();
     sh.querySelector("#z-s").addEventListener("click",()=>islem(sh,async()=>{
-      const t=sayiOku(deger(sh,"z-t")),k=deger(sh,"z-k").trim();if(!(t>0)||!k)throw new Error("Ne için ve tutarı yazın.");const dsec=daireSec();
+      const t=sayiOku(deger(sh,"z-t")),k=deger(sh,"z-k").trim();if(!(t>0)||!k)throw new Error("Ne için ve tutarı yazın.");const tip=db_()?"daire_basi":"toplam",dsec=tip==="daire_basi"?[]:daireSec();
       const gun=Math.min(28,Math.max(1,parseInt(deger(sh,"z-g"))||1));
       let kayit;
-      if(z){const tl=(z.tutarlar||[]).filter(x=>x.bas!==buAy());if(t!==simdi)tl.push({bas:buAy(),tutar:t});kayit={...temiz(z),kategori:k,gun,odeme:secili(sh,"z-o"),daireler:dsec,tutarlar:tl.length?tl:[{bas:z.baslangic,tutar:t}]}}
-      else{const b=deger(sh,"z-b");kayit={kategori:k,gun,odeme:secili(sh,"z-o"),daireler:dsec,baslangic:b,tutarlar:[{bas:b,tutar:t}],atla:[]}}
-      await yaz("duzenliler",z?z.id:yeniId(),kayit);kapat();toast(`“${k}” her ay ${paraK(t)} olarak eklenecek.`)}));
+      const yeniT={tutar:t,...(tip==="daire_basi"?{tip}:{})};
+      if(z){const tl=(z.tutarlar||[]).filter(x=>x.bas!==buAy());if(t!==simdi||tip!==simdiTip)tl.push({bas:buAy(),...yeniT});kayit={...temiz(z),kategori:k,gun,odeme:secili(sh,"z-o"),daireler:dsec,tutarlar:tl.length?tl:[{bas:z.baslangic,...yeniT}]}}
+      else{const b=deger(sh,"z-b");kayit={kategori:k,gun,odeme:secili(sh,"z-o"),daireler:dsec,baslangic:b,tutarlar:[{bas:b,...yeniT}],atla:[]}}
+      await yaz("duzenliler",z?z.id:yeniId(),kayit);kapat();toast(tip==="daire_basi"?`“${k}” her ay dolu daire başı ${paraK(t)} olarak eklenecek.`:`“${k}” her ay ${paraK(t)} olarak eklenecek.`)}));
     z&&sh.querySelector("#z-d").addEventListener("click",()=>{const b=sh.querySelector("#z-d");if(!b.dataset.e){b.dataset.e=1;b.textContent="Bu aydan itibaren durdurmak için tekrar dokunun";return}
       islem(sh,async()=>{await yaz("duzenliler",z.id,{...temiz(z),bitis:kaydir(buAy(),-1)});kapat();toast("Bu aydan itibaren eklenmeyecek.")})});
   });
