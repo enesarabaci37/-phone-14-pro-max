@@ -978,18 +978,20 @@ function pdfAylik(r,m,isim){
   pKartlar(r,[[`${odeyen} / ${say.length}`,"ödemesi tamamlanan daire",odeyen===say.length?P.okY:P.laci],[paraK(o.toplanan),"bu ay toplanan",P.okY],[paraK(o.harcanan),"bu ay yapılan harcama",P.laci],[paraK(sonra.toplam),"ay sonu kasada",P.laci]]);
   const odemeyen=say.filter(s=>s.durum!=="odedi");let ozet="";
   const b=C.bolusum(m);if(b&&b.toplam>0.004&&b.kat.length)ozet+=`Aidat nasıl hesaplandı? Bu ayın ortak giderleri toplam ${para(b.toplam)}; bu tutar ${b.kat.length} daireye eşit bölündü, daire başı ${para(b.toplam/b.kat.length)}.\n`;
-  ozet+=odemeyen.length?`${ayAdi(m)} ayında ${say.length} dairenin ${odeyen} tanesinin ödemesi tamamlandı; ${odemeyen.length} dairenin ödemesi bekleniyor (toplam ${para(eksik)}). Katkılarınız için hepinize teşekkür ederiz.`:`${ayAdi(m)} ayında bütün dairelerin ödemesi tamamlandı. Katkılarınız için hepinize teşekkür ederiz!`;
+  ozet+=!say.length?`${ayAdi(m)} için henüz aidat payı oluşmadı; ay içinde giderler girildikçe paylar hesaplanır.`:odemeyen.length?`${ayAdi(m)} ayında ${say.length} dairenin ${odeyen} tanesinin ödemesi tamamlandı; ${odemeyen.length} dairenin ödemesi bekleniyor (toplam ${para(eksik)}). Katkılarınız için hepinize teşekkür ederiz.`:`${ayAdi(m)} ayında bütün dairelerin ödemesi tamamlandı. Katkılarınız için hepinize teşekkür ederiz!`;
   const bos=sat.filter(s=>s.durum==="bos");if(bos.length)ozet+=` Boş ${bos.length} dairenin payını (${para(bos.reduce((a,s)=>a+s.kalan,0))}) ev sahibi karşılar.`;
   pKutu(r,ozet);
   let no=1;pH2(r,`${no++}. Dairelerin ödeme durumu`);
-  const head=["Daire",...(isim?["Oturan"]:[]),"Bu ayın payı","Ödenen","Durum","Toplam bakiye"];const di=isim?4:3;
-  pTablo(r,head,sat.map(s=>[s.daire.no,...(isim?[s.oturan]:[]),s.istenen?para(s.istenen):"—",s.odenen?para(s.odenen):"—",PD[s.durum],kibarDurum(s.bakiye)]),
-    {kucuk:true,foot:["",...(isim?["Toplam"]:[]),para(sat.reduce((a,s)=>a+s.istenen,0)),para(sat.reduce((a,s)=>a+s.odenen,0)),"",""],
-     kol:{0:{...orta,cellWidth:14},[di-2]:sag,[di-1]:sag,[di]:{...orta,fontStyle:"bold"},[di+1]:sag},
+  const onc=x=>yuv(x.acik.filter(b=>b.donem<m).reduce((a,b)=>a+b.kalan,0));
+  const head=["Daire",...(isim?["Oturan"]:[]),"Önceki aylardan","Bu ayın payı","Ödenen","Durum","Toplam bakiye"];const di=isim?5:4;
+  pTablo(r,head,sat.map(s=>{const oa=onc(s);return[s.daire.no,...(isim?[s.oturan]:[]),oa>0.004?para(oa):"—",s.istenen?para(s.istenen):"—",s.odenen?para(s.odenen):"—",PD[s.durum],kibarDurum(s.bakiye)]}),
+    {kucuk:true,foot:["",...(isim?["Toplam"]:[]),para(sat.reduce((a,s)=>a+onc(s),0)),para(sat.reduce((a,s)=>a+s.istenen,0)),para(sat.reduce((a,s)=>a+s.odenen,0)),"",""],
+     kol:{0:{...orta,cellWidth:12},...(isim?{1:{cellWidth:34}}:{}),[di-3]:sag,[di-2]:sag,[di-1]:sag,[di]:{...orta,fontStyle:"bold",cellWidth:27},[di+1]:{...sag,cellWidth:27}},
      hucre:d=>{const s=sat[d.row.index];if(d.column.index===di&&DR[s.durum]){d.cell.styles.fillColor=DR[s.durum][0];d.cell.styles.textColor=DR[s.durum][1]}
+       if(d.column.index===di-3&&onc(s)>0.004)d.cell.styles.textColor=P.wY;
        if(d.column.index===di+1){d.cell.styles.textColor=s.bakiye>-0.004?P.okY:NOTR;if(s.bakiye<-0.004)d.cell.styles.fontStyle="bold"}}});
   pAciklama(r,[[P.okB,P.okY,"ÖDENDİ"],[...DR.eksik,"KISMEN ÖDENDİ"],[P.wB,P.wY,"BEKLENİYOR"],...(bos.length?[[P.iB,P.iY,"EV SAHİBİ"]]:[])]);
-  pNot(r,"“Toplam bakiye” bugüne kadarki bütün ayları kapsar: önceki aylardan kalan tutarı ya da peşin ödenmiş tutarı gösterir.");
+  pNot(r,"“Önceki aylardan”: geçmiş aylardan bekleyen tutar (ayrıntısı aşağıda). “Toplam bakiye”: önceki aylar ve bu ay birlikte; peşin ödeme varsa + ile gösterilir.");
   const gec={};for(const s of sat)for(const bb of s.acik)if(bb.donem<m){const k=bb.donem+"|"+bb.tur+"|"+bb.baslik;(gec[k]=gec[k]||[]).push([s.daire,bb.kalan,bb])}
   if(Object.keys(gec).length){pH2(r,`${++no-1}. Önceki aylardan bekleyen ödemeler`);
     const rows=Object.entries(gec).sort().map(([k,l])=>{const bb=l[0][2],ayni=new Set(l.map(x=>x[1].toFixed(2))).size===1;
