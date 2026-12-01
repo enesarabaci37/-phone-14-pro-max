@@ -29,7 +29,7 @@ Etsy'de dijital ürün mağazası **StitchAnatolia** (stitchanatolia.etsy.com). 
 | 11 | Anadolu Noel Ağacı — 5,50 $ — YAYINDA: etsy.com/listing/4622790172 | 61×85 | SA-010 |
 | 12 | Kuş (kilim kuşları + hayat ağacı) — 5,50 $ — YAYINDA: etsy.com/listing/4623765870 | 61×85 | SA-011 |
 | 14 | Noel Paketi (Noel Süsleri + Noel Ağacı + Yıldız), 27 sayfa — 9,50 $ — YAYINDA: etsy.com/listing/4629966611 | – | SA-BUNDLE-02 |
-| 15 | Nazar Paketi (Nazar + Mini Nazar + Göz Seti), 25 sayfa — 8,50 $ — hazır, Etsy'ye yüklenecek | – | SA-BUNDLE-03 |
+| 15 | Nazar Paketi (Nazar + Mini Nazar + Göz Seti), 25 sayfa — 8,50 $ — YAYINDA: etsy.com/listing/4629987266 | – | SA-BUNDLE-03 |
 | 13 | Pıtrak (kare madalyon) — 5,50 $ — YAYINDA: etsy.com/listing/4623767490 | 71×71 | SA-012 |
 
 > 7-9 numaralı ürünler Etsy'de yayında (toplam 9 ilan). Yıldız'da Holiday: Christmas.
@@ -91,6 +91,10 @@ Tüm bitmiş dosyalar `StitchAnatolia_TUM_DOSYALAR/` klasöründe. Her ürünün
 
 ## Not
 - Kullanıcı bazen Etsy ile Pinterest'i karıştırıyor: Pinterest pinleri Etsy ilanlarına giden reklamlar, Etsy'de değişiklik gerekmez. Her akşam o günün dosyalarını SendUserFile ile direkt gönder. Tüm dosyalar tek zip olarak (StitchAnatolia_TUM_DOSYALAR.zip) 21 Kasım'da gönderildi.
+
+## Bekleyen küçük işler
+- 5'li paketin (SA-BUNDLE-01) PDF'i yenilendi (içindekiler sayfasına sayfa numarası notu). Kullanıcı Etsy'de sadece PDF'i değiştirecek — yapıldı mı sor.
+- Paket pinleri (pin_noel_paket, pin_nazar_paket) sonraki haftalık pin planına eklenecek (8-14 Aralık).
 
 ## ⚠️ Kalite kuralları (22 Kasım'dan itibaren ZORUNLU)
 - Her PDF: 5 sayfa + büyük boy şema parçaları (`tiles.js`, kare ~4,4 mm). Nazar türü desen 9 sayfa, küçükler 7, paket 45 sayfa.
