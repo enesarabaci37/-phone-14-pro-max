@@ -786,7 +786,7 @@ function duzenliFormu(zid){
       const gun=Math.min(28,Math.max(1,parseInt(deger(sh,"z-g"))||1));
       let kayit;
       const yeniT={tutar:t,...(tip==="daire_basi"?{tip}:{})};
-      if(z){const tl=(z.tutarlar||[]).filter(x=>x.bas!==buAy());if(t!==simdi||tip!==simdiTip)tl.push({bas:buAy(),...yeniT});kayit={...temiz(z),kategori:k,gun,odeme:secili(sh,"z-o"),daireler:dsec,tutarlar:tl.length?tl:[{bas:z.baslangic,...yeniT}]}}
+      if(z){let tl=(z.tutarlar||[]).slice();if(t!==simdi||tip!==simdiTip){tl=tl.filter(x=>x.bas!==buAy());tl.push({bas:buAy(),...yeniT})}kayit={...temiz(z),kategori:k,gun,odeme:secili(sh,"z-o"),daireler:dsec,tutarlar:tl.length?tl:[{bas:z.baslangic,...yeniT}]}}
       else{const b=deger(sh,"z-b");kayit={kategori:k,gun,odeme:secili(sh,"z-o"),daireler:dsec,baslangic:b,tutarlar:[{bas:b,...yeniT}],atla:[]}}
       await yaz("duzenliler",z?z.id:yeniId(),kayit);kapat();toast(tip==="daire_basi"?`“${k}” her ay dolu daire başı ${paraK(t)} olarak eklenecek.`:`“${k}” her ay ${paraK(t)} olarak eklenecek.`)}));
     z&&sh.querySelector("#z-d").addEventListener("click",()=>{const b=sh.querySelector("#z-d");if(!b.dataset.e){b.dataset.e=1;b.textContent="Bu aydan itibaren durdurmak için tekrar dokunun";return}
