@@ -1134,6 +1134,7 @@ async function pdfFisler(r,m){
     });
   }
 }
+function yuzdeler(l,top){if(!top)return l.map(([k,t])=>[k,t,0]);const h=l.map(([k,t])=>{const x=t/top*100;return{k,t,y:Math.floor(x),f:x-Math.floor(x)}});let kalan=100-h.reduce((a,x)=>a+x.y,0);[...h].sort((a,b)=>b.f-a.f).forEach(x=>{if(kalan>0){x.y++;kalan--}});return h.map(x=>[x.k,x.t,x.y])}
 function pdfYillik(r,yil,isim){
   const ay12=Array.from({length:12},(_,i)=>yil+"-"+pad(i+1)),son=buAy();
   const dl=C.daireler.map(d=>({d,h:C.hesap(d.id),x:ay12.map(m=>C.daireAy(d,m))})).filter(o=>o.d.aktif!==false||o.x.some(a=>a.durum!=="yok"));
@@ -1156,7 +1157,7 @@ function pdfYillik(r,yil,isim){
     pTablo(r,["Ay","Gelen (ödemeler)","Giden (harcamalar)","Ay sonu kasa"],satir,{kucuk:true,kol:{1:sag,2:sag,3:sag},foot:["Toplam",para(tt),para(th),""],margin:{left:15,right:orta2+3}});
     const y1=r.y;r.y=y0;
     const kat={};for(const g of C.giderler)if(!g.sahip&&g.tarih.startsWith(yil)&&g.tarih.slice(0,7)<=son2)kat[g.kategori]=(kat[g.kategori]||0)+g.tutar;
-    if(Object.keys(kat).length)pTablo(r,["Para nereye harcandı?","Tutar","Payı"],Object.entries(kat).sort((a,b)=>b[1]-a[1]).map(([k,t])=>[k,para(t),"%"+Math.round(t/th*100)]),{kucuk:true,kol:{1:sag,2:sag},foot:["Toplam",para(th),"%100"],margin:{left:orta2+3,right:15}});
+    if(Object.keys(kat).length)pTablo(r,["Para nereye harcandı?","Tutar","Payı"],yuzdeler(Object.entries(kat).sort((a,b)=>b[1]-a[1]),th).map(([k,t,y])=>[k,para(t),"%"+y]),{kucuk:true,kol:{1:sag,2:sag},foot:["Toplam",para(th),"%100"],margin:{left:orta2+3,right:15}});
     r.y=Math.max(y1,r.y)}
 }
 function pdfBorclu(r,isim){
