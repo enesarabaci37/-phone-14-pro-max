@@ -198,7 +198,7 @@ const S={ayar:null,ayarVar:null,daireler:{},sakinler:{},odemeler:{},giderler:{},
 const UI={sayfa:"buay",ay:buAy(),daire:null,isim:true,mod:"aidat",yuklendi:new Set()};
 const gunFarki=(a,b)=>Math.round((new Date(b+"T12:00")-new Date(a+"T12:00"))/864e5);
 const yilEkle=(t,n)=>{const d=new Date(t+"T12:00");d.setFullYear(d.getFullYear()+n);return d.toISOString().slice(0,10)};
-let db=null,downloads=null,assets=null;
+let db=null,downloads=null,assets=null,masaustu=null,kurulum="unavailable";
 const fisUrl=id=>"/_blob/"+id;
 
 /* ================================================================ hesaplar */
@@ -548,6 +548,13 @@ function ayarlarHTML(){
     <div class="card" style="padding-bottom:14px"><h2>Aidat nasıl hesaplanıyor?</h2><div style="padding:0 16px">
       ${donem.map(p=>`<div class="mini" style="padding:6px 0;grid-template-columns:110px minmax(0,1fr)"><b>${ayAdi(p.bas)}'dan</b><span>${p.yontem==="gider"?"Giderlere göre, "+(p.bolusum==="dolu"?"sadece dolu dairelere":"bütün dairelere (boşların payı ev sahibinde)"):"Sabit: her daire "+paraK(p.tutar)}</span></div>`).join("")||"<p class='muted'>Seçilmedi.</p>"}
       <button class="btn pri" data-is="yontem" style="margin-top:8px">Aidat yöntemini değiştir</button></div></div>
+    <div class="card" style="padding-bottom:14px"><h2>Bilgisayarda program olarak</h2><div style="padding:0 16px">
+      ${kurulum==="installed"?`<p class="small" style="margin-top:0">Bu bilgisayarda program olarak kurulu ✔ Masaüstündeki ya da Başlat menüsündeki simgesinden açabilirsiniz.</p>`
+       :kurulum==="available"?`<p class="small muted" style="margin-top:0">Bu sayfayı kendi penceresi ve simgesi olan bir program olarak kurun. Kayıtlar telefonla ortak kalır.</p><button class="btn pri" data-is="kur">Program olarak yükle</button>`
+       :`<p class="small muted" style="margin-top:0">Bilgisayarda kendi penceresi olan bir program gibi kullanmak için:</p>
+         <ol class="small" style="padding-left:18px;margin:0"><li><b>Claude masaüstü uygulaması</b> kuruluysa bu sayfayı orada açın; burada “Program olarak yükle” düğmesi çıkar.</li>
+         <li>Ya da <b>Microsoft Edge</b>'de bu sayfayı açıp sağ üstteki <b>⋯ › Uygulamalar › Bu siteyi uygulama olarak yükle</b>'yi seçin. (Chrome'da: <b>⋮ › Yayınla, kaydet ve paylaş › Sayfayı uygulama olarak yükle</b>.)</li></ol>`}
+      <p class="small muted">Eski Windows programı (Apartman-Yonetimi.exe) bu kayıtları görmez; artık kullanmanıza gerek yok.</p></div></div>
     <div class="card" style="padding-bottom:14px"><h2>Kayıtlar</h2><div style="padding:0 16px">
       <p class="small muted" style="margin-top:0">Kayıtlar bu sayfanın kendi veritabanında durur; telefonda ve bilgisayarda aynısı görünür.</p>
       <div class="actions"><button class="btn" data-is="aktar">Bilgisayardaki programdan aktar</button><button class="btn" data-is="yedek">Yedek indir (.json)</button></div></div></div>
@@ -660,6 +667,14 @@ function giderFormu(gid){
   });
 }
 const temiz=o=>{const x={...o};delete x.id;return x};
+function simgeCiz(){
+  const c=document.createElement("canvas");c.width=c.height=256;const x=c.getContext("2d");
+  x.fillStyle="#1f3a5f";x.beginPath();x.roundRect(8,8,240,240,52);x.fill();
+  x.fillStyle="#ffffff";x.fillRect(70,58,116,150);x.fillRect(52,200,152,12);
+  x.fillStyle="#1f3a5f";for(let r=0;r<4;r++)for(let k=0;k<3;k++)x.fillRect(84+k*32,72+r*30,20,18);
+  x.fillStyle="#f2b866";x.fillRect(114,176,28,32);
+  return c.toDataURL("image/png");
+}
 async function kucult(file){
   try{const bmp=await createImageBitmap(file);const o=Math.min(1,1600/Math.max(bmp.width,bmp.height));const c=document.createElement("canvas");
     c.width=Math.round(bmp.width*o);c.height=Math.round(bmp.height*o);const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(bmp,0,0,c.width,c.height);
@@ -1100,6 +1115,7 @@ document.addEventListener("click",e=>{
   if(t.dataset.ek){ekFormu(t.dataset.ek);return}
   const d=t.dataset.d;
   switch(t.dataset.is){
+    case"kur":return masaustu?.install.request().then(r=>{if(r==="installed"){kurulum="installed";toast("Program kuruluyor; birazdan masaüstünde açılır.");ciz()}else if(r!=="cancelled")toast("Kurulum şu an yapılamadı.")}).catch(()=>toast("Kurulum şu an yapılamadı."));
     case"odeme":return tahsilatFormu(d);case"diger":return digerMenu(d);case"uyari-ac":UI.uyariAcik=!UI.uyariAcik;return ciz();case"gider":return giderFormu();case"ek":return ekFormu();case"bosode":return bosOdeFormu();case"yontem":return yontemFormu();
     case"duz-yeni":return duzenliFormu();case"daire":return daireFormu(d);case"daire-yeni":return daireFormu(null);case"kiraci":return kiraciFormu(d);
     case"daire-cikar":return daireCikar(d);case"kurulum":return kurulumFormu();case"aktar":return aktarFormu();case"yedek":return yedekIndir();case"ayar-kaydet":return ayarKaydet();
@@ -1259,7 +1275,9 @@ async function ayarKaydet(){
   const cl=window.claude;
   if(!cl||!cl.use){db=null;ciz();return}
   const zaman=setTimeout(()=>{if(S.ayarVar===null){document.getElementById("view").innerHTML=`<div class="card empty">Kayıtlara henüz ulaşılamıyor. İnternet bağlantınızı kontrol edin; bağlantı gelince sayfa kendiliğinden dolar.</div>`}},10000);
-  [db,downloads,assets]=await Promise.all([cl.use("db"),cl.use("downloads"),cl.use("assets")]);
+  [db,downloads,assets,masaustu]=await Promise.all([cl.use("db"),cl.use("downloads"),cl.use("assets"),cl.use("desktop")]);
+  if(masaustu?.app){kurulum="installed";masaustu.app.dock.setIcon(simgeCiz()).catch(()=>{})}
+  else if(masaustu?.install){try{kurulum=await masaustu.install.state()}catch(_){}}
   const user=await cl.use("user");
   if(user){try{const c=await user.can("data.write");if(c===false)S.yazabilir=false}catch(_){}}
   if(!db){clearTimeout(zaman);ciz();return}
