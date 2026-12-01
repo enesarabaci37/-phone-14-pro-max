@@ -536,17 +536,17 @@ function giderlerHTML(){
     <div class="kpi"><div class="v ok">${paraK(o.toplanan)}</div><div class="l">bu ay gelen aidat</div></div>
     <div class="kpi"><div class="v">${paraK(k.banka)}</div><div class="l">bankada</div></div>
     <div class="kpi"><div class="v">${paraK(k.nakit)}</div><div class="l">elde (nakit)</div></div></div>
-  <div class="actions"><button class="btn big stop" data-is="gider">＋ Ekstra gider ekle</button><button class="btn big" data-is="duz-yeni">＋ Her ay olan gider ekle</button></div>
+  <div class="actions"><button class="btn big stop" data-is="gider">＋ Ekstra gider ekle</button><button class="btn big" data-is="duz-yeni">＋ Sabit aylık gider ekle</button></div>
   <div class="card"><h2>${ayAdi(m)} giderleri</h2><div class="sub">Bir gidere dokunun: düzeltin ya da silin.</div>
     <div class="list">
-      <div class="mini kisa grupbas"><span></span><b>↻ Her ay olanlar</b><span class="small muted num">${her.length?"":"yok"}</span></div>
-      ${her.length?her.map(satirHer).join(""):`<div class="empty" style="padding:10px 16px">Henüz her ay olan gider yok. Temizlikçi, asansör bakımı gibi giderleri “Her ay olan gider ekle” ile bir kere girin.</div>`}
-      <div class="mini kisa grupbas"><span></span><b>Bu aya özel</b><span></span></div>
+      <div class="mini kisa grupbas"><span></span><b>↻ Sabit aylık giderler</b><span class="small muted num">${her.length?"":"yok"}</span></div>
+      ${her.length?her.map(satirHer).join(""):`<div class="empty" style="padding:10px 16px">Henüz her ay olan gider yok. Temizlikçi, asansör bakımı gibi giderleri “Sabit aylık gider ekle” ile bir kere girin.</div>`}
+      <div class="mini kisa grupbas"><span></span><b>Ekstra giderler</b><span></span></div>
       ${ozel.length?ozel.map(satirOzel).join(""):`<div class="empty" style="padding:10px 16px">Bu ay ekstra gider yok.</div>`}
       <div class="mini kisa toplam"><span></span><b>Aidata bölünen toplam</b><b class="num">${para(o.harcanan)}</b></div>
       ${o.sahipler.length?`<div class="mini kisa"><span></span><span class="muted">Ev sahibinin ödediği (aidata eklenmedi)</span><span class="num muted">${para(o.sahipToplam)}</span></div>`:""}
     </div>
-    ${gelecek?`<div class="small muted" style="padding:10px 16px">“Her ay olanlar” o ayın başında listeye kendiliğinden eklenir.</div>`:""}</div>
+    ${gelecek?`<div class="small muted" style="padding:10px 16px">Sabit aylık giderler o ayın başında listeye kendiliğinden eklenir.</div>`:""}</div>
   ${giderGrafik(m)}`;
 }
 function duzSatirMenu(zid,gid){
@@ -767,7 +767,7 @@ function duzenliFormu(zid){
   const te=z?((z.tutarlar||[]).filter(t=>t.bas<=buAy()).sort((a,b)=>a.bas.localeCompare(b.bas)).pop()||z.tutarlar?.[0]||{}):{};const simdi=z?te.tutar:"",simdiTip=te.tip==="daire_basi"?"daire_basi":"toplam";
   const doluSay=C.aktif.filter(d=>C.sakinOAy(d.id,buAy())).length;
   const kat=S.ayar.kategoriler||VARSAYILAN_KAT;
-  ac(`<h2>Her ay tekrarlanan gider</h2><p class="note">Temizlikçi, asansör bakımı gibi her ay aynı olan giderler. Bir kere yazın, her ayın başında kendiliğinden giderlere eklenir.</p>
+  ac(`<h2>Sabit aylık gider</h2><p class="note">Temizlikçi, asansör bakımı gibi her ay aynı olan giderler. Bir kere yazın, her ayın başında kendiliğinden giderlere eklenir.</p>
     <div class="f"><label for="z-k">Ne için?</label><input id="z-k" list="z-kl" value="${esc(z?.kategori||"")}"><datalist id="z-kl">${kat.map(k=>`<option value="${esc(k)}">`).join("")}</datalist></div>
     <div class="f"><label>Ücret nasıl?</label>${seg("z-u",["Aylık toplam tutar","Daire başı (sadece dolu daireler)"],simdiTip==="daire_basi"?"Daire başı (sadece dolu daireler)":"Aylık toplam tutar")}</div>
     <div class="f"><label for="z-t" id="z-tl">Aylık tutar (TL)</label><input id="z-t" inputmode="decimal" value="${simdi!==""&&simdi!=null?NF2.format(simdi):""}"><div class="small muted" id="z-ton"></div></div>
@@ -948,7 +948,7 @@ function aktarFormu(){
     let paket=null;
     sh.querySelector("#j-f").addEventListener("change",async ev=>{const f=ev.target.files[0];if(!f)return;
       try{paket=donustur(JSON.parse(await f.text()));const s=paket.sayilar;
-        sh.querySelector("#j-on").innerHTML=`<div class="info ok">${esc(paket.ayar.apartman_adi)}: ${s.daireler} daire, ${s.sakinler} oturan, ${s.odemeler} ödeme, ${s.giderler} gider, ${s.duzenliler} tekrarlanan gider${s.ekler?", "+s.ekler+" ek toplama":""}.</div>${S.ayar?`<p class="warnline">Bu sayfada zaten kayıt var. Aktarırsanız mevcut kayıtların yerine bunlar geçer.</p>`:""}`;
+        sh.querySelector("#j-on").innerHTML=`<div class="info ok">${esc(paket.ayar.apartman_adi)}: ${s.daireler} daire, ${s.sakinler} oturan, ${s.odemeler} ödeme, ${s.giderler} gider, ${s.duzenliler} sabit aylık gider${s.ekler?", "+s.ekler+" ek toplama":""}.</div>${S.ayar?`<p class="warnline">Bu sayfada zaten kayıt var. Aktarırsanız mevcut kayıtların yerine bunlar geçer.</p>`:""}`;
         sh.querySelector("#j-s").disabled=false}
       catch(e){paket=null;sh.querySelector("#j-on").innerHTML=`<p class="warnline">Bu dosya okunamadı. apartman.json dosyasını seçtiğinizden emin olun.</p>`}});
     sh.querySelector("#j-s").addEventListener("click",()=>islem(sh,async()=>{if(!paket)return;
