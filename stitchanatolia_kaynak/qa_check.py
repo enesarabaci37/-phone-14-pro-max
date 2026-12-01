@@ -78,6 +78,21 @@ if bpages != exp: err('paket', f'PDF {bpages} sayfa, beklenen {exp}')
 if os.path.getsize(bp) > 20e6: err('paket', 'PDF 20 MB üstü')
 if f'One {bpages}-page PDF' not in open(bd + '/URUN_BILGILERI.txt', encoding='utf-8-sig').read(): err('paket', 'açıklamadaki sayfa sayısı yanlış')
 
+# üçlü paketler
+for folder, parts in [('14_Noel_Paketi', ['noel_susleri', 'noel_agaci', 'yildiz']), ('15_Nazar_Paketi', ['nazar', 'mini_nazar', 'goz_seti'])]:
+    d = os.path.join(PRODUCTS, folder)
+    if not os.path.isdir(d): continue
+    pdf = glob.glob(d + '/*.pdf')[0]; n = len(PdfReader(pdf).pages)
+    exp = 2 + sum(5 + ntiles(D[s]['W'], D[s]['H']) for s in parts)
+    if n != exp: err(folder, f'PDF {n} sayfa, beklenen {exp}')
+    if os.path.getsize(pdf) > 20e6: err(folder, 'PDF 20 MB üstü')
+    txt = open(d + '/URUN_BILGILERI.txt', encoding='utf-8-sig').read()
+    if f'One {n}-page PDF' not in txt: err(folder, 'açıklamadaki sayfa sayısı yanlış')
+    for s in parts:
+        if f"{D[s]['W']} × {D[s]['H']} stitches" not in txt: err(folder, f'{s} ilmek sayısı açıklamada yok/yanlış')
+    for f in ('Etsy/etsy_gorsel_1_kapak.png', 'Etsy/etsy_gorsel_2_icerik.png', f'Etsy/{folder}_video.mp4'):
+        if not os.path.exists(os.path.join(d, f)): err(folder, f'{f} yok')
+
 for w in warns: print(w)
 for e in errors: print(e)
 print(f'\n{len(MAP)} desen + paket kontrol edildi: {len(errors)} hata, {len(warns)} uyarı')

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&display=block" rel="stylesheet">
+<style>
+@page{size:A4;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,sans-serif;color:#2A211B;background:#999}
+.page{width:210mm;height:297mm;padding:16mm 15mm;position:relative;overflow:hidden;background:#FFFDF8;page-break-after:always}
+.band{position:absolute;left:0;right:0;height:5mm;background:repeating-linear-gradient(90deg,#B8312F 0 6mm,#CFA14A 6mm 8mm,#1F3B5C 8mm 14mm,#CFA14A 14mm 16mm)}
+.kick{font-size:9pt;letter-spacing:.28em;text-transform:uppercase;color:#B8312F;font-weight:600}
+.h{font-family:'Cormorant Garamond',serif;font-weight:700;line-height:1.02}
+.sub{font-size:10.5pt;color:#6B5B4E;line-height:1.5}
+.foot{position:absolute;left:15mm;right:15mm;bottom:9mm;display:flex;justify-content:space-between;font-size:7.5pt;color:#9A8B7E}
+.cell{display:flex;flex-direction:column;align-items:center;gap:2mm}
+.cell b{font-family:'Cormorant Garamond',serif;font-size:13pt}
+table{width:100%;border-collapse:collapse;font-size:10pt;margin-top:6mm}
+th{text-align:left;font-size:7.5pt;letter-spacing:.14em;text-transform:uppercase;color:#9A8B7E;font-weight:600;padding:2mm;border-bottom:.4mm solid #2A211B}
+td{padding:3mm 2mm;border-bottom:.25mm solid #E7DCCB;vertical-align:middle}
+.note{background:#F6EFE3;border-radius:2.5mm;padding:4mm 5mm;font-size:8.8pt;line-height:1.55;color:#5A4B40;margin-top:7mm}
+.img{width:2000px;height:1600px;position:relative;overflow:hidden;margin:20px;font-family:Inter}
+.linen{position:absolute;inset:0;background:#E9E1D3;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.18) 0 2px,transparent 2px 5px),repeating-linear-gradient(90deg,rgba(120,100,80,.06) 0 2px,transparent 2px 6px)}
+.frame{padding:22px;background:#7A5532;background-image:linear-gradient(135deg,rgba(255,255,255,.12),rgba(0,0,0,.18));border-radius:5px;box-shadow:0 26px 50px rgba(60,40,20,.33)}
+.mat{padding:16px;background:#FBF7EE}
+.ib{position:absolute;left:0;right:0;height:20px;background:repeating-linear-gradient(90deg,#B8312F 0 44px,#CFA14A 44px 56px,#1F3B5C 56px 100px,#CFA14A 100px 112px)}
+.badge{display:inline-flex;align-items:center;gap:16px;background:#B8312F;color:#fff;font-weight:700;font-size:36px;padding:16px 34px;border-radius:999px}
+.row{display:flex;justify-content:center;align-items:center;gap:50px}
+.pin{width:1000px;height:1500px;position:relative;overflow:hidden;margin:20px}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="all_patterns.js"></script>
+<script src="tiles.js"></script>
+<script>
+// Üçlü paket şablonu: bundle2.html#noel veya #nazar
+const B={
+ noel:{title:'Kilim Christmas Collection',kick:'Christmas cross stitch bundle',save:34,
+  intro:'Three Christmas cross stitch patterns in Turkish kilim style — tiny ornaments, a kilim Christmas tree and an eight-pointed star of good fortune.',
+  order:['noel_susleri','noel_agaci','yildiz'],
+  name:{noel_susleri:'Christmas Ornaments',noel_agaci:'Christmas Tree',yildiz:'“Yıldız” Star'},
+  mean:{noel_susleri:'6 quick mini ornaments',noel_agaci:'Kilim tree · new year hope',yildiz:'Happiness · good fortune'}},
+ nazar:{title:'Evil Eye Collection',kick:'Evil eye cross stitch bundle',save:37,
+  intro:'Three evil eye cross stitch patterns from Anatolian kilims — a framed nazar medallion, four quick mini nazars and a sampler of six kilim eye motifs.',
+  order:['nazar','mini_nazar','goz_seti'],
+  name:{nazar:'“Nazar” Medallion',mini_nazar:'Mini Nazar Set',goz_seti:'Göz Eye Sampler'},
+  mean:{nazar:'Evil eye · protection',mini_nazar:'4 quick evil eye motifs',goz_seti:'6 kilim eye motifs'}},
+};
+const K=(location.hash||'#noel').slice(1), C=B[K], D=DATA, ORDER=C.order;
+function stitched(P,maxW,maxH,pad=6){const {W,H,grid,colors}=P;const c=Math.min(maxW/W,maxH/H);const w=W*c+pad*2,h=H*c+pad*2;
+ let s=`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect width="${w}" height="${h}" fill="#F4EEE2"/>`;
+ if(c>4)for(let y=0;y<=H;y++)for(let x=0;x<=W;x++)s+=`<circle cx="${pad+x*c}" cy="${pad+y*c}" r="${c*0.12}" fill="#E0D5C2"/>`;
+ const sw=c*.3;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=grid[y][x];if(!k)continue;const col=colors[k].hex;const x0=pad+x*c+c*.14,y0=pad+y*c+c*.14,x1=pad+(x+1)*c-c*.14,y1=pad+(y+1)*c-c*.14;
+ s+=`<line x1="${x0}" y1="${y1}" x2="${x1}" y2="${y0}" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" opacity=".9"/><line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="${col}" stroke-width="${sw}" stroke-linecap="round"/>`;}
+ return s+'</svg>';}
+const fr=(s,w,h,p=22,m=16)=>`<div class="frame" style="padding:${p}px"><div class="mat" style="padding:${m}px">${stitched(D[s],w,h)}</div></div>`;
+const PAGES={};let p=3;ORDER.forEach(s=>{PAGES[s]=p;p+=pageCount(D[s].W,D[s].H);});const TOTALP=p-1;
+const r=document.getElementById('root');
+// ---- PDF kapak
+r.innerHTML+=`<section class="page" id="p_cover"><div class="band" style="top:0"></div>
+ <div style="margin-top:8mm" class="kick">${C.kick} · PDF</div>
+ <div class="h" style="font-size:40pt;margin:4mm 0 3mm">${C.title.replace(' Collection','<br>Collection')}</div>
+ <div class="sub">${C.intro}</div>
+ <div style="display:flex;flex-direction:column;align-items:center;gap:10mm;margin-top:16mm">
+  <div style="display:flex;gap:8mm;align-items:flex-end;justify-content:center">${ORDER.map(s=>`<div class="cell">${stitched(D[s],205,300,4)}<b>${C.name[s]}</b></div>`).join('')}</div>
+  <div style="border:.4mm dashed #CFA14A;border-radius:3mm;padding:4mm 8mm;text-align:center"><span class="h" style="font-size:20pt;color:#B8312F;vertical-align:middle">3</span>&nbsp; <span style="vertical-align:middle;font-size:9pt;font-weight:600;letter-spacing:.12em">PATTERNS IN ONE PDF</span></div></div>
+ <div class="foot"><span>StitchAnatolia · ${C.title}</span><span>Designed in Taşköprü, Türkiye</span></div><div class="band" style="bottom:0"></div></section>`;
+// ---- içindekiler
+r.innerHTML+=`<section class="page" id="p_contents"><div class="kick" style="margin-top:4mm">Contents</div><div class="h" style="font-size:26pt;margin-top:2mm">What’s inside</div>
+ <table><tr><th>#</th><th>Pattern</th><th>Meaning</th><th style="text-align:right">Stitches</th><th style="text-align:right">Colors</th><th style="text-align:right">Page</th></tr>
+ ${ORDER.map((s,i)=>`<tr><td><b>${i+1}</b></td><td><b class="h" style="font-size:14pt">${C.name[s]}</b></td><td style="color:#6B5B4E">${C.mean[s]}</td><td style="text-align:right">${D[s].W} × ${D[s].H}</td><td style="text-align:right">${Object.keys(D[s].colors).length}</td><td style="text-align:right"><b>${PAGES[s]}</b></td></tr>`).join('')}</table>
+ <div class="note"><b>How to use this collection</b><br>Each pattern has its own section: a cover, the motif meanings with the DMC floss key, a color chart and a printer-friendly symbol chart (overview), large print charts split over several pages, and a stitching guide with fabric tips. Print only the pages you need. All patterns use full cross stitches only, on 14 count Aida with 2 strands of DMC floss.</div>
+ <div class="note"><b>Please note:</b> This is a digital PDF — no physical items are included. For personal use only; you may sell items you stitch yourself, but please do not share or resell the pattern files. Thank you for supporting a small designer from Taşköprü, Türkiye!</div>
+ <div class="foot"><span>StitchAnatolia · ${C.title}</span><span>Page 2</span></div></section>`;
+// ---- Etsy görsel 1
+r.innerHTML+=`<div class="img" id="e1"><div class="linen"></div><div class="ib" style="top:0"></div><div class="ib" style="bottom:0"></div>
+ <div style="position:absolute;left:0;right:0;top:90px;text-align:center"><div style="font-weight:600;font-size:30px;letter-spacing:.3em;color:#B8312F">${C.kick.toUpperCase()}</div>
+ <div class="h" style="font-size:110px;margin-top:18px">${C.title}</div></div>
+ <div class="row" style="position:absolute;left:0;right:0;top:400px;height:760px">${ORDER.map(s=>fr(s,440,560)).join('')}</div>
+ <div style="position:absolute;left:0;right:0;top:1250px;text-align:center"><span class="badge">3 patterns · 1 PDF · Save ${C.save}%</span>
+ <div style="font-size:30px;color:#6B5B4E;margin-top:22px">Instant download · Large print charts · DMC keys</div></div>
+ <div style="position:absolute;right:80px;bottom:50px" class="h"><span style="font-size:42px;color:#7A5532">StitchAnatolia</span></div></div>`;
+// ---- Etsy görsel 2
+r.innerHTML+=`<div class="img" id="e2"><div class="linen" style="background:#F6EFE3"></div><div class="ib" style="top:0"></div>
+ <div style="position:absolute;left:0;right:0;top:80px;text-align:center" class="h"><span style="font-size:90px">What you get</span></div>
+ <div style="position:absolute;left:180px;right:180px;top:260px;display:grid;grid-template-columns:repeat(3,1fr);gap:40px">
+ ${ORDER.map(s=>`<div style="background:#FBF7EE;border-radius:16px;padding:28px;text-align:center;box-shadow:0 10px 30px rgba(60,40,20,.10)">${stitched(D[s],420,430,4)}<div class="h" style="font-size:42px;margin-top:18px">${C.name[s]}</div><div style="font-size:24px;color:#6B5B4E;margin-top:8px">${D[s].W} × ${D[s].H} · ${Object.keys(D[s].colors).length} colors</div></div>`).join('')}</div>
+ <div style="position:absolute;left:200px;right:200px;top:1020px;display:grid;grid-template-columns:1fr 1fr;gap:26px 60px;font-size:34px;line-height:1.3">
+ ${[`One ${TOTALP}-page PDF, instant download`,'Full color chart for every pattern','Large print charts + printer-friendly charts','DMC floss keys with stitch counts','The meaning behind every motif','Step-by-step stitching guides'].map(t=>`<div style="display:flex;gap:22px;align-items:center"><span style="width:52px;height:52px;border-radius:50%;background:#B8312F;color:#fff;display:grid;place-items:center;font-size:28px;flex:0 0 auto">✓</span>${t}</div>`).join('')}</div>
+ <div style="position:absolute;left:0;right:0;bottom:70px;text-align:center" class="h"><span style="font-size:42px;color:#7A5532">StitchAnatolia</span></div><div class="ib" style="bottom:0"></div></div>`;
+// ---- Pinterest pini
+r.innerHTML+=`<div class="pin" id="pin"><div class="linen"></div><div class="ib" style="top:0;height:18px"></div><div class="ib" style="bottom:0;height:18px"></div>
+ <div style="position:absolute;left:0;right:0;top:70px;text-align:center"><div style="font-weight:600;font-size:26px;letter-spacing:.3em;color:#B8312F">3 PATTERNS · 1 PDF</div>
+ <div class="h" style="font-size:86px;margin-top:20px;padding:0 40px">${C.title}</div><div style="font-size:30px;color:#6B5B4E;margin-top:14px">Turkish kilim cross stitch patterns</div></div>
+ <div style="position:absolute;left:40px;right:40px;top:400px;display:flex;flex-direction:column;align-items:center;gap:26px">
+  ${fr(ORDER[1],380,350,16,10)}<div style="display:flex;gap:30px;justify-content:center;align-items:center">${fr(ORDER[0],300,230,14,8)}${fr(ORDER[2],300,230,14,8)}</div></div>
+ <div style="position:absolute;left:0;right:0;bottom:150px;text-align:center"><span class="badge" style="font-size:30px">Save ${C.save}% · Instant PDF</span></div>
+ <div style="position:absolute;left:0;right:0;bottom:62px;text-align:center" class="h"><span style="font-size:44px;color:#7A5532">StitchAnatolia</span></div></div>`;
+document.fonts.ready.then(()=>{document.body.dataset.ready='1';document.body.dataset.pages=TOTALP;});
+</script>
+</body>
+</html>

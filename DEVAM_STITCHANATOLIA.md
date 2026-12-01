@@ -28,6 +28,8 @@ Etsy'de dijital ürün mağazası **StitchAnatolia** (stitchanatolia.etsy.com). 
 | 10 | Noel Süsü Seti (6 mini süs) — 3,50 $ — YAYINDA: etsy.com/listing/4622778027 | 63×47 | SA-009 |
 | 11 | Anadolu Noel Ağacı — 5,50 $ — YAYINDA: etsy.com/listing/4622790172 | 61×85 | SA-010 |
 | 12 | Kuş (kilim kuşları + hayat ağacı) — 5,50 $ — YAYINDA: etsy.com/listing/4623765870 | 61×85 | SA-011 |
+| 14 | Noel Paketi (Noel Süsleri + Noel Ağacı + Yıldız), 27 sayfa — 9,50 $ — hazır, Etsy'ye yüklenecek | – | SA-BUNDLE-02 |
+| 15 | Nazar Paketi (Nazar + Mini Nazar + Göz Seti), 25 sayfa — 8,50 $ — hazır, Etsy'ye yüklenecek | – | SA-BUNDLE-03 |
 | 13 | Pıtrak (kare madalyon) — 5,50 $ — YAYINDA: etsy.com/listing/4623767490 | 71×71 | SA-012 |
 
 > 7-9 numaralı ürünler Etsy'de yayında (toplam 9 ilan). Yıldız'da Holiday: Christmas.
@@ -107,7 +109,7 @@ Tüm bitmiş dosyalar `StitchAnatolia_TUM_DOSYALAR/` klasöründe. Her ürünün
 - `listing2.html`: Etsy görselleri (2000x1600).
 - `video.html` ve `render_video.js`: 12 saniyelik video (1080x1080, ffmpeg libx264).
 - `pins.html` ve `render_pins.js`: Pinterest pinleri.
-- `bundle.html` ve `render_bundle.js`: paket ürün.
+- `bundle.html` ve `render_bundle.js`: 5'li paket. `bundle2.html#noel|nazar` + `render_bundle2.js noel nazar`: üçlü paketler (PDF birleştirme, görseller, pin, 12 sn video). Metinler: `listings5.py`.
 - `listings.py`: ilan metinleri. Başlık en fazla 140 karakter; 13 etiket, her biri en fazla 20 karakter.
 - Yazı tipleri: Cormorant Garamond + Inter; şema sembolleri DejaVu Sans. Çizim Playwright Chromium ile yapılır.
 - **DMC paleti:**
