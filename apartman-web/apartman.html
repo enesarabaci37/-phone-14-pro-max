@@ -181,7 +181,7 @@ const yuv=x=>Math.round((x+Number.EPSILON)*100)/100;
 const NF2=new Intl.NumberFormat("tr-TR",{minimumFractionDigits:2,maximumFractionDigits:2});
 const NF0=new Intl.NumberFormat("tr-TR",{maximumFractionDigits:2});
 const para=x=>NF2.format(yuv(x))+" TL";
-const paraK=x=>NF0.format(yuv(x))+" TL";
+const paraK=x=>{const v=yuv(x);return(Number.isInteger(v)?NF0:NF2).format(v)+" TL"};
 const bugun=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
 const buAy=()=>bugun().slice(0,7);
 const kaydir=(m,n)=>{let[y,a]=m.split("-").map(Number);a=a-1+n;y+=Math.floor(a/12);a=((a%12)+12)%12;return y+"-"+pad(a+1)};
@@ -1091,12 +1091,12 @@ function pdfAylik(r,m,isim){
   const gec={};for(const s of sat)for(const bb of s.acik)if(bb.donem<m){const k=bb.donem+"|"+bb.tur+"|"+bb.baslik;(gec[k]=gec[k]||[]).push([s.daire,bb.kalan,bb])}
   if(Object.keys(gec).length){pH2(r,`${++no-1}. Önceki aylardan bekleyen ödemeler`);
     const rows=Object.entries(gec).sort().map(([k,l])=>{const bb=l[0][2],ayni=new Set(l.map(x=>x[1].toFixed(2))).size===1;
-      return[ayAdi(bb.donem),bb.tur==="gider"?"Gider payı: "+C.giderOzeti(bb.donem):bb.baslik,ayni?"Daire "+l.map(x=>x[0].no).join(", ")+" (her biri "+paraK(l[0][1])+")":l.map(x=>"Daire "+x[0].no+": "+paraK(x[1])).join(", "),para(l.reduce((a,x)=>a+x[1],0))]});
+      return[ayAdi(bb.donem),bb.tur==="gider"?"Aidat payı: "+C.giderOzeti(bb.donem):bb.baslik,ayni?"Daire "+l.map(x=>x[0].no).join(", ")+" (her biri "+paraK(l[0][1])+")":l.map(x=>"Daire "+x[0].no+": "+paraK(x[1])).join(", "),para(l.reduce((a,x)=>a+x[1],0))]});
     pTablo(r,["Ay","Ne için","Daireler","Tutar"],rows,{kucuk:true,kol:{0:{cellWidth:24},3:{...sag,fontStyle:"bold",cellWidth:26}},foot:["","","Toplam",para(Object.values(gec).flat().reduce((a,x)=>a+x[1],0))]})}
   pH2(r,`${++no-1}. Bu ayın ortak giderleri`);
   const gs=o.tumGiderler.slice().sort((a,b)=>a.tarih.localeCompare(b.tarih));let ekNo=0;const acik=g=>[g.aciklama||"",g.sahip?"ev sahibi ödedi, aidata eklenmedi":"",!g.sahip&&!(g.daireler||[]).length?"bütün dairelere bölündü":"",!g.sahip&&(g.daireler||[]).length?"bölünen daireler: "+C.aktif.filter(d=>g.daireler.includes("@dolu")?C.sakinOAy(d.id,g.tarih.slice(0,7)):g.daireler.includes(d.id)).map(d=>d.no).join(", "):""].filter(Boolean).join(" – ");const ekler=gs.map(g=>(g.fisler||[]).map(()=>++ekNo));
-  if(gs.length){if(ekNo)pTablo(r,["Tarih","Ne için","Açıklama","Fiş","Tutar"],gs.map((g,i)=>[tarihYaz(g.tarih),g.kategori,acik(g),ekler[i].length?"Ek "+ekler[i].join(", "):"—",para(g.tutar)]),{kucuk:true,kol:{0:{cellWidth:24},3:{cellWidth:22},4:sag},foot:["","Aidata bölünen toplam","","",para(o.harcanan)],hucre:d=>{if(gs[d.row.index].sahip)d.cell.styles.textColor=P.gri}});
-    else pTablo(r,["Tarih","Ne için","Açıklama","Tutar"],gs.map(g=>[tarihYaz(g.tarih),g.kategori,acik(g),para(g.tutar)]),{kucuk:true,kol:{0:{cellWidth:24},3:sag},foot:["","Aidata bölünen toplam","",para(o.harcanan)],hucre:d=>{if(gs[d.row.index].sahip)d.cell.styles.textColor=P.gri}})}
+  if(gs.length){if(ekNo)pTablo(r,["Ne için","Açıklama","Fiş","Tutar"],gs.map((g,i)=>[g.kategori,acik(g),ekler[i].length?"Ek "+ekler[i].join(", "):"—",para(g.tutar)]),{kucuk:true,kol:{0:{cellWidth:58},2:{cellWidth:22},3:sag},foot:["Aidata bölünen toplam","","",para(o.harcanan)],hucre:d=>{if(gs[d.row.index].sahip)d.cell.styles.textColor=P.gri}});
+    else pTablo(r,["Ne için","Açıklama","Tutar"],gs.map(g=>[g.kategori,acik(g),para(g.tutar)]),{kucuk:true,kol:{0:{cellWidth:58},2:sag},foot:["Aidata bölünen toplam","",para(o.harcanan)],hucre:d=>{if(gs[d.row.index].sahip)d.cell.styles.textColor=P.gri}})}
   else pNot(r,"Bu ay harcama yapılmadı.");
   if(o.sahipler.length)pNot(r,`Ev sahibinin kendi cebinden ödediği: ${para(o.sahipToplam)} (${o.sahipler.map(g=>g.kategori).join(", ")}). Bu tutar aidata eklenmedi, kasadan çıkmadı.`);
   pH2(r,`${++no-1}. Kasa`);
@@ -1105,7 +1105,7 @@ function pdfAylik(r,m,isim){
   let gecen="Geçen aydan kalan\n"+det.join(" · ");if(onceki.toplam<-0.004)gecen+="\nEksi tutar yönetim tarafından karşılandı; aidatlar geldikçe kapanır.";
   pTablo(r,["Kasa hesabı","Tutar"],[[gecen,para(onceki.toplam)],["Bu ay gelen para (aidat ödemeleri)","+ "+para(o.toplanan)],["Bu ay harcanan para (ayrıntısı yukarıda)","− "+para(o.harcanan)]],
     {kucuk:true,kol:{1:{...sag,cellWidth:40}},foot:[sonra.banka>=-0.004&&sonra.nakit>=-0.004?`Ay sonunda kasada kalan (bankada ${paraK(sonra.banka)}, elde ${paraK(sonra.nakit)})`:"Ay sonunda kasada kalan",para(sonra.toplam)],
-     hucre:d=>{if(d.column.index===1&&d.row.index===1)d.cell.styles.textColor=P.okY;if(d.column.index===1&&d.row.index===2)d.cell.styles.textColor=NOTR;if(d.column.index===0&&d.cell.text.length>1)d.cell.styles.fontSize=8.5}});
+     hucre:d=>{if(d.column.index===1&&d.row.index===1)d.cell.styles.textColor=P.okY;if(d.column.index===1&&d.row.index===2)d.cell.styles.textColor=NOTR}});
 }
 async function resimYukle(id){
   const res=await fetch(fisUrl(id));if(!res.ok)throw new Error("yok");const bmp=await createImageBitmap(await res.blob());
