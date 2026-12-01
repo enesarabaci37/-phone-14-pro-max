@@ -700,6 +700,18 @@ function giderFormu(gid){
   });
 }
 const temiz=o=>{const x={...o};delete x.id;return x};
+async function pencereHatirla(user){
+  const W=masaustu.window;let uid=null,son="",kayitli=null;
+  try{uid=user?await user.id():null}catch(_){}
+  try{kayitli=JSON.parse(localStorage.getItem("apartman-pencere")||"null")}catch(_){}
+  if(!kayitli&&db&&uid){try{const s=await db.doc("data/users/"+uid+"/pencere").get();if(s.exists)kayitli=s.data()}catch(_){}}
+  if(kayitli&&kayitli.width>=500&&kayitli.height>=400){
+    try{await W.setBounds({x:kayitli.x,y:kayitli.y,width:kayitli.width,height:kayitli.height});await W.place({pin:"top_left",width:kayitli.width,height:kayitli.height}).catch(()=>{})}catch(_){}
+    son=JSON.stringify({x:kayitli.x,y:kayitli.y,width:kayitli.width,height:kayitli.height})}
+  const kaydet=async()=>{try{const b=await W.getBounds();if(!b||b.width<500||b.height<400)return;const k={x:b.x,y:b.y,width:b.width,height:b.height},js=JSON.stringify(k);if(js===son)return;son=js;
+    try{localStorage.setItem("apartman-pencere",js)}catch(_){}if(db&&uid)db.doc("data/users/"+uid+"/pencere").set(k).catch(()=>{})}catch(_){}};
+  let t=null;window.addEventListener("resize",()=>{clearTimeout(t);t=setTimeout(kaydet,700)});setInterval(kaydet,5000);
+}
 function simgeCiz(){
   const c=document.createElement("canvas");c.width=c.height=256;const x=c.getContext("2d");
   x.fillStyle="#1f3a5f";x.beginPath();x.roundRect(8,8,240,240,52);x.fill();
@@ -1322,7 +1334,7 @@ async function ayarKaydet(){
   [db,downloads,assets,masaustu]=await Promise.all([cl.use("db"),cl.use("downloads"),cl.use("assets"),cl.use("desktop")]);
   if(masaustu?.app){kurulum="installed";masaustu.app.dock.setIcon(simgeCiz()).catch(()=>{})}
   else if(masaustu?.install){try{kurulum=await masaustu.install.state()}catch(_){}}
-  const user=await cl.use("user");
+  const user=await cl.use("user");if(masaustu?.window)pencereHatirla(user);
   if(user){try{const c=await user.can("data.write");if(c===false)S.yazabilir=false}catch(_){}}
   if(!db){clearTimeout(zaman);ciz();return}
   db.doc("ayar/genel").onSnapshot(s=>{if(!s.metadata.fromCache)clearTimeout(zaman);S.ayar=s.exists?s.data():null;S.ayarVar=true;ciz()},e=>{clearTimeout(zaman);S.ayarVar=true;console.warn(e);ciz()});
