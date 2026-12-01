@@ -56,19 +56,30 @@ function productPin(s,variant){const P=D[s];const [n1,n2]=NAME[s];
   <div class="center" style="bottom:60px"><div class="brand">StitchAnatolia</div><div class="small">Turkish kilim cross stitch patterns</div></div>
   <div class="band" style="bottom:0"></div></div>`;}
 function collectionPin(){return `<div class="pin" id="pin_collection"><div class="linen"></div><div class="band" style="top:0"></div>
- <div class="center" style="top:80px"><div class="kick">5 patterns · Instant PDF</div><div class="h" style="font-size:92px;margin-top:22px">Turkish Kilim<br>Cross Stitch Patterns</div></div>
- <div class="grid5">${['nazar','tree_of_life','elibelinde','bereket'].map(s=>`<div class="cell">${stitched(D[s],330,330,6)}<b>${NAME[s][0]}</b></div>`).join('')}</div>
+ <div class="center" style="top:80px"><div class="kick">${SLUGS.length} patterns · Instant PDF</div><div class="h" style="font-size:92px;margin-top:22px">Turkish Kilim<br>Cross Stitch Patterns</div></div>
+ <div class="grid5">${['nazar','noel_agaci','kus','yildiz'].map(s=>`<div class="cell">${stitched(D[s],330,330,6)}<b>${NAME[s][0]}</b></div>`).join('')}</div>
  <div class="center" style="bottom:66px"><div class="brand">StitchAnatolia</div><div class="small">Designed in Taşköprü, Türkiye</div></div>
  <div class="band" style="bottom:0"></div></div>`;}
 function icon(kind){const I={eye:`<path d="M14 4 L24 14 L14 24 L4 14 Z" fill="#1F3B5C"/><path d="M14 7 L21 14 L14 21 L7 14 Z" fill="#B8312F"/><path d="M14 10.5 L17.5 14 L14 17.5 L10.5 14 Z" fill="#CFA14A"/><circle cx="14" cy="14" r="1.4" fill="#1F3B5C"/>`,
  tree:`<rect x="13" y="8" width="2.4" height="15" fill="#3A2214"/><path d="M14 16 L7 11 M14 16 L21 11 M14 12 L9 8 M14 12 L19 8" stroke="#5E7A4E" stroke-width="2.2"/><path d="M8 24 H20 L18 22 H10 Z" fill="#B8312F"/>`,
  hands:`<path d="M14 4 L16 6 L14 8 L12 6 Z" fill="#B8312F"/><path d="M8 10 H20 M8 10 Q5 13 9 16 M20 10 Q23 13 19 16" fill="none" stroke="#B8312F" stroke-width="2"/><path d="M14 13 L20 24 H8 Z" fill="#B8312F"/>`,
  ram:`<path d="M6 6 V10 H8 V12 H10 V14 H18 V12 H20 V10 H22 V6" fill="none" stroke="#3A2214" stroke-width="2.4"/>`,
- water:`<path d="M2 18 L7 10 L12 18 L17 10 L22 18 L27 10" fill="none" stroke="#B8312F" stroke-width="2.6"/>`};
+ water:`<path d="M2 18 L7 10 L12 18 L17 10 L22 18 L27 10" fill="none" stroke="#B8312F" stroke-width="2.6"/>`,
+ star:`<path d="M14 3 L16 11 L24 9 L18 14 L24 19 L16 17 L14 25 L12 17 L4 19 L10 14 L4 9 L12 11 Z" fill="#3A7C82"/>`,
+ wolf:`<path d="M14 3 L25 14 L14 25 L3 14 Z" fill="#1F3B5C"/><path d="M14 6 L22 14 L14 22 L6 14 Z" fill="#B8312F"/><path d="M14 9 L19 14 L14 19 L9 14 Z" fill="#F3EBD3"/><path d="M14 12 L16 14 L14 16 L12 14 Z" fill="#3A7C82"/>`,
+ bird:`<path d="M5 9 L8 13 L11 11 L13 8 L16 7 L19 8 L22 8 L19 10 L19 15 L16 19 L10 19 L7 16 Z" fill="#B8312F"/><path d="M11 14 L15 13 L15 16 L11 16 Z" fill="#1F3B5C"/><circle cx="17.3" cy="9.3" r="1" fill="#1F3B5C"/><path d="M12 19 V23 M15 19 V23" stroke="#3A2214" stroke-width="1.6"/>`,
+ amulet:`<path d="M14 4 L23 22 H5 Z" fill="#F3EBD3" stroke="#3A2214" stroke-width="1.8"/><path d="M14 12 L17 15.5 L14 19 L11 15.5 Z" fill="#B8312F"/><circle cx="14" cy="15.5" r="1.1" fill="#1F3B5C"/><path d="M9 24 V26 M14 24 V26 M19 24 V26" stroke="#B8312F" stroke-width="1.6"/>`,
+ burr:`<path d="M14 7 L21 14 L14 21 L7 14 Z" fill="#1F3B5C"/><path d="M14 10 L18 14 L14 18 L10 14 Z" fill="#CFA14A"/><path d="M14 2 V7 M14 21 V26 M2 14 H7 M21 14 H26 M6 6 L9 9 M22 6 L19 9 M6 22 L9 19 M22 22 L19 19" stroke="#B8312F" stroke-width="1.8"/>`};
  return `<svg width="112" height="112" viewBox="0 0 28 28" style="flex:0 0 auto"><rect width="28" height="28" rx="5" fill="#F0E6D4"/>${I[kind]}</svg>`;}
 function meaningPin(){const M=[['eye','Göz','Evil eye','Protects the home from envy and harm'],['tree','Hayat Ağacı','Tree of life','Family roots, long life and continuity'],['hands','Elibelinde','Hands on hips','Motherhood and the strength of women'],['ram','Koçboynuzu','Ram’s horn','Strength, heroism and fertility'],['water','Su Yolu','River path','The flow of life and abundance']];
  return `<div class="pin" id="pin_meanings"><div class="band" style="top:0"></div>
  <div class="center" style="top:80px"><div class="kick">Anatolian symbols</div><div class="h" style="font-size:90px;margin-top:20px">What Turkish Kilim<br>Motifs Mean</div></div>
+ <div class="mot">${M.map(m=>`<div class="m">${icon(m[0])}<div class="t"><i>${m[2]}</i><b>${m[1]}</b><p>${m[3]}</p></div></div>`).join('')}</div>
+ <div class="center" style="bottom:56px"><div class="brand">StitchAnatolia</div><div class="small">Kilim cross stitch patterns · Save for later ♡</div></div>
+ <div class="band" style="bottom:0"></div></div>`;}
+function meaningPin2(){const M=[['wolf','Kurt Ağzı','Wolf’s mouth','Protection of the flock and the family'],['bird','Kuş','Bird','Happiness and good news; a pair means love'],['star','Yıldız','Star','Happiness and good fortune'],['burr','Pıtrak','Burdock','Keeps the evil eye away, makes luck stay'],['amulet','Muska','Amulet','A triangle charm carried for protection']];
+ return `<div class="pin" id="pin_meanings_2"><div class="band" style="top:0"></div>
+ <div class="center" style="top:80px"><div class="kick">Anatolian symbols · Part 2</div><div class="h" style="font-size:90px;margin-top:20px">More Turkish Kilim<br>Motifs &amp; Meanings</div></div>
  <div class="mot">${M.map(m=>`<div class="m">${icon(m[0])}<div class="t"><i>${m[2]}</i><b>${m[1]}</b><p>${m[3]}</p></div></div>`).join('')}</div>
  <div class="center" style="bottom:56px"><div class="brand">StitchAnatolia</div><div class="small">Kilim cross stitch patterns · Save for later ♡</div></div>
  <div class="band" style="bottom:0"></div></div>`;}
@@ -81,7 +92,7 @@ function coverPin(){const L=['nazar','tree_of_life','elibelinde','bereket'];
  ${L.map(s=>`<div class="frame" style="padding:20px"><div class="mat" style="padding:16px">${stitched(D[s],250,330,6)}</div></div>`).join('')}</div>
  <div class="center" style="bottom:70px;font-size:30px;color:#5A4B40;font-weight:500">Evil eye · Tree of life · Elibelinde · Bereket &nbsp;—&nbsp; Instant PDF downloads</div>
  </div>`;}
-function build(){let h='';SLUGS.forEach(s=>{h+=productPin(s,'a')+productPin(s,'b');});h+=collectionPin()+meaningPin()+coverPin();
+function build(){let h='';SLUGS.forEach(s=>{h+=productPin(s,'a')+productPin(s,'b');});h+=collectionPin()+meaningPin()+meaningPin2()+coverPin();
  document.getElementById('root').innerHTML=h;document.fonts.ready.then(()=>document.body.dataset.ready='1');}
 </script>
 </body>
