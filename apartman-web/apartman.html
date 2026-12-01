@@ -297,8 +297,10 @@ function hesapla(){
     if(durum!=="odedi"&&!sakinOAy(d.id,m))durum="bos";
     return{istenen,odenen,kalan,durum};
   };
+  /* seçilen aya kadarki bakiye: o aya kadarki paylar − bugüne kadarki ödemeler (sonraki ayların payları sayılmaz) */
+  const bakiyeAy=(did,m)=>yuv(Object.values(S.odemeler).filter(o=>o.daire_id===did).reduce((a,o)=>a+o.tutar,0)-borclar.filter(b=>b.daire_id===did&&b.donem<=m).reduce((a,b)=>a+b.tutar,0));
   const ayTablosu=m=>daireler.map(d=>{const a=daireAy(d,m);if(d.aktif===false&&a.durum==="yok")return null;const h=hesap(d.id);
-    return{...a,daire:d,oturan:oturanAdi(d),tel:oturanTel(d),bakiye:h.toplam,acik:h.tumAcik,bosDaire:!sakinOAy(d.id,m)}}).filter(Boolean);
+    return{...a,daire:d,oturan:oturanAdi(d),tel:oturanTel(d),bakiye:bakiyeAy(d.id,m),acik:h.tumAcik,bosDaire:!sakinOAy(d.id,m)}}).filter(Boolean);
   const oturanAdi=d=>{const s=aktifSakin(d.id);return s?s.ad:d.ev_sahibi_ad?d.ev_sahibi_ad+" (boş, ev sahibi)":"Boş"};
   const oturanTel=d=>{const s=aktifSakin(d.id);return s?s.tel||"":d.ev_sahibi_tel||""};
   const kasa=sonTarih=>{let banka=sayiOku(A.acilis_banka)||0,nakit=sayiOku(A.acilis_nakit)||0;
@@ -397,11 +399,11 @@ function uyariHTML(){
 function noListe(ks){return ks.map(d=>d.no).join(", ")}
 function aidatAciklama(b,html){
   const B=x=>html?"<b>"+x+"</b>":x;
-  if(!b.ozel.length)return html?`Aidat = bu ayın giderleri: ${B(para(b.toplam)+" ÷ "+b.kat.length+" daire = "+para(b.toplam/(b.kat.length||1)))} (her daire)`
+  if(!b.ozel.length)return html?`Aidat = ${ayAdi(b.ay)} giderleri: ${B(para(b.toplam)+" ÷ "+b.kat.length+" daire = "+para(b.toplam/(b.kat.length||1)))} (her daire)`
     :`Bu ayın ortak giderleri toplam ${para(b.toplam)}; bu tutar ${b.kat.length} daireye eşit bölündü, daire başı ${para(b.toplam/(b.kat.length||1))}.`;
   const l=[];if(b.ortakToplam>0.004){const ad=[...new Set((C.gAy[b.ay]||[]).filter(g=>!g.sahip&&!(g.daireler||[]).length).map(g=>g.kategori))].join(", ");l.push(`${b.p.bolusum==="dolu"?"Dolu dairelere":"Bütün dairelere"} bölünenler (${ad}) ${B(para(b.ortakToplam)+" ÷ "+b.kat.length+" daire = "+para(b.ortakToplam/(b.kat.length||1)))}`)}
   for(const o of b.ozel)l.push(`${o.g.kategori} ${B(para(o.g.tutar)+" ÷ "+o.ks.length+" daire = "+para(o.pay))} (Daire ${noListe(o.ks)})`);
-  return "Bu ayın payları: "+l.join("; ")+".";
+  return ayAdi(b.ay)+" payları: "+l.join("; ")+".";
 }
 function bolusumHTML(on,sec){
   return `<div class="f" id="${on}-bol"><label>Hangi dairelere bölünsün?</label>${seg(on+"-bt",["Hepsine","Sadece dolu dairelere","Seçtiğim dairelere"],sec.includes("@dolu")?"Sadece dolu dairelere":sec.length?"Seçtiğim dairelere":"Hepsine")}
@@ -421,7 +423,7 @@ function daireSatirlari(m){
     const ks=C.sakinOAy(s.daire.id,m),kiraVar=ks&&(ks.kiralar||[]).length,kira=kiraVar?C.kiraAy(ks.id,m):null,kh=kiraVar?C.kiraHesap(ks.id):null;
     const durumlar=[s.durum,kira?.durum].filter(x=>x&&x!=="yok");
     const cls=durumlar.includes("odemedi")?"odemedi":durumlar.includes("eksik")?"eksik":durumlar.includes("bos")?"bos":durumlar.length?"odedi":"";
-    const aidatBorc=s.bakiye<-0.004?-s.bakiye:0,kiraBorc=kh&&kh.bakiye<-0.004?-kh.bakiye:0;
+    const aidatBorc=s.bakiye<-0.004?-s.bakiye:0,kb_=kh?yuv(kh.odeme-kh.aylar.filter(a=>a.donem<=m).reduce((x,a)=>x+a.tutar,0)):0,kiraBorc=kb_<-0.004?-kb_:0;
     return{...s,kira,kh,cls,durumlar,aidatBorc,kiraBorc,toplamBorc:yuv(aidatBorc+kiraBorc)};
   });
 }
@@ -432,7 +434,7 @@ function buayHTML(){
   const bosKalan=bos.map(s=>[s.daire,yuv(C.hesap(s.daire.id).tumAcik.filter(b=>b.donem<=m).reduce((a,b)=>a+b.kalan,0))]).filter(x=>x[1]>0.004);
   UI.bosKalan=bosKalan;
   const o=C.ayOzeti(m),kod=Object.values(S.kiraodemeleri).filter(x=>x.tarih.slice(0,7)===m),kiraAlinan=yuv(kod.reduce((a,x)=>a+x.tutar,0));
-  const bek=yuv(say.reduce((a,s)=>a+(s.durum!=="bos"?s.kalan:0)+(s.kira?s.kira.kalan:0),0)),kasaT=C.kasa().toplam;
+  const bek=yuv(say.reduce((a,s)=>a+(s.durum!=="bos"?s.kalan:0)+(s.kira?s.kira.kalan:0),0)),gecmis=m<buAy(),kasaT=gecmis?C.kasa(m+"-31").toplam:C.kasa().toplam;
   const b=C.bolusum(m),p=C.donemAyari(m);
   let hesapYazi;
   if(b)hesapYazi=b.toplam>0.004?aidatAciklama(b,true):`Aidat bu ayın giderlerinden hesaplanır. ${ayAdi(m)} için henüz gider girilmedi.`;
@@ -447,12 +449,12 @@ function buayHTML(){
     <span class="num gen ${s.toplamBorc>0.004&&!s.bosDaire?"debt":""}">${s.bosDaire&&s.durum==="bos"?"Ev sahibi "+paraK(s.aidatBorc):s.toplamBorc>0.004?paraK(s.toplamBorc):s.bakiye>0.004?"+"+paraK(s.bakiye)+" peşin":"Tamamlandı"}</span>
     <span class="money">${s.kira?"Kira "+hucreYazi(s.kira)+" · ":""}Aidat ${hucreYazi(s)}</span></button>`};
   const odemeler=[...o.odemeler.map(x=>({...x,tur:"Aidat"})),...kod.map(x=>({...x,tur:"Kira"}))].sort((a,b)=>b.tarih.localeCompare(a.tarih));
-  return ayBasi("Bu Ay")+uyariHTML()+`
+  return ayBasi(m===buAy()?"Bu Ay":gecmis?"Geçmiş ay":"Gelecek ay")+uyariHTML()+`
   <div class="kpis">
-    <div class="kpi"><div class="v">${tamam} / ${say.length}</div><div class="l">daire bu ayın ödemesini tamamladı</div></div>
-    <div class="kpi"><div class="v ok">${paraK(o.toplanan+kiraAlinan)}</div><div class="l">${kiraliVar?`bu ay alınan (aidat ${paraK(o.toplanan)} + kira ${paraK(kiraAlinan)})`:"bu ay alınan aidat"}</div></div>
-    <div class="kpi"><div class="v bad">${paraK(bek)}</div><div class="l">bu aydan beklenen</div></div>
-    <div class="kpi"><div class="v${kasaT<-0.004?" bad":""}">${paraK(kasaT)}</div><div class="l">${kasaT<-0.004?"aidat kasası eksi: cepten ödendi":"aidat kasasında"}</div></div>
+    <div class="kpi"><div class="v">${tamam} / ${say.length}</div><div class="l">daire ${ayAdi(m)} ödemesini tamamladı</div></div>
+    <div class="kpi"><div class="v ok">${paraK(o.toplanan+kiraAlinan)}</div><div class="l">${kiraliVar?`${ayAdi(m)} içinde alınan (aidat ${paraK(o.toplanan)} + kira ${paraK(kiraAlinan)})`:`${ayAdi(m)} içinde alınan aidat`}</div></div>
+    <div class="kpi"><div class="v bad">${paraK(bek)}</div><div class="l">${ayAdi(m)} için beklenen</div></div>
+    <div class="kpi"><div class="v${kasaT<-0.004?" bad":""}">${paraK(kasaT)}</div><div class="l">${(gecmis?ayAdi(m)+" sonunda ":"")+(kasaT<-0.004?"aidat kasası eksi: cepten ödendi":"aidat kasasında")}</div></div>
   </div>
   <div class="strip"><p>${hesapYazi}</p><div class="actions">${bosKalan.length?`<button class="btn grey" data-is="bosode">Ev sahibi payını öde</button>`:""}<button class="btn" data-is="yontem">Aidat yöntemi</button></div></div>
   <div class="actions">
