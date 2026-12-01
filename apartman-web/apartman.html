@@ -1138,14 +1138,14 @@ function pdfYillik(r,yil,isim){
   const ay12=Array.from({length:12},(_,i)=>yil+"-"+pad(i+1)),son=buAy();
   const dl=C.daireler.map(d=>({d,h:C.hesap(d.id),x:ay12.map(m=>C.daireAy(d,m))})).filter(o=>o.d.aktif!==false||o.x.some(a=>a.durum!=="yok"));
   pBaslik(r,`${yil} Yılı Aidat Çizelgesi`,"Her dairenin aylık aidat ödemeleri, bir bakışta.");
-  const SM={odedi:"✔",eksik:"◐",odemedi:"○",bos:"ES",yok:"–"};const bas=isim?2:1;
+  const SM={odedi:"✔",eksik:"◐",odemedi:"○",bos:"Boş",yok:"–"};const bas=isim?2:1;
   const body=dl.map(o=>[o.d.no,...(isim?[C.oturanAdi(o.d)]:[]),...o.x.map((a,i)=>ay12[i]>son&&a.durum==="yok"?"":SM[a.durum]),paraK(o.x.reduce((s,a)=>s+a.odenen,0)),o.h.toplam<-0.004?"Kalan "+paraK(-o.h.toplam):o.h.toplam>0.004?"+"+paraK(o.h.toplam)+" peşin":"Tamamlandı"]);
   const foot=[isim?"":"Tamam",...(isim?["Ödemesi tamamlanan"]:[]),...ay12.map((m,i)=>{const l=dl.filter(o=>o.x[i].durum!=="yok"&&o.x[i].durum!=="bos"&&C.sakinOAy(o.d.id,m)).map(o=>o.x[i].durum);return l.length?l.filter(x=>x==="odedi").length+"/"+l.length:""}),paraK(dl.reduce((s,o)=>s+o.x.reduce((a,b)=>a+b.odenen,0),0)),""];
   const kol={0:{...orta,cellWidth:14}};if(isim)kol[1]={cellWidth:44};for(let i=0;i<12;i++)kol[bas+i]={...orta,cellWidth:isim?12.5:14.5};kol[bas+12]=sag;kol[bas+13]={...sag,fontStyle:"bold"};
   pTablo(r,["Daire",...(isim?["Oturan"]:[]),...AYLAR.map(a=>a.slice(0,3)),"Yıl içinde ödenen","Bugünkü bakiye"],body,{kucuk:true,foot,kol,
     hucre:d=>{const o=dl[d.row.index],i=d.column.index-bas;if(i>=0&&i<12){const a=o.x[i];if(DR[a.durum]&&!(ay12[i]>son&&a.durum==="yok")){d.cell.styles.fillColor=DR[a.durum][0];d.cell.styles.textColor=DR[a.durum][1];d.cell.styles.fontStyle="bold"}}
       if(d.column.index===bas+13)d.cell.styles.textColor=o.h.toplam<-0.004?NOTR:P.okY}});
-  pAciklama(r,[[P.okB,P.okY,"✔  Ödendi"],[...DR.eksik,"◐  Kısmen ödendi"],[P.wB,P.wY,"○  Bekleniyor"],[P.iB,P.iY,"ES  Boş, ev sahibi"]]);
+  pAciklama(r,[[P.okB,P.okY,"✔  Ödendi"],[...DR.eksik,"◐  Kısmen ödendi"],[P.wB,P.wY,"○  Bekleniyor"],[P.iB,P.iY,"Boş  payı ev sahibinde"]]);
   const satir=[];let tt=0,th=0,sonAy=null;const basAy=S.ayar.baslangic_donem||"0000-00";
   const son2=C.giderler.filter(g=>g.tarih.startsWith(yil)).reduce((x,g)=>g.tarih.slice(0,7)>x?g.tarih.slice(0,7):x,son);
   for(const m of ay12){if(m>son2)break;const o=C.ayOzeti(m);if(m<basAy&&!o.toplanan&&!o.harcanan)continue;tt+=o.toplanan;th+=o.harcanan;sonAy=m;satir.push([AYLAR[+m.slice(5)-1],para(o.toplanan),para(o.harcanan),para(C.kasa(m+"-31").toplam)])}
