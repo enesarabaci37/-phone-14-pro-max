@@ -77,6 +77,8 @@ Tüm bitmiş dosyalar `StitchAnatolia_TUM_DOSYALAR/` klasöründe. Her ürünün
 - **1 Aralık itibarıyla haftalık zamanlama sistemi:** Kullanıcı her akşam giremiyor. Her hafta `stitchanatolia_kaynak/pin_week.py` içindeki PLAN listesi güncellenir, çalıştırılır; çıkan `StitchAnatolia_TUM_DOSYALAR/PIN_HAFTASI_<hafta>/` klasörü zip'lenip gönderilir, kullanıcı 14 pini Pinterest'te tarih/saat seçerek zamanlar.
 - 1-7 Aralık planı hazırlandı (Noel öncelikli + "Motifs & Meanings Part 2"). Yeni pano: "Christmas Cross Stitch Patterns".
 - **Pinterest verisi (1 Aralık):** "What Turkish Kilim Motifs Mean" pini 116 görüntülenme, 8 tıklama → EN İYİ PİN. Anlam/eğitim tarzı pinler ürün pinlerinden çok daha iyi çalışıyor. Bu tarzdan daha fazla üret (Part 2 hazır: pin_meanings_2). Ürün pinleri 7-23 görüntülenme.
+- **2 Aralık Pinterest:** Motifs Mean 141 görüntülenme / 9 tıklama (lider). Diğerleri: Bundle 31, Hayat Ağacı 28, Elibelinde 24, Easy Evil Eye 21, Yıldız 20, Nazar 17, Bereket 15, Kurt 14, Noel Ağacı 10, Göz Sampler 10. Toplam ~15 Etsy tıklaması.
+- Göz Seti videosu (21 Kasım) kapak seçilmeden atılmış → küçük resmi boş krem, sadece 5 görüntülenme. 8-14 Aralık planında kapak seçerek yeniden atılacak (eskisi silinebilir).
 - 22-30 Kasım arası pin atılmadı → Etsy ziyaretleri 6'dan 3'e düştü.
 - Eski ürünlerin (Nazar, Hayat Ağacı, Elibelinde, Bereket, Mini Nazar, Paket) Etsy linkleri kayıtlı DEĞİL; bunların pinleri için kullanıcıdan link (tercihen Share linki) iste.
 
