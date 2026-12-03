@@ -99,6 +99,9 @@ Tüm bitmiş dosyalar `StitchAnatolia_TUM_DOSYALAR/` klasöründe. Her ürünün
 ## Öne çıkan ilanlar (1 Aralık, Noel dönemi)
 - ⭐ Noel Paketi, Noel Ağacı, 5'li Paket, Nazar. Ocak'ta Noel ürünlerini Mini Nazar / Hayat Ağacı ile değiştir.
 
+## Taslak (3 Aralık, kullanıcı durdurdu)
+- `designs5.py`: SA-013 Koçboynuzu, SA-014 Kilim Ayraç Seti, SA-015 Kilim Bardak Altlığı Seti desen taslakları çizildi (henüz PDF/görsel yok). Kullanıcı yön soruyor: A) aynı tür yeni kilim desenleri, B) başka Türk temaları (İznik, lale, kedi...), C) aynı desenlerden tığ C2C/örgü şemaları, D) poster/kart. Öneri: 20 ürüne kadar A+B, sonra C. Kullanıcının seçimini bekle.
+
 ## Bekleyen küçük işler
 - 5'li paketin (SA-BUNDLE-01) PDF'i yenilendi (içindekiler sayfasına sayfa numarası notu). ✅ 1 Aralık'ta Etsy'de değiştirildi (15,41 MB).
 - Paket pinleri (pin_noel_paket, pin_nazar_paket) sonraki haftalık pin planına eklenecek (8-14 Aralık).
