@@ -14,6 +14,9 @@ const FILE = {
   noel_agaci: 'Anatolian_Kilim_Christmas_Tree_Cross_Stitch_Pattern.pdf',
   kus: 'Anatolian_Kilim_Kus_Birds_Cross_Stitch_Pattern.pdf',
   pitrak: 'Anatolian_Kilim_Pitrak_Cross_Stitch_Pattern.pdf',
+  kocboynuzu: 'Anatolian_Kilim_Kocboynuzu_Rams_Horn_Cross_Stitch_Pattern.pdf',
+  ayrac_seti: 'Kilim_Bookmark_Cross_Stitch_Pattern_Set.pdf',
+  altlik_seti: 'Kilim_Coaster_Cross_Stitch_Pattern_Set.pdf',
 };
 const ONLY = process.argv.slice(2);
 (async () => {

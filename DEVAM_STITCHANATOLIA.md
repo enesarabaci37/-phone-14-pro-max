@@ -29,6 +29,9 @@ Etsy'de dijital ürün mağazası **StitchAnatolia** (stitchanatolia.etsy.com). 
 | 11 | Anadolu Noel Ağacı — 5,50 $ — YAYINDA: etsy.com/listing/4622790172 | 61×85 | SA-010 |
 | 12 | Kuş (kilim kuşları + hayat ağacı) — 5,50 $ — YAYINDA: etsy.com/listing/4623765870 | 61×85 | SA-011 |
 | 14 | Noel Paketi (Noel Süsleri + Noel Ağacı + Yıldız), 27 sayfa — 9,50 $ — YAYINDA: etsy.com/listing/4629966611 | – | SA-BUNDLE-02 |
+| 16 | Koçboynuzu — 5,50 $ — hazır | 61×85 | SA-013 |
+| 17 | Kilim Ayraç Seti (3 ayraç) — 3,50 $ — hazır | 69×71 | SA-014 |
+| 18 | Kilim Bardak Altlığı Seti (4 altlık) — 4,50 $ — hazır | 63×63 | SA-015 |
 | 15 | Nazar Paketi (Nazar + Mini Nazar + Göz Seti), 25 sayfa — 8,50 $ — YAYINDA: etsy.com/listing/4629987266 | – | SA-BUNDLE-03 |
 | 13 | Pıtrak (kare madalyon) — 5,50 $ — YAYINDA: etsy.com/listing/4623767490 | 71×71 | SA-012 |
 
@@ -99,8 +102,13 @@ Tüm bitmiş dosyalar `StitchAnatolia_TUM_DOSYALAR/` klasöründe. Her ürünün
 ## Öne çıkan ilanlar (1 Aralık, Noel dönemi)
 - ⭐ Noel Paketi, Noel Ağacı, 5'li Paket, Nazar. Ocak'ta Noel ürünlerini Mini Nazar / Hayat Ağacı ile değiştir.
 
-## Taslak (3 Aralık, kullanıcı durdurdu)
-- `designs5.py`: SA-013 Koçboynuzu, SA-014 Kilim Ayraç Seti, SA-015 Kilim Bardak Altlığı Seti desen taslakları çizildi (henüz PDF/görsel yok). Kullanıcı yön soruyor: A) aynı tür yeni kilim desenleri, B) başka Türk temaları (İznik, lale, kedi...), C) aynı desenlerden tığ C2C/örgü şemaları, D) poster/kart. Öneri: 20 ürüne kadar A+B, sonra C. Kullanıcının seçimini bekle.
+## Yön kararı (3 Aralık)
+- Kullanıcı önerimi onayladı: 20 ürüne kadar A (yeni kilim desenleri) + B (başka Türk temaları: İznik çinisi, lale, İstanbul kedileri...), sonra C (aynı desenlerden tığ C2C / örgü şemaları). D (poster) ileride.
+- Tempo: haftada 2-3 kez, her seferde ~3 ürün (kullanıcı her gün 3-5 istedi; yükleme yükü nedeniyle bu öneri verildi).
+- ✅ A partisi hazır: SA-013 Koçboynuzu (5.50), SA-014 Kilim Ayraç Seti (3.50), SA-015 Kilim Bardak Altlığı Seti (4.50; 7ct plastik kanaviçe notu). Klasörler 16-18, `designs5.py`, `listings6.py`. Etsy'ye yüklenme durumunu sor.
+- Sıradaki: B partisi (İznik çinisi, lale vb. 2-3 desen) → 20 ürün.
+- `pattern2.html` artık `meta.fabric` ile desene özel kumaş maddesi ve 7 count plastik kanaviçe satırı destekliyor.
+- Noktalı (her 2 ilmekte bir) kenarlar kullanma: tek başına ilmek oranı artar, qa_check uyarır.
 
 ## Bekleyen küçük işler
 - 5'li paketin (SA-BUNDLE-01) PDF'i yenilendi (içindekiler sayfasına sayfa numarası notu). ✅ 1 Aralık'ta Etsy'de değiştirildi (15,41 MB).

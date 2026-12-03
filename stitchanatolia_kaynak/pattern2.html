@@ -138,14 +138,14 @@ ${TL.map((t,n)=>`<section class="page"><div style="display:flex;justify-content:
   <div class="chartwrap" style="margin-top:2mm">${bigChart(t)}</div>
   <div class="sub" style="margin-top:1.5mm;text-align:center;font-size:8.5pt">${keys.map(k=>`<span style="font-family:'DejaVu Sans'">${colors[k].sym}</span> ${colors[k].dmc}`).join(' &nbsp;·&nbsp; ')}</div>${foot(5+n)}</section>`).join('')}
 <section class="page"><div class="kick">Before you start</div><h2>How to stitch this pattern</h2>
-  <ol><li><b>Fabric:</b> 14 count Aida in cream or ecru, like the preview on the cover. ${hasWH?'Avoid pure white fabric — the white (Blanc) stitches would disappear on it.':'White Aida also works; the cream (712) areas will then show a little more.'} Leave at least 3 in (8 cm) extra on every side for framing.</li>
+  <ol>${M.fabric?`<li><b>Fabric:</b> ${M.fabric}</li>`:`<li><b>Fabric:</b> 14 count Aida in cream or ecru, like the preview on the cover. ${hasWH?'Avoid pure white fabric — the white (Blanc) stitches would disappear on it.':'White Aida also works; the cream (712) areas will then show a little more.'} Leave at least 3 in (8 cm) extra on every side for framing.</li>`}
   <li><b>Find the center:</b> Fold the fabric in half both ways. Start stitching from the center of the chart (red arrows).</li>
   <li><b>Floss:</b> Use 2 strands of DMC embroidery floss for all cross stitches.</li>
   <li><b>Stitch direction:</b> Keep all top stitches crossing in the same direction for a neat, even look.</li>
   <li><b>Work in sections:</b> Use the large print charts (pages 5–${4+TL.length}) and tick off the 10 × 10 blocks as you go. Bold lines and numbers match on every chart.</li>
   <li><b>Finish:</b> Gently hand-wash, press face-down on a towel, then frame or mount in a hoop.</li></ol>
   <table style="margin:6mm 0"><tr><th>Fabric</th><th style="text-align:right">Finished size (inches)</th><th style="text-align:right">Finished size (cm)</th></tr>
-  ${[11,14,16,18].map(n=>`<tr><td>${n} count Aida</td><td style="text-align:right">${sizeIn(n)}</td><td style="text-align:right">${(W/n*2.54).toFixed(1)} × ${(H/n*2.54).toFixed(1)}</td></tr>`).join('')}</table>
+  ${(M.fabric?[7,11,14,16,18]:[11,14,16,18]).map(n=>`<tr><td>${n===7?"7 count plastic canvas":n+" count Aida"}</td><td style="text-align:right">${sizeIn(n)}</td><td style="text-align:right">${(W/n*2.54).toFixed(1)} × ${(H/n*2.54).toFixed(1)}</td></tr>`).join('')}</table>
   <div class="note"><b>Please note:</b> This is a digital PDF pattern — no physical items or floss are included. Colors on screen may vary slightly from actual floss. The pattern is for personal use only; you may sell items you stitch yourself, but please do not share, resell or redistribute the pattern file.<br><br>Thank you for supporting a small designer from Taşköprü, Türkiye. If you stitch it, I would love to see your finished piece!</div>
   ${foot(TOTAL)}<div class="band" style="bottom:0"></div></section>`;
 document.fonts.ready.then(()=>document.body.dataset.ready='1');

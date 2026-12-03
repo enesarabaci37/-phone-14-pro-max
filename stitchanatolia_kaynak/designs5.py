@@ -76,8 +76,10 @@ def ayrac_seti():
             gr.put(x, 0, out); gr.put(x, BH - 1, out)
         for y in range(BH):
             gr.put(x0, y, out); gr.put(x0 + BW - 1, y, out)
-        for y in range(2, BH - 2, 2):
+        for y in range(2, BH - 2):
             gr.put(x0 + 2, y, 'GD'); gr.put(x0 + BW - 3, y, 'GD')
+        for x in range(x0 + 2, x0 + BW - 2):
+            gr.put(x, 2, 'GD'); gr.put(x, BH - 3, 'GD')
         cx = x0 + BW // 2
         if i == 0:   # nazar gözleri
             for k, cy in enumerate(range(9, BH - 6, 13)):
@@ -98,11 +100,12 @@ def ayrac_seti():
       'slug': 'ayrac_seti', 'title': 'Kilim Bookmark<br>Cross Stitch Set', 'short': 'Kilim Bookmark Set',
       'tagline': 'Three slim kilim bookmarks — evil eye, river path and stars. Quick to stitch, perfect as a gift for book lovers.',
       'level': 'Beginner',
+      'fabric': '14 count Aida in cream or ecru. Each bookmark is 19 × 71 stitches, about 1.4 × 5.1 in (3.5 × 12.9 cm). Stitch them on one piece of fabric, then cut each out with 2–3 rows of fabric around the border, back it with felt (fabric glue or a running stitch) and add a tassel if you like.',
       'motifs': [
         ['eye', 'Göz · Evil Eye', 'BOOKMARK 1', 'A column of protective eyes — a little nazar to keep in your favourite book.'],
         ['water', 'Su Yolu · River Path', 'BOOKMARK 2', 'The zigzag of flowing water: life, continuity and abundance.'],
         ['star', 'Yıldız · Star', 'BOOKMARK 3', 'Kilim stars for happiness and good fortune.'],
-        ['diamond', 'Altın Kenar · Gold Edge', 'BORDERS', 'A dotted golden edge frames every bookmark.'],
+        ['diamond', 'Altın Kenar · Gold Edge', 'BORDERS', 'A golden inner line frames every bookmark.'],
       ]})
 
 # ---------------------------------------------------------------- SA-015 Altlık Seti
@@ -116,7 +119,7 @@ def altlik_seti():
         for i in range(S):
             gr.put(x0 + i, y0, out); gr.put(x0 + i, y0 + S - 1, out)
             gr.put(x0, y0 + i, out); gr.put(x0 + S - 1, y0 + i, out)
-        for i in range(2, S - 2, 2):
+        for i in range(2, S - 2):
             gr.put(x0 + i, y0 + 2, 'GD'); gr.put(x0 + i, y0 + S - 3, 'GD')
             gr.put(x0 + 2, y0 + i, 'GD'); gr.put(x0 + S - 3, y0 + i, 'GD')
         cx, cy = x0 + S // 2, y0 + S // 2
@@ -128,15 +131,23 @@ def altlik_seti():
             gr.diamond(cx, cy, [(7, 'TQ'), (6, 'CR'), (4, 'RD'), (2, 'GD'), (0, 'TQ')])
             for (dx, dy) in [(0, -10), (0, 10), (-10, 0), (10, 0)]:
                 gr.diamond(cx + dx, cy + dy, [(1, 'RD')])
-        else:        # koçboynuzu (küçük)
-            SM = ["X.......X", "XX.....XX", ".XX...XX.", "..XXXXX..", "....X...."]
-            gr.stamp(SM, cx - 4, cy - 7, 'BR')
-            gr.stamp(SM[::-1], cx - 4, cy + 3, 'BR')
-            gr.diamond(cx, cy, [(2, 'RD'), (0, 'GD')])
+        else:        # koçboynuzu
+            SM = ["XX.........XX",
+                  "XX.........XX",
+                  ".XX.......XX.",
+                  "..XX.....XX..",
+                  "...XXXXXXX...",
+                  "......X......"]
+            gr.stamp(SM, cx - 6, cy - 10, 'BR')
+            gr.stamp(SM[::-1], cx - 6, cy + 5, 'BR')
+            gr.diamond(cx, cy, [(4, 'RD'), (2, 'GD'), (0, 'BR')])
+            for sx in (-1, 1):
+                gr.diamond(cx + sx * 9, cy, [(1, 'TQ')])
     save('altlik_seti', gr, {
       'slug': 'altlik_seti', 'title': 'Kilim Coaster<br>Cross Stitch Set', 'short': 'Kilim Coaster Set',
       'tagline': 'Four square kilim coasters — evil eye, star, abundance and ram’s horn. Small, quick and lovely for the coffee table.',
       'level': 'Beginner',
+      'fabric': 'For real coasters, stitch each design on <b>7 count plastic canvas</b> (about 4.1 × 4.1 in / 10.5 cm) and cut it out one row outside the border. On 14 count Aida each design is a 2 × 2 in mini (great for cards and ornaments).',
       'motifs': [
         ['eye', 'Göz · Evil Eye', 'TOP LEFT', 'The protective eye keeps envy away from your home and table.'],
         ['star', 'Yıldız · Star', 'TOP RIGHT', 'An eight-pointed kilim star for happiness and good fortune.'],
