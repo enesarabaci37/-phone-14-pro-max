@@ -167,3 +167,27 @@ h3:first-child { margin-top: 0; }
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-thumb { background: #4a4a52; border-radius: 6px; border: 2px solid var(--panel); }
 ::-webkit-scrollbar-track { background: transparent; }
+
+/* Etsy paketi */
+.etsy-card { margin-bottom: 14px; border-color: #d9622b; background: linear-gradient(135deg, #3a2a22, #2a2a2f); }
+.etsy-card .badge { background: #d9622b; color: #fff; font-size: 10px; padding: 2px 7px; border-radius: 4px; margin-left: 6px; letter-spacing: .5px; vertical-align: middle; }
+.etsy-modal { width: min(1280px, 96vw) !important; height: 92vh; }
+.etsy-modal header .etsy-sub { font-weight: 400; font-size: 12px; color: var(--muted); margin-left: 12px; }
+.etsy-body { display: grid; grid-template-columns: 380px 1fr; gap: 18px; flex: 1; min-height: 0; }
+.etsy-left { overflow-y: auto; padding-right: 6px; }
+.etsy-left h4 { margin: 14px 0 4px; font-size: 13px; color: var(--accent2, #e8b04b); text-transform: uppercase; letter-spacing: .5px; }
+.etsy-left .row2 { display: grid; grid-template-columns: 1fr 90px; gap: 8px; }
+.etsy-left .chk { margin: 5px 0; }
+.etsy-left .chk small { color: var(--muted); }
+.chk-grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 8px; }
+.etsy-right { display: flex; flex-direction: column; min-height: 0; gap: 8px; }
+.etsy-prev-head { display: flex; align-items: center; gap: 8px; }
+.etsy-prev-head b { margin-right: auto; }
+.etsy-prev-head small { color: var(--muted); margin-right: auto; margin-left: -4px; }
+.etsy-thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; overflow-y: auto; flex: 1 1 55%; min-height: 160px; background: #202024; border: 1px solid var(--line); border-radius: 8px; padding: 10px; align-content: start; }
+.etsy-thumbs figure { margin: 0; cursor: zoom-in; }
+.etsy-thumbs canvas { width: 100%; height: auto; border-radius: 6px; display: block; box-shadow: 0 2px 8px rgba(0,0,0,.4); }
+.etsy-thumbs figcaption { font-size: 11px; color: var(--muted); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#eText { flex: 1 1 45%; min-height: 140px; width: 100%; resize: none; background: #1c1c20; color: #ddd; border: 1px solid var(--line); border-radius: 8px; padding: 10px; font: 12px/1.5 Consolas, "DejaVu Sans Mono", monospace; }
+.hint { font-size: 12px; color: var(--muted); }
+#mEtsy footer #eStatus { margin-right: auto; align-self: center; }

@@ -41,6 +41,7 @@
     <button class="tb-btn" id="bGrid" title="Izgara">▦</button>
   </span>
   <div class="spacer"></div>
+  <button class="tb-btn" id="bEtsy" style="background:#d9622b;border-color:#ef7a42;margin-right:6px" title="Listing görselleri, video, PDF'ler ve listing metni tek ZIP'te">🛍️ Etsy Paketi</button>
   <button class="tb-btn" id="bExport" style="background:#2f8f8a;border-color:#3aa7a1">⬇ Dışa Aktar</button>
 </header>
 
@@ -219,6 +220,8 @@
   <div class="modal" style="width:min(720px,94vw)">
     <header>Dışa Aktar<button class="x" data-close>✕</button></header>
     <div class="body">
+      <div class="export-card etsy-card"><h4>🛍️ Etsy Paketi <span class="badge">ÖNERİLEN</span></h4><p>Satışa hazır tek ZIP: 13 listing görseli (kasnak, çerçeveler, masa üstü, çanta, yakın çekim, bilgi görselleri), listing videosu, 6 alıcı PDF'i (renkli, S/B, tek sayfa, hızlı başvuru, Pattern Keeper), başlık, 13 etiket ve açıklama.</p>
+        <button class="btn primary" id="xEtsy">Etsy Paketini Hazırla</button></div>
       <div class="export-grid">
         <div class="export-card"><h4>📕 PDF Desen Kitapçığı</h4><p>Kapak, önizleme, DMC renk anahtarı, çile hesabı ve sayfalara bölünmüş sembollü şema. Etsy'de satılacak dijital desen için.</p>
           <label class="chk"><input type="checkbox" id="xColored" checked> Renkli şema (kapalı: siyah-beyaz)</label>
@@ -250,6 +253,11 @@
 <script src="js/importer.js"></script>
 <script src="js/export.js"></script>
 <script src="js/mockup.js"></script>
+<script src="js/lib/fonts.js"></script>
+<script src="js/etsy-core.js"></script>
+<script src="js/etsy-pdf.js"></script>
+<script src="js/etsy-img.js"></script>
+<script src="js/etsy-ui.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

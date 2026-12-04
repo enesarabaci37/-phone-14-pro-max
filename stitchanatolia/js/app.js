@@ -456,6 +456,8 @@
     };
     bindImport();
     // dışa aktar
+    $('bEtsy').onclick = () => SA.etsy.open();
+    $('xEtsy').onclick = () => { closeModal('mExport'); SA.etsy.open(); };
     $('xPdf').onclick = () => SA.exporter.pdf(S.pattern, { colored: $('xColored').checked });
     $('xReal').onclick = () => SA.exporter.png(S.pattern, 'real', +$('xCell').value, { crop: $('xCrop').checked });
     $('xChart').onclick = () => SA.exporter.png(S.pattern, 'symbol', 24);
