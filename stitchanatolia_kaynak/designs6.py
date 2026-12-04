@@ -6,6 +6,7 @@ import json, math
 PAL['OR'] = {'dmc': '976', 'name': 'Golden Brown Medium', 'hex': '#C07A3A', 'sym': '♦'}
 PAL['MH'] = {'dmc': '400', 'name': 'Mahogany Dark',       'hex': '#8F430F', 'sym': '▼'}
 PAL['GY'] = {'dmc': '414', 'name': 'Steel Gray Dark',     'hex': '#8C8C8C', 'sym': '◐'}
+PAL['PK'] = {'dmc': '3354', 'name': 'Dusty Rose Light',   'hex': '#E4A6AC', 'sym': '♥'}
 
 def tpl(gr, rows, x0, y0, mp):
     for j, r in enumerate(rows):
@@ -187,80 +188,126 @@ def ell(cx, cy, rx, ry):
     return {(x, y) for y in range(int(cy - ry) - 1, int(cy + ry) + 2) for x in range(int(cx - rx) - 1, int(cx + rx) + 2)
             if ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1}
 
-def cat_cells(cx, base, tail_dir=1):
-    """Arkadan oturan kedi; base = oturduğu satır."""
-    body = ell(cx, base - 5.5, 5.8, 6.2)
-    head = ell(cx, base - 13.5, 3.9, 3.4)
-    pts = {p for p in body | head if p[1] <= base}
-    t = min(y for (x, y) in head)
-    for sx in (-1, 1):
-        pts |= {(cx + sx * 3, t - 2), (cx + sx * 3, t - 1), (cx + sx * 2, t - 1), (cx + sx * 3, t), (cx + sx * 2, t), (cx + sx * 1, t)}
-    tail = set()
-    for (x, y) in curve((cx + tail_dir * 4, base - 1), (cx + tail_dir * 8, base + 1), (cx + tail_dir * 7, base + 8), 1.0, 60):
-        if y > base - 2: tail.add((x, y))
-    return pts, tail
+CAT_L = ["..B.....",   # 0 kulak ucu
+         "..BB....",   # 1
+         "..BIB...",   # 2
+         ".BBIBBBB",   # 3
+         ".BBBBBSB",   # 4 alın (S = tekir çizgisi)
+         ".BBBBSBB",   # 5
+         ".BBEEBBB",   # 6 göz
+         ".BBEPBBB",   # 7 göz bebeği
+         ".BBBBBBN",   # 8 burun
+         "..BBBBBM",   # 9 ağız
+         "...BBBBB",   # 10 çene
+         "...BBBBB",   # 11 boyun / tasma
+         "..BBBBBB",   # 12
+         ".SBBBBBB",   # 13
+         ".BBBBBBB",   # 14
+         "SBBBBBBB",   # 15
+         "BBBBBBBB",   # 16
+         "SBBBBBBB",   # 17
+         "BBBBBBBL",   # 18 ön bacaklar
+         "BBBBBBBL",   # 19
+         "BBBBBBBL",   # 20
+         ".BBBBBBL",   # 21
+         "..BBBBBL"]   # 22 patiler
+CAT = [r + r[-2::-1] for r in CAT_L]   # 15 genişlik
+
+def cat(gr, x0, y0, m):
+    cells = {}
+    for j, r in enumerate(CAT):
+        for i, ch in enumerate(r):
+            if ch != '.': cells[(x0 + i, y0 + j)] = m.get(ch, m['B'])
+    return cells
 
 def kediler():
-    gr = G(81, 53); W, H = gr.W, gr.H
+    gr = G(75, 61); W, H = gr.W, gr.H
     for i in range(W):
-        gr.put(i, 0, 'NV'); gr.put(i, H - 1, 'NV')
+        gr.put(i, 0, 'NV'); gr.put(i, H - 1, 'NV'); gr.put(i, 2, 'GD'); gr.put(i, H - 3, 'GD')
     for j in range(H):
-        gr.put(0, j, 'NV'); gr.put(W - 1, j, 'NV')
-    moon = ell(66, 10, 4.6, 4.6) - ell(68.2, 8.8, 3.9, 3.9)
-    for (x, y) in moon: gr.put(x, y, 'GD')
-    for (x, y) in [(7, 6), (21, 7), (36, 5), (58, 13), (76, 20), (4, 20), (45, 9)]:
+        gr.put(0, j, 'NV'); gr.put(W - 1, j, 'NV'); gr.put(2, j, 'GD'); gr.put(W - 3, j, 'GD')
+    inner = lambda x, y: 3 <= x <= W - 4 and 3 <= y <= H - 4
+    # hilal, yıldızlar, martılar
+    for (x, y) in ell(9, 8.5, 4.4, 4.4) - ell(11.2, 7.3, 3.7, 3.7): gr.put(x, y, 'GD')
+    for (x, y) in [(31, 6), (44, 5), (70, 13), (5, 16), (17, 6), (55, 10)]:
         for (dx, dy) in [(0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)]: gr.put(x + dx, y + dy, 'GD')
-    sky = set(); base = 38
-    # cami
-    sky |= {(x, y) for x in range(18, 39) for y in range(30, base)}
-    sky |= {p for p in ell(28, 29, 8.0, 8.0) if p[1] <= 29}
-    for hx in (19, 37):
-        sky |= {p for p in ell(hx, 31, 4.2, 4.2) if p[1] <= 31}
-    sky |= {(28, 18), (28, 19), (28, 20), (28, 17), (27, 18), (29, 18)}
-    for mx in (13, 42):
-        for y in range(12, base): sky.add((mx, y)); sky.add((mx + 1, y))
-        for y in (19, 20): sky |= {(mx - 1, y), (mx + 2, y)}
-        sky |= {(mx, 9), (mx, 10), (mx + 1, 10), (mx, 11), (mx + 1, 11), (mx, 8)}
-    # Galata kulesi
-    for y in range(17, base):
-        for x in range(50, 57): sky.add((x, y))
-    for k in range(8):
-        for x in range(50 + k // 2, 57 - k // 2): sky.add((x, 16 - k))
-    sky |= {(53, 8), (53, 7)}
-    for x in range(49, 58): sky.add((x, 21))
-    # evler
-    for (x0, x1, top) in [(2, 9, 33), (58, 64, 32), (70, 78, 33)]:
+    for (x, y) in [(24, 9), (52, 7), (68, 7)]:
+        for (dx, dy) in [(-2, 0), (-1, -1), (0, 0), (1, -1), (2, 0)]: gr.put(x + dx, y + dy, 'GY')
+    sky = set(); base = 22   # ufuk çizgisi
+    # büyük cami (ortada)
+    sky |= {(x, y) for x in range(29, 46) for y in range(17, base + 1)}
+    sky |= {p for p in ell(37, 16, 5.6, 5.6) if p[1] <= 16}
+    for hx in (30, 44):
+        sky |= {p for p in ell(hx, 17, 2.8, 2.8) if p[1] <= 17}
+    sky |= {(37, 8), (37, 9), (36, 8), (38, 8), (37, 7)}
+    for mx in (26, 48):
+        for y in range(7, base + 1): sky.add((mx, y))
+        for y in (11, 15): sky |= {(mx - 1, y), (mx + 1, y)}
+        sky |= {(mx, 6), (mx, 5)}
+    # küçük cami (sol)
+    sky |= {(x, y) for x in range(8, 19) for y in range(18, base + 1)}
+    sky |= {p for p in ell(13, 18, 3.6, 3.6) if p[1] <= 18}
+    for y in range(11, base + 1): sky.add((20, y))
+    sky |= {(19, 14), (21, 14), (20, 10), (20, 9)}
+    # Galata kulesi (sağ)
+    for y in range(11, base + 1):
+        for x in range(60, 65): sky.add((x, y))
+    for k in range(5):
+        for x in range(60 + (k + 1) // 2, 65 - (k + 1) // 2): sky.add((x, 10 - k))
+    sky |= {(62, 5)}
+    for x in range(59, 66): sky.add((x, 13))
+    # evler / sahil
+    for (x0, x1, top) in [(3, 8, 20), (50, 58, 19), (66, 72, 20)]:
         for x in range(x0, x1):
-            for y in range(top, base): sky.add((x, y))
+            for y in range(top, base + 1): sky.add((x, y))
         for k in range((x1 - x0 + 1) // 2):
             for x in range(x0 + k, x1 - k): sky.add((x, top - 1 - k))
+    for x in range(3, W - 3): sky.add((x, base))
     for (x, y) in sky:
-        if 0 < x < W - 1 and 0 < y: gr.put(x, y, 'NV')
-    for (x, y) in [(52, 25), (54, 25), (52, 30), (54, 30), (4, 35), (6, 35), (60, 34), (62, 34), (72, 35), (75, 35)]:
+        if inner(x, y): gr.put(x, y, 'NV')
+    for (x, y) in [(61, 15), (63, 15), (32, 20), (35, 20), (39, 20), (42, 20), (5, 21), (53, 21), (55, 21), (69, 21), (11, 20), (15, 20)]:
         gr.g[y][x] = None
-    # deniz
-    for y, ph in [(39, 0), (41, 3)]:
-        for x in range(1, W - 1):
-            tt = (x + ph) % 6
-            if tt in (0, 1, 2): gr.put(x, y + (0 if tt == 1 else 1), 'TQ')
+    # deniz (Boğaz): üç dalga çizgisi
+    for k, y in enumerate((26, 32, 38)):
+        for x in range(8, W - 8):
+            gr.put(x, y + round(0.9 * math.sin(2 * math.pi * (x + k * 3) / 8)), 'TQ')
     # duvar
-    for x in range(1, W - 1):
-        for y in (44, 45): gr.put(x, y, 'BR')
-    for y in range(46, H - 1):
-        for x in range(1, W - 1):
-            row = (y - 46) // 3; mortar = (y - 46) % 3 == 2 or (x + (4 if row % 2 else 0)) % 8 == 0
+    for x in range(3, W - 3):
+        for y in (46, 47): gr.put(x, y, 'BR')
+    for y in range(48, H - 4):
+        for x in range(3, W - 3):
+            row = (y - 48) // 3; mortar = (y - 48) % 3 == 2 or (x + (4 if row % 2 else 0)) % 8 == 0
             if not mortar: gr.put(x, y, 'RD')
-    cats = [(16, 'GY', None, -1), (40, 'OR', 'MH', 1), (64, 'BK', None, 1)]
-    for (cx, col, stripe, td) in cats:
-        body, tail = cat_cells(cx, 43, td)
-        allp = body | tail
-        halo = {(x + dx, y + dy) for (x, y) in allp for dx in (-1, 0, 1) for dy in (-1, 0, 1)}
-        for (x, y) in halo:
-            if 0 < x < W - 1 and 0 < y < 44 and (x, y) not in allp: gr.g[y][x] = None
-        for (x, y) in allp: gr.put(x, y, col)
-        if stripe:
-            for (x, y) in body:
-                if y < 42 and y % 3 == 0 and 2 <= abs(x - cx) <= 5: gr.put(x, y, stripe)
+    # kediler + çay bardağı (çevrelerinde 1 kare boşluk)
+    objs = []
+    grey = cat(gr, 5, 23, {'B': 'GY', 'S': 'GY', 'I': 'PK', 'E': 'GN', 'P': 'BK', 'N': 'PK', 'M': 'BK', 'L': 'BK'})
+    for x in range(8, 17): grey[(x, 34)] = 'RD'           # kırmızı tasma
+    grey[(12, 35)] = 'GD'                                  # altın çan
+    for (x, y) in [(3, 45), (4, 45), (5, 45), (3, 44), (4, 43)]: grey[(x, y)] = 'GY'  # kuyruk
+    objs.append(grey)
+    ginger = cat(gr, 30, 23, {'B': 'OR', 'S': 'MH', 'I': 'PK', 'E': 'GN', 'P': 'BK', 'N': 'PK', 'M': 'MH', 'L': 'MH'})
+    for (x, y) in [(45, 44), (46, 44), (46, 43), (47, 42), (47, 41), (47, 40), (46, 39)]: ginger[(x, y)] = 'OR'
+    ginger[(46, 39)] = 'MH'; ginger[(47, 41)] = 'MH'
+    objs.append(ginger)
+    black = cat(gr, 55, 23, {'B': 'BK', 'S': 'BK', 'I': 'PK', 'E': 'GD', 'P': 'BK', 'N': 'PK', 'M': 'BK', 'L': 'GY'})
+    for (x, y) in [(69, 45), (70, 46), (70, 47), (70, 48), (70, 49), (70, 50), (69, 51), (69, 52)]: black[(x, y)] = 'BK'
+    objs.append(black)
+    TEA = ["..Y.Y..", ".Y.Y...", ".MMMMM.", "..MMM..", "..MMM..", ".MMMMM.", "..MMM..", "GGGGGGG"]
+    tea = {}
+    for j, r in enumerate(TEA):
+        for i, ch in enumerate(r):
+            if ch != '.': tea[(21 + i, 38 + j)] = {'G': 'GD', 'M': 'MH', 'Y': 'GY'}[ch]
+    objs.append(tea)
+    for o in objs:
+        for (x, y) in {(x + dx, y + dy) for (x, y) in o for dx in (-1, 0, 1) for dy in (-1, 0, 1)}:
+            if inner(x, y) and y < 46 and (x, y) not in o: gr.g[y][x] = None
+    for o in objs:
+        for (x, y), c in o.items(): gr.put(x, y, c)
+    for y in range(H):   # halo sonrası tek kalan dalga ilmeklerini temizle
+        for x in range(W):
+            if gr.g[y][x] == 'TQ' and not any(0 <= x + dx < W and 0 <= y + dy < H and gr.g[y + dy][x + dx] == 'TQ'
+                                               for dx in (-1, 0, 1) for dy in (-1, 0, 1) if dx or dy):
+                gr.g[y][x] = None
     return gr
 
 if __name__ == '__main__':
