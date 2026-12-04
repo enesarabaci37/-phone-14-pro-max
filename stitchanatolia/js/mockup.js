@@ -145,18 +145,191 @@
     o.drawImage(c, 0, 0);
     return { c: out, x: r.x, y: r.y, s: r.s };
   }
-  function containsSO(L, soSet) {
-    if (soSet.has(L)) return true;
-    return !!(L.children && L.children.some((ch) => containsSO(ch, soSet)));
+  /* ---------- Akıllı nesne geometrisi: perspektif + Photoshop warp (Bezier / quilt ızgarası) ---------- */
+  const unitVal = (v) => (v && typeof v === 'object' ? v.value : +v || 0);
+  function bern(t) { const m = 1 - t; return [m * m * m, 3 * m * m * t, 3 * m * t * t, t * t * t]; }
+  /* L: akıllı nesne katmanı, quadOverride: elle düzenlenmiş köşeler
+     Dönüş: F(u,v) -> [x,y] belge koordinatı (u,v ∈ [0,1] akıllı nesne içeriği) */
+  M.soMapping = (L, quadOverride) => {
+    const quad = quadOverride || M.soQuad(L);
+    const H = squareToQuad(quad);
+    const w = L.placedLayer.warp, e = w && w.customEnvelopeWarp;
+    const plain = { F: H, affine: H.affine, warped: false };
+    if (!w || w.style !== 'custom' || !e || !e.meshPoints) return plain;
+    const pts = e.meshPoints;
+    const rows = w.deformNumRows || 4, cols = w.deformNumCols || 4;
+    if (pts.length !== rows * cols || (rows - 1) % 3 || (cols - 1) % 3) return plain;
+    const b = w.bounds || {};
+    const bl = unitVal(b.left), bt = unitVal(b.top), br = unitVal(b.right), bb = unitVal(b.bottom);
+    const sx = e.quiltSliceX && e.quiltSliceX.length === (cols - 1) / 3 + 1 ? e.quiltSliceX : null;
+    const sy = e.quiltSliceY && e.quiltSliceY.length === (rows - 1) / 3 + 1 ? e.quiltSliceY : null;
+    const slX = sx || Array.from({ length: (cols - 1) / 3 + 1 }, (_, i) => bl + ((br - bl) * i * 3) / (cols - 1));
+    const slY = sy || Array.from({ length: (rows - 1) / 3 + 1 }, (_, i) => bt + ((bb - bt) * i * 3) / (rows - 1));
+    const x0 = slX[0], xn = slX[slX.length - 1], y0 = slY[0], yn = slY[slY.length - 1];
+    if (!(xn > x0) || !(yn > y0)) return plain;
+    const seg = (sl, v) => {
+      let i = 0;
+      while (i < sl.length - 2 && v > sl[i + 1]) i++;
+      return [i, U.clamp((v - sl[i]) / (sl[i + 1] - sl[i] || 1), 0, 1)];
+    };
+    const F = (u, v) => {
+      const [pi, s] = seg(slX, x0 + u * (xn - x0));
+      const [pj, t] = seg(slY, y0 + v * (yn - y0));
+      const bu = bern(s), bv = bern(t);
+      let X = 0, Y = 0;
+      for (let r = 0; r < 4; r++)
+        for (let c = 0; c < 4; c++) {
+          const p = pts[(pj * 3 + r) * cols + pi * 3 + c], k = bu[c] * bv[r];
+          X += p.x * k; Y += p.y * k;
+        }
+      return H((X - x0) / (xn - x0), (Y - y0) / (yn - y0));
+    };
+    return { F, affine: false, warped: true };
+  };
+  /* img'yi F eşlemesiyle (u,v → hedef) çiz */
+  M.warpFn = (ctx, img, F, N = 28) => {
+    const W = img.width, H = img.height;
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    const grid = [];
+    for (let j = 0; j <= N; j++) { const row = []; for (let i = 0; i <= N; i++) row.push(F(i / N, j / N)); grid.push(row); }
+    for (let j = 0; j < N; j++)
+      for (let i = 0; i < N; i++) {
+        const s00 = [(i / N) * W, (j / N) * H], s10 = [((i + 1) / N) * W, (j / N) * H], s11 = [((i + 1) / N) * W, ((j + 1) / N) * H], s01 = [(i / N) * W, ((j + 1) / N) * H];
+        drawTri(ctx, img, s00, s10, s11, grid[j][i], grid[j][i + 1], grid[j + 1][i + 1]);
+        drawTri(ctx, img, s00, s11, s01, grid[j][i], grid[j + 1][i + 1], grid[j + 1][i]);
+      }
+  };
+
+  /* ---------- Ayar katmanları (Curves, Levels, Parlaklık/Kontrast) ---------- */
+  function monoSpline(points) {
+    const P = [...points].sort((a, b) => a.input - b.input);
+    const lut = new Uint8ClampedArray(256);
+    if (P.length < 2) { for (let i = 0; i < 256; i++) lut[i] = i; return lut; }
+    const n = P.length, xs = P.map((p) => p.input), ys = P.map((p) => p.output);
+    const d = [], m = new Array(n).fill(0);
+    for (let i = 0; i < n - 1; i++) d.push((ys[i + 1] - ys[i]) / (xs[i + 1] - xs[i] || 1));
+    m[0] = d[0]; m[n - 1] = d[n - 2];
+    for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : (d[i - 1] + d[i]) / 2;
+    for (let i = 0; i < n - 1; i++) {
+      if (d[i] === 0) { m[i] = m[i + 1] = 0; continue; }
+      const a = m[i] / d[i], b = m[i + 1] / d[i], h = a * a + b * b;
+      if (h > 9) { const t = 3 / Math.sqrt(h); m[i] = t * a * d[i]; m[i + 1] = t * b * d[i]; }
+    }
+    for (let x = 0; x < 256; x++) {
+      if (x <= xs[0]) { lut[x] = ys[0]; continue; }
+      if (x >= xs[n - 1]) { lut[x] = ys[n - 1]; continue; }
+      let i = 0;
+      while (x > xs[i + 1]) i++;
+      const h = xs[i + 1] - xs[i], t = (x - xs[i]) / h, t2 = t * t, t3 = t2 * t;
+      lut[x] = (2 * t3 - 3 * t2 + 1) * ys[i] + (t3 - 2 * t2 + t) * h * m[i] + (-2 * t3 + 3 * t2) * ys[i + 1] + (t3 - t2) * h * m[i + 1];
+    }
+    return lut;
   }
+  function adjustmentLuts(a) {
+    const id = () => { const l = new Uint8ClampedArray(256); for (let i = 0; i < 256; i++) l[i] = i; return l; };
+    const compose = (outer, inner) => { const l = new Uint8ClampedArray(256); for (let i = 0; i < 256; i++) l[i] = outer[inner[i]]; return l; };
+    if (a.type === 'curves' && a.channels && a.channels.length) {
+      const all = monoSpline(a.channels[0] || []);
+      const ch = [1, 2, 3].map((k) => (a.channels[k] && a.channels[k].length ? monoSpline(a.channels[k]) : id()));
+      return ch.map((c) => compose(c, all));
+    }
+    if (a.type === 'levels' && a.channels && a.channels.length) {
+      const lv = (c) => {
+        if (!c) return id();
+        const l = new Uint8ClampedArray(256);
+        let g = c.midtoneInput || 1; if (g > 9.99) g /= 100;
+        const si = c.shadowInput || 0, hi = c.highlightInput ?? 255, so = c.shadowOutput || 0, ho = c.highlightOutput ?? 255;
+        for (let i = 0; i < 256; i++) { const v = U.clamp((i - si) / (hi - si || 1), 0, 1); l[i] = so + Math.pow(v, 1 / g) * (ho - so); }
+        return l;
+      };
+      const all = lv(a.channels[0]);
+      return [1, 2, 3].map((k) => compose(lv(a.channels[k]), all));
+    }
+    if (a.type === 'brightness/contrast') {
+      const b = a.brightness || 0, c = (a.contrast || 0) / 100;
+      const l = new Uint8ClampedArray(256);
+      for (let i = 0; i < 256; i++) { let v = i + b * 1.1; v = (v - 128) * (1 + c) + 128; l[i] = v; }
+      return [l, l, l];
+    }
+    return null; // desteklenmeyen ayar: yok sayılır
+  }
+  function applyAdjustment(out, s, L) {
+    if (!L._saLut) L._saLut = adjustmentLuts(L.adjustment) || 'none';
+    if (L._saLut === 'none') return;
+    const [lr, lg, lb] = L._saLut;
+    const ctx = out.getContext('2d');
+    const img = ctx.getImageData(0, 0, out.width, out.height), d = img.data;
+    let mk = null;
+    if (L.mask && !L.mask.disabled && (L.mask.canvas || (L.mask.defaultColor ?? 255) < 255)) {
+      const mc = U.canvas(out.width, out.height), mx = mc.getContext('2d');
+      const dv = L.mask.defaultColor ?? 255;
+      mx.fillStyle = `rgb(${dv},${dv},${dv})`; mx.fillRect(0, 0, mc.width, mc.height);
+      if (L.mask.canvas) drawRaster(mx, { x: 0, y: 0, s }, { c: L.mask.canvas, x: L.mask.left || 0, y: L.mask.top || 0, s: 1 });
+      mk = mx.getImageData(0, 0, mc.width, mc.height).data;
+    }
+    const op = (L.opacity ?? 1) * (L.fillOpacity ?? 1);
+    for (let i = 0; i < d.length; i += 4) {
+      const k = mk ? (op * mk[i]) / 255 : op;
+      if (k <= 0) continue;
+      d[i] += (lr[d[i]] - d[i]) * k; d[i + 1] += (lg[d[i + 1]] - d[i + 1]) * k; d[i + 2] += (lb[d[i + 2]] - d[i + 2]) * k;
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+
+  /* ---------- Katman ağacı yardımcıları ---------- */
+  // Her katmana kalıcı bir yol kimliği ver ("0/2/1")
+  M.indexLayers = (psd) => {
+    const walk = (list, pre, parent) => (list || []).forEach((L, i) => { L._saPath = pre + i; L._saParent = parent; if (L.children) walk(L.children, pre + i + '/', L); });
+    walk(psd.children, '', null);
+  };
+  // Mockup üreticilerinin "silin" diye bıraktığı katmanlar
+  M.isJunkLayer = (L) => !L.placedLayer && !L.children && /^(delete|sil|remove|hide)( me)?\b|image not included|your (design|logo|image|text) here|fully editable|place your/i.test(L.name || '');
   M.findSmartObjects = (psd) => {
     const out = [];
-    const walk = (list, path) => (list || []).forEach((L) => {
-      if (L.placedLayer) out.push({ layer: L, name: (path ? path + ' / ' : '') + (L.name || 'Akıllı Nesne') });
-      if (L.children) walk(L.children, (path ? path + ' / ' : '') + (L.name || 'Grup'));
+    const walk = (list, path, hiddenParent) => (list || []).forEach((L) => {
+      if (L.placedLayer) out.push({ layer: L, name: (path ? path + ' / ' : '') + (L.name || 'Akıllı Nesne'), hidden: !!(L.hidden || hiddenParent) });
+      if (L.children) walk(L.children, (path ? path + ' / ' : '') + (L.name || 'Grup'), hiddenParent || L.hidden);
     });
-    walk(psd.children, '');
+    walk(psd.children, '', false);
     return out;
+  };
+  /* Akıllı nesne (veya üst grubu) maskeliyse — ör. yuvarlak kasnak — desenin maskeden taşmayacağı en büyük ölçeği bul */
+  M.autoScale = (L, aspect) => {
+    const masks = [];
+    for (let n = L; n; n = n._saParent) if (n.mask && n.mask.canvas && !n.mask.disabled) masks.push(n.mask);
+    if (!masks.length) return 0.92;
+    const data = masks.map((m) => {
+      const c = m.canvas;
+      return { m, d: c.getContext('2d').getImageData(0, 0, c.width, c.height).data, w: c.width, h: c.height };
+    });
+    const inside = (x, y) => data.every(({ m, d, w, h }) => {
+      const px = Math.round(x - (m.left || 0)), py = Math.round(y - (m.top || 0));
+      if (px < 0 || py < 0 || px >= w || py >= h) return (m.defaultColor || 0) > 128;
+      return d[(py * w + px) * 4] > 128;
+    });
+    const { F } = M.soMapping(L);
+    const [sw, sh] = M.soSize(L);
+    const boxA = sw / sh;
+    const rw = aspect > boxA ? 1 : aspect / boxA, rh = aspect > boxA ? boxA / aspect : 1;
+    for (let k = 1.0; k >= 0.3; k -= 0.02) {
+      let ok = true;
+      for (let i = 0; i <= 10 && ok; i++) {
+        const q = i / 10;
+        for (const [a, b] of [[q, 0], [q, 1], [0, q], [1, q]]) {
+          const [x, y] = F(0.5 + (a - 0.5) * rw * k, 0.5 + (b - 0.5) * rh * k);
+          if (!inside(x, y)) { ok = false; break; }
+        }
+      }
+      if (ok) return Math.max(0.3, Math.round((k - 0.04) * 100) / 100);
+    }
+    return 0.6;
+  };
+  M.designAspect = () => {
+    const p = SA.state.pattern, D = st.design;
+    let w = p.w, h = p.h;
+    if (D.area === 'crop') { const b = p.bounds(); if (b) { w = b.w + D.margin * 2; h = b.h + D.margin * 2; } }
+    return w / h;
   };
   M.soQuad = (L) => {
     const t = L.placedLayer.nonAffineTransform || L.placedLayer.transform;
@@ -169,49 +342,64 @@
     return [Math.hypot(q[2] - q[0], q[3] - q[1]), Math.hypot(q[6] - q[0], q[7] - q[1])];
   };
 
-  /* psd: ag-psd belgesi, so: {layer -> {quad, design}} haritası, s: ölçek */
-  M.composePsd = (psd, soMap, s) => {
+  /* psd: ag-psd belgesi
+     soMap: Map(katman -> {F, design, blend})  F: (u,v) -> belge koordinatı
+     s: ölçek, visible(L): görünürlük kararı (kullanıcı ayarları)                  */
+  M.composePsd = (psd, soMap, s, visible) => {
     const W = psd.width, H = psd.height;
-    const soSet = new Set(soMap.keys());
+    const isVis = (L) => (soMap.has(L) ? true : visible ? visible(L) : !L.hidden);
+    const hasMask = (L) => L.mask && !L.mask.disabled && (L.mask.canvas || L.mask.defaultColor === 0);
+    function soRaster(L) {
+      const { F, design } = soMap.get(L);
+      let bx = Infinity, by = Infinity, ex = -Infinity, ey = -Infinity;
+      for (let j = 0; j <= 12; j++) for (let i = 0; i <= 12; i++) {
+        const [x, y] = F(i / 12, j / 12);
+        bx = Math.min(bx, x); by = Math.min(by, y); ex = Math.max(ex, x); ey = Math.max(ey, y);
+      }
+      bx = Math.floor(bx) - 4; by = Math.floor(by) - 4;
+      const bw = Math.ceil(ex) - bx + 8, bh = Math.ceil(ey) - by + 8;
+      const c = U.canvas(bw * s, bh * s), x = c.getContext('2d');
+      M.warpFn(x, design, (u, v) => { const p = F(u, v); return [(p[0] - bx) * s, (p[1] - by) * s]; }, soMap.get(L).affine ? 1 : 28);
+      return { c, x: bx, y: by, s };
+    }
     function layerRaster(L) {
       let r = null;
-      if (soMap.has(L)) {
-        const { quad, design } = soMap.get(L);
-        const xs = [quad[0], quad[2], quad[4], quad[6]], ys = [quad[1], quad[3], quad[5], quad[7]];
-        const bx = Math.floor(Math.min(...xs)) - 2, by = Math.floor(Math.min(...ys)) - 2;
-        const bw = Math.ceil(Math.max(...xs)) - bx + 4, bh = Math.ceil(Math.max(...ys)) - by + 4;
-        const c = U.canvas(bw * s, bh * s), x = c.getContext('2d');
-        M.warp(x, design, quad.map((v, i) => (v - (i % 2 ? by : bx)) * s));
-        r = { c, x: bx, y: by, s };
-      } else if (L.children) {
-        const g = compose(L.children);
-        r = { c: g, x: 0, y: 0, s };
-      } else if (L.canvas) {
+      if (soMap.has(L)) r = soRaster(L);
+      else if (L.children) r = { c: composeInto(L.children, U.canvas(W * s, H * s)), x: 0, y: 0, s };
+      else if (L.canvas) {
         if (L._saRaster) return L._saRaster;
         r = { c: L.canvas, x: L.left || 0, y: L.top || 0, s: 1 };
-        if (L.mask && !L.mask.disabled && (L.mask.canvas || L.mask.defaultColor === 0)) r = applyMask(r, L.mask);
+        if (hasMask(L)) r = applyMask(r, L.mask);
         L._saRaster = r;
         return r;
       } else return null;
-      if (r && L.mask && !L.mask.disabled && (L.mask.canvas || L.mask.defaultColor === 0)) r = applyMask(r, L.mask);
+      if (r && hasMask(L)) r = applyMask(r, L.mask);
       return r;
     }
-    function compose(list) {
-      const out = U.canvas(W * s, H * s), octx = out.getContext('2d');
+    function composeInto(list, out) {
+      const octx = out.getContext('2d');
       const root = { x: 0, y: 0, s };
       for (let i = 0; i < list.length; i++) {
         const L = list[i];
         if (L.clipping) continue;
         const clips = [];
         for (let j = i + 1; j < list.length && list[j].clipping; j++) clips.push(list[j]);
-        if (L.hidden) continue;
+        if (!isVis(L)) continue;
+        const vis = clips.filter(isVis);
+        if (L.adjustment) { applyAdjustment(out, s, L); continue; }
+        // geçişli (pass through) grup: içerik doğrudan alttakilerle birleşir
+        if (L.children && L.blendMode === 'pass through' && (L.opacity ?? 1) === 1 && !hasMask(L) && !vis.length) { composeInto(L.children, out); continue; }
         let r = layerRaster(L);
         if (!r) continue;
-        const vis = clips.filter((c) => !c.hidden);
         if (vis.length) {
           const t = U.canvas(r.c.width, r.c.height), tx = t.getContext('2d');
           tx.drawImage(r.c, 0, 0);
           for (const cl of vis) {
+            if (cl.adjustment) {
+              // kırpılmış ayar katmanı: sadece alttaki katmana uygula
+              applyAdjustment(t, r.s, Object.assign(Object.create(cl), { mask: null }));
+              continue;
+            }
             const cr = layerRaster(cl);
             if (!cr) continue;
             tx.globalAlpha = (cl.opacity ?? 1) * (cl.fillOpacity ?? 1);
@@ -223,16 +411,19 @@
           tx.drawImage(r.c, 0, 0);
           r = { c: t, x: r.x, y: r.y, s: r.s };
         }
-        octx.globalAlpha = (L.opacity ?? 1) * (L.children ? 1 : L.fillOpacity ?? 1);
-        octx.globalCompositeOperation = L.children && L.blendMode === 'pass through' ? 'source-over' : blendOf(L.blendMode);
+        const so = soMap.get(L);
+        let fill = L.children ? 1 : L.fillOpacity ?? 1;
+        if (so && fill === 0) fill = 1; // efektlerle görünen akıllı nesne: deseni yine de göster
+        octx.globalAlpha = (L.opacity ?? 1) * fill;
+        const bm = so && so.blend ? so.blend : L.children && L.blendMode === 'pass through' ? 'normal' : L.blendMode;
+        octx.globalCompositeOperation = blendOf(bm);
         drawRaster(octx, root, r);
         octx.globalAlpha = 1;
         octx.globalCompositeOperation = 'source-over';
       }
       return out;
     }
-    void containsSO;
-    return compose(psd.children || []);
+    return composeInto(psd.children || [], U.canvas(W * s, H * s));
   };
 
   /* ================= Hazır sahneler ================= */
@@ -521,6 +712,7 @@
     try {
       const buf = await t.blob.arrayBuffer();
       const psd = window.agPsd.readPsd(buf, { skipThumbnail: true });
+      M.indexLayers(psd);
       st.psdCache.set(t.id, psd);
       return psd;
     } finally { SA.busy(false); }
@@ -540,8 +732,17 @@
           st.psdCache.set(t.id, psd);
           const sos = M.findSmartObjects(psd);
           if (!sos.length) SA.toast(`${f.name}: akıllı nesne bulunamadı — köşeleri elle ayarlayın`, 4500);
-          const pick = sos.findIndex((s) => /design|tasar|your|here|desen|image|artwork|place|replace|insert/i.test(s.name));
-          t.settings = { so: [Math.max(0, pick)], quad: null, w: psd.width, h: psd.height };
+          // görünür tüm akıllı nesneler; yoksa ismi en uygun olan
+          let so = sos.map((x, i) => (x.hidden ? -1 : i)).filter((i) => i >= 0);
+          if (!so.length) so = [Math.max(0, sos.findIndex((x) => /design|tasar|your|here|desen|image|artwork|place|replace|insert/i.test(x.name)))];
+          const soOpt = {};
+          const a4 = so.length > 1 && so.every((i) => { const [w, h] = M.soSize(sos[i].layer); const r = Math.min(w, h) / Math.max(w, h); return Math.abs(r - 0.707) < 0.03; });
+          if (a4) [...so].reverse().forEach((i, k) => (soOpt[i] = { content: ['cover', 'chart', 'real'][k % 3] }));
+          const first = sos[so[0]];
+          const scale = first && !a4 ? M.autoScale(first.layer, M.designAspect()) : 0.92;
+          // normal karışımlı akıllı nesnede çarpma: fotoğraftaki ışık ve kumaş dokusu desene geçer
+          const blend = first && (!first.layer.blendMode || first.layer.blendMode === 'normal') && !a4 ? 'multiply' : 'psd';
+          t.settings = { so, soOpt, quad: null, w: psd.width, h: psd.height, scale, blend, layers: {} };
           if (!sos.length) t.settings.quad = defaultQuad(psd.width, psd.height);
           t.thumb = makeThumb(psd.canvas || null);
         } else {
@@ -577,14 +778,52 @@
   }
 
   /* ================= Tasarım (desen) görseli ================= */
-  function designImage(targetPx) {
+  function designImage(targetPx, style, fabric) {
     const p = SA.state.pattern, D = st.design;
+    style = style || D.style;
+    fabric = fabric === undefined ? D.fabric : fabric;
     let area = { w: p.w, h: p.h };
     if (D.area === 'crop') { const b = p.bounds(); if (b) area = { w: b.w + D.margin * 2, h: b.h + D.margin * 2 }; }
     const cellPx = U.clamp(Math.ceil(targetPx / Math.max(area.w, area.h)), 4, 48);
-    const img = R.patternImage(p, { cellPx, style: D.style, crop: D.area === 'crop', margin: D.area === 'crop' ? D.margin : 0, fabric: D.fabric });
+    const img = R.patternImage(p, { cellPx, style, crop: D.area === 'crop', margin: D.area === 'crop' ? D.margin : 0, fabric });
     return { img, cellPx };
   }
+  /* src'yi W×H kutusuna yerleştir: mode fit|cover|stretch, k: ölçek, ox/oy: kaydırma (kutu oranı) */
+  function placeInto(src, W, H, mode, k, ox, oy, bg) {
+    const c = U.canvas(W, H), ctx = c.getContext('2d');
+    ctx.imageSmoothingQuality = 'high';
+    const s0 = mode === 'cover' ? Math.max(W / src.width, H / src.height) : Math.min(W / src.width, H / src.height);
+    const s1 = s0 * k;
+    const dw = src.width * s1, dh = src.height * s1, dx = (W - dw) / 2 + ox * W, dy = (H - dh) / 2 + oy * H;
+    if (bg) {
+      if (bg.type === 'fabric') R.fillFabric(ctx, bg.color, bg.cell * (mode === 'stretch' ? W / src.width : s1), mode === 'stretch' ? 0 : dx, mode === 'stretch' ? 0 : dy, 0, 0, W, H);
+      else { ctx.fillStyle = bg.color; ctx.fillRect(0, 0, W, H); }
+    }
+    if (mode === 'stretch') ctx.drawImage(src, 0, 0, W, H);
+    else ctx.drawImage(src, dx, dy, dw, dh);
+    return c;
+  }
+  M.CONTENTS = { real: 'İşlenmiş desen (gerçekçi)', flat: 'Desen (düz renk)', cover: 'PDF kapak sayfası', chart: 'PDF şema sayfası' };
+  /* Akıllı nesneye / alana konacak içerik */
+  function contentImage(kind, bw, bh, t) {
+    const p = SA.state.pattern, D = st.design, s = t.settings || {};
+    const k = s.scale ?? 0.92, ox = s.offX || 0, oy = s.offY || 0;
+    const fabricOn = s.fabric === 'on' ? true : s.fabric === 'off' ? false : D.fabric;
+    bw = Math.max(8, Math.round(bw)); bh = Math.max(8, Math.round(bh));
+    if (kind === 'cover' || kind === 'chart') {
+      const page = kind === 'cover' ? SA.exporter.coverPage(p) : SA.exporter.chartPage(p, 0, 0);
+      return placeInto(page, bw, bh, 'cover', 1, 0, 0, { color: '#fff' });
+    }
+    const d = designImage(Math.max(bw, bh) * Math.min(1.3, k) * 1.05, kind === 'flat' ? 'flat' : D.style, fabricOn);
+    return placeInto(d.img, bw, bh, s.fit || D.fit, k, ox, oy, fabricOn ? { type: 'fabric', color: p.fabric.color, cell: d.cellPx } : null);
+  }
+  function layerVisible(t, L) {
+    const ov = t.settings.layers && t.settings.layers[L._saPath];
+    if (ov !== undefined) return ov;
+    if (M.isJunkLayer(L)) return false;
+    return !L.hidden;
+  }
+  M.layerVisible = layerVisible;
 
   /* ================= Render ================= */
   // scale: önizleme için küçültme (1 = tam boyut)
@@ -606,8 +845,7 @@
       const c = U.canvas(W * scale, H * scale), ctx = c.getContext('2d');
       const q = (s.quad || defaultQuad(W, H)).map((v) => v * scale);
       const qw = Math.hypot(q[2] - q[0], q[3] - q[1]), qh = Math.hypot(q[6] - q[0], q[7] - q[1]);
-      const d = designImage(Math.max(qw, qh) * 1.1);
-      const fitted = R.fitInto(d.img, Math.max(8, qw * 1.5), Math.max(8, qh * 1.5), s.fit || D.fit, 0.04, D.fabric ? { type: 'fabric', color: p.fabric.color, cell: d.cellPx } : null);
+      const fitted = contentImage(s.content || 'real', qw * 1.5, qh * 1.5, t);
       if (!s.overlayTop) ctx.drawImage(base, 0, 0, c.width, c.height);
       const layer = U.canvas(c.width, c.height), lx = layer.getContext('2d');
       M.warp(lx, fitted, q);
@@ -634,16 +872,16 @@
       const s = t.settings;
       const sos = M.findSmartObjects(psd);
       const soMap = new Map();
-      const chosen = (s.so || [0]).map((i) => sos[i]).filter(Boolean);
-      for (const so of chosen) {
-        const quad = s.quad && chosen.length === 1 ? s.quad : M.soQuad(so.layer);
+      const chosen = (s.so || [0]).map((i) => ({ so: sos[i], i })).filter((x) => x.so);
+      for (const { so, i } of chosen) {
+        const map = M.soMapping(so.layer, s.quad && chosen.length === 1 ? s.quad : null);
         const [sw, sh] = M.soSize(so.layer);
-        const qw = Math.hypot(quad[2] - quad[0], quad[3] - quad[1]) * scale, qh = Math.hypot(quad[6] - quad[0], quad[7] - quad[1]) * scale;
-        const d = designImage(Math.max(qw, qh) * 1.1);
+        const a0 = map.F(0, 0), a1 = map.F(1, 0), a2 = map.F(0, 1);
+        const qw = Math.hypot(a1[0] - a0[0], a1[1] - a0[1]) * scale, qh = Math.hypot(a2[0] - a0[0], a2[1] - a0[1]) * scale;
         const k = Math.min(1, (Math.max(qw, qh) * 1.4) / Math.max(sw, sh));
-        const bw = Math.max(8, sw * k), bh = Math.max(8, sh * k);
-        const fitted = R.fitInto(d.img, bw, bh, s.fit || D.fit, 0.04, D.fabric ? { type: 'fabric', color: p.fabric.color, cell: d.cellPx } : null);
-        soMap.set(so.layer, { quad, design: fitted });
+        const opt = (s.soOpt && s.soOpt[i]) || {};
+        const design = contentImage(opt.content || 'real', sw * k, sh * k, t);
+        soMap.set(so.layer, { F: map.F, affine: map.affine, design, blend: s.blend && s.blend !== 'psd' ? s.blend : null });
       }
       let c;
       if (s.flat || !sos.length) {
@@ -654,14 +892,10 @@
         if (base) ctx.drawImage(base, 0, 0, c.width, c.height);
         const q = (s.quad || defaultQuad(psd.width, psd.height)).map((v) => v * scale);
         const qw = Math.hypot(q[2] - q[0], q[3] - q[1]), qh = Math.hypot(q[6] - q[0], q[7] - q[1]);
-        const d = designImage(Math.max(qw, qh));
-        const fitted = soMap.size ? [...soMap.values()][0].design : R.fitInto(d.img, qw * 1.4, qh * 1.4, s.fit || D.fit, 0.04, null);
+        const fitted = soMap.size ? [...soMap.values()][0].design : contentImage('real', qw * 1.4, qh * 1.4, t);
         M.warp(ctx, fitted, q);
       } else {
-        c = M.composePsd(psd, soMap, scale);
-        if (s.quad && chosen.length === 1) {
-          // elle düzenlenmiş köşeler zaten soMap içinde kullanıldı
-        }
+        c = M.composePsd(psd, soMap, scale, (L) => layerVisible(t, L));
       }
       watermark(c);
       return c;
@@ -887,10 +1121,12 @@
       const sos = psd ? M.findSmartObjects(psd) : [];
       h += `<p class="hint">${psd ? `${psd.width}×${psd.height}px · ${sos.length} akıllı nesne bulundu` : 'PSD yükleniyor…'}</p>`;
       if (sos.length) {
-        h += field('Desenin gideceği akıllı nesne(ler)', `<div class="so-list">${sos.map((s, i) => `<label><input type="checkbox" data-so="${i}" ${(t.settings.so || [0]).includes(i) ? 'checked' : ''}> ${escapeHtml(s.name)}</label>`).join('')}</div>`);
+        h += field('Akıllı nesneler ve içerikleri', `<div class="so-list">${sos.map((s, i) => `<div class="so-row"><label><input type="checkbox" data-so="${i}" ${(t.settings.so || [0]).includes(i) ? 'checked' : ''}> ${escapeHtml(s.name)}${s.hidden ? ' <small>(gizli)</small>' : ''}${s.layer.placedLayer.warp && s.layer.placedLayer.warp.style === 'custom' ? ' <small>· warp</small>' : ''}</label>${`<select data-soc="${i}">${Object.entries(M.CONTENTS).map(([k, v]) => `<option value="${k}" ${k === (((t.settings.soOpt || {})[i] || {}).content || 'real') ? 'selected' : ''}>${v}</option>`).join('')}</select>`}</div>`).join('')}</div>`);
       }
+      h += field('Desen karışımı', `<select id="mkSoBlend"><option value="psd">PSD'deki gibi</option><option value="multiply">Çarpma (kumaş dokusu geçer)</option><option value="normal">Normal</option></select>`);
       h += field('Birleştirme', `<select id="mkFlat"><option value="0">Katmanlı (önerilen)</option><option value="1">Düz (yedek mod)</option></select>`);
     }
+    if (t.kind === 'image') h += field('İçerik', `<select id="mkContent">${Object.entries(M.CONTENTS).map(([k, v]) => `<option value="${k}" ${k === (t.settings.content || 'real') ? 'selected' : ''}>${v}</option>`).join('')}</select>`);
     if (t.kind === 'image') {
       h += field('Desen ile görseli harmanla', `<select id="mkBlend"><option value="multiply">Çarpma (gölge+doku)</option><option value="soft">Yumuşak ışık</option><option value="normal">Yok</option></select>`);
       h += field(`Doku / gölge gücü <span id="mkStrV"></span>`, `<input id="mkStr" type="range" min="0" max="1" step="0.05">`);
@@ -898,7 +1134,23 @@
     }
     if (t.kind !== 'builtin') {
       h += field('Yerleşim', `<select id="mkFit"><option value="fit">Sığdır (kumaş boşluklu)</option><option value="cover">Doldur (kırp)</option><option value="stretch">Esnet</option></select>`);
+      h += field(`Desen boyutu <span id="mkScV"></span>${t.kind === 'psd' ? ' <button class="btn small" id="mkAutoSc" style="float:right">Otomatik sığdır</button>' : ''}`, `<input id="mkSc" type="range" min="0.2" max="1.3" step="0.01">`);
+      h += `<div class="row2">${field(`Yatay kaydır <span id="mkOxV"></span>`, `<input id="mkOx" type="range" min="-0.5" max="0.5" step="0.01">`)}${field(`Dikey kaydır <span id="mkOyV"></span>`, `<input id="mkOy" type="range" min="-0.5" max="0.5" step="0.01">`)}</div>`;
+      h += field('Aida kumaş zemini', `<select id="mkFabT"><option value="">Genel ayarı kullan</option><option value="on">Göster</option><option value="off">Gizle — sadece ilmekler (ürün kumaşı görünür)</option></select>`);
       h += `<div class="row"><button id="mkQuad" class="btn ${st.editQuad ? 'primary' : ''}">${st.editQuad ? '✓ Köşe düzenlemeyi bitir' : '⤢ Köşeleri düzenle'}</button><button id="mkQuadReset" class="btn">Sıfırla</button></div>`;
+    }
+    if (t.kind === 'psd') {
+      const psd = st.psdCache.get(t.id);
+      if (psd) {
+        const rows = [];
+        const walk = (list, d) => [...(list || [])].reverse().forEach((L) => {
+          const tag = L.placedLayer ? '◆ ' : L.adjustment ? '◐ ' : L.children ? '▸ ' : '';
+          rows.push(`<label style="padding-left:${d * 14}px" title="${escapeHtml(L.blendMode || '')}"><input type="checkbox" data-ly="${L._saPath}" ${layerVisible(t, L) ? 'checked' : ''}> ${tag}${escapeHtml(L.name || 'Katman')}${M.isJunkLayer(L) ? ' <small>(otomatik gizlendi)</small>' : ''}</label>`);
+          if (L.children) walk(L.children, d + 1);
+        });
+        walk(psd.children, 0);
+        h += `<h3>Katmanlar</h3><div class="so-list layer-list">${rows.join('')}</div><p class="hint">◆ akıllı nesne · ◐ ayar katmanı (Curves/Levels uygulanır) · "Image not included", "Delete" gibi yazı katmanları otomatik gizlenir.</p>`;
+      }
     }
     h += `<h3>Desen görünümü</h3>`;
     h += field('Alan', `<select id="mkArea"><option value="crop">Sadece işlenmiş alan</option><option value="full">Tüm kanvas</option></select>`);
@@ -925,6 +1177,31 @@
       if (t.settings.so.length !== 1) t.settings.quad = null;
       saveTpl(t); schedule();
     }));
+    S.querySelectorAll('[data-soc]').forEach((sel) => sel.addEventListener('change', () => {
+      t.settings.soOpt = t.settings.soOpt || {};
+      t.settings.soOpt[sel.dataset.soc] = { content: sel.value };
+      saveTpl(t); schedule();
+    }));
+    S.querySelectorAll('[data-ly]').forEach((cb) => cb.addEventListener('change', () => {
+      t.settings.layers = t.settings.layers || {};
+      t.settings.layers[cb.dataset.ly] = cb.checked;
+      saveTpl(t); schedule();
+    }));
+    bind('mkSoBlend', (e) => (e.value = t.settings.blend || 'psd'), (e) => { t.settings.blend = e.value; saveTpl(t); });
+    bind('mkContent', (e) => (e.value = t.settings.content || 'real'), (e) => { t.settings.content = e.value; saveTpl(t); });
+    const pct = (v) => Math.round(v * 100) + '%';
+    bind('mkSc', (e) => { e.value = t.settings.scale ?? 0.92; $('mkScV').textContent = pct(e.value); }, (e) => { t.settings.scale = +e.value; $('mkScV').textContent = pct(e.value); saveTpl(t); }, 'input');
+    bind('mkOx', (e) => { e.value = t.settings.offX || 0; $('mkOxV').textContent = pct(e.value); }, (e) => { t.settings.offX = +e.value; $('mkOxV').textContent = pct(e.value); saveTpl(t); }, 'input');
+    bind('mkOy', (e) => { e.value = t.settings.offY || 0; $('mkOyV').textContent = pct(e.value); }, (e) => { t.settings.offY = +e.value; $('mkOyV').textContent = pct(e.value); saveTpl(t); }, 'input');
+    const asb = $('mkAutoSc');
+    if (asb) asb.addEventListener('click', async () => {
+      const psd = await getPsd(t);
+      const so = M.findSmartObjects(psd)[(t.settings.so || [0])[0]];
+      if (!so) return;
+      t.settings.scale = M.autoScale(so.layer, M.designAspect());
+      saveTpl(t); renderSettings(); schedule(0);
+    });
+    bind('mkFabT', (e) => (e.value = t.settings.fabric || ''), (e) => { t.settings.fabric = e.value || undefined; saveTpl(t); });
     bind('mkBlend', (e) => (e.value = t.settings.blend || 'multiply'), (e) => { t.settings.blend = e.value; saveTpl(t); });
     bind('mkStr', (e) => { e.value = t.settings.strength ?? 0.55; $('mkStrV').textContent = Math.round(e.value * 100) + '%'; }, (e) => { t.settings.strength = +e.value; $('mkStrV').textContent = Math.round(e.value * 100) + '%'; saveTpl(t); }, 'input');
     bind('mkTop', (e) => (e.checked = !!t.settings.overlayTop), (e) => { t.settings.overlayTop = e.checked; saveTpl(t); });

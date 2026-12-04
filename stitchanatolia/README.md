@@ -33,17 +33,24 @@ Klasörü bir bütün olarak tutun (`css/`, `js/` klasörleri `index.html` ile a
 
 - **Hazır sahneler:** Ahşap kasnak, çerçeve, masa üstü (desenin iplik çileleriyle), yastık
 - **Kendi PSD mockup'larınız:** `+ Mockup Ekle` ile ya da sürükleyip bırakarak ekleyin
-  - Akıllı nesne (Smart Object) **otomatik bulunur**. Adında "design / your / here / tasarım" geçen katman öncelikli seçilir
-  - Desen akıllı nesnenin perspektifine yerleşir. Üstteki gölge ve ışık katmanları, blend modları, opaklık, katman maskeleri ve kırpma maskeleri (clipping) korunur
-  - Birden fazla akıllı nesneye aynı anda yerleştirme yapılabilir
+  - Görünür tüm akıllı nesneler (Smart Object) **otomatik bulunur** ve desen içlerine yerleşir
+  - **Her akıllı nesneye ayrı içerik** verilebilir: işlenmiş desen, düz renk desen, **PDF kapak sayfası**, **PDF şema sayfası**. A4 flyer mockup'larında otomatik olarak kapak, şema ve desen dağıtılır (Etsy'de PDF desen satışı için)
+  - Photoshop **perspektifi ve özel warp'ı (Bezier ve ızgaralı "quilt" warp)** uygulanır. Kâğıt kıvrımı ve kumaş bükülmesi korunur
+  - Katmanlar blend modları, opaklık, katman maskeleri, kırpma maskeleri, geçişli (pass-through) gruplar ve **Curves / Levels / Parlaklık-Kontrast** ayar katmanlarıyla yeniden birleştirilir
+  - "Image Not Included", "Your design here", "Delete" gibi yazı katmanları **otomatik gizlenir**. **Katmanlar** listesinden istediğiniz katmanı açıp kapatabilirsiniz
+  - Dolgu opaklığı %0 olan (efektle görünen) akıllı nesnelerde desen yine görünür
+  - Akıllı nesne maskeliyse (ör. yuvarlak kasnak), **Otomatik sığdır** desenin maskeden taşmayacağı boyutu bulur
+  - Desen boyutu, yatay/dikey kaydırma, karışım (PSD'deki gibi / çarpma / normal) ve Aida zemini (göster/gizle) her mockup için ayrı ayarlanır
+  - 16-bit PSD'ler ve 200 MB üzeri dosyalar test edildi
 - **PNG/JPG mockup'lar:** 4 köşeyi sürükleyerek yerleştirin. Mockup'ın gölge ve dokusu desene aktarılır. Şeffaf PNG çerçeveler üste konabilir
+  - İpucu: düz bir kumaş fotoğrafı (ör. keten doku) ekleyip **Aida kumaş zemini → Gizle** seçerseniz ilmekler doğrudan o kumaşa işlenmiş gibi görünür
 - **Çıktı:** JPG/PNG, boyut sınırı (4000 / 3000 / 2000 / 1080 px), filigran, işaretlenen tüm mockup'ları tek **ZIP** dosyasında indirme
 - Mockup'lar bu bilgisayarda tarayıcı deposunda (IndexedDB) saklanır. Bir sonraki açılışta hazır gelir
 
 ### PSD sınırlamaları
-- Akıllı nesne içindeki **çarpıtma (Warp / mesh)** desteklenmez. Dört köşeli perspektif desteklenir. Gerekirse "Köşeleri düzenle" ile elle ayarlayın
-- **Ayarlama katmanları** (Curves, Levels, Hue/Sat) ve **katman efektleri** (drop shadow vb.) yok sayılır. Bunlar sonucu bozuyorsa "Birleştirme → Düz (yedek mod)" seçeneğini deneyin
-- Çok büyük PSD'ler (500 MB üzeri) tarayıcı belleğini zorlayabilir
+- **Katman efektleri** (drop shadow, bevel vb.), **akıllı filtreler** (Liquify, Ripple) ve hazır warp stilleri (Arc, Twist vb.) uygulanmaz. Özel (custom) warp uygulanır
+- Hue/Saturation, Color Balance gibi bazı ayar katmanları yok sayılır (Curves, Levels ve Parlaklık/Kontrast uygulanır)
+- Sorun çıkan bir PSD'de "Birleştirme → Düz (yedek mod)" seçeneğini deneyin
 
 ## Klavye kısayolları
 

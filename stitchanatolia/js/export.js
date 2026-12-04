@@ -36,6 +36,81 @@
     ctx.fillText(title + (page ? `  ·  Sayfa ${page}/${total}` : ''), Wp - 60, 36);
   }
 
+
+  const PAGE_W = 1488, PAGE_H = 2105; // ~180 dpi A4
+  X.pageCount = (p, opts = {}) => {
+    const cols = opts.cols || 50, rows = opts.rows || 70;
+    return 1 + Math.ceil(p.w / cols) * Math.ceil(p.h / rows) + Math.max(0, Math.ceil((p.palette.length - 14) / 32));
+  };
+  /* PDF kapak sayfası (mockup'larda da kullanılır) */
+  X.coverPage = (p, pageNo = 1, totalPages = X.pageCount(p)) => {
+    const Wp = PAGE_W, Hp = PAGE_H;
+    const counts = p.counts(), sk = p.skeins(), size = X.finishedSize(p);
+    const c = U.canvas(Wp, Hp), ctx = c.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, Wp, Hp);
+    brandHeader(ctx, Wp, 'Kanaviçe Deseni', pageNo, totalPages);
+    ctx.fillStyle = '#222';
+    ctx.textAlign = 'left';
+    ctx.font = `700 52px ${FONT}`;
+    ctx.fillText(p.name, 80, 150);
+    // önizleme
+    const prev = R.patternImage(p, { cellPx: Math.max(4, Math.min(16, Math.floor(1000 / Math.max(p.w, p.h)))), style: 'real' });
+    const maxW = Wp - 160, maxH = 820;
+    const s = Math.min(maxW / prev.width, maxH / prev.height);
+    const pw = prev.width * s, ph = prev.height * s;
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.25)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 8;
+    ctx.drawImage(prev, (Wp - pw) / 2, 200, pw, ph); ctx.restore();
+    let y = 200 + ph + 60;
+    ctx.font = `26px ${FONT}`;
+    ctx.fillStyle = '#444';
+    const info = [
+      `Desen boyutu: ${p.w} × ${p.h} ilmek`,
+      `Kumaş: ${p.fabric.countLabel || p.fabric.count + ' Aida'} · ${p.fabric.name || ''} · Bitmiş ölçü: ${size.cm} (${size.inch})`,
+      `Renk sayısı: ${p.palette.length} · Toplam ilmek: ${p.stitchCount().toLocaleString('tr-TR')} · İplik: ${p.fabric.strands} tel`,
+    ];
+    for (const t of info) { ctx.fillText(t, 80, y); y += 40; }
+    y += 20;
+    y = colorTable(ctx, p, counts, sk, 0, 14, 80, y, Wp - 160);
+    return c;
+  };
+  /* PDF şema sayfası */
+  X.chartPage = (p, px = 0, py = 0, pageNo = 2, totalPages = X.pageCount(p), opts = {}) => {
+    const Wp = PAGE_W, Hp = PAGE_H;
+    const cols = opts.cols || 50, rows = opts.rows || 70;
+    const nx = Math.ceil(p.w / cols), ny = Math.ceil(p.h / rows);
+    const c = U.canvas(Wp, Hp), ctx = c.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, Wp, Hp);
+    const x0 = px * cols, y0 = py * rows;
+    const x1 = Math.min(p.w, x0 + cols), y1 = Math.min(p.h, y0 + rows);
+    brandHeader(ctx, Wp, `Şema ${px + 1}-${py + 1} · Sütun ${x0 + 1}–${x1} · Satır ${y0 + 1}–${y1}`, pageNo, totalPages);
+    const cell = Math.floor(Math.min((Wp - 180) / cols, (Hp - 260) / rows));
+    const ox = Math.round((Wp - (x1 - x0) * cell) / 2) - x0 * cell;
+    const oy = 150 - y0 * cell;
+    ctx.save();
+    ctx.beginPath(); ctx.rect(ox + x0 * cell, oy + y0 * cell, (x1 - x0) * cell, (y1 - y0) * cell); ctx.clip();
+    R.drawCells(ctx, p, cell, ox, oy, x0, y0, x1 - 1, y1 - 1, opts.colored === false ? 'symbolbw' : 'symbol');
+    R.drawExtras(ctx, p, cell, ox, oy, 'flat');
+    ctx.restore();
+    R.drawGrid(ctx, p, cell, ox, oy, x0, y0, x1, y1, { minor: 'rgba(0,0,0,.35)', major: '#000', minorW: 1, majorW: 2.4 });
+    ctx.strokeStyle = '#000'; ctx.lineWidth = 2.4;
+    ctx.strokeRect(ox + x0 * cell, oy + y0 * cell, (x1 - x0) * cell, (y1 - y0) * cell);
+    // numaralar
+    ctx.fillStyle = '#333'; ctx.font = `600 18px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+    for (let x = Math.ceil(x0 / 10) * 10; x <= x1; x += 10) ctx.fillText(String(x), ox + x * cell, oy + y0 * cell - 6);
+    ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    for (let yy = Math.ceil(y0 / 10) * 10; yy <= y1; yy += 10) ctx.fillText(String(yy), ox + x0 * cell - 8, oy + yy * cell);
+    // merkez okları
+    ctx.fillStyle = '#C0392B';
+    const cxl = p.w / 2, cyl = p.h / 2;
+    if (cxl >= x0 && cxl <= x1) { const X0 = ox + cxl * cell, Y0 = oy + y1 * cell + 8; ctx.beginPath(); ctx.moveTo(X0, Y0); ctx.lineTo(X0 - 10, Y0 + 16); ctx.lineTo(X0 + 10, Y0 + 16); ctx.fill(); }
+    if (cyl >= y0 && cyl <= y1) { const X0 = ox + x1 * cell + 8, Y0 = oy + cyl * cell; ctx.beginPath(); ctx.moveTo(X0, Y0); ctx.lineTo(X0 + 16, Y0 - 10); ctx.lineTo(X0 + 16, Y0 + 10); ctx.fill(); }
+    // mini harita
+    drawPageMap(ctx, p, nx, ny, px, py, Wp - 60 - 160, Hp - 130, 160, 90);
+    ctx.fillStyle = '#888'; ctx.font = `18px ${FONT}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(`${p.name} · ${p.w}×${p.h} · StitchAnatolia`, 60, Hp - 60);
+    return c;
+  };
+
   /* opts: colored (bool), cols, rows, cover (bool) */
   X.pdf = async (p, opts = {}) => {
     if (!window.jspdf) return SA.toast('PDF kütüphanesi yüklenemedi');
@@ -52,35 +127,7 @@
       const nx = Math.ceil(p.w / cols), ny = Math.ceil(p.h / rows);
       const totalPages = 1 + nx * ny + Math.max(0, Math.ceil((p.palette.length - 14) / 32));
 
-      /* --- kapak --- */
-      {
-        const c = U.canvas(Wp, Hp), ctx = c.getContext('2d');
-        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, Wp, Hp);
-        brandHeader(ctx, Wp, 'Kanaviçe Deseni', 1, totalPages);
-        ctx.fillStyle = '#222';
-        ctx.textAlign = 'left';
-        ctx.font = `700 52px ${FONT}`;
-        ctx.fillText(p.name, 80, 150);
-        // önizleme
-        const prev = R.patternImage(p, { cellPx: Math.max(4, Math.min(16, Math.floor(1000 / Math.max(p.w, p.h)))), style: 'real' });
-        const maxW = Wp - 160, maxH = 820;
-        const s = Math.min(maxW / prev.width, maxH / prev.height);
-        const pw = prev.width * s, ph = prev.height * s;
-        ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.25)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 8;
-        ctx.drawImage(prev, (Wp - pw) / 2, 200, pw, ph); ctx.restore();
-        let y = 200 + ph + 60;
-        ctx.font = `26px ${FONT}`;
-        ctx.fillStyle = '#444';
-        const info = [
-          `Desen boyutu: ${p.w} × ${p.h} ilmek`,
-          `Kumaş: ${p.fabric.countLabel || p.fabric.count + ' Aida'} · ${p.fabric.name || ''} · Bitmiş ölçü: ${size.cm} (${size.inch})`,
-          `Renk sayısı: ${p.palette.length} · Toplam ilmek: ${p.stitchCount().toLocaleString('tr-TR')} · İplik: ${p.fabric.strands} tel`,
-        ];
-        for (const t of info) { ctx.fillText(t, 80, y); y += 40; }
-        y += 20;
-        y = colorTable(ctx, p, counts, sk, 0, 14, 80, y, Wp - 160);
-        pages.push(c);
-      }
+      pages.push(X.coverPage(p, 1, totalPages));
       /* --- ek renk tablosu sayfaları --- */
       for (let start = 14; start < p.palette.length; start += 32) {
         const c = U.canvas(Wp, Hp), ctx = c.getContext('2d');
@@ -92,37 +139,7 @@
       /* --- şema sayfaları --- */
       for (let py = 0; py < ny; py++)
         for (let px = 0; px < nx; px++) {
-          const c = U.canvas(Wp, Hp), ctx = c.getContext('2d');
-          ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, Wp, Hp);
-          const x0 = px * cols, y0 = py * rows;
-          const x1 = Math.min(p.w, x0 + cols), y1 = Math.min(p.h, y0 + rows);
-          brandHeader(ctx, Wp, `Şema ${px + 1}-${py + 1} · Sütun ${x0 + 1}–${x1} · Satır ${y0 + 1}–${y1}`, pages.length + 1, totalPages);
-          const cell = Math.floor(Math.min((Wp - 180) / cols, (Hp - 260) / rows));
-          const ox = Math.round((Wp - (x1 - x0) * cell) / 2) - x0 * cell;
-          const oy = 150 - y0 * cell;
-          ctx.save();
-          ctx.beginPath(); ctx.rect(ox + x0 * cell, oy + y0 * cell, (x1 - x0) * cell, (y1 - y0) * cell); ctx.clip();
-          R.drawCells(ctx, p, cell, ox, oy, x0, y0, x1 - 1, y1 - 1, opts.colored === false ? 'symbolbw' : 'symbol');
-          R.drawExtras(ctx, p, cell, ox, oy, 'flat');
-          ctx.restore();
-          R.drawGrid(ctx, p, cell, ox, oy, x0, y0, x1, y1, { minor: 'rgba(0,0,0,.35)', major: '#000', minorW: 1, majorW: 2.4 });
-          ctx.strokeStyle = '#000'; ctx.lineWidth = 2.4;
-          ctx.strokeRect(ox + x0 * cell, oy + y0 * cell, (x1 - x0) * cell, (y1 - y0) * cell);
-          // numaralar
-          ctx.fillStyle = '#333'; ctx.font = `600 18px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-          for (let x = Math.ceil(x0 / 10) * 10; x <= x1; x += 10) ctx.fillText(String(x), ox + x * cell, oy + y0 * cell - 6);
-          ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
-          for (let yy = Math.ceil(y0 / 10) * 10; yy <= y1; yy += 10) ctx.fillText(String(yy), ox + x0 * cell - 8, oy + yy * cell);
-          // merkez okları
-          ctx.fillStyle = '#C0392B';
-          const cxl = p.w / 2, cyl = p.h / 2;
-          if (cxl >= x0 && cxl <= x1) { const X0 = ox + cxl * cell, Y0 = oy + y1 * cell + 8; ctx.beginPath(); ctx.moveTo(X0, Y0); ctx.lineTo(X0 - 10, Y0 + 16); ctx.lineTo(X0 + 10, Y0 + 16); ctx.fill(); }
-          if (cyl >= y0 && cyl <= y1) { const X0 = ox + x1 * cell + 8, Y0 = oy + cyl * cell; ctx.beginPath(); ctx.moveTo(X0, Y0); ctx.lineTo(X0 + 16, Y0 - 10); ctx.lineTo(X0 + 16, Y0 + 10); ctx.fill(); }
-          // mini harita
-          drawPageMap(ctx, p, nx, ny, px, py, Wp - 60 - 160, Hp - 130, 160, 90);
-          ctx.fillStyle = '#888'; ctx.font = `18px ${FONT}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-          ctx.fillText(`${p.name} · ${p.w}×${p.h} · StitchAnatolia`, 60, Hp - 60);
-          pages.push(c);
+          pages.push(X.chartPage(p, px, py, pages.length + 1, totalPages, opts));
           if (pages.length % 4 === 0) await U.nextFrame();
         }
       pages.forEach((c, i) => {
