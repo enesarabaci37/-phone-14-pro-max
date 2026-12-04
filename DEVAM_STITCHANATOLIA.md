@@ -11,7 +11,7 @@ Yeni oturumda ilk mesaj:
 - Kullanıcı **müşteri şikâyeti/kötü yorum riskinden çok çekiniyor**: her şey kontrol edilmiş ve doğru olmalı.
 - Doku/stil kararı: mevcut düz çarpı (X) görünümü kalıyor. Gerçekçi doku ve dolgu nakış dokusu İSTENMEDİ.
 
-## Mağaza: stitchanatolia.etsy.com — 18 ilan yayında
+## Mağaza: stitchanatolia.etsy.com — 18 ilan yayında + 3 hazır (B partisi)
 Türk kilim motifli kanaviçe PDF desenleri. Hepsinde video var. "With an AI generator" beyanı açık.
 
 | SKU | Ürün | Fiyat | Etsy linki (listing/…) | Klasör |
@@ -34,6 +34,9 @@ Türk kilim motifli kanaviçe PDF desenleri. Hepsinde video var. "With an AI gen
 | SA-013 | Koçboynuzu 61×85 | 5.50 | 4631561005 | 16_Kocboynuzu |
 | SA-014 | Kilim Ayraç Seti 69×71 | 3.50 | 4631569400 | 17_Ayrac_Seti |
 | SA-015 | Kilim Bardak Altlığı Seti 63×63 | 4.50 | 4631570848 | 18_Altlik_Seti |
+| SA-016 | İznik Çini 71×71 (4 renk) | 5.50 | **HAZIR, yüklenmedi** | 19_Iznik_Cini |
+| SA-017 | Lale (Osmanlı lalesi, kemer+vazo) 61×85 | 5.50 | **HAZIR, yüklenmedi** | 20_Lale |
+| SA-018 | İstanbul Kedileri 75×61 (11 renk, öne bakan gözlü kediler) | 5.50 | **HAZIR, yüklenmedi** | 21_Istanbul_Kedileri |
 
 - **4 Aralık: 18 ilanın başlık, açıklama ve etiketleri Etsy'de elle yenilendi.** Yeni stil: kısa başlık (ürün ne ise başta), 13 etiket ≤20 karakter ve ürünler arasında aynen tekrar yok, açıklamada 14ct satırının üstünde "• 11 count Aida" satırı, Colors satırı sonunda " – 1 skein of each", kapanışta mağazadaki 2–3 ilgili ürüne yönlendirme. **listings*.py dosyalarını eski ürünler için ÇALIŞTIRMA** (URUN_BILGILERI.txt'leri eski metinlerle yeniden yazar).
 - Dosyalar: `StitchAnatolia_TUM_DOSYALAR/1_URUNLER/<klasör>/` (PDF, Etsy/ görseller+video, Pinterest/ pinler, URUN_BILGILERI.txt). SA-013..015 zip'i 3 Aralık'ta gönderildi.
@@ -54,7 +57,7 @@ Türk kilim motifli kanaviçe PDF desenleri. Hepsinde video var. "With an AI gen
 1. ✅ SA-013..015 Etsy'de yayında (4 Aralık).
 2. ~~8–14 Aralık pin planı~~ ✅ 12 Aralık'a kadar yapıldı; sıradaki plan 13 Aralık'tan itibaren: Noel Paketi + Nazar Paketi pinleri, SA-013..015 pinleri, Göz Seti videosu (kapaklı), yeni bir "motif anlamları" bilgi pini, Noel önceliği.
 3. **5 Aralık hatırlatması** (zamanlanmış görev): Etsy Marketing → Sales and discounts → Abandoned cart, Favorited item, Thank you teklifleri %15.
-4. **B partisi** (yön kararı): başka Türk temaları kanaviçe — İznik çinisi, lale, İstanbul kedileri vb. 2–3 desen → 20 ürün. Sonra **C**: en iyi desenlerden tığ C2C / örgü şemaları. D (poster) ileride. Tempo: haftada 2–3 kez ~3 ürün.
+4. ✅ B partisi 1. tur (SA-016..018) 4 Aralık'ta üretildi, zip gönderildi; yüklemeyi masaüstü oturumu yapacak → linkleri tabloya ve URUN_BILGILERI.txt "Link:" satırına yaz. Yeni shop section: **Turkish Art**. Pinler: 10 Ara 22:30 kediler_a, 12 Ara 22:30 iznik_a. Devamı: başka Türk temaları kanaviçe — İznik çinisi, lale, İstanbul kedileri vb. 2–3 desen → 20 ürün. Sonra **C**: en iyi desenlerden tığ C2C / örgü şemaları. D (poster) ileride. Tempo: haftada 2–3 kez ~3 ürün.
 5. ✅ Eski 6 ilanın linkleri tabloda (etsy.com/listing/<no>).
 6. Instagram @stitchanatolia: profil hazır, 0 gönderi → ilk 9 gönderi hazırlanacak (henüz başlanmadı).
 7. Her pazar Etsy istatistikleri. Son 7 gün (3 Aralık): 10 görüntülenme, 5 ziyaret, 0 sipariş.
@@ -74,6 +77,7 @@ Türk kilim motifli kanaviçe PDF desenleri. Hepsinde video var. "With an AI gen
 - PDF: `pattern2.html#slug` + `node render_all.js <slug...>` → `out/<slug>/` (PDF, sayfa PNG, Etsy görselleri via `listing2.html`).
 - Video: `video.html` + `node render_video.js <slug>` (12 sn, 1080², NAMES haritası). Pinler: `pins.html` + `render_pins.js` (SLUGS/NAME/HOOK). Bilgi kartları: pins.html `meaningPin`, `meaningPin2`. Tek motif pin şablonu: `motif_pins.html` (kullanılmadı).
 - Paketler: `bundle.html`/`render_bundle.js` (5'li), `bundle2.html#noel|nazar` + `render_bundle2.js` (üçlü), metin `listings5.py`.
+- B partisi: `designs6.py` (iznik, lale, kediler; `python3 designs6.py [slug...]`, META sözlüğü, yeni renkler OR 976 ✿, MH 400 ▼, GY 414 ◐, PK 3354 ♥; kedi deseninde çevresinde 1 kare boşluk/halo) + `listings7.py` (YENİ STİL: 11ct satırı, "– 1 skein of each", kapanışta ilgili ürünler, etiketler depodaki tüm eski etiketlerle otomatik çakışma kontrolü). pattern2.html'de `meta.sizes` (ölçü tablosu) ve yeni ikonlar: rosette, tulip, leaf, tile, arch, vase, cat, mosque, tea. listings7.py çalışınca PDF'i sıkıştırılmamış kopyalar → ardından compress_pdf + qa_check.
 - İlan metinleri: `listings.py` (details, common_note), `listings2..6.py` (her parti; çalıştırınca dosyaları klasöre kopyalar ve URUN_BILGILERI.txt'yi yeniden yazar → sonradan eklenen linkleri tekrar ekle).
 - Haftalık pin: `pin_week.py`. Kontrol: `qa_check.py`. Sıkıştırma: `compress_pdf.py`.
 - Fontlar: Cormorant Garamond + Inter; semboller DejaVu Sans. Playwright Chromium. ffmpeg, pdfunite, pypdf.

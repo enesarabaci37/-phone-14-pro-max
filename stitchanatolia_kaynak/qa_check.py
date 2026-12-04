@@ -17,7 +17,8 @@ PRODUCTS = os.path.join(ROOT, '..', 'StitchAnatolia_TUM_DOSYALAR', '1_URUNLER')
 MAP = {'nazar': '1_Nazar_Madalyonu', 'tree_of_life': '2_Hayat_Agaci', 'elibelinde': '3_Elibelinde', 'bereket': '4_Bereket',
        'mini_nazar': '5_Mini_Nazar_Seti', 'goz_seti': '7_Goz_Seti', 'kurt_agzi': '8_Kurt_Agzi', 'yildiz': '9_Yildiz',
        'noel_susleri': '10_Noel_Susleri', 'noel_agaci': '11_Noel_Agaci', 'kus': '12_Kus', 'pitrak': '13_Pitrak',
-       'kocboynuzu': '16_Kocboynuzu', 'ayrac_seti': '17_Ayrac_Seti', 'altlik_seti': '18_Altlik_Seti'}
+       'kocboynuzu': '16_Kocboynuzu', 'ayrac_seti': '17_Ayrac_Seti', 'altlik_seti': '18_Altlik_Seti',
+       'iznik': '19_Iznik_Cini', 'lale': '20_Lale', 'kediler': '21_Istanbul_Kedileri'}
 SKEIN = 1500          # bir DMC çilesiyle 14ct, 2 katla güvenli ilmek sayısı
 MAXC, MAXR = 38, 54   # tiles.js ile aynı
 

@@ -3,7 +3,7 @@ from designs import G, save, PAL
 import designs3  # XG rengi
 import json, math
 
-PAL['OR'] = {'dmc': '976', 'name': 'Golden Brown Medium', 'hex': '#C07A3A', 'sym': '♦'}
+PAL['OR'] = {'dmc': '976', 'name': 'Golden Brown Medium', 'hex': '#C07A3A', 'sym': '✿'}
 PAL['MH'] = {'dmc': '400', 'name': 'Mahogany Dark',       'hex': '#8F430F', 'sym': '▼'}
 PAL['GY'] = {'dmc': '414', 'name': 'Steel Gray Dark',     'hex': '#8C8C8C', 'sym': '◐'}
 PAL['PK'] = {'dmc': '3354', 'name': 'Dusty Rose Light',   'hex': '#E4A6AC', 'sym': '♥'}
@@ -310,7 +310,50 @@ def kediler():
                 gr.g[y][x] = None
     return gr
 
+SIZES = [11, 14, 16, 18]
+META = {
+ 'iznik': {'slug': 'iznik', 'title': 'İznik Tile<br>Cross Stitch Pattern', 'short': 'İznik Tile',
+  'tagline': 'A cobalt and turquoise tile in the style of 16th-century İznik — a rosette, four tulips and curved saz leaves.',
+  'level': 'Advanced beginner', 'sizes': SIZES,
+  'fabric': '14 count Aida in white, antique white or cream. Real İznik tiles have a white ground, so white Aida gives the most authentic look; cream gives a warmer, antique feel. Leave at least 3 in (8 cm) extra on every side for framing.',
+  'motifs': [
+   ['rosette', 'Rozet · Rosette', 'CENTER', 'An eight-petalled rosette in cobalt and turquoise — the heart of a classic İznik tile.'],
+   ['tulip', 'Lale · Tulip', 'FOUR SIDES', 'The tulip was the Ottoman flower of beauty and paradise; İznik potters painted it on countless tiles.'],
+   ['leaf', 'Saz Yaprağı · Saz Leaf', 'AROUND THE TULIPS', 'Long curved “saz” leaves, the signature of the Ottoman court painters’ style.'],
+   ['tile', 'Çini Bordür · Tile Border', 'BORDER & CORNERS', 'A cobalt frame with turquoise and coral diamonds; quarter rosettes in the corners echo the center.'],
+  ]},
+ 'lale': {'slug': 'lale', 'title': 'Ottoman Tulip<br>“Lale”', 'short': 'Lale · Ottoman Tulip',
+  'tagline': 'A tall red tulip in a cobalt vase under a pointed arch — the flower that gave its name to the Ottoman “Tulip Era”.',
+  'level': 'Advanced beginner', 'sizes': SIZES,
+  'fabric': '14 count Aida in cream, ecru or white — the cobalt, red and gold look lovely on all three. Leave at least 3 in (8 cm) extra on every side for framing.',
+  'motifs': [
+   ['tulip', 'Lale · Tulip', 'CENTER', 'The beloved flower of the Ottomans: beauty, love and the divine. It even named an era — the Tulip Era (Lale Devri).'],
+   ['arch', 'Kemer · Arch', 'FRAME', 'A pointed arch like the niches on Ottoman tile panels and prayer rugs.'],
+   ['vase', 'Vazo · Vase', 'BOTTOM', 'Tulips rising from a vase are a classic theme of İznik tiles.'],
+   ['leaf', 'Saz Yaprağı · Saz Leaf', 'BESIDE THE STEM', 'Two long saz leaves and two buds; below, a border of five small tulips.'],
+  ]},
+ 'kediler': {'slug': 'kediler', 'title': 'Istanbul Cats<br>Cross Stitch Pattern', 'short': 'Istanbul Cats',
+  'tagline': 'Three Istanbul cats on a red brick wall, with the Bosphorus, domes, minarets and the Galata Tower behind them.',
+  'level': 'Advanced beginner', 'sizes': SIZES,
+  'fabric': '14 count Aida in cream, ecru or a soft light blue for the sky. Avoid black or navy fabric — the black cat and the skyline would disappear on it. Leave at least 3 in (8 cm) extra on every side for framing.',
+  'motifs': [
+   ['cat', 'Kediler · Istanbul Cats', 'FOREGROUND', 'Istanbul is famous for its street cats, fed and loved by the whole neighbourhood: a grey cat with a bell collar, a ginger tabby and a black cat.'],
+   ['mosque', 'Silüet · Skyline', 'HORIZON', 'Domes and minarets of the old city and the Galata Tower, under a crescent moon, stars and seagulls.'],
+   ['water', 'Boğaz · Bosphorus', 'BEHIND THE CATS', 'The waves of the Bosphorus, the strait between Europe and Asia.'],
+   ['tea', 'Çay · Turkish Tea', 'ON THE WALL', 'A steaming tulip-shaped tea glass — no Istanbul evening without one.'],
+  ]},
+}
+
+def write_all(slugs):
+    DATA = json.loads(open('all_patterns.js').read()[len('const DATA='):].rstrip().rstrip(';'))
+    for s in slugs:
+        t = open(f'designs/{s}/pattern.js').read()
+        DATA[s] = json.loads(t[len('const P='):].rstrip().rstrip(';'))
+    open('all_patterns.js', 'w').write('const DATA=' + json.dumps(DATA, ensure_ascii=False) + ';')
+
 if __name__ == '__main__':
     import sys
-    for f in sys.argv[1:]:
-        save(f, globals()[f](), {'slug': f, 'title': 'x', 'motifs': []})
+    fs = sys.argv[1:] or ['iznik', 'lale', 'kediler']
+    for f in fs:
+        save(f, globals()[f](), META[f])
+    write_all(fs)

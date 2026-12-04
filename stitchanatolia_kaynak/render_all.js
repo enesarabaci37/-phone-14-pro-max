@@ -17,6 +17,9 @@ const FILE = {
   kocboynuzu: 'Anatolian_Kilim_Kocboynuzu_Rams_Horn_Cross_Stitch_Pattern.pdf',
   ayrac_seti: 'Kilim_Bookmark_Cross_Stitch_Pattern_Set.pdf',
   altlik_seti: 'Kilim_Coaster_Cross_Stitch_Pattern_Set.pdf',
+  iznik: 'Iznik_Tile_Cross_Stitch_Pattern.pdf',
+  lale: 'Ottoman_Tulip_Lale_Cross_Stitch_Pattern.pdf',
+  kediler: 'Istanbul_Cats_Cross_Stitch_Pattern.pdf',
 };
 const ONLY = process.argv.slice(2);
 (async () => {
