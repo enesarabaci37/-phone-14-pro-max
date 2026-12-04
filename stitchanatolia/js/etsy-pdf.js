@@ -8,12 +8,16 @@
   const P = (E.pdf = {});
 
   const C = { acc: [122, 31, 43], gold: [196, 146, 58], ink: [33, 33, 33], mut: [112, 108, 104], line: [222, 215, 204], soft: [248, 244, 237], hi: [228, 241, 232], green: [46, 112, 80], grid: [170, 170, 170] };
-  const PW = 210, PH = 297;
+  // kağıt: E.opt.paper = 'a4' (210×297) | 'letter' (215.9×279.4). Yerleşim PW/PH'ye göredir.
+  const PAPER = { a4: [210, 297], letter: [215.9, 279.4] };
+  let PW = 210, PH = 297;
   const rgb = (hex) => U.hexToRgb(hex);
 
   function newDoc() {
     const { jsPDF } = window.jspdf;
-    const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
+    const paper = PAPER[E.opt.paper] ? E.opt.paper : 'a4';
+    [PW, PH] = PAPER[paper];
+    const doc = new jsPDF({ unit: 'mm', format: paper, orientation: 'portrait', compress: true });
     doc.addFileToVFS('SAR.ttf', window.SA_FONTS.regular);
     doc.addFont('SAR.ttf', 'SA', 'normal');
     doc.addFileToVFS('SAB.ttf', window.SA_FONTS.bold);
@@ -143,7 +147,7 @@
       [T.finished + ` (${E.fabLabel(st.fab)})`, `${sz.in}  ·  ${sz.cm}`],
     ];
     yy = table(doc, 32, yy, [{ w: 58, bold: true }, { w: 88 }], rows, { noHead: true, rowH: 6.4, size: 8.5 });
-    tx(doc, T.humanMade, PW / 2, yy + 9, { size: 8, color: C.gold, align: 'center', bold: true });
+    tx(doc, E.originLine(), PW / 2, yy + 9, { size: 8, color: C.gold, align: 'center', bold: true });
     tx(doc, T.disclaimer, PW / 2, yy + 16, { size: 7, color: C.acc, align: 'center', maxW: 160 });
   }
 
@@ -223,7 +227,7 @@
     doc.addPage(); band(doc, 0, 4);
     tx(doc, `${p.name}  ·  ${T.chartMap}`, 14, 15, { size: 13, bold: true });
     tx(doc, T.chartMapSub(sp.pages.length, sp.nx, sp.ny), 14, 21, { size: 8.5, color: C.mut });
-    const bw = PW - 28, bh = 245;
+    const bw = PW - 28, bh = PH - 52;
     const s = Math.min(bw / p.w, bh / p.h);
     const w = p.w * s, h = p.h * s, x = (PW - w) / 2, y = 28 + (bh - h) / 2;
     doc.addImage(overview.data, 'JPEG', x, y, w, h, overview.alias, 'FAST');
@@ -390,7 +394,7 @@
     doc.setDrawColor(...C.gold); doc.setLineWidth(0.4); doc.line(80, 162, 130, 162);
     tx(doc, T.share, PW / 2, 174, { size: 9, align: 'center', maxW: 140 });
     tx(doc, T.help, PW / 2, 190, { size: 9, align: 'center', maxW: 140 });
-    tx(doc, T.humanMade, PW / 2, 212, { size: 8.5, bold: true, color: C.gold, align: 'center' });
+    tx(doc, E.originLine(), PW / 2, 212, { size: 8.5, bold: true, color: C.gold, align: 'center' });
   }
 
   /* ---------------- görsel yardımcıları ---------------- */
@@ -418,13 +422,13 @@
     const st = E.stats(p);
     const doc = newDoc();
     const prev = shared.preview || (shared.preview = P.previewImage(p));
-    const label = { color: T.colourChart, bw: T.bwChart, onecolor: T.onePage, onebw: T.onePage, quick: T.quickRef, pk: T.pkTitle }[kind];
+    const label = { color: T.colourChart, bw: T.bwChart, onecolor: T.onePage, onebw: T.onePage, quick: T.quickRef, pk: T.pkTitle(E.opt.pkTested) }[kind];
     if (kind === 'color' || kind === 'bw' || kind === 'onecolor' || kind === 'onebw') {
       const colored = kind === 'color' || kind === 'onecolor';
       coverPage(doc, p, st, prev, label);
       infoPages(doc, p, st);
       if (kind === 'onecolor' || kind === 'onebw') {
-        chartPage(doc, p, { x0: 0, y0: 0, x1: p.w, y1: p.h }, { colored, title: `${p.name}  ·  ${label}`, sub: `${T.stitchesWH(p.w, p.h)}  ·  ${colored ? T.colourChart : T.bwChart}`, keyStrip: true });
+        chartPage(doc, p, { x0: 0, y0: 0, x1: p.w, y1: p.h }, { colored, title: `${p.name}  ·  ${label}`, sub: `${T.colsRows(1, p.w, 1, p.h)}  ·  ${colored ? T.colourChart : T.bwChart}`, keyStrip: true });
       } else {
         const sp = P.split(p);
         if (sp.pages.length > 1) mapPage(doc, p, sp, shared.overview || (shared.overview = P.overviewImage(p)));
@@ -443,7 +447,7 @@
       sp.pages.forEach((pg, k) => chartPage(doc, p, pg, { colored: false, plain: true, title: `${p.name}  ·  ${T.chartOf(k + 1, sp.pages.length)}`, sub: T.colsRows(pg.x0 + 1, pg.x1, pg.y0 + 1, pg.y1) }));
       doc.addPage();
       tx(doc, `${p.name}  ·  ${T.key}`, 14, 16, { size: 13, bold: true });
-      tx(doc, T.pkNote, 14, 22, { size: 8, color: C.mut });
+      tx(doc, T.pkNote(E.opt.pkTested), 14, 22, { size: 8, color: C.mut });
       table(doc, 14, 28, [{ w: 16, label: 'Symbol', align: 'center' }, { w: 26, label: 'Number' }, { w: 90, label: 'Name' }, { w: 22, label: 'Stitches', align: 'right' }],
         st.per.map((r) => [r.c.symbol, 'DMC ' + r.c.code, r.c.name, E.num(r.full)]), { rowH: 6.4, size: 9, noBoldCols: true, onBreak: () => { doc.addPage(); return 16; } });
       // sade alt bilgi
@@ -490,6 +494,7 @@
   }
 
   P.blob = (doc) => doc.output('blob');
+  P.paperSize = () => [PW, PH];
   P.pageCount = (p) => {
     const sp = P.split(p);
     return 1 + 1 + (sp.pages.length > 1 ? 1 : 0) + sp.pages.length + 1 + (p.palette.length > 8 ? 1 : 0);

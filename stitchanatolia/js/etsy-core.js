@@ -27,7 +27,7 @@
     ['onecolor', 'Tek sayfa renkli'],
     ['onebw', 'Tek sayfa siyah-beyaz'],
     ['quick', 'Hızlı başvuru sayfası'],
-    ['pk', 'Pattern Keeper uyumlu'],
+    ['pk', 'Sade şema (tablet uygulamaları)'],
   ];
   E.opt = {
     lang: 'en',
@@ -40,6 +40,13 @@
     video: true,
     full: true,
     wm: false,
+    crop: false,
+    origin: 'designer', // designer | test | ai
+    aiUsed: false,
+    aiDisclosure: '',
+    pkTested: false,
+    simLabel: true,
+    paper: 'a4',
     year: new Date().getFullYear(),
   };
   try {
@@ -117,13 +124,14 @@
       thanksText: 'Thank you for choosing our pattern. We hope you enjoy every stitch.',
       share: 'Stitched it? We would love to see it! Send us a photo of your finished piece through Etsy Messages.',
       help: 'Need help reading the chart, or have a question about your order? Contact us any time through Etsy.',
-      humanMade: 'Original design · Human-made · No AI used',
+      humanMade: (shop) => `Original design by ${shop}`,
+      simLabel: 'Digital preview · stitch simulation',
       quickRef: 'Quick Reference',
       onePage: 'One Page Chart',
       colourChart: 'Colour Symbol Chart',
       bwChart: 'Black & White Symbol Chart',
-      pkTitle: 'Pattern Keeper Chart',
-      pkNote: 'Plain chart made for the Pattern Keeper app and other chart readers.',
+      pkTitle: (ok) => (ok ? 'Pattern Keeper Chart' : 'Plain Chart for Chart-Reader Apps'),
+      pkNote: (ok) => (ok ? 'Plain chart tested with the Pattern Keeper app.' : 'Plain chart with text symbols, made for tablet chart-reader apps. Compatibility with a specific app is not guaranteed.'),
       // listing görselleri
       instantPdf: 'Instant PDF download',
       pagesPdf: (n) => `${n}-page PDF  ·  print at home or use on a tablet`,
@@ -136,7 +144,7 @@
       bwLbl: 'BLACK & WHITE',
       included: "What's included",
       includedSub: 'Digital PDF pattern  ·  no physical item is shipped',
-      incList: (n) => ['Colour symbol chart', 'Black & white symbol chart', 'One page charts (colour and B&W)', 'Quick reference sheet', 'Pattern Keeper compatible chart', `Thread key with ${n} DMC colours & skein counts`],
+      incList: (n) => ['Colour symbol chart', 'Black & white symbol chart', 'One page charts (colour and B&W)', 'Quick reference sheet', E.opt.pkTested ? 'Pattern Keeper compatible chart' : 'Plain chart for tablet chart-reader apps', `Thread key with ${n} DMC colours & skein counts`],
       instant: 'Instant download',
       findFiles: 'Find your files in your Etsy email or under Purchases',
       threadColours: 'Thread colours',
@@ -147,9 +155,9 @@
       shopOrders: 'Shop & orders',
       helpSupport: 'Help & support',
       shareTitle: 'Share your finished piece',
-      closeupBadge: 'Stitch preview of the original design',
+      closeupBadge: 'Digital preview · stitch simulation',
       // listing metni
-      listingTitle: (t, kw) => `${t} Cross Stitch Pattern, ${kw}Counted Cross Stitch Chart, PDF Instant Download, Pattern Keeper`,
+      listingTitle: (t, kw) => `${t} Cross Stitch Pattern, ${kw}Counted Cross Stitch Chart, PDF Instant Download${E.opt.pkTested ? ', Pattern Keeper' : ''}`,
       descIntro: (t) => `${t} — a counted cross stitch pattern, ready to download and stitch from a clear PDF chart.`,
       descDetails: '📐 Pattern Details',
       descSizes: '📏 Finished Size',
@@ -159,10 +167,11 @@
       descDownloadList: ['Log in to your Etsy account in a web browser.', 'Go to Purchases & Reviews.', 'Click "Download Files" next to your order.', 'Etsy also emails you a download link after purchase.', 'Downloads are not supported in the Etsy mobile app.'],
       descCopy: '⚠️ Copyright & Shop Policy',
       descFinal: 'Because this is a digital item, all sales are final. If you have any questions or need help with your files, please message me through Etsy.',
-      descOriginal: (shop) => `Original design by ${shop}. All preview images are created from the actual stitch chart.`,
+      descOriginal: (shop) => (E.opt.origin === 'designer' ? `Original design by ${shop}. ` : '') + 'Preview images are digital stitch simulations made from the actual chart, not photos of a stitched piece, unless labelled as a photo.',
+      descAi: 'AI disclosure: ',
       descThanks: 'Thank you for visiting — happy stitching!',
-      alt: (t) => `${t} cross stitch pattern shown as a stitched piece in an embroidery hoop`,
-      baseTags: ['cross stitch pattern', 'counted cross stitch', 'cross stitch chart', 'pdf pattern', 'xstitch pattern', 'embroidery pattern', 'pattern keeper', 'instant download', 'diy cross stitch', 'modern cross stitch', 'stitching pattern', 'cross stitch gift', 'needlework chart'],
+      alt: (t) => `${t} cross stitch pattern, digital stitch simulation in an embroidery hoop`,
+      baseTags: ['cross stitch pattern', 'counted cross stitch', 'cross stitch chart', 'pdf pattern', 'xstitch pattern', 'embroidery pattern', 'printable pattern', 'instant download', 'diy cross stitch', 'modern cross stitch', 'stitching pattern', 'cross stitch gift', 'needlework chart'],
       tagSuffix: ' cross stitch',
       tagSuffix2: ' pattern',
     },
@@ -228,13 +237,14 @@
       thanksText: 'Desenimizi seçtiğiniz için teşekkür ederiz. Her ilmekten keyif almanızı dileriz.',
       share: 'İşlediniz mi? Görmeyi çok isteriz! Bitmiş eserinizin fotoğrafını Etsy mesajlarıyla gönderin.',
       help: 'Şemayı okumakta yardıma mı ihtiyacınız var, ya da siparişinizle ilgili bir sorunuz mu var? Etsy üzerinden bize her zaman yazabilirsiniz.',
-      humanMade: 'Özgün tasarım · El emeği · Yapay zekâ kullanılmadı',
+      humanMade: (shop) => `Özgün tasarım: ${shop}`,
+      simLabel: 'Dijital önizleme · ilmek simülasyonu',
       quickRef: 'Hızlı Başvuru',
       onePage: 'Tek Sayfa Şema',
       colourChart: 'Renkli Sembollü Şema',
       bwChart: 'Siyah-Beyaz Sembollü Şema',
-      pkTitle: 'Pattern Keeper Şeması',
-      pkNote: 'Pattern Keeper uygulaması ve diğer şema okuyucular için sade şema.',
+      pkTitle: (ok) => (ok ? 'Pattern Keeper Şeması' : 'Tablet Uygulamaları İçin Sade Şema'),
+      pkNote: (ok) => (ok ? 'Pattern Keeper uygulamasıyla test edilmiş sade şema.' : 'Tablet şema uygulamaları için metin sembollü sade şema. Belirli bir uygulamayla uyumluluk garanti edilmez.'),
       instantPdf: 'Anında PDF indirme',
       pagesPdf: (n) => `${n} sayfalık PDF  ·  evde yazdırın ya da tablette kullanın`,
       insideTitle: 'PDF\'in içinde',
@@ -246,7 +256,7 @@
       bwLbl: 'SİYAH-BEYAZ',
       included: 'Pakette neler var',
       includedSub: 'Dijital PDF desen  ·  fiziksel ürün gönderilmez',
-      incList: (n) => ['Renkli sembollü şema', 'Siyah-beyaz sembollü şema', 'Tek sayfa şemalar (renkli ve S/B)', 'Hızlı başvuru sayfası', 'Pattern Keeper uyumlu şema', `${n} DMC rengi ve çile sayılarıyla renk anahtarı`],
+      incList: (n) => ['Renkli sembollü şema', 'Siyah-beyaz sembollü şema', 'Tek sayfa şemalar (renkli ve S/B)', 'Hızlı başvuru sayfası', E.opt.pkTested ? 'Pattern Keeper uyumlu şema' : 'Tablet uygulamaları için sade şema', `${n} DMC rengi ve çile sayılarıyla renk anahtarı`],
       instant: 'Anında indirme',
       findFiles: 'Dosyalarınız Etsy e-postanızda ve Satın Alınanlar bölümünde',
       threadColours: 'İplik renkleri',
@@ -257,8 +267,8 @@
       shopOrders: 'Mağaza ve siparişler',
       helpSupport: 'Yardım ve destek',
       shareTitle: 'Eserini paylaş',
-      closeupBadge: 'Özgün tasarımın ilmek önizlemesi',
-      listingTitle: (t, kw) => `${t} Kanaviçe Deseni, ${kw}Etamin Şeması, PDF Anında İndirme, Pattern Keeper`,
+      closeupBadge: 'Dijital önizleme · ilmek simülasyonu',
+      listingTitle: (t, kw) => `${t} Kanaviçe Deseni, ${kw}Etamin Şeması, PDF Anında İndirme${E.opt.pkTested ? ', Pattern Keeper' : ''}`,
       descIntro: (t) => `${t}: net bir PDF şemayla hemen indirip işlemeye başlayabileceğiniz sayarak işlenen kanaviçe deseni.`,
       descDetails: '📐 Desen Bilgileri',
       descSizes: '📏 Bitmiş Ölçü',
@@ -268,15 +278,17 @@
       descDownloadList: ['Etsy hesabınıza web tarayıcısından giriş yapın.', 'Satın Alınanlar ve Değerlendirmeler bölümüne gidin.', 'Siparişinizin yanındaki "Dosyaları İndir"e tıklayın.', 'Etsy satın alma sonrası e-postayla da indirme bağlantısı gönderir.', 'Etsy mobil uygulamasında indirme desteklenmez.'],
       descCopy: '⚠️ Telif ve Mağaza Politikası',
       descFinal: 'Dijital ürün olduğu için iade yapılmamaktadır. Dosyalarla ilgili sorunuz olursa Etsy üzerinden mesaj atabilirsiniz.',
-      descOriginal: (shop) => `Özgün tasarım: ${shop}. Tüm önizleme görselleri gerçek desen şemasından üretilmiştir.`,
+      descOriginal: (shop) => (E.opt.origin === 'designer' ? `Özgün tasarım: ${shop}. ` : '') + 'Önizleme görselleri gerçek şemadan üretilmiş dijital ilmek simülasyonlarıdır; fotoğraf olarak belirtilmedikçe işlenmiş bir ürünün fotoğrafı değildir.',
+      descAi: 'Yapay zekâ açıklaması: ',
       descThanks: 'Ziyaretiniz için teşekkürler. Keyifli işlemeler!',
-      alt: (t) => `${t} kanaviçe deseni, kasnakta işlenmiş hâli`,
-      baseTags: ['kanaviçe deseni', 'etamin şeması', 'kanaviçe şeması', 'pdf desen', 'cross stitch', 'nakış deseni', 'pattern keeper', 'anında indirme', 'el işi desen', 'modern kanaviçe', 'işleme deseni', 'hediye kanaviçe', 'etamin desen'],
+      alt: (t) => `${t} kanaviçe deseni, kasnakta dijital ilmek simülasyonu`,
+      baseTags: ['kanaviçe deseni', 'etamin şeması', 'kanaviçe şeması', 'pdf desen', 'cross stitch', 'nakış deseni', 'yazdırılabilir desen', 'anında indirme', 'el işi desen', 'modern kanaviçe', 'işleme deseni', 'hediye kanaviçe', 'etamin desen'],
       tagSuffix: ' kanaviçe',
       tagSuffix2: ' desen',
     },
   };
   E.T = () => TX[E.opt.lang] || TX.en;
+  E.originLine = () => (E.opt.origin === 'designer' ? E.T().humanMade(E.opt.shop) : '');
 
   /* ---------------- kumaş tablosu ---------------- */
   E.FAB = [
@@ -302,9 +314,12 @@
   };
 
   /* ---------------- satılacak desen (boş kenarlar kırpılmış) ---------------- */
-  E.prepare = (src) => {
-    const b = src.bounds() || { x: 0, y: 0, w: src.w, h: src.h };
+  // Satılacak desen: ölçü ANA VERİDEKİ GİBİ kalır. Kırpma yalnızca açıkça istenirse (editörde boş kenar) yapılır.
+  E.prepare = (src, o = {}) => {
+    const crop = o.crop ?? E.opt.crop ?? false;
+    const b = (crop && src.bounds()) || { x: 0, y: 0, w: src.w, h: src.h };
     const p = new SA.Pattern(b.w, b.h);
+    p.code = src.code || '';
     p.name = (E.opt.title || src.name || 'Pattern').trim();
     p.fabric = { ...src.fabric };
     // yalnızca kullanılan renkler
@@ -397,7 +412,9 @@
     L.push('', T.descCopy);
     L.push(`© ${E.opt.year} ${E.opt.shop}. ${T.disclaimer}`);
     L.push(T.descFinal);
-    L.push(T.descOriginal(E.opt.shop), '');
+    L.push(T.descOriginal(E.opt.shop));
+    if (E.opt.aiUsed && E.opt.aiDisclosure) L.push(T.descAi + E.opt.aiDisclosure);
+    L.push('');
     L.push(T.descThanks);
     const tags = E.tags(p);
     const head = E.opt.lang === 'tr'

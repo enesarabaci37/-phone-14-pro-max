@@ -271,11 +271,12 @@
         else { if (prev !== null) rle.push(prev + 'x' + run); prev = v; run = 1; }
       }
       if (prev !== null) rle.push(prev + 'x' + run);
-      return { app: 'StitchAnatolia', version: 1, name: this.name, w: this.w, h: this.h, fabric: this.fabric, palette: this.palette, cells: rle.join(','), back: this.back, knots: this.knots };
+      return { app: 'StitchAnatolia', version: 1, code: this.code || undefined, name: this.name, w: this.w, h: this.h, fabric: this.fabric, palette: this.palette, cells: rle.join(','), back: this.back, knots: this.knots };
     }
     static fromJSON(o) {
       const p = new Pattern(o.w, o.h);
       p.name = o.name || 'Desen';
+      if (o.code) p.code = o.code;
       p.fabric = Object.assign(p.fabric, o.fabric || {});
       p.palette = (o.palette || []).map((c) => ({ ...c }));
       let i = 0;

@@ -17,7 +17,7 @@
     cover: 'Cover', closeup: 'Stitch close-up', blackframe: 'Black frame', woodframe: 'Wooden frame', flatlay: 'Flat lay', tote: 'Tote bag',
     pdfpreview: 'PDF preview', inside: 'Inside the PDF', chartclose: 'Chart close-up', included: 'Whats included', colorkey: 'Colour key', size: 'Finished size', thanks: 'Thank you',
   };
-  const PDF_NAME = { color: 'Color Symbols', bw: 'Black And White Symbols', onecolor: 'One Page Color', onebw: 'One Page Black And White', quick: 'Quick Reference', pk: 'Pattern Keeper' };
+  const PDF_NAME = { color: 'Color Symbols', bw: 'Black And White Symbols', onecolor: 'One Page Color', onebw: 'One Page Black And White', quick: 'Quick Reference', pk: 'Plain Chart' };
   const fileBase = (s) => (s || 'Pattern').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim();
 
   let thumbs = {}; // key -> canvas (tam boy)

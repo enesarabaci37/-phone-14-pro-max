@@ -718,38 +718,65 @@
     } finally { SA.busy(false); }
   }
 
+  /* Dosyadan şablon oluştur (UI'dan bağımsız; otomasyon da kullanır) */
+  M.templateFromBlob = async (blob, fileName, opts = {}) => {
+    const ext = (fileName.split('.').pop() || '').toLowerCase();
+    const isPsd = ext === 'psd' || ext === 'psb';
+    const isImg = /^(png|jpe?g|webp)$/.test(ext) || (blob.type || '').startsWith('image/');
+    if (!isPsd && !isImg) throw new Error(`${fileName}: desteklenmeyen dosya`);
+    const t = { id: opts.id || U.uid(), kind: isPsd ? 'psd' : 'image', name: fileName.replace(/\.[^.]+$/, ''), blob, created: Date.now(), settings: {}, warnings: [] };
+    if (isPsd) {
+      const psd = await getPsd(t);
+      st.psdCache.set(t.id, psd);
+      const sos = M.findSmartObjects(psd);
+      if (!sos.length) t.warnings.push('Akıllı nesne bulunamadı: köşeler elle ayarlanmalı (düz mod).');
+      // görünür tüm akıllı nesneler; yoksa ismi en uygun olan
+      let so = sos.map((x, i) => (x.hidden ? -1 : i)).filter((i) => i >= 0);
+      if (!so.length) so = [Math.max(0, sos.findIndex((x) => /design|tasar|your|here|desen|image|artwork|place|replace|insert/i.test(x.name)))];
+      const soOpt = {};
+      const a4 = so.length > 1 && so.every((i) => { const [w, h] = M.soSize(sos[i].layer); const r = Math.min(w, h) / Math.max(w, h); return Math.abs(r - 0.707) < 0.03; });
+      if (a4) [...so].reverse().forEach((i, k) => (soOpt[i] = { content: ['cover', 'chart', 'real'][k % 3] }));
+      const first = sos[so[0]];
+      const scale = first && !a4 ? M.autoScale(first.layer, M.designAspect()) : 0.92;
+      // normal karışımlı akıllı nesnede çarpma: fotoğraftaki ışık ve kumaş dokusu desene geçer
+      const blend = first && (!first.layer.blendMode || first.layer.blendMode === 'normal') && !a4 ? 'multiply' : 'psd';
+      t.settings = { so, soOpt, quad: null, w: psd.width, h: psd.height, scale, blend, layers: {} };
+      if (!sos.length) t.settings.quad = defaultQuad(psd.width, psd.height);
+      t.unsupported = M.unsupportedFeatures(psd);
+      t.thumb = makeThumb(psd.canvas || null);
+    } else {
+      const img = await getImage(t);
+      t.settings = { quad: defaultQuad(img.width, img.height), blend: 'multiply', strength: 0.55, overlayTop: false, w: img.width, h: img.height };
+      t.thumb = makeThumb(img);
+    }
+    Object.assign(t.settings, opts.settings || {});
+    return t;
+  };
+  /* PSD'de bu motorun uygulayamadığı özellikler (sessizce kalitesiz çıktı üretmemek için raporlanır) */
+  M.unsupportedFeatures = (psd) => {
+    const out = new Set();
+    const walk = (list) => {
+      for (const L of list || []) {
+        if (L.hidden) continue;
+        if (L.effects && !L.effects.disabled && Object.keys(L.effects).some((k) => k !== 'disabled' && k !== 'scale' && L.effects[k] && (!Array.isArray(L.effects[k]) || L.effects[k].some((e) => e && e.enabled !== false)))) out.add(`Katman efekti (${L.name})`);
+        if (L.placedLayer && L.placedLayer.filter) out.add(`Akıllı filtre (${L.name})`);
+        if (L.placedLayer && L.placedLayer.warp && L.placedLayer.warp.style && !/custom|none/i.test(L.placedLayer.warp.style)) out.add(`Hazır warp stili "${L.placedLayer.warp.style}" (${L.name})`);
+        if (L.adjustment && !/curves|levels|brightness/i.test(L.adjustment.type || '')) out.add(`Ayar katmanı "${L.adjustment.type}" (${L.name})`);
+        walk(L.children);
+      }
+    };
+    walk(psd.children);
+    return [...out];
+  };
+
   M.addFiles = async (files) => {
     let added = 0;
     for (const f of files) {
-      const ext = (f.name.split('.').pop() || '').toLowerCase();
-      const isPsd = ext === 'psd' || ext === 'psb';
-      const isImg = /^(png|jpe?g|webp)$/.test(ext) || (f.type || '').startsWith('image/');
-      if (!isPsd && !isImg) { SA.toast(`${f.name}: desteklenmeyen dosya`); continue; }
-      const t = { id: U.uid(), kind: isPsd ? 'psd' : 'image', name: f.name.replace(/\.[^.]+$/, ''), blob: f, created: Date.now(), settings: {} };
       try {
-        if (isPsd) {
-          const psd = await getPsd(t);
-          st.psdCache.set(t.id, psd);
-          const sos = M.findSmartObjects(psd);
-          if (!sos.length) SA.toast(`${f.name}: akıllı nesne bulunamadı — köşeleri elle ayarlayın`, 4500);
-          // görünür tüm akıllı nesneler; yoksa ismi en uygun olan
-          let so = sos.map((x, i) => (x.hidden ? -1 : i)).filter((i) => i >= 0);
-          if (!so.length) so = [Math.max(0, sos.findIndex((x) => /design|tasar|your|here|desen|image|artwork|place|replace|insert/i.test(x.name)))];
-          const soOpt = {};
-          const a4 = so.length > 1 && so.every((i) => { const [w, h] = M.soSize(sos[i].layer); const r = Math.min(w, h) / Math.max(w, h); return Math.abs(r - 0.707) < 0.03; });
-          if (a4) [...so].reverse().forEach((i, k) => (soOpt[i] = { content: ['cover', 'chart', 'real'][k % 3] }));
-          const first = sos[so[0]];
-          const scale = first && !a4 ? M.autoScale(first.layer, M.designAspect()) : 0.92;
-          // normal karışımlı akıllı nesnede çarpma: fotoğraftaki ışık ve kumaş dokusu desene geçer
-          const blend = first && (!first.layer.blendMode || first.layer.blendMode === 'normal') && !a4 ? 'multiply' : 'psd';
-          t.settings = { so, soOpt, quad: null, w: psd.width, h: psd.height, scale, blend, layers: {} };
-          if (!sos.length) t.settings.quad = defaultQuad(psd.width, psd.height);
-          t.thumb = makeThumb(psd.canvas || null);
-        } else {
-          const img = await getImage(t);
-          t.settings = { quad: defaultQuad(img.width, img.height), blend: 'multiply', strength: 0.55, overlayTop: false, w: img.width, h: img.height };
-          t.thumb = makeThumb(img);
-        }
+        const t = await M.templateFromBlob(f, f.name);
+        for (const w of t.warnings) SA.toast(`${f.name}: ${w}`, 4500);
+        if (t.unsupported && t.unsupported.length) SA.toast(`${f.name}: uygulanamayan PSD özellikleri var: ${t.unsupported.slice(0, 3).join(', ')}`, 6000);
+        delete t.warnings;
         await dbPut(t);
         st.templates.push(t);
         st.selected = t.id;

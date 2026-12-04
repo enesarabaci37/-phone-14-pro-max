@@ -225,7 +225,18 @@
     ctx.fillText(spacedText(E.opt.shop.toUpperCase()), S / 2, y);
   }
   const spacedText = (s) => s.split('').join(' ');
-  function wmark(ctx, W, H) {
+  function wmark(ctx, W, H, sim = true, top = false) {
+    if (sim && E.opt.simLabel !== false) {
+      // simülasyon etiketi: dijital önizleme gerçek fotoğraf gibi sunulmaz
+      const t = E.T().simLabel;
+      ctx.save();
+      ctx.font = `600 ${W * 0.016}px ${SANS}`;
+      const tw = ctx.measureText(t).width, ph = W * 0.032, px = W * 0.022, py = top ? W * 0.022 : H - W * 0.022 - ph;
+      ctx.fillStyle = 'rgba(25,20,18,.55)'; ctx.beginPath(); ctx.roundRect(px, py, tw + W * 0.03, ph, ph / 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.95)'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+      ctx.fillText(t, px + W * 0.015, py + ph / 2 + 1);
+      ctx.restore();
+    }
     if (!E.opt.wm) return;
     ctx.save();
     ctx.font = `600 ${W * 0.022}px ${SANS}`; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
@@ -517,7 +528,7 @@
     ctx.font = `400 30px ${SANS}`; ctx.fillStyle = MUT;
     ctx.fillText(E.T().pdfDigital, S / 2, ty + 230);
     diamond(ctx, S * 0.14 + 46, ty + S * 0.0825, 14, GOLD); diamond(ctx, S * 0.86 - 46, ty + S * 0.0825, 14, GOLD);
-    wmark(ctx, S, S);
+    wmark(ctx, S, S, true, true);
     return c;
   };
 
@@ -550,7 +561,7 @@
     ctx.fillStyle = INK; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     ctx.fillText(txt, 100, S - 112);
     ctx.textBaseline = 'alphabetic';
-    wmark(ctx, S, S);
+    wmark(ctx, S, S, false);
     return c;
   };
 
@@ -733,7 +744,7 @@
     pgSection(ctx, T.details, 1130);
     const sz = E.sizeOf(st.w, st.h, st.fab.count);
     pgTable(ctx, 200, 1160, [{ l: '', w: 360, b: 1 }, { l: '', w: 480 }], [[T.patternSize, T.stitchesWH(st.w, st.h)], [T.colors, T.dmcColors(st.n)], [T.totalStitches, E.num(st.stitches)], [T.skeins, String(st.skeins)], [T.stitchTypes, st.types.join(', ')], [T.finished, `${sz.in} · ${sz.cm}`]]);
-    ctx.font = `700 22px ${SANS}`; ctx.fillStyle = GOLD; ctx.textAlign = 'center'; ctx.fillText(T.humanMade, PG_W / 2, 1530);
+    ctx.font = `700 22px ${SANS}`; ctx.fillStyle = GOLD; ctx.textAlign = 'center'; ctx.fillText(E.originLine(), PG_W / 2, 1530);
     return c;
   };
   I.pageKey = (p) => {
@@ -1032,7 +1043,7 @@
       wrap(ctx, d, w - 260).forEach((l, i) => ctx.fillText(l, cx, yy + 52 + i * 44));
       yy += 200;
     }
-    ctx.fillStyle = GOLD; ctx.font = `700 30px ${SANS}`; ctx.fillText(T.humanMade, cx, y + h - 70);
+    ctx.fillStyle = GOLD; ctx.font = `700 30px ${SANS}`; ctx.fillText(E.originLine(), cx, y + h - 70);
     return c;
   };
 

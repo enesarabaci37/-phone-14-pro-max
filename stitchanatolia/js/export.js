@@ -218,7 +218,12 @@
     new Promise((res, rej) => {
       const r = new FileReader();
       r.onload = () => {
-        try { res(SA.Pattern.fromJSON(JSON.parse(r.result))); } catch (e) { rej(e); }
+        try {
+          const o = JSON.parse(r.result);
+          // ana desen verisi (stitchanatolia.pattern): sağlama toplamı doğrulanır
+          if (o && o.format === SA.io.FORMAT) res(SA.io.toPattern(SA.io.fromMaster(o), SA));
+          else res(SA.Pattern.fromJSON(o));
+        } catch (e) { rej(e); }
       };
       r.onerror = rej;
       r.readAsText(file);
