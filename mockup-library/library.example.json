@@ -1,0 +1,6 @@
+{
+  "templates": [
+    { "name": "Ahsap Kasnak Duvar", "type": "hoop", "path": "freepik/ahsap-kasnak-duvar.psd", "license": "Freepik Premium - ticari kullanım (lisans belgesi: lisanslar/ahsap-kasnak.pdf)", "enabled": true, "settings": {} },
+    { "name": "Beyaz Cerceve Minimal", "type": "white-frame", "path": "freepik/beyaz-cerceve.psd", "license": "Freepik Premium", "enabled": true, "settings": {} }
+  ]
+}

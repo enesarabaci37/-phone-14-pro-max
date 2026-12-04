@@ -35,7 +35,11 @@ class Report {
   add(group, id, title, status, detail = '', critical = true) { this.checks.push({ group, id, title, status, critical, detail }); return status; }
   pass(g, id, t, d) { return this.add(g, id, t, 'PASS', d); }
   fail(g, id, t, d, critical = true) { return this.add(g, id, t, 'FAIL', d, critical); }
-  review(g, id, t, d) { return this.add(g, id, t, 'REVIEW', d, false); }
+  review(g, id, t, d) {
+    // insan onayıyla kapanabilen gözden geçirme maddeleri (görsel kontrol, telif)
+    if (this.approved && ['pdf.visual', 'img.visual', 'copyright'].includes(id)) return this.add(g, id, t, 'PASS', `İnsan onayı: ${this.approved.by} · ${this.approved.at}`);
+    return this.add(g, id, t, 'REVIEW', d, false);
+  }
   skip(g, id, t, d) { return this.add(g, id, t, 'SKIP', d, false); }
   finish() {
     const fails = this.checks.filter((c) => c.status === 'FAIL' && c.critical);
@@ -387,7 +391,8 @@ function checkNamesAndPolicy(r, p, m, allFiles, reg) {
   else if (origin === 'ai') r.fail(G, 'origin', 'Etsy: yapay zekâ ile üretilmiş nakış/kanaviçe deseni yasak', 'Ana verideki köken "ai": Etsy\'de satılamaz');
   else r.pass(G, 'origin', 'Ürün kökeni: tasarımcı', 'meta.origin = designer');
   const ap = p.approvals || {};
-  if (!ap.design) r.review(G, 'approval.design', 'Tasarım insan onayı (Etsy: bireysel yaratıcı katkı)', 'Onay yok: sa approve <kod> --design');
+  if (ap.design && ap.design.checksum !== p.checksum) r.review(G, 'approval.design', 'Tasarım insan onayı', 'Onaydan sonra ana veri değişti: yeniden onay gerekli');
+  else if (!ap.design) r.review(G, 'approval.design', 'Tasarım insan onayı (Etsy: bireysel yaratıcı katkı)', 'Onay yok: sa approve <kod> --design');
   else r.pass(G, 'approval.design', 'Tasarım insan onayı', `${ap.design.by} · ${ap.design.at}`);
   if (!ap.photo) r.review(G, 'approval.photo', 'İşlenmiş gerçek numune fotoğrafı (Etsy kuralı)', 'Gerçek fotoğraf yok: 04_Mockuplar/Gercek_Fotograf klasörüne ekleyip sa approve <kod> --photo. Sahte fotoğraf üretilmez.');
   else r.pass(G, 'approval.photo', 'İşlenmiş gerçek numune fotoğrafı', `${ap.photo.files.length} fotoğraf · ${ap.photo.by}`);
@@ -395,6 +400,10 @@ function checkNamesAndPolicy(r, p, m, allFiles, reg) {
 
 async function runQc({ p, json, model, state, reg, engine, opt }) {
   const r = new Report(p);
+  const ap = p.approvals || {};
+  // tasarım onayı yalnızca onaylandığı ana veri için geçerlidir
+  const designOk = ap.design && ap.design.checksum === json.checksum;
+  r.approved = designOk ? ap.design : null;
   checkMaster(r, p, json, model);
   const o = state.outputs || {};
   await checkExports(r, p, model, o.exports || {}, engine);

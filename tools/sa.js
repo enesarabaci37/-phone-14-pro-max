@@ -12,6 +12,7 @@ const HELP = `StitchAnatolia otomasyon (sa)
   sa stats <kod>                          Ana veri istatistikleri (ölçü, ilmek, renk başına sayılar)
   sa create <dosya> [--name "Ad"] [--origin designer|test] [--keywords "a, b"] [--lang en|tr]
                                           Yeni ürün (kod otomatik: SA-###; deneme: SA-9##)
+  sa inbox [dosya] [--name ..]            inbox/ tasarımlarını listele / birinden ürün oluştur
   sa adopt <SA-###_Ad>                    Var olan ürün klasörünü kayıt defterine al
   sa build <kod> [--force] [--only a,b] [--skip a,b] [--redo a,b] [--8k]
                                           Adımlar: exports,pdfs,render,photos,mockups,video,listing,package,qc
@@ -47,6 +48,7 @@ async function main() {
     case 'list': res = A.list(); if (!json) { console.table(res.map((p) => ({ kod: p.code, ad: p.name, durum: p.status, QC: p.qc || '-', ölçü: p.size, ilmek: p.stitches, renk: p.colors }))); res = undefined; } break;
     case 'status': res = A.status(rest[0]); break;
     case 'stats': res = A.stats(rest[0]); break;
+    case 'inbox': res = rest[0] ? A.createFromInbox(rest[0], { name: a.name, keywords: a.keywords, lang: a.lang, by: a.by }) : A.inbox(); break;
     case 'create': res = A.create(rest[0], { name: a.name, origin: a.origin, keywords: a.keywords, lang: a.lang, by: a.by }); break;
     case 'adopt': res = A.adopt(rest[0], { by: a.by }); break;
     case 'build': case 'qc': {

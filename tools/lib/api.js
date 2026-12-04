@@ -145,6 +145,32 @@ function exportFormat(code, fmt, outFile) {
   return { content: Buffer.isBuffer(buf) ? buf.toString('base64') : buf, encoding: Buffer.isBuffer(buf) ? 'base64' : 'utf8' };
 }
 
+/* Tasarımcının yeni desenleri: <depo>/inbox/ (uygulamadan kaydedilen .stitchanatolia.json, .pattern.json veya .oxs) */
+const INBOX = path.join(P.ROOT, 'inbox');
+function inbox() {
+  if (!fs.existsSync(INBOX)) return { dir: INBOX, files: [] };
+  const files = fs.readdirSync(INBOX).filter((f) => /\.(pattern\.json|stitchanatolia\.json|oxs)$/i.test(f)).map((f) => {
+    const full = path.join(INBOX, f);
+    try {
+      const raw = fs.readFileSync(full, 'utf8');
+      const m = /\.oxs$/i.test(f) ? io.fromOXS(raw) : (() => { const j = JSON.parse(raw); return j.format === io.FORMAT ? io.fromMaster(j) : projectToModel(j); })();
+      const st = io.stats(m);
+      return { file: f, name: m.name, size: `${st.width}×${st.height}`, stitches: st.stitches, colors: st.colorsUsed, ok: true };
+    } catch (e) { return { file: f, ok: false, error: e.message }; }
+  });
+  return { dir: INBOX, files };
+}
+/* inbox'taki bir tasarımdan ürün oluştur; kaynak dosya inbox/islendi/ altına taşınır */
+function createFromInbox(file, o = {}) {
+  const src = path.join(INBOX, path.basename(file));
+  if (!fs.existsSync(src)) throw new Error('inbox dosyası yok: ' + file);
+  const r = create(src, o);
+  const done = path.join(INBOX, 'islendi');
+  fs.mkdirSync(done, { recursive: true });
+  fs.renameSync(src, path.join(done, `${r.code}_${path.basename(src)}`));
+  return r;
+}
+
 function stats(code) {
   const reg = P.loadRegistry();
   const p = P.getProduct(reg, code);
@@ -152,4 +178,4 @@ function stats(code) {
   return { code, stats: io.stats(model), expected: json.expected, checksum: json.checksum, palette: model.palette };
 }
 
-module.exports = { list, status, create, adopt, build, batch, qc, approve, exportFormat, stats, shutdown, eng };
+module.exports = { inbox, createFromInbox, INBOX, list, status, create, adopt, build, batch, qc, approve, exportFormat, stats, shutdown, eng };

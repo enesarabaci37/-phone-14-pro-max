@@ -6,7 +6,8 @@ module.exports = {
   photos: { max: 20, minShortSide: 2000, maxBytes: 10e6, verified: true, note: 'En fazla 20 fotoğraf; kısa kenar ≥ 2000 px önerilir; 1:1 veya 4:3 kırpılır. Bayt sınırı doğrulanmadı.' },
   video: { minSec: 5, maxSec: 15, maxBytes: 100e6, audio: false, verified: true, note: '1 video, 5–15 sn (bazı kaynaklar 3 sn der: güvenli taraf 5 sn), en fazla 100 MB, ses oynatılmaz.' },
   listing: { titleMax: 140, tagsMax: 13, tagMax: 20, verified: true },
-  digitalFiles: { maxFiles: 5, maxBytes: 20e6, verified: false, note: 'İlan başına 5 dosya / dosya başına 20 MB: Etsy yardım sayfasında tekrar doğrulayın.' },
+  digitalFiles: { maxFiles: 5, maxBytes: 20e6, verified: true, note: 'İlan başına en fazla 5 dosya, dosya başına en fazla 20 MB (Etsy Yardım: How to Manage Your Digital Listings).' },
+  api: { base: 'https://api.etsy.com/v3/application', apiKeyFormat: 'keystring:shared_secret', verified: true, note: 'x-api-key başlığı 9 Şubat 2026\'dan beri keystring:shared_secret biçiminde zorunlu.' },
   fees: { listingUsd: 0.2, verified: false, note: 'İlan ücreti; yayın öncesi Etsy Seller Fees sayfasından doğrulanmalı.' },
   // Etsy Ekim 2026 kuralları (yapay zekâ ve desenler) — bkz. ETSY_PUBLISHING_RULES.md
   policy2026: {

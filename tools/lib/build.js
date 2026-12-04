@@ -66,13 +66,15 @@ async function build(engine, code, o = {}) {
   if (loaded.checksum !== json.checksum) throw new Error('Tarayıcıya yüklenen veri ana veriyle aynı değil');
 
   const steps = o.only ? STEPS.filter((s) => o.only.includes(s)) : STEPS.filter((s) => !(o.skip || []).includes(s));
+  let ran = false; // bu çalıştırmada bir adım yenilendiyse QC de yenilenir (eski rapor kalmasın)
   for (const step of steps) {
-    if (st.steps[step] && st.steps[step].done && !(o.redo || []).includes(step)) { log(`✓ ${step} (önceden tamamlandı, atlandı)`); continue; }
+    if (st.steps[step] && st.steps[step].done && !(o.redo || []).includes(step) && !(step === 'qc' && ran)) { log(`✓ ${step} (önceden tamamlandı, atlandı)`); continue; }
     const t0 = Date.now();
     log(`▶ ${step}…`);
     try {
       await STEP[step]({ engine, p, json, model, opt, st, D, base, human, W, log, o, reg });
       st.steps[step] = { done: true, at: P.now(), sec: +((Date.now() - t0) / 1000).toFixed(1) };
+      ran = true;
       saveState(p, st);
       log(`✓ ${step} (${st.steps[step].sec} sn)`);
     } catch (e) {

@@ -126,4 +126,4 @@ function setStatus(p, status, by = 'cli', note = '') {
   (p.history = p.history || []).push({ at: now(), event: 'status:' + status, by, note });
 }
 
-module.exports = { ROOT, PRODUCTS, REGISTRY, FOLDERS, F, STATUSES, TEST_RANGE, BAD_NAME, slug, now, loadRegistry, saveRegistry, getProduct, nextCode, productDir, dirOf, masterPath, readMaster, createProduct, updateMaster, safeWrite, setStatus, summary, validateName };
+module.exports = { DATA, ROOT, PRODUCTS, REGISTRY, FOLDERS, F, STATUSES, TEST_RANGE, BAD_NAME, slug, now, loadRegistry, saveRegistry, getProduct, nextCode, productDir, dirOf, masterPath, readMaster, createProduct, updateMaster, safeWrite, setStatus, summary, validateName };

@@ -16,3 +16,9 @@ products/*/.build-state.json
 *.secret.json
 .env
 tools/test/.tmp/
+dashboard.html
+mockup-library/*
+!mockup-library/README.md
+!mockup-library/library.example.json
+inbox/*
+!inbox/README.md

@@ -196,6 +196,51 @@ const throws = (fn, re) => { try { fn(); } catch (e) { if (re && !re.test(e.mess
     ok(rep.result === 'FAIL' && rep.checks.some((c) => c.id.startsWith('pdf.') && c.status === 'FAIL'));
   });
 
+  console.log('\nEtsy istemcisi (sahte sunucu; gerçek Etsy\'ye istek gitmez)');
+  await t('Taslak: tek ilan oluşur, tekrar çalıştırınca ikinci ilan oluşmaz, yarım yükleme devam eder', async () => {
+    const http = require('http');
+    const calls = []; let failOnce = true;
+    const srv = http.createServer((req, res) => {
+      let body = []; req.on('data', (d) => body.push(d)); req.on('end', () => {
+        calls.push(req.method + ' ' + req.url.replace(/\?.*/, ''));
+        const send = (o, code = 200) => { res.writeHead(code, { 'content-type': 'application/json' }); res.end(JSON.stringify(o)); };
+        if (req.headers['x-api-key'] !== 'KEY:SECRET') return send({ error: 'bad key' }, 403);
+        if (req.url === '/users/me') return send({ user_id: 1, shop_id: 77 });
+        if (req.method === 'POST' && req.url === '/shops/77/listings') return send({ listing_id: 5001 });
+        if (/\/images$/.test(req.url) && failOnce && calls.filter((c) => /images/.test(c)).length === 3) { failOnce = false; return send({ error: 'ağ hatası' }, 500); }
+        return send({ ok: true });
+      });
+    }).listen(0);
+    const port = srv.address().port;
+    process.env.ETSY_API_BASE = `http://127.0.0.1:${port}`;
+    process.env.ETSY_KEYSTRING = 'KEY'; process.env.ETSY_SHARED_SECRET = 'SECRET';
+    fs.mkdirSync(path.join(TMP, '.secrets'), { recursive: true });
+    fs.writeFileSync(path.join(TMP, '.secrets', 'etsy-token.json'), JSON.stringify({ access_token: '1.abc', refresh_token: 'r', expires_in: 3600, saved_at: Date.now() }));
+    const CFG = require('../lib/config.js');
+    const c = CFG.get(); c.etsy.whenMade = 'made_to_order'; c.etsy.taxonomyId = 1;
+    const E = require('../lib/etsy.js');
+    const r2 = P.loadRegistry(); const pr = P.getProduct(r2, 'SA-900');
+    // deneme ürünü Etsy'ye gönderilemez
+    let refused = false; try { await E.draft('SA-900', () => {}); } catch (e) { refused = /deneme/.test(e.message); }
+    ok(refused, 'deneme ürünü reddedilmedi');
+    // kapıyı test için tasarımcı kökenli gibi davran (yalnızca sahte sunucuda)
+    pr.origin = 'designer'; P.saveRegistry(r2);
+    const st = B.loadState(pr); st.qc.result = 'REVIEW REQUIRED'; fs.writeFileSync(B.statePath(pr), JSON.stringify(st));
+    let err = null; try { await E.draft('SA-900', () => {}); } catch (e) { err = e; }
+    ok(err && /500/.test(err.message), 'ilk denemede ağ hatası bekleniyordu');
+    const res = await E.draft('SA-900', () => {});
+    eq(res.listingId, 5001);
+    await E.draft('SA-900', () => {}); // üçüncü çalıştırma: hiçbir şey yeniden yüklenmez
+    srv.close();
+    eq(calls.filter((x) => x === 'POST /shops/77/listings').length, 1, 'ilan oluşturma sayısı');
+    const imgPosts = calls.filter((x) => /images$/.test(x) && x.startsWith('POST')).length;
+    eq(imgPosts, res.uploaded.images.length + 1, 'görsel yükleme sayısı (1 başarısız deneme dahil)');
+    eq(calls.filter((x) => /files$/.test(x)).length, 5, 'dijital dosya');
+    let pubErr = ''; try { await E.publish('SA-900', { confirm: true }, () => {}); } catch (e) { pubErr = e.message; }
+    ok(/QC PASS|onay|gerçek fotoğraf|izni/.test(pubErr), 'yayın engellenmeliydi: ' + pubErr);
+    pr.origin = 'test'; const r3 = P.loadRegistry(); P.getProduct(r3, 'SA-900').origin = 'test'; P.saveRegistry(r3);
+  });
+
   await engine.stop();
   console.log(`\n${pass} geçti, ${fail} başarısız`);
   fs.writeFileSync(path.join(TMP, 'test-results.json'), JSON.stringify({ at: new Date().toISOString(), pass, fail, results }, null, 2));
