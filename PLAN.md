@@ -155,3 +155,13 @@ Veli, cihaz sesi yerine ElevenLabs ile gerçekçi bir Türkçe ses istedi ve **G
 - 5.680 kayıt (yaklaşık 134 MB): sabit cümleler, sık sayılı cümleler, sayılar (ekli hâlleri) ve kalıp parçaları. Kısa oyun turlarında okunan cümlelerin yaklaşık %98'i bu sesle çıkıyor.
 - Ses dosyaları yalnızca Pages deposunda; bu dalda sadece kod ve araçlar var (`tools/ses/`). Yeni metin eklenince: tarayıcı betikleriyle (`crawl_main.js`, `crawl_worlds.js`) cümleleri topla, `gen_missing.py plan` ile bak, `run` ile üret. Metinler değişirse eski kayıt çalmaz, cihaz sesine düşer; yeniden üretmek gerekir.
 - ElevenLabs API anahtarında "Per credit refresh period" sınırı 160.000'e çıkarıldı. Kalan hak yaklaşık 48.000 karakter (yeni içerik için yedek).
+
+## Blok Çiftliği yenilendi (5 Aralık 2026, veli "A: karma" seçti)
+
+- Dünya, arazi ve inşaat blok olarak kaldı. Hayvanlar, karakter ve ağaçlar **yumuşak hatlı** (yuvarlak, düşük poligon) oldu (`BUILD` nesnesi, `smesh/ov/scyl` yardımcıları).
+- Doğal ağaçlar artık blok değil: gövde görünmez katı blok `B.TRUNK` (22, kırılamaz), tepe ve gövde `InstancedMesh` ile çiziliyor (`buildForest`). Haritada yeşil görünür.
+- **İp:** her hayvanın bilgi panelinde "🪢 İple gezdir" (papağan ve sincap hariç), en fazla 4 hayvan. İp el ile hayvanın boynu arasında sarkan bir eğri. İpli hayvan 9 bloktan fazla geride kalırsa yanına gelir.
+- **Yavrulama:** aynı türden iki tok yetişkin 12 blok içindeyse "💕 Yavru" düğmesi çıkar. 3 saniye sonra yavru doğar, annesini izler, 10 dakikada büyür (beslenirse her seferinde 1 dk hızlanır). Tür başına en fazla 10. Yavrular kayıtta `b` (doğum zamanı) ile saklanır, hayvanat bahçesi yavruları da dahil.
+- **Papağan:** köye yakın ağaçlarda 3 papağan uçuyor. 🌱 tohumla arkadaş olur (`S.parrots`), "🦜 Omzuma kon" ile kızın omzuna konar (`S.perched`).
+- **Sincaplar:** köye en yakın 5 meşede dalda yuva ve gövdede kovuk var. Her yuvada 2 yavru (5 dakikada büyür), 2 yetişkin yerde dolaşır, gövdeye tırmanıp yuvayı ziyaret eder. Yavrular büyüyünce iner; yuva boşalınca 3 dakika sonra yeni yavrular gelir.
+- Yeni sesler (sincap ve papağan tanıtımları, yavru ve papağan mesajları) ElevenLabs ile kaydedildi.
