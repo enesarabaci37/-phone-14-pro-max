@@ -74,6 +74,8 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 .slot{position:relative;flex:none;width:var(--slot);height:var(--slot);border-radius:13px;background:#fff7e6;display:grid;place-items:center;
   box-shadow:inset 0 -4px 0 #e9d6b2,0 2px 0 rgba(0,0,0,.25);transition:transform .12s}
 .slot img{width:76%;height:76%;image-rendering:pixelated;pointer-events:none}
+.slot img.ai{width:92%;height:92%;image-rendering:auto}
+.slot.an{background:#eaf6ff}.slot.tg{background:#ffeef3}
 .slot svg{pointer-events:none}
 .slot .em{font-size:calc(var(--slot)*.5);line-height:1;pointer-events:none}
 .slot .sub{position:absolute;right:3px;bottom:4px;font-size:13px;line-height:1;pointer-events:none}
@@ -259,6 +261,9 @@ const sfx={
   ooh:()=>{[500,560,640,760,900].forEach((f,i)=>tone(f,.11,'sine',.06,i*.1,f*1.1))},
   heehaw:()=>{for(let i=0;i<4;i++)tone(i%2?260:620,.22,'sawtooth',.045,i*.24,i%2?220:520,1400)},
   sniff:()=>{noise(.05,.08,0,3000,2);noise(.05,.08,.1,3000,2)},
+  hum:()=>{tone(150,.5,'sine',.08,0,120);tone(190,.35,'sine',.05,.3,160)},
+  honk:()=>{tone(720,.12,'sawtooth',.04,0,520,1600);tone(780,.2,'sawtooth',.04,.16,540,1600)},
+  peep:()=>{tone(2300,.06,'sine',.05,0,2900);tone(2500,.06,'sine',.05,.1,3100)},
   chirp:()=>{const b=2400+rnd(900);for(let i=0;i<ri(2,4);i++)tone(b,.07,'sine',.03,i*.11,b*1.35)}
 };
 const TTS=('speechSynthesis' in window)&&('SpeechSynthesisUtterance' in window);let TRV=null;
@@ -456,7 +461,7 @@ let S=null,dirty=false;
 function freshState(){return{v:3,coins:20,inv:{tohum_b:6,tohum_h:4,bugday:4,havuc:3,mama:2,sut:2,yumurta:0,yun:0,tuy:0,mantar:0},quests:[],qdone:0,tut:0,placed:0,plots:[],zoo:0,
   player:{x:96.5,y:GY+1,z:129.5,face:Math.PI},av:{hair:0,shirt:0,skin:0},cam:'char',t:now(),parrots:{},perched:-1}}
 function save(){if(!S)return;try{S.edits=[...edits];S.crops=[...crops].map(([k,c])=>[k,c.t,c.p]);S.decoGone=[...decoGone];
-  S.animals=animals.filter(a=>a.saveable).map(a=>({t:a.type,name:a.name,x:+a.x.toFixed(2),z:+a.z.toFixed(2),h:Math.round(a.hunger),pt:a.prodT,prod:a.prod,f:a.follow?1:0,b:a.born||0,lt:a.loveT||0}));
+  S.animals=animals.filter(a=>a.saveable).map(a=>({t:a.type,name:a.name,x:+a.x.toFixed(2),z:+a.z.toFixed(2),h:Math.round(a.hunger),pt:a.prodT,prod:a.prod,f:a.follow?1:0,b:a.born||0,lt:a.loveT||0,p:a.placed?1:0}));
   S.player={x:+P.x.toFixed(2),y:+P.y.toFixed(2),z:+P.z.toFixed(2),face:+P.face.toFixed(2)};S.cam=camMode;S.t=now();
   localStorage.setItem(SKEY,JSON.stringify(S));dirty=false}catch(e){}}
 function load(){
@@ -628,18 +633,33 @@ function eyes(h,x,y,z,s=.08,side=false,col='#16120f'){for(const sg of[-1,1]){if(
 function legs4(root,w,lh,lw,dz,col,hoof){const L=[];for(const [sx,sz] of [[-1,1],[1,1],[-1,-1],[1,-1]]){const p=piv(root,sx*w,lh,sz*dz);box(lw,lh,lw,col,0,-lh/2,0,p);if(hoof)box(lw*1.02,lh*.16,lw*1.02,hoof,0,-lh*.92,0,p);L.push(p)}return L}
 /* ---------- yumuşak hatlı modeller (karma görünüm: dünya blok, canlılar yuvarlak) ---------- */
 const SMAT={};
-const smat=(c,flat)=>{const k=c+(flat?'f':'');if(SMAT[k])return SMAT[k];const m=flat?new THREE.MeshPhongMaterial({color:new THREE.Color(c).convertSRGBToLinear(),flatShading:true,shininess:4}):new THREE.MeshLambertMaterial({color:new THREE.Color(c).convertSRGBToLinear()});return SMAT[k]=m};
-const SG={sph:new THREE.SphereGeometry(1,14,10),ico:new THREE.IcosahedronGeometry(1,0),ico1:new THREE.IcosahedronGeometry(1,1)};
+const smat=(c,flat)=>{const k=c+(flat?'f':'');if(SMAT[k])return SMAT[k];const m=flat?new THREE.MeshPhongMaterial({color:new THREE.Color(c).convertSRGBToLinear(),flatShading:true,shininess:4}):new THREE.MeshPhongMaterial({color:new THREE.Color(c).convertSRGBToLinear(),shininess:16,specular:0x2a2a2a});return SMAT[k]=m};
+const SG={sph:new THREE.SphereGeometry(1,18,13),ico:new THREE.IcosahedronGeometry(1,0),ico1:new THREE.IcosahedronGeometry(1,1)};
 const sgeo=(k,f)=>SG[k]||(SG[k]=f());
 const cylG=(a,b,s=9)=>sgeo('c'+a+'_'+b+'_'+s,()=>new THREE.CylinderGeometry(a,b,1,s));
 const coneG=(s=8)=>sgeo('k'+s,()=>new THREE.ConeGeometry(1,1,s));
 function smesh(p,geo,c,x,y,z,sx=1,sy=1,sz=1,flat){const m=new THREE.Mesh(geo,typeof c==='string'?smat(c,flat):c);m.position.set(x,y,z);m.scale.set(sx,sy,sz);const big=Math.max(sx,sy,sz)>.09;m.castShadow=big;m.receiveShadow=big;p.add(m);return m}
 const ov=(p,c,sx,sy,sz,x,y,z)=>smesh(p,SG.sph,c,x,y,z,sx,sy,sz);
-const fluff=(p,c,r,x,y,z)=>{const m=smesh(p,SG.ico,c,x,y,z,r,r,r,true);m.rotation.set(x*7,y*5,z*3);return m};
+const _zA=new THREE.Vector3(0,0,1),_nV=new THREE.Vector3();
+/* elipsoit yüzeyine yassı leke (zürafa benekleri gibi) */
+function spot(p,c,k,cx,cy,cz,rx,ry,rz,a,b){const x=Math.cos(b)*Math.sin(a),y=Math.sin(b),z=Math.cos(b)*Math.cos(a);const m=ov(p,c,k,k*.85,k*.22,cx+x*rx*.985,cy+y*ry*.985,cz+z*rz*.985);
+  m.quaternion.setFromUnitVectors(_zA,_nV.set(x/rx,y/ry,z/rz).normalize());m.castShadow=false;return m}
+const fluff=(p,c,r,x,y,z)=>smesh(p,SG.sph,c,x,y,z,r,r*.94,r);
 /* dikey silindir: üst yarıçap a, alt b, boy h, merkezi (x,y,z) */
 const scyl=(p,c,a,b,h,x,y,z,s)=>smesh(p,cylG(a,b,s),c,x,y,z,1,h,1);
 function scone(p,c,r,h,x,y,z,rx=0,rz=0){const m=smesh(p,coneG(),c,x,y,z,r,h,r);m.rotation.x=rx;m.rotation.z=rz;return m}
-function seyes(h,x,y,z,r=.045,col='#16120f'){for(const s of[-1,1]){ov(h,col,r,r*1.15,r*.7,s*x,y,z);ov(h,'#ffffff',r*.35,r*.35,r*.3,s*x+r*.3,y+r*.4,z+r*.45)}}
+const EYEM={};const emat=c=>EYEM[c]||(EYEM[c]=new THREE.MeshPhongMaterial({color:new THREE.Color(c).convertSRGBToLinear(),shininess:90,specular:0x777777}));
+/* göz: beyaz, renkli iris, siyah bebek ve parıltı tek parça (çizim sayısı az olsun). col iris rengi */
+const EYEG={},EYEMAT=new THREE.MeshPhongMaterial({vertexColors:true,shininess:90,specular:0x777777});
+function eyeGeo(ic){if(EYEG[ic])return EYEG[ic];const parts=[['#ffffff',0,0,-.15,1,1.12,.6],[ic,0,-.05,.17,.76,.86,.42],['#0b0806',0,-.05,.29,.47,.55,.33],['#ffffff',.24,.27,.56,.21,.21,.12]];
+  const base=SG.sph,pos=[],nor=[],col=[],idx=[],m=new THREE.Matrix4(),nm=new THREE.Matrix3(),v=new THREE.Vector3(),c=new THREE.Color();let off=0;
+  const bp=base.attributes.position,bn=base.attributes.normal,bi=base.index.array;
+  for(const [cc,x,y,z,sx,sy,sz] of parts){m.makeScale(sx,sy,sz).setPosition(x,y,z);nm.getNormalMatrix(m);c.set(cc).convertSRGBToLinear();
+    for(let i=0;i<bp.count;i++){v.fromBufferAttribute(bp,i).applyMatrix4(m);pos.push(v.x,v.y,v.z);v.fromBufferAttribute(bn,i).applyMatrix3(nm).normalize();nor.push(v.x,v.y,v.z);col.push(c.r,c.g,c.b)}
+    for(let i=0;i<bi.length;i++)idx.push(bi[i]+off);off+=bp.count}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);return EYEG[ic]=g}
+function seyes(h,x,y,z,r=.045,col){const R=r*1.3,ic=!col||col==='#111'||col==='#111111'||col==='#16120f'?'#3a2416':col;
+  for(const s of[-1,1]){const e=smesh(h,eyeGeo(ic),EYEMAT,s*x,y,z,R,R,R);e.rotation.y=s*.18;e.castShadow=false}}
 /* bacak: kalça pivotu, aşağı sarkan silindir ve toynak/pati */
 function slegs(root,w,hip,len,r,dz,col,foot,fr){const L=[];for(const [sx,sz] of [[-1,1],[1,1],[-1,-1],[1,-1]]){const p=piv(root,sx*w,hip,sz*dz);scyl(p,col,r,r*.82,len,0,-len/2,0);
   if(foot)scyl(p,foot,r*.86,r*.95,len*.14,0,-len*.93,0);else if(fr)ov(p,col,r*1.05,r*.7,r*1.3,0,-len*.97,r*.25);L.push(p)}return L}
@@ -697,7 +717,7 @@ const BUILD={
     const t=A.tail=piv(r,0,.46,-.3);const t1=scyl(t,c,.035,.04,.36,0,.12,-.12);t1.rotation.x=.9;A.h=.8;A.hb=[.5,.8,.8];return A},
   fare(){const r=new THREE.Group(),A={root:r};A.legs=slegs(r,.06,.07,.07,.022,.08,'#e8a2ae',null,1);ov(r,'#9ea6b2',.1,.085,.16,0,.15,0);ov(r,'#e6e9ee',.07,.04,.11,0,.1,.02);
     const h=A.head=piv(r,0,.19,.16);ov(h,'#a8b0bb',.085,.075,.1,0,0,.05);ov(h,'#ef8fa0',.02,.018,.015,0,-.005,.15);
-    for(const s of[-1,1]){ov(h,'#a8b0bb',.065,.065,.012,s*.08,.09,-.01);ov(h,'#f3b5c1',.045,.045,.006,s*.08,.09,.0)}seyes(h,.045,.02,.11,.02);
+    for(const s of[-1,1]){ov(h,'#b4bcc6',.1,.1,.014,s*.1,.11,-.01);ov(h,'#f5a3b3',.075,.075,.008,s*.1,.11,.004)}seyes(h,.042,.025,.115,.022);
     const t=A.tail=piv(r,0,.14,-.15);const tt=scyl(t,'#e8a2ae',.008,.012,.42,0,0,-.21,5);tt.rotation.x=Math.PI/2;A.h=.45;A.hb=[.6,.6,.7];return A},
   fil(){const r=new THREE.Group(),A={root:r},c='#9aa0a6';A.legs=slegs(r,.5,1.1,1.1,.25,.8,'#8f959b','#6f747a');ov(r,c,.82,.78,1.28,0,1.9,0);
     const h=A.head=piv(r,0,2.25,1.22);ov(h,c,.55,.52,.47,0,0,.22);seyes(h,.36,.12,.58,.07);
@@ -720,6 +740,43 @@ const BUILD={
     for(const s of[-1,1]){scone(h,fur,.03,.08,s*.055,.1,-.01);}seyes(h,.05,.02,.08,.02);
     const t=A.tail=piv(r,0,.16,-.15);for(let i=0;i<5;i++){const k=i/4;fluff(t,'#c06a32',.11+.03*Math.sin(k*3),0,.05+Math.sin(k*2.4)*.38,-.05-Math.sin(k*1.5)*.16+k*.14)}
     A.h=.6;A.hb=[.45,.6,.45];return A},
+  civciv(){const r=new THREE.Group(),A={root:r,biped:1},Y='#ffd83a';A.legs=[];for(const s of[-1,1]){const p=piv(r,s*.06,.12,0);scyl(p,'#f39a1e',.018,.016,.12,0,-.06,0);ov(p,'#f39a1e',.05,.012,.065,0,-.118,.025);A.legs.push(p)}
+    ov(r,Y,.17,.16,.17,0,.25,0);ov(r,'#ffe880',.11,.1,.08,0,.22,.1);
+    A.wings=[];for(const s of[-1,1]){const w=piv(r,s*.15,.29,0);ov(w,'#ffe36e',.045,.09,.1,0,-.04,0).rotation.z=s*.3;A.wings.push(w)}
+    const h=A.head=piv(r,0,.44,.04);ov(h,Y,.15,.14,.14,0,0,0);for(let i=-1;i<=1;i++)scone(h,'#ffcc22',.022,.1,i*.035,.15,-.01,0,-i*.45);
+    scone(h,'#f5961e',.04,.08,0,-.035,.155,Math.PI/2);seyes(h,.06,.03,.112,.034,'#2a56a8');for(const s of[-1,1])ov(h,'#ffab96',.03,.022,.02,s*.095,-.045,.09);
+    A.h=.6;A.hb=[.4,.6,.4];return A},
+  zurafa(){const r=new THREE.Group(),A={root:r},Y='#f6c445',Sp='#d9822b',Bn='#6b4226',Cr='#fbe6b8';
+    A.legs=slegs(r,.2,1.05,1.05,.075,.38,Y,Bn);ov(r,Y,.36,.34,.56,0,1.32,0);ov(r,Cr,.22,.2,.3,0,1.14,.2);
+    const rr=mulberry(21);for(let i=0;i<22;i++)spot(r,Sp,.075+rr()*.04,0,1.32,0,.36,.34,.56,rr()*6.28,(rr()-.25)*1.2);
+    const n=piv(r,0,1.48,.42);n.rotation.x=.3;scyl(n,Y,.11,.16,1.3,0,.62,0,12);
+    for(let i=0;i<12;i++){const a=(i%3-1)*1.1+(rr()-.5)*.5,y=.12+i*.1,rad=.16-.05*(y/1.3);const m=ov(n,Sp,.05+rr()*.025,.055,.012,Math.sin(a)*rad*.98,y,Math.cos(a)*rad*.98);m.rotation.y=a;m.castShadow=false}for(let i=0;i<7;i++)ov(n,Bn,.03,.07,.05,0,.18+i*.17,-.13);
+    const h0=piv(n,0,1.28,0);h0.rotation.x=-.3;const h=A.head=piv(h0,0,0,0);
+    ov(h,Y,.2,.2,.22,0,.05,.04);ov(h,Cr,.15,.12,.14,0,-.06,.2);for(const s of[-1,1])ov(h,'#7a4a2a',.022,.028,.02,s*.06,-.05,.33);
+    for(const s of[-1,1]){scyl(h,Y,.025,.03,.18,s*.08,.3,-.02);ov(h,Bn,.045,.045,.045,s*.08,.4,-.02);const e=ov(h,Y,.1,.04,.055,s*.22,.15,-.02);e.rotation.z=s*.35;ov(h,'#f5a98a',.07,.025,.035,s*.22,.15,.0).rotation.z=s*.35;ov(h,'#f2955a',.04,.03,.02,s*.15,-.02,.16)}
+    seyes(h,.11,.1,.2,.045);
+    const t=A.tail=piv(r,0,1.45,-.55);scyl(t,Y,.02,.025,.55,0,-.28,-.03);ov(t,Bn,.05,.1,.05,0,-.6,-.04);A.h=3.2;A.hb=[.9,3,1.4];return A},
+  koala(){const r=new THREE.Group(),A={root:r},G='#9ca3ad',W='#f3f3f5';A.legs=slegs(r,.15,.18,.18,.07,.14,G,null,1);
+    ov(r,G,.27,.3,.26,0,.42,0);ov(r,W,.16,.2,.08,0,.42,.2);
+    const h=A.head=piv(r,0,.84,.06);ov(h,G,.3,.27,.26,0,0,0);
+    A.ears=[];for(const s of[-1,1]){const e=piv(h,s*.27,.13,-.02);ov(e,G,.16,.16,.08,0,0,0);ov(e,'#f3a6ad',.1,.1,.05,0,-.01,.04);for(let k=0;k<3;k++)fluff(e,W,.065,s*.1,-.06+k*.06,.03);A.ears.push(e)}
+    smesh(h,SG.sph,emat('#2b2b33'),0,-.04,.245,.08,.12,.07);ov(h,'#e98b97',.04,.015,.02,0,-.16,.22);seyes(h,.13,.04,.22,.032);
+    A.h=1.12;A.hb=[.7,1.1,.7];return A},
+  penguen(){const r=new THREE.Group(),A={root:r,biped:1,waddle:1},K='#2b2e36',W='#f8f8f6',O='#f4a46a';
+    A.legs=[];for(const s of[-1,1]){const p=piv(r,s*.1,.06,.02);ov(p,O,.07,.03,.1,0,-.03,.05);A.legs.push(p)}
+    ov(r,K,.25,.33,.23,0,.38,0);ov(r,W,.2,.27,.14,0,.36,.1);
+    A.wings=[];for(const s of[-1,1]){const w=piv(r,s*.23,.52,0);ov(w,K,.05,.21,.11,0,-.16,0);A.wings.push(w)}
+    const h=A.head=piv(r,0,.73,0);ov(h,K,.2,.19,.19,0,0,0);ov(h,W,.165,.14,.13,0,-.04,.075);
+    scone(h,O,.045,.09,0,-.05,.205,Math.PI/2);seyes(h,.075,.015,.17,.043,'#5a7fa6');for(const s of[-1,1])ov(h,'#f6b3a8',.028,.02,.02,s*.11,-.07,.14);
+    A.h=.95;A.hb=[.5,.9,.5];return A},
+  tembel(){const r=new THREE.Group(),A={root:r},Bw='#7d6449',Lt='#d9c39b',Dk='#3b2a1c';A.legs=slegs(r,.14,.2,.2,.07,.12,Bw,null,1);
+    ov(r,Bw,.27,.32,.24,0,.52,0);const rr=mulberry(5);for(let i=0;i<10;i++){const a=i*.62+2.2;ov(r,i%2?'#6f583f':'#8a7052',.11,.13,.1,Math.cos(a)*.21,.33+rr()*.42,Math.sin(a)*.16-.04)}
+    ov(r,'#a58a68',.17,.22,.08,0,.5,.18);
+    A.arms=[];for(const s of[-1,1]){const p=piv(r,s*.26,.75,.06);p.rotation.x=-1.05;p.rotation.z=-s*.55;scyl(p,Bw,.075,.065,.42,0,-.21,0);for(let k=0;k<3;k++){const c=scone(p,'#e2d2ad',.016,.09,(k-1)*.035,-.46,.02,Math.PI)}A.arms.push(p)}
+    const h=A.head=piv(r,0,.98,.05);ov(h,Bw,.22,.2,.2,0,0,0);ov(h,Lt,.17,.14,.1,0,-.01,.12);
+    for(const s of[-1,1]){const p=ov(h,Dk,.065,.035,.03,s*.085,.02,.2);p.rotation.z=-s*.35}
+    ov(h,'#2a2420',.05,.04,.04,0,-.045,.215);ov(h,'#8a5a4a',.04,.01,.01,0,-.095,.205);seyes(h,.085,.025,.21,.026,'#6b4a2a');
+    A.h=1.25;A.hb=[.6,1.2,.6];return A},
   papagan(){const r=new THREE.Group(),A={root:r,biped:1};A.legs=[];for(const s of[-1,1]){const p=piv(r,s*.04,.06,0);scyl(p,'#555555',.008,.008,.06,0,-.03,0);A.legs.push(p)}
     ov(r,'#26a64b',.08,.12,.08,0,.16,0);
     A.wings=[];for(const s of[-1,1]){const w=piv(r,s*.07,.21,0);ov(w,'#2a7be0',.03,.1,.06,0,-.05,-.01);A.wings.push(w)}
@@ -749,6 +806,10 @@ const AT={
   sipa:{n:'Sıpa',e:'🫏',free:1,spd:.9,names:['Minik','Zıpzıp'],snd:'heehaw',fact:'Sıpa, yavru eşek demektir. Annesinin yanından hiç ayrılmaz ve zıplamayı çok sever!'},
   kirpi:{n:'Kirpi',e:'🦔',free:1,spd:.5,names:['Diken','Fırça','Topik'],snd:'sniff',fact:'Kirpilerin sırtında binlerce diken vardır. Korkunca top gibi kıvrılırlar.'},
   sincap:{n:'Sincap',e:'🐿️',free:1,squirrel:1,spd:1.6,food:'tohum_b',names:['Fındık','Kuyruklu','Zıpır','Pamuk','Çıtır'],snd:'squeak',fact:'Sincaplar ağaçlarda dallardan ve yapraklardan yuva yapar. Yavrularını yuvada büyütür, kış için fındık ve tohum saklarlar!'},
+  zurafa:{n:'Zürafa',e:'🦒',free:1,spd:.55,names:['Benekli','Uzunboy','Limon','Kuleli'],snd:'hum',fact:'Zürafalar dünyanın en uzun hayvanıdır. Uzun boyunlarıyla ağaçların en üstündeki yaprakları yerler!'},
+  koala:{n:'Koala',e:'🐨',free:1,spd:.3,names:['Pofuduk','Uykucu','Gri','Fıstık'],snd:'sniff',fact:'Koalalar okaliptüs yaprağı yer ve günün çoğunda uyurlar. Yavrularını karınlarındaki kesede taşırlar!'},
+  penguen:{n:'Penguen',e:'🐧',free:1,spd:.6,swim:1,names:['Paytak','Buzcuk','Frak','Pıtpıt'],snd:'honk',fact:'Penguenler uçamaz ama çok iyi yüzer. Karada paytak paytak yürürler!'},
+  tembel:{n:'Tembel hayvan',e:'🦥',free:1,spd:.16,names:['Yavaş','Uykucu','Pamuk'],snd:'sniff',fact:'Tembel hayvanlar dünyanın en yavaş hayvanlarından biridir. Ağaç dallarına asılarak uyurlar!'},
   papagan:{n:'Papağan',e:'🦜',free:1,parrot:1,spd:1,food:'tohum_b',names:['Limon','Kivi','Mango'],snd:'squawk',fact:'Papağanlar çok akıllıdır, bazıları duyduğu sesleri taklit edebilir. Tohum ve meyve severler.'}
 };
 const ITEMN={bugday:'buğday',havuc:'havuç',tohum_b:'buğday tohumu',tohum_h:'havuç tohumu',mama:'mama',sut:'süt'};
@@ -772,17 +833,23 @@ function addAnimal(type,x,z,o={}){
   else if(type==='yavrukopek'){const v=VAR.yavrukopek[o.v!=null?o.v:rnd(3)];A=BUILD.kopek(v[0],v[1]);A.root.scale.setScalar(.55)}
   else if(type==='yavrufil'){A=BUILD.fil();A.root.scale.setScalar(.5)}
   else if(type==='sipa'){A=BUILD.esek();A.root.scale.setScalar(.55)}
+  else if(type==='tavuk'&&o.born&&now()-o.born<GROWMS){A=BUILD.civciv();A.chick=1}
   else A=BUILD[type]();
   const sc=A.root.scale.x;A.h*=sc;A.s0=sc;A.h0=A.h/sc;
   A.type=type;A.name=o.name||pick(T.names);A.x=x;A.z=z;const g=groundAt(x,z,WY);A.y=g.y;A.gy=g.y;A.hunger=T.free?100:(o.h!=null?o.h:ri(25,60));A.saveable=!T.free;
   A.prodT=o.pt||0;A.prod=o.prod||null;A.follow=!!o.f;if(o.born){A.born=o.born;A.baby=true;A.saveable=!T.squirrel;applyGrowth(A)}A.mother=o.mother||null;A.home=o.home||null;A.dir=Math.random()*6.28;A.root.rotation.y=A.dir;A.state='idle';A.stT=1+Math.random()*3;A.walk=0;A.jump=0;A.eat=0;A.tx=x;A.tz=z;A.seed=Math.random()*10;
   if(type==='sipa'||type==='yavrukopek'||type==='yavrukedi')A.hop=1;
-  const hb=new THREE.Mesh(new THREE.BoxGeometry(A.hb[0],A.hb[1],A.hb[2]),hitMat);hb.position.y=A.hb[1]/2;A.root.add(hb);
-  A.root.position.set(x,A.y,z);A.root.traverse(m=>m.userData.animal=A);scene.add(A.root);
+  fitModel(A);A.root.position.set(x,A.y,z);
   if(!T.free&&!A.baby){A.bub=new THREE.Sprite(new THREE.SpriteMaterial({map:emojiTex(ITEME[T.food],'rgba(255,255,255,.96)'),depthWrite:false}));A.bub.scale.set(.5,.5,1);A.bub.visible=false;A.bub.userData.animal=A;scene.add(A.bub);
     A.ps=new THREE.Sprite(new THREE.SpriteMaterial({map:emojiTex(T.prod?PRODS[T.prod].e:'❤️','rgba(255,248,200,.98)'),depthWrite:false}));A.ps.scale.set(.65,.65,1);A.ps.visible=false;A.ps.userData.prodOf=A;scene.add(A.ps)}
   animals.push(A);return A;
 }
+function fitModel(A){const hb=new THREE.Mesh(new THREE.BoxGeometry(A.hb[0],A.hb[1],A.hb[2]),hitMat);hb.position.y=A.hb[1]/2;A.root.add(hb);A.root.traverse(m=>m.userData.animal=A);scene.add(A.root)}
+const MODELK=['root','legs','head','tail','wings','arms','ears','trunk','tongue','h','hb','biped','hop','waddle','chick'];
+/* civciv büyüyünce tavuk modeline geçer */
+function swapModel(A,M){scene.remove(A.root);MODELK.forEach(k=>delete A[k]);Object.assign(A,M);A.s0=1;A.h0=A.h;fitModel(A);A.root.position.set(A.x,A.y,A.z);A.root.rotation.y=A.dir}
+function removeAnimal(A){const i=animals.indexOf(A);if(i<0)return;animals.splice(i,1);scene.remove(A.root);if(A.bub)scene.remove(A.bub);if(A.ps)scene.remove(A.ps);
+  if(A.rope){scene.remove(A.rope);A.rope.geometry.dispose();A.rope=null}animals.forEach(a=>{if(a.mother===A)a.mother=null});dirty=true}
 function pickTarget(A){const sw=!!AT[A.type].swim;for(let k=0;k<8;k++){const a=Math.random()*6.28,d=2+Math.random()*6;let x=A.x+Math.cos(a)*d,z=A.z+Math.sin(a)*d;
   if(A.home){const [x0,z0,x1,z1]=A.home;x=clamp(x,x0+1.3,x1-.3);z=clamp(z,z0+1.3,z1-.3)}
   if(canWalk(x,z,A.y,sw)!=null){A.tx=x;A.tz=z;return true}}return false}
@@ -814,6 +881,8 @@ function updAnimal(A,dt,t,near){
   if(!near){A.root.position.set(A.x,A.y,A.z);A.root.rotation.y=A.dir;return}
   let lift=0;if(A.hop&&moving)lift=Math.abs(Math.sin(A.walk*.7))*.25*A.root.scale.x;if(A.jump>0)lift+=Math.sin(A.jump/.6*Math.PI)*.5*A.root.scale.x;
   A.root.position.set(A.x,A.y+lift,A.z);A.root.rotation.y=A.dir;
+  if(A.waddle)A.root.rotation.z=moving?Math.sin(A.walk)*.2:Math.sin(t*1.2+A.seed)*.03;
+  if(A.arms)A.arms.forEach((a,i)=>a.rotation.x=-1.05+Math.sin(t*.8+A.seed+i)*.12);
   const sw=moving?Math.sin(A.walk)*.7:0;A.legs.forEach((l,i)=>{l.rotation.x=(A.biped?(i?-sw:sw):((i===0||i===3)?sw:-sw))});
   if(A.head){const bs=(A.type==='at'||A.type==='esek'||A.type==='sipa')?-.35:0;let hx=bs,hy=Math.sin(t*.6+A.seed)*.35;
     if(graze){if(T.peck)hx=bs+.5+Math.max(0,Math.sin(t*9+A.seed))*.5;else hx=bs+.75+Math.sin(t*6)*.06;hy*=.3}
@@ -851,22 +920,25 @@ const FOREST=[];let PPERCH=[];const COLONIES=[];
 function buildForest(){
   FOREST.length=0;
   TREES.forEach(t=>{if(get(t.x,t.t+1,t.z)===B.TRUNK)FOREST.push(Object.assign({cx:t.x+.5,cz:t.z+.5},t))});
-  const nT=FOREST.length,nB=FOREST.filter(f=>!f.pine).length*6,nC=FOREST.filter(f=>f.pine).length*3;
-  const trunkM=new THREE.InstancedMesh(cylG(.27,.38,8),smat('#7a5434',true),nT);
-  const blobM=new THREE.InstancedMesh(SG.ico,smat('#ffffff',true),Math.max(1,nB));
+  const nO=FOREST.filter(f=>!f.pine).length,nT=FOREST.length+nO*3,nB=nO*7,nC=FOREST.filter(f=>f.pine).length*3+nO;
+  const trunkM=new THREE.InstancedMesh(cylG(.27,.38,10),smat('#9a6a3c'),nT);
+  const blobM=new THREE.InstancedMesh(SG.ico1,smat('#ffffff'),Math.max(1,nB));
   const coneM=new THREE.InstancedMesh(coneG(9),smat('#ffffff',true),Math.max(1,nC));
   const o=new THREE.Object3D(),col=new THREE.Color();let ti=0,bi=0,ci=0;
-  const leaf=['#4f8f3a','#5fa043','#467f33','#6aab4c','#57963e'],pineC=['#2f6b3a','#2a6034','#357540'];
+  const leaf=['#62b236','#6fc03d','#58a832','#7cc945','#66b83a'],leafTop=['#86d44e','#8fda55','#7dcc48'],pineC=['#2f6b3a','#2a6034','#357540'],up=new V3(0,1,0),dv=new V3();
   FOREST.forEach(f=>{const r=mulberry(f.x*131+f.z*7);
     const th=f.pine?f.h*1.02:f.h+1;o.position.set(f.cx,f.t+1+th/2,f.cz);o.rotation.set(0,r()*6,0);o.scale.set(f.pine?.75:1,th,f.pine?.75:1);o.updateMatrix();trunkM.setMatrixAt(ti++,o.matrix);
     if(f.pine){const s=f.h/5;[[1.75,2.5,2.4],[1.35,2.2,3.7],[.95,1.8,4.9]].forEach(([rr,hh,yy],k)=>{o.position.set(f.cx,f.t+1+yy*s,f.cz);o.rotation.set(0,r()*3,0);o.scale.set(rr*s*1.05,hh*s,rr*s*1.05);o.updateMatrix();coneM.setMatrixAt(ci,o.matrix);coneM.setColorAt(ci++,col.set(pineC[k%3]).convertSRGBToLinear())});
       f.top=[f.cx,f.t+1+5.8*s,f.cz];return}
     const cy=f.t+f.h+1.3;f.cy=cy;const a0=r()*6.28;
-    const bl=[[0,0,0,1.95],[0,1.05,0,1.3]];for(let k=0;k<4;k++){const a=a0+k*Math.PI/2+(r()-.5)*.5;bl.push([Math.cos(a)*1.3,(r()-.5)*.7,Math.sin(a)*1.3,1.25+r()*.3])}
-    bl.forEach(([x,y,z,rr])=>{o.position.set(f.cx+x,cy+y,f.cz+z);o.rotation.set(r()*3,r()*3,r()*3);o.scale.setScalar(rr);o.updateMatrix();blobM.setMatrixAt(bi,o.matrix);blobM.setColorAt(bi++,col.set(leaf[Math.floor(r()*leaf.length)]).convertSRGBToLinear())});
+    o.position.set(f.cx,f.t+1.32,f.cz);o.rotation.set(0,r()*3,0);o.scale.set(.62,.64,.62);o.updateMatrix();coneM.setMatrixAt(ci,o.matrix);coneM.setColorAt(ci++,col.set('#8f6136').convertSRGBToLinear());
+    const bl=[[0,.25,0,1.85,0],[0,1.2,0,1.25,1]];for(let k=0;k<5;k++){const a=a0+k*1.2566+(r()-.5)*.4;bl.push([Math.cos(a)*1.55,-.3+(r()-.5)*.35,Math.sin(a)*1.55,1.05+r()*.25,0])}
+    bl.forEach(([x,y,z,rr,top],k)=>{o.position.set(f.cx+x,cy+y,f.cz+z);o.rotation.set(0,r()*3,0);o.scale.set(rr,rr*.74,rr);o.updateMatrix();blobM.setMatrixAt(bi,o.matrix);
+      const pal=top?leafTop:leaf;blobM.setColorAt(bi++,col.set(pal[Math.floor(r()*pal.length)]).convertSRGBToLinear());
+      if(k>=2&&k<5){const b0=new V3(f.cx,cy-1.1,f.cz),b1=new V3(f.cx+x*.8,cy+y-.1,f.cz+z*.8);dv.subVectors(b1,b0);const L=dv.length();o.position.copy(b0).addScaledVector(dv,.5);o.quaternion.setFromUnitVectors(up,dv.normalize());o.scale.set(.32,L,.32);o.updateMatrix();trunkM.setMatrixAt(ti++,o.matrix)}});
     f.top=[f.cx,cy+2.25,f.cz]});
   for(const m of [trunkM,blobM,coneM]){m.castShadow=true;m.receiveShadow=true;m.frustumCulled=false;if(m.instanceColor)m.instanceColor.needsUpdate=true;m.instanceMatrix.needsUpdate=true;scene.add(m)}
-  blobM.count=bi;coneM.count=ci;
+  blobM.count=bi;coneM.count=ci;trunkM.count=ti;
   PPERCH=FOREST.filter(f=>!f.pine&&Math.hypot(f.cx-VC.x,f.cz-VC.z)<34&&!inZoo(f.cx,f.cz)).map(f=>f.top);
 }
 /* sincap yuvaları: köye yakın birkaç meşe ağacında */
@@ -895,7 +967,8 @@ const GROWMS=10*60e3,SQGROW=5*60e3;
 const BABYN=['Minnoş','Fıstık','Pıtırcık','Bıdık','Cici','Tontiş','Boncuk','Zıpzıp','Mırmır','Ponpon'];
 const BABYTYPES=new Set(['yavrukedi','yavrukopek','yavrufil','sipa']);
 function growK(A){return Math.min(1,(now()-A.born)/(AT[A.type].squirrel?SQGROW:GROWMS))}
-function applyGrowth(A){const k=growK(A),s=A.s0*(.45+.55*k);A.root.scale.setScalar(s);A.h=A.h0*s;if(A.head)A.head.scale.setScalar(1+.35*(1-k));
+function applyGrowth(A){const k=growK(A),s=A.s0*(A.chick?.55+.45*k:.3+.7*k);A.root.scale.setScalar(s);A.h=A.h0*s;if(A.head)A.head.scale.setScalar(1+.45*(1-k));
+  if(k>=1&&A.chick){swapModel(A,BUILD.tavuk());A.root.scale.setScalar(1)}
   if(k>=1&&A.baby){A.baby=false;if(!AT[A.type].squirrel){const m=A.mother;A.mother=null;if(m&&m.home&&!A.follow)A.home=m.home;floatText(`🎉 ${A.name} büyüdü!`,new V3(A.x,A.y+A.h+.3,A.z));dirty=true}
     else if(A.sq==='nest'){A.sq='down';A.y=A.col.nest.y}}}
 function breedInfo(A){const T=AT[A.type];
@@ -911,7 +984,7 @@ function startLove(A,B){const T=AT[A.type],mx=(A.x+B.x)/2,mz=(A.z+B.z)/2;
   [A,B].forEach((a,i)=>{a.loveT=now()+3*60e3;if(!T.free)a.hunger=Math.max(20,a.hunger-25);a.tx=mx+(i?.5:-.5);a.tz=mz;a.state='walk';a.stT=4;a.love=3.2});
   sfx.good();floatText('💕',new V3(A.x,A.y+A.h+.2,A.z));floatText('💕',new V3(B.x,B.y+B.h+.2,B.z));dirty=true;
   setTimeout(()=>{if(!animals.includes(A))return;const bx=(A.x+B.x)/2,bz=(A.z+B.z)/2;
-    const baby=addAnimal(A.type,bx,bz,{born:now(),mother:A,name:pick(BABYN),home:A.home,h:80});baby.jump=.6;sfx[T.snd]();sfx.win();
+    const baby=addAnimal(A.type,bx,bz,{born:now(),mother:A,name:pick(BABYN),home:A.home,h:80});baby.jump=.6;baby.placed=A.placed;sfx[T.snd]();sfx.win();
     floatText(`🍼 ${baby.name}`,new V3(bx,baby.y+1,bz));showGuideTemp('Yeni bir yavru doğdu! 🍼 Annesinin peşinden gidecek ve zamanla büyüyecek.');dirty=true;
     quest('baby',1)},3200)}
 
@@ -1101,6 +1174,78 @@ addEventListener('keydown',e=>{KEYS[e.code]=true;if(['Space','ArrowUp','ArrowDow
 addEventListener('keyup',e=>{KEYS[e.code]=false});
 addEventListener('blur',()=>{for(const k in KEYS)KEYS[k]=false;jumpHeld=false});
 
+
+/* ================= dikilen ağaç ve kuş evi ================= */
+const DECOR=[];
+function cartoonTree(){const g=new THREE.Group(),rr=mulberry(Math.floor(Math.random()*1e6)),W='#a0703f',up=new V3(0,1,0),dv=new V3();
+  const seg=(a,b,r0,r1)=>{dv.subVectors(b,a);const L=dv.length(),m=smesh(g,cylG(r1,r0,10),W,0,0,0,1,L,1);m.position.copy(a).addScaledVector(dv,.5);m.quaternion.setFromUnitVectors(up,dv.normalize());m.castShadow=true;return m};
+  const pts=[new V3(0,0,0),new V3(.12,1.1,.05),new V3(-.1,2.2,-.05),new V3(.05,3.4,0)];for(let i=0;i<3;i++)seg(pts[i],pts[i+1],.36-i*.07,.29-i*.07);
+  for(let k=0;k<5;k++){const a=k*1.256+rr();const m=scone(g,'#93643a',.2,.7,Math.cos(a)*.3,.25,Math.sin(a)*.3);m.rotation.set(Math.sin(a)*.9,0,-Math.cos(a)*.9)}
+  const tops=[];for(let k=0;k<5;k++){const a=k*1.256+rr()*.5,R=1.5+rr()*.5,y=3.4+rr()*.9;const e=new V3(Math.cos(a)*R,y,Math.sin(a)*R);seg(new V3(0,2.3+k*.18,0),e,.12,.06);tops.push(e)}
+  const pal=['#66bb38','#74c840','#5cae33','#82d14a'],lite=['#8fda55','#9ce35f'];
+  ov(g,pal[0],2.1,1.35,2.1,0,4.1,0).castShadow=true;ov(g,lite[0],1.4,1,1.4,0,5.2,0).castShadow=true;
+  tops.forEach((e,i)=>{const m=ov(g,pal[(i+1)%4],1.15+rr()*.3,.8,1.15+rr()*.3,e.x,e.y+.1,e.z);m.castShadow=true});
+  for(let k=0;k<4;k++){const a=k*1.57+.7;ov(g,lite[k%2],.9,.6,.9,Math.cos(a)*1.1,4.9,Math.sin(a)*1.1)}
+  return g}
+function birdHouse(){const g=new THREE.Group(),Wd='#c98b4a',Dk='#8a5a2c';
+  scyl(g,Dk,.07,.09,1.1,0,.55,0);const h=new THREE.Group();h.position.y=1.1;g.add(h);
+  box(.56,.6,.5,Wd,0,.3,0,h,noiseTex);for(const s of[-1,1]){const rf=box(.42,.06,.62,'#a8663a',s*.18,.72,0,h,noiseTex);rf.rotation.z=-s*.62}
+  smesh(h,SG.sph,'#2a1a10',0,.36,.255,.12,.12,.02);scyl(h,Dk,.02,.02,.2,0,.2,.33).rotation.x=Math.PI/2;
+  for(const [x,y] of [[-.22,.82],[.2,.85],[.05,.9]]){const l=ov(h,'#6cbf3a',.09,.03,.06,x,y,.1);l.rotation.z=x*3}
+  const nest=new THREE.Group();nest.position.set(.0,0,.42);h.add(nest);const ring=smesh(nest,sgeo('torusS',()=>new THREE.TorusGeometry(.13,.045,6,12)),'#8a6236',0,.02,0);ring.rotation.x=Math.PI/2;ov(nest,'#6e4a28',.13,.04,.13,0,0,0);
+  const babies=[];for(const s of[-1,1]){const b=new THREE.Group();b.position.set(s*.055,.05,0);nest.add(b);ov(b,'#e8c56a',.05,.05,.05,0,0,0);const bk=scone(b,'#f2a33a',.018,.04,0,.0,.05,Math.PI/2);ov(b,'#111',.009,.011,.006,s*.0+.022,.02,.04);ov(b,'#111',.009,.011,.006,-.022,.02,.04);b.userData.bk=bk;babies.push(b)}
+  const bird=new THREE.Group();g.add(bird);ov(bird,'#c98a3a',.075,.07,.1,0,0,0);ov(bird,'#f0d9a8',.05,.045,.06,0,-.02,.04);const bh=piv(bird,0,.07,.07);ov(bh,'#c98a3a',.055,.055,.055,0,0,0);scone(bh,'#e8962a',.016,.05,0,0,.065,Math.PI/2);
+  for(const s of[-1,1])smesh(bh,SG.sph,emat('#111111'),s*.03,.015,.04,.012,.014,.01);
+  const wings=[];for(const s of[-1,1]){const w=piv(bird,s*.06,.02,0);ov(w,'#9a6428',.02,.05,.08,s*.02,-.01,0);wings.push(w)}const tl=ov(bird,'#9a6428',.02,.02,.08,0,.02,-.12);tl.rotation.x=-.4;
+  g.userData.parts={bird,bh,wings,babies,roof:new V3(0,1.95,0)};return g}
+const DECOB={agac:cartoonTree,kus:birdHouse};
+function addDecor(k,x,y,z,rot){const g=DECOB[k]();g.position.set(x+.5,y,z+.5);g.rotation.y=rot||0;const d={k,x,y,z,rot:rot||0,g,st:'sit',t:2+Math.random()*4,ph:Math.random()*6};
+  g.traverse(m=>{m.userData.deco=d;if(m.isMesh)m.receiveShadow=true});scene.add(g);DECOR.push(d);if(k==='agac')PPERCH.push([x+.5,y+5.9,z+.5]);return d}
+function plantDecor(k,bx,by,bz,pt){const y=by+1;
+  if(DECOR.filter(d=>d.k===k).length>=(k==='agac'?15:10)){sfx.no();floatText(k==='agac'?'Yeterince ağaç diktin':'Yeterince kuş evi var',pt);return}
+  if(k==='agac'){const g=get(bx,by,bz);if(g!==B.GRASS&&g!==B.DIRT){sfx.no();floatText('Ağaç çimene ya da toprağa dikilir',pt);return}
+    for(let dy=0;dy<7;dy++)for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){if((dx||dz)&&dy<3)continue;const v=get(bx+dx,y+dy,bz+dz);if(v&&v!==B.LEAVES){sfx.no();floatText('Burada ağaca yer yok, açık bir yer seç',pt);return}}
+    if(Math.floor(P.x)===bx&&Math.floor(P.z)===bz){sfx.no();return}
+    for(let dy=0;dy<4;dy++)setBlock(bx,y+dy,bz,B.TRUNK,false)}
+  else{if(get(bx,y,bz)||get(bx,y+1,bz)){sfx.no();floatText('Kuş evi için üstü boş bir blok seç',pt);return}}
+  const d=addDecor(k,bx,y,bz,Math.atan2(P.x-bx-.5,P.z-bz-.5));S.decor=(S.decor||[]).concat([[k,bx,y,bz,+d.rot.toFixed(2)]]);
+  sfx.plant();sfx.good();floatText(k==='agac'?'🌳':'🐦 🐣',new V3(bx+.5,y+2,bz+.5));dirty=true;
+  if(k==='kus')setTimeout(()=>sfx.chirp(),400)}
+function removeDecor(d){scene.remove(d.g);DECOR.splice(DECOR.indexOf(d),1);if(d.k==='agac'){for(let dy=0;dy<4;dy++)if(get(d.x,d.y+dy,d.z)===B.TRUNK)setBlock(d.x,d.y+dy,d.z,0,false);PPERCH=PPERCH.filter(p=>!(p[0]===d.x+.5&&p[2]===d.z+.5))}
+  S.decor=(S.decor||[]).filter(e=>!(e[0]===d.k&&e[1]===d.x&&e[2]===d.y&&e[3]===d.z));sfx.dig();dirty=true}
+function updDecor(dt,t){for(const d of DECOR){if(d.k!=='kus')continue;if(Math.hypot(d.x-P.x,d.z-P.z)>45)continue;const pp=d.g.userData.parts;
+  pp.babies.forEach((b,i)=>{const o=Math.sin(t*5+i*2+d.ph);b.position.y=.05+Math.max(0,o)*.03;b.userData.bk.scale.y=o>.4?1.4:1});
+  d.t-=dt;const bd=pp.bird;
+  if(d.st==='sit'){bd.position.set(0,1.95+Math.abs(Math.sin(t*3+d.ph))*.01,0);bd.rotation.y=Math.sin(t*.7+d.ph)*.8;pp.bh.rotation.x=Math.sin(t*4+d.ph)>.8?.5:0;pp.wings.forEach((w,i)=>w.rotation.z=0);
+    if(d.t<=0){d.st='fly';d.t=4+Math.random()*3;d.a0=t;if(Math.hypot(d.x-P.x,d.z-P.z)<14)sfx.chirp()}}
+  else{const k=1-d.t/7,a=(t-d.a0)*1.6,R=2.6*Math.min(1,(t-d.a0)*.8,d.t*.8);bd.position.set(Math.cos(a)*R-R,1.95+Math.sin(Math.min(1,(t-d.a0)*.8,d.t*.8)*Math.PI/2)*1.6+Math.sin(a*2)*.2,Math.sin(a)*R);bd.rotation.y=-a;
+    const f=Math.sin(t*28)*.9;pp.wings[0].rotation.z=f;pp.wings[1].rotation.z=-f;if(d.t<=0){d.st='sit';d.t=4+Math.random()*6}}}}
+/* ================= hayvan yerleştirme ================= */
+const PLACEABLE=[['civciv','tavuk',1],['tavuk'],['inek'],['koyun'],['domuz'],['ordek'],['at'],['esek'],['kopek'],['kedi'],['fare'],['tavsan'],['sincap'],['kirpi'],['maymun'],['koala'],['tembel'],['penguen'],['zurafa'],['fil']];
+let babyMode=false;
+function wildSquirrel(A){let c=null,bd=1e9;COLONIES.forEach(o=>{const d=Math.hypot(o.f.cx-A.x,o.f.cz-A.z);if(d<bd){bd=d;c=o}});if(!c)return;A.col=c;A.home=c.home;A.sq='ground';A.sqT=4+Math.random()*8}
+function placeAnimal(t,baby,bx,by,bz,pt){const T=AT[t],x=bx+.5,z=bz+.5;
+  const gy=canWalk(x,z,by+1,!!T.swim);if(gy==null||gy!==by+1){sfx.no();floatText('Buraya koyamazsın, çimenli düz bir yer seç',pt);return}
+  if(animals.filter(a=>a.placed).length>=40){sfx.no();showGuideTemp('Çiftlik çok kalabalık oldu! Yeni hayvan koymak için birine dokunup ormana gönderebilirsin.');return}
+  if(animals.filter(a=>a.type===t).length>=14){sfx.no();floatText(`Yeterince ${T.n.toLowerCase()} var`,pt);return}
+  if(T.squirrel&&!COLONIES.length){sfx.no();return}
+  const o={h:70};if(baby){o.born=now();o.name=pick(BABYN);let m=null,bd=14;animals.forEach(a=>{if(a.type===t&&!a.baby){const d=Math.hypot(a.x-x,a.z-z);if(d<bd){bd=d;m=a}}});o.mother=m}
+  const A=addAnimal(t,x,z,o);A.placed=1;A.saveable=true;A.jump=.6;A.dir=Math.atan2(P.x-x,P.z-z);if(T.squirrel)wildSquirrel(A);
+  sfx.place();setTimeout(()=>(sfx[A.chick?'peep':T.snd]||sfx.good)(),180);floatText(`${baby?'🍼':'✨'} ${A.name}`,new V3(x,A.y+A.h+.3,z));
+  if(!S.placedA){S.placedA=1;showGuideTemp('Yeni dostun çiftliğe geldi! Ona dokunarak tanışabilirsin. Biberon düğmesini açarsan minik yavrular koyarsın.')}dirty=true}
+/* rafta görünen küçük 3B hayvan resimleri */
+const AICON={};let aRT=null,aScene=null,aCam=null;
+function animalIcon(key){if(AICON[key])return AICON[key];
+  try{if(!aRT){aRT=new THREE.WebGLRenderTarget(112,112);aRT.texture.encoding=THREE.sRGBEncoding;aScene=new THREE.Scene();aScene.add(new THREE.HemisphereLight(0xffffff,0x9a8a7a,.95));const d=new THREE.DirectionalLight(0xffffff,1.15);d.position.set(2,4,5);aScene.add(d);aCam=new THREE.PerspectiveCamera(26,1,.02,100)}
+    const M=DECOB[key]?{root:DECOB[key]()}:BUILD[key]();M.root.rotation.y=.62;aScene.add(M.root);M.root.updateMatrixWorld(true);
+    const bx=new THREE.Box3().setFromObject(M.root),c=bx.getCenter(new V3()),sz=bx.getSize(new V3()),R=Math.max(sz.x,sz.y,sz.z)*.62;
+    aCam.position.set(c.x+R*.55,c.y+R*.55,c.z+R/Math.tan(13*Math.PI/180)*.98);aCam.lookAt(c);
+    const cc=renderer.getClearColor(new THREE.Color()),ca=renderer.getClearAlpha();renderer.setRenderTarget(aRT);renderer.setClearColor(0,0);renderer.clear();renderer.render(aScene,aCam);
+    const px=new Uint8Array(112*112*4);renderer.readRenderTargetPixels(aRT,0,0,112,112,px);renderer.setRenderTarget(null);renderer.setClearColor(cc,ca);aScene.remove(M.root);
+    const cv=document.createElement('canvas');cv.width=cv.height=112;const x=cv.getContext('2d'),im=x.createImageData(112,112);
+    for(let y=0;y<112;y++)im.data.set(px.subarray((111-y)*448,(112-y)*448),y*448);x.putImageData(im,0,0);return AICON[key]=cv.toDataURL()}
+  catch(e){return null}}
+
 /* ================= eşya rafı ================= */
 function cubeIcon(id){const d=BDEF[id],c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.imageSmoothingEnabled=false;
   if(id===B.FENCE){x.fillStyle='#b8875a';x.fillRect(14,10,8,46);x.fillRect(42,10,8,46);x.fillStyle='#9a6d44';x.fillRect(6,22,52,7);x.fillRect(6,38,52,7);return c.toDataURL()}
@@ -1111,14 +1256,21 @@ const SLOTS=[
   {id:'hand',n:'El: hasat et, topla, sev. Blok kaldırmak için basılı tut',em:'✋',k:'tool'},{id:'hoe',n:'Çapa: tarla aç',svg:HOE,k:'tool'},'|',
   {id:'tohum_b',n:'Buğday tohumu (tavuk, ördek, fare de yer)',em:'🌱',sub:'🌾',k:'seed',crop:'w'},{id:'tohum_h',n:'Havuç tohumu',em:'🌱',sub:'🥕',k:'seed',crop:'c'},
   {id:'bugday',n:'Buğday: inek, koyun yer',em:'🌾',k:'food'},{id:'havuc',n:'Havuç: domuz, at, tavşan yer',em:'🥕',k:'food'},{id:'sut',n:'Süt: kedi içer',em:'🥛',k:'food'},{id:'mama',n:'Mama: köpek yer',em:'🦴',k:'food'},'|',
+  {id:'babymode',n:'Yavru modu',em:'🍼',k:'toggle'},
+  ...PLACEABLE.map(([m,t,b])=>({id:'a_'+m,t:t||m,icon:m,baby:!!b,em:b?'🐥':AT[t||m].e,n:(b?'Civciv':AT[t||m].n)+': dokun, sonra yere dokunup koy',k:'animal'})),
+  {id:'d_agac',d:'agac',icon:'agac',em:'🌳',n:'Ağaç fidanı: çimene dokun ve ağaç dik',k:'deco'},{id:'d_kus',d:'kus',icon:'kus',em:'🏠',n:'Kuş evi: içinde yavru kuşlar var. Kaldırmak için basılı tut',k:'deco'},'|',
   ...[B.GRASS,B.DIRT,B.STONE,B.COBBLE,B.SAND,B.SNOW,B.PLANKS,B.LOG,B.LEAVES,B.BRICK,B.PLASTER,B.ROOF,B.GLASS,B.FENCE,B.LANTERN,B.WRED,B.WBLUE,B.WYEL,B.HAY,B.WATER].map(b=>({id:'b'+b,b,n:BDEF[b].n+' bloğu: dokun ve koy',k:'block'}))];
 let sel='hand';const ICONS={};
 function renderBar(){const bar=$('#bar');const sl=bar.scrollLeft;bar.innerHTML='';
   SLOTS.forEach(s=>{if(s==='|'){bar.append(el('span','sep'));return}
     const cnt=s.k==='seed'||s.k==='food'?(S.inv[s.id]||0):null;
-    const ic=s.b?`<img src="${ICONS[s.b]||(ICONS[s.b]=cubeIcon(s.b))}" alt="">`:s.svg?s.svg:`<span class="em">${s.em}</span>`;
-    const b=el('button','slot'+(sel===s.id?' sel':'')+(cnt===0?' zero':''),ic+(s.sub?`<span class="sub">${s.sub}</span>`:'')+(cnt!=null?`<span class="cnt">${cnt}</span>`:''));
-    b.dataset.id=s.id;b.setAttribute('aria-label',s.n);b.onclick=()=>{ac();sfx.tap();sel=s.id;renderBar();showSel(s.n)};bar.append(b)});
+    const ai=s.k==='animal'||s.k==='deco'?animalIcon(s.icon):null;
+    const ic=s.b?`<img src="${ICONS[s.b]||(ICONS[s.b]=cubeIcon(s.b))}" alt="">`:ai?`<img class="ai" src="${ai}" alt="">`:s.svg?s.svg:`<span class="em">${s.em}</span>`;
+    const on=s.k==='toggle'?babyMode:sel===s.id;
+    const b=el('button','slot'+(on?' sel':'')+(cnt===0?' zero':'')+(s.k==='animal'?' an':'')+(s.k==='toggle'?' tg':''),ic+(s.sub?`<span class="sub">${s.sub}</span>`:'')+(cnt!=null?`<span class="cnt">${cnt}</span>`:'')+(s.k==='animal'&&(babyMode||s.baby)?'<span class="sub">🍼</span>':''));
+    b.dataset.id=s.id;b.setAttribute('aria-label',s.n);
+    b.onclick=()=>{ac();sfx.tap();if(s.k==='toggle'){babyMode=!babyMode;renderBar();showSel(babyMode?'🍼 Yavru modu açık: koyduğun hayvanlar minik yavru olur':'Yavru modu kapalı: büyük hayvan koyarsın');return}
+      sel=s.id;renderBar();showSel(s.n)};bar.append(b)});
   bar.scrollLeft=sl;const g=TUT[S.tut];if(g&&g.slot){const s=bar.querySelector(`.slot[data-id="${g.slot}"]`);if(s&&sel!==g.slot)s.classList.add('want')}}
 let selT=0;function showSel(t){const s=$('#selName');s.textContent=t;s.style.opacity=1;clearTimeout(selT);selT=setTimeout(()=>s.style.opacity=0,2000)}
 const slotOf=id=>SLOTS.find(s=>s.id===id);
@@ -1141,7 +1293,7 @@ function far(pt){if(camMode==='bird')return false;return Math.hypot(pt.x-P.x,pt.
 function tooFar(pt){sfx.no();floatText('Biraz daha yaklaş',pt)}
 function pickAt(cx,cy){ndc.set(cx/innerWidth*2-1,-(cy/innerHeight)*2+1);ray.setFromCamera(ndc,camera);
   const o=ray.ray.origin.clone(),d=ray.ray.direction.clone();const vh=voxRay(o,d,220);const vt=vh?vh.t:Infinity;
-  const objs=[];animals.forEach(a=>{if(!a.root.visible)return;objs.push(a.root);if(a.ps&&a.ps.visible)objs.push(a.ps);if(a.bub&&a.bub.visible)objs.push(a.bub)});chunks.forEach(c=>{if(c.pl&&c.vis)objs.push(c.pl)});
+  const objs=[];animals.forEach(a=>{if(!a.root.visible)return;objs.push(a.root);if(a.ps&&a.ps.visible)objs.push(a.ps);if(a.bub&&a.bub.visible)objs.push(a.bub)});chunks.forEach(c=>{if(c.pl&&c.vis)objs.push(c.pl)});DECOR.forEach(d=>{if(d.k==='kus')objs.push(d.g)});
   ray.far=vt+.01;const hits=ray.intersectObjects(objs,true);ray.far=Infinity;return{o,d,vh,hit:hits[0]}}
 function onTap(cx,cy){
   if(nearControls(cx,cy))return;
@@ -1150,6 +1302,7 @@ function onTap(cx,cy){
   if(h){const ob=h.object;
     if(ob.userData.prodOf)return far(h.point)?tooFar(h.point):collect(ob.userData.prodOf);
     if(ob.userData.animal)return tapAnimal(ob.userData.animal,h.point);
+    if(ob.userData.deco){sfx.chirp();floatText('🐣 cik cik!',h.point);showSel('Kuş evinde iki yavru kuş var. Anneleri onlara yem getiriyor. Kaldırmak için basılı tut');return}
     const p=h.point,k=key(Math.floor(p.x),Math.floor(p.y+.001),Math.floor(p.z));if(crops.has(k))return far(p)?tooFar(p):tapCrop(k)}
   if(vh)tapBlock(vh,o.clone().addScaledVector(d,vh.t));
 }
@@ -1163,15 +1316,18 @@ function longPress(cx,cy){
   const {o,d,vh,hit:h}=pickAt(cx,cy);
   if(h&&!h.object.userData.animal&&!h.object.userData.prodOf){const p=h.point,k=key(Math.floor(p.x),Math.floor(p.y+.001),Math.floor(p.z));if(crops.has(k)){if(far(p))return tooFar(p);const c=crops.get(k);if(cropStage(c)>=3)return tapCrop(k);dropCrop(k);S.inv[c.t==='w'?'tohum_b':'tohum_h']++;renderBar();sfx.dig();return}}
   if(h&&h.object.userData.animal)return;
+  if(h&&h.object.userData.deco){const d=h.object.userData.deco;if(far(h.point))return tooFar(h.point);removeDecor(d);floatText('Kuş evi kaldırıldı',h.point);return}
   if(!vh)return;const pt=o.clone().addScaledVector(d,vh.t);if(far(pt))return tooFar(pt);
   if(vh.y<=0){sfx.no();floatText('Bu taban bloğu kaldırılamaz',pt);return}
-  if(vh.id===B.TRUNK){sfx.no();floatText('Ağaçlar sincapların ve kuşların evi, onları kesmeyelim 🌳',pt);return}
+  if(vh.id===B.TRUNK){const d=DECOR.find(d=>d.k==='agac'&&d.x===vh.x&&d.z===vh.z&&vh.y>=d.y&&vh.y<d.y+4);if(d){removeDecor(d);floatText('Fidanı söktün 🌱',pt);return}sfx.no();floatText('Ağaçlar sincapların ve kuşların evi, onları kesmeyelim 🌳',pt);return}
   const id=vh.id;if(setBlock(vh.x,vh.y,vh.z,0)){sfx.dig();burst(vh.x,vh.y,vh.z,id);quest('dig',1);guideCheck('dig');if(navigator.vibrate)try{navigator.vibrate(18)}catch(e){}}
 }
 function tapBlock(h,pt){
   const n=h.n,bx=h.x,by=h.y,bz=h.z,id=h.id;
   if(far(pt))return tooFar(pt);
   const s=slotOf(sel);
+  if(s.k==='deco'){if(n[1]<=0){sfx.no();floatText('Bir bloğun üstüne dokun',pt);return}plantDecor(s.d,bx,by,bz,pt);return}
+  if(s.k==='animal'){if(n[1]<=0){sfx.no();floatText('Hayvanı bir bloğun üstüne koy',pt);return}placeAnimal(s.t,s.baby||babyMode,bx,by,bz,pt);return}
   if(s.k==='block'){const x=bx+n[0],y=by+n[1],z=bz+n[2];if(!inb(x,y,z)){sfx.no();return}if(get(x,y,z)&&get(x,y,z)!==B.WATER){sfx.no();return}
     if(x>=Math.floor(P.x-.3)&&x<=Math.floor(P.x+.3)&&z>=Math.floor(P.z-.3)&&z<=Math.floor(P.z+.3)&&y>=Math.floor(P.y)&&y<=Math.floor(P.y+1.75)){sfx.no();floatText('Kendi üstüne blok koyamazsın',pt);return}
     if(animals.some(a=>Math.floor(a.x)===x&&Math.floor(a.z)===z&&y>=Math.floor(a.y)&&y<a.y+a.h)){sfx.no();return}
@@ -1213,7 +1369,7 @@ function collect(A){const p=A.prod;if(!p)return;A.prod=null;const pos=new V3(A.x
 let infoT=0;
 function showInfo(A,extra){const T=AT[A.type],box=$('#info');
   let body;
-  if(A.baby&&!T.squirrel){const pct=Math.round(growK(A)*100);body=`<small>🍼 Yavru · %${pct} büyüdü. Annesinin peşinden gidiyor. Onu beslersen daha çabuk büyür.</small><div class="bar"><i style="width:${pct}%"></i></div>`}
+  if(A.baby&&!T.squirrel){const pct=Math.round(growK(A)*100);body=`<small>🍼 ${A.chick?'Civciv':'Yavru'} · %${pct} büyüdü. ${A.mother?'Annesinin peşinden gidiyor. ':''}${T.free?'Ona dokunup sevebilirsin.':'Onu beslersen daha çabuk büyür.'}</small><div class="bar"><i style="width:${pct}%"></i></div>`}
   else if(T.free){body=`<small>${T.fact}</small>`+(T.parrot?(S.parrots[A.pid]?'':`<small style="color:#2f7a3a">Ona 🌱 tohum ver, arkadaşın olsun. Sonra omzuna konabilir!</small>`):'')+(T.squirrel&&A.baby?`<small>🍼 Yuvadaki yavru · %${Math.round(growK(A)*100)} büyüdü</small>`:'')}
   else{const pr=T.prod?(A.prod?`${PRODS[T.prod].e} ${PRODS[T.prod].n} hazır, üstüne dokun!`:A.prodT?`${PRODS[T.prod].e} ${PRODS[T.prod].n} hazırlanıyor…`:`Beslersen ${PRODS[T.prod].e} ${PRODS[T.prod].n} verir`):'Beslenince çok mutlu olur';
     body=`<small>Tokluk</small><div class="bar"><i style="width:${Math.round(A.hunger)}%"></i></div><small>Sever: ${ITEME[T.food]} ${ITEMN[T.food]} · ${pr}</small>`}
@@ -1222,13 +1378,15 @@ function showInfo(A,extra){const T=AT[A.type],box=$('#info');
     if(canLeash(A))btn+=`<button class="fol" id="leashBtn">${A.follow?'🪢 İpi çöz':'🪢 İple gezdir'}</button> `;
     if(T.parrot&&S.parrots[A.pid])btn+=`<button class="fol" id="parBtn">${A.pst==='shoulder'||A.toShoulder?'🦜 Ağaca uçsun':'🦜 Omzuma kon'}</button> `}
   if(bi&&bi.partner)btn+=`<button class="fol" id="breedBtn" style="background:#e2557f">💕 Yavru</button>`;
+  if(A.placed&&camMode!=='bird')btn+=` <button class="fol" id="relBtn" style="background:#7a8a6a">🌲 Ormana gönder</button>`;
   box.innerHTML=`<span class="ie">${T.e}</span><span class="it"><b>${T.n} · ${A.name}</b>${body}${extra?`<small style="color:#b2372e">${extra}</small>`:''}${bi&&bi.why&&!extra?`<small style="color:#8a5a33">💕 ${bi.why}</small>`:''}${btn?`<div>${btn}</div>`:''}</span>`;
   box.hidden=false;clearTimeout(infoT);infoT=setTimeout(hideInfo,7000);
   if(T.free&&!A.baby&&!extra)speak(`${T.n} ${A.name}. ${T.fact}`);
   const lb=$('#leashBtn');if(lb)lb.onclick=()=>{const on=!A.follow;if(on&&animals.filter(a=>a.follow).length>=4){sfx.no();showSel('En fazla 4 hayvanı birden gezdirebilirsin');return}
     setLeash(A,on);sfx.good();if(on)sfx[T.snd]();showSel(on?`${A.name} iple seninle geliyor`:`${A.name} burada kalacak`);showInfo(A)};
   const pb=$('#parBtn');if(pb)pb.onclick=()=>{parrotShoulder(A,!(A.pst==='shoulder'||A.toShoulder));showInfo(A)};
-  const bb=$('#breedBtn');if(bb)bb.onclick=()=>{startLove(A,bi.partner);hideInfo()}}
+  const bb=$('#breedBtn');if(bb)bb.onclick=()=>{startLove(A,bi.partner);hideInfo()};
+  const rb=$('#relBtn');if(rb)rb.onclick=()=>{floatText('👋',new V3(A.x,A.y+A.h+.2,A.z));removeAnimal(A);sfx.good();hideInfo();showSel(`${A.name} ormana gitti, orada mutlu olacak`)}}
 function hideInfo(){$('#info').hidden=true}
 
 /* ================= görevler ================= */
@@ -1387,7 +1545,7 @@ function frame(t){
     if(started&&!picking)updPlayer(dt);else if(P.model){P.model.position.set(P.x,P.y,P.z);P.model.rotation.y=P.face}
     const fx=camMode==='bird'?tgt.x:P.x,fz=camMode==='bird'?tgt.z:P.z;
     for(const a of animals){const d=Math.hypot(a.x-fx,a.z-fz);a.root.visible=d<VIEW;updAnimal(a,dt,ts,d<70)}
-    updRopes();updColonies(dt);updFlocks(ts);updDebris(dt);
+    updRopes();updColonies(dt);updFlocks(ts);updDebris(dt);updDecor(dt,ts);
     clouds.children.forEach((c,i)=>{c.position.x+=dt*(1+i%3*.5);if(c.position.x>330)c.position.x=-140});
     waterTex.offset.set((ts*.05)%1,(ts*.03)%1);oceanTex.offset.x=(ts*.02)%1;
     if(MARK.visible)MARK.position.y+=Math.sin(ts*4)*.01;
@@ -1409,7 +1567,7 @@ const inPen=k=>{const [x0,z0,x1,z1]=PENS[k];return[x0+2+Math.random()*(x1-x0-4),
 const inBox=([x0,z0,x1,z1])=>[x0+2+Math.random()*(x1-x0-4),z0+2+Math.random()*(z1-z0-4)];
 buildForest();buildNests();
 const laterBabies=[];
-if(how==='v3'&&S.animals&&S.animals.length){const mins=(now()-(S.t||now()))/60000;S.animals.forEach(a=>{if(!AT[a.t])return;if(AT[a.t].free){laterBabies.push(a);return}const hp=HOMEPEN[a.t];const A=addAnimal(a.t,a.x,a.z,{name:a.name,h:Math.max(15,a.h-mins*1.5),pt:a.pt,prod:a.prod,f:a.f,born:a.b||0,home:hp&&!a.f?PENS[hp]:null});A.loveT=a.lt||0})}
+if(how==='v3'&&S.animals&&S.animals.length){const mins=(now()-(S.t||now()))/60000;S.animals.forEach(a=>{if(!AT[a.t])return;if(AT[a.t].free){laterBabies.push(a);return}const hp=HOMEPEN[a.t];const A=addAnimal(a.t,a.x,a.z,{name:a.name,h:Math.max(15,a.h-mins*1.5),pt:a.pt,prod:a.prod,f:a.f,born:a.b||0,home:hp&&!a.f&&!a.p?PENS[hp]:null});A.loveT=a.lt||0;A.placed=a.p})}
 else{
   for(let i=0;i<3;i++){const [x,z]=inPen('inek');addAnimal('inek',x,z,{h:ri(20,40),home:PENS.inek})}
   {const [x,z]=inPen('inek');addAnimal('at',x,z,{h:ri(20,40),home:PENS.inek})}
@@ -1430,9 +1588,10 @@ else{
   const e1=addAnimal('esek',...inBox(ENCL.esek),{home:ENCL.esek}),e2=addAnimal('esek',...inBox(ENCL.esek),{home:ENCL.esek});addAnimal('sipa',e1.x+1,e1.z,{mother:e1});addAnimal('sipa',e2.x+1,e2.z,{mother:e2});
   for(let i=0;i<3;i++)addAnimal('kirpi',...inBox(ENCL.minik),{home:ENCL.minik});for(let i=0;i<2;i++){const t=addAnimal('tavsan',...inBox(ENCL.minik),{home:ENCL.minik});t.saveable=false}
   for(let i=0;i<2;i++)addAnimal('kirpi',40+i*3,100+i*2);
-  laterBabies.forEach(a=>{const A=addAnimal(a.t,a.x,a.z,{name:a.name,born:a.b||0,f:a.f});A.loveT=a.lt||0});
-  animals.forEach(A=>{if(A.baby&&!A.mother&&!AT[A.type].squirrel){let m=null,bd=40;animals.forEach(o=>{if(o.type===A.type&&!o.baby&&o!==A){const d=Math.hypot(o.x-A.x,o.z-A.z);if(d<bd){bd=d;m=o}}});A.mother=m;if(m&&m.home&&!A.follow)A.home=m.home}});
+  laterBabies.forEach(a=>{const A=addAnimal(a.t,a.x,a.z,{name:a.name,born:a.b||0,f:a.f});A.loveT=a.lt||0;A.saveable=true;A.placed=a.p;if(AT[a.t].squirrel)wildSquirrel(A)});
+  animals.forEach(A=>{if(A.baby&&!A.mother&&!AT[A.type].squirrel){let m=null,bd=A.placed?14:40;animals.forEach(o=>{if(o.type===A.type&&!o.baby&&o!==A){const d=Math.hypot(o.x-A.x,o.z-A.z);if(d<bd){bd=d;m=o}}});A.mother=m;if(m&&m.home&&!A.follow)A.home=m.home}});
   spawnWild();
+  (S.decor||[]).forEach(([k,x,y,z,r])=>{if(DECOB[k])addDecor(k,x,y,z,r)});
   addFlock(96,120,GY+22,26,6,['#3f72d0','#e8463c','#f2c53a']);addFlock(128,56,GY+18,20,5,['#ffffff','#7a5a3c']);addFlock(50,90,GY+26,30,7,['#2b2b30','#7a5a3c','#3f72d0'])}
 sign('🦁 Hayvanat Bahçesi',128.5,GY+7.2,84.5,1.3);
 sign('🐘 Filler',124.5,GY+3.2,40.5,.8);sign('🐒 Maymunlar',132.5,GY+3.2,40.5,.8);sign('🫏 Eşekler',124.5,GY+3.2,70.5,.8);sign('🦔 Minik Dostlar',132.5,GY+3.2,70.5,.8);
@@ -1454,7 +1613,7 @@ $('#undoBtn').onclick=()=>{const u=undo.pop();if(!u){sfx.no();showSel('Geri alı
 $('#playBtn').onclick=()=>{ac();sfx.tap();$('#splash').hidden=true;started=true;if(TUT[S.tut])guideShow();else showGuideTemp('Tekrar hoş geldin! Hayvanların seni bekliyordu.')};
 requestAnimationFrame(frame);
 window.BC={get S(){return S},P,animals,crops,get,setBlock,onTap,longPress,openShop,openQuests,openMap,camera,screenOf,THREE,save,setCam,chunks,flocks,
-  cam:(y,p,d)=>{cyaw=y;cpitch=p;cdist=d;camInit=false},bird:(y,p,d,x,z)=>{byaw=y;bpitch=p;bdist=d;tgt.x=x;tgt.z=z},JOY,KEYS,get started(){return started},guide:()=>S.tut,buyPlot,MPERCH,showInfo,startLove,setLeash,parrotShoulder,applyGrowth,breedInfo,COLONIES,FOREST,PPERCH:()=>PPERCH,tapAnimal};
+  cam:(y,p,d)=>{cyaw=y;cpitch=p;cdist=d;camInit=false},bird:(y,p,d,x,z)=>{byaw=y;bpitch=p;bdist=d;tgt.x=x;tgt.z=z},JOY,KEYS,get started(){return started},guide:()=>S.tut,buyPlot,MPERCH,showInfo,startLove,setLeash,parrotShoulder,applyGrowth,breedInfo,COLONIES,FOREST,PPERCH:()=>PPERCH,tapAnimal,BUILD,AT,get renderer(){return renderer},place:(x,y,z)=>{const sl=slotOf(sel);const pt=new V3(x,y+1,z);if(sl.k==='deco')plantDecor(sl.d,x,y,z,pt);else placeAnimal(sl.t,sl.baby||babyMode,x,y,z,pt)},DECOR,removeDecor};
 })();
 </script>
 </body>

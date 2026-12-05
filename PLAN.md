@@ -165,3 +165,10 @@ Veli, cihaz sesi yerine ElevenLabs ile gerçekçi bir Türkçe ses istedi ve **G
 - **Papağan:** köye yakın ağaçlarda 3 papağan uçuyor. 🌱 tohumla arkadaş olur (`S.parrots`), "🦜 Omzuma kon" ile kızın omzuna konar (`S.perched`).
 - **Sincaplar:** köye en yakın 5 meşede dalda yuva ve gövdede kovuk var. Her yuvada 2 yavru (5 dakikada büyür), 2 yetişkin yerde dolaşır, gövdeye tırmanıp yuvayı ziyaret eder. Yavrular büyüyünce iner; yuva boşalınca 3 dakika sonra yeni yavrular gelir.
 - Yeni sesler (sincap ve papağan tanıtımları, yavru ve papağan mesajları) ElevenLabs ile kaydedildi.
+
+## Blok Çiftliği: çizgi film hayvanları (Aralık 2026)
+- Gözler tek parça birleşik geometri (eyeGeo, vertexColors); yumuşak malzeme Phong.
+- Yeni modeller: civciv (tavuk yavrusu, büyüyünce swapModel ile tavuk olur), zurafa, koala, penguen (waddle), tembel.
+- Rafta PLACEABLE hayvanlar (3B ikon: animalIcon, render target), 🍼 yavru modu, placed hayvanlar S.animals içinde p:1, "Ormana gönder".
+- Dikilen ağaç (TRUNK blokları + cartoonTree) ve kuş evi (yavru kuşlu) S.decor; basılı tutunca kaldırılır.
+- Pngtree görselleri filigranlı/lisanslı olduğu için kullanılmadı; aynı tarzda kodla modellendi.
