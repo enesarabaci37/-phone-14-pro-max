@@ -4,7 +4,7 @@ from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.pens.boundsPen import BoundsPen
 F='/tmp/claude-0/s/997245153526/scratchpad/font/'
-BLK='#111111';WHT='#FFFFFF';ACC='#E0662B';GRY='#8A8A8A';OFF='#F4F3F0'
+BLK='#111111';WHT='#FFFFFF';ACC='#1F5F61';GRY='#8A8A8A';OFF='#F4F3F0'
 def text(fontf,s,size,ls=0):
     f=TTFont(F+fontf);gs=f.getGlyphSet();cm=f.getBestCmap();k=size/f['head'].unitsPerEm;hm=f['hmtx'];x=0;d='';bb=[1e9,1e9,-1e9,-1e9]
     for ch in s:
@@ -36,7 +36,7 @@ def doc(body,W,top,bot,pad,bg=None,mm=None):
 os.makedirs('out',exist_ok=True);w=lambda n,s:open('out/'+n,'w').write(s)
 w('enar-logo-yatay.svg',doc(*lockup(BLK,BLK,GRY),20))
 w('enar-logo-yatay-koyu.svg',doc(*lockup(WHT,WHT,'#BDBDBD'),30,BLK))
-w('enar-logo-turuncu.svg',doc(*lockup(ACC,BLK,GRY),20))
+w('enar-logo-renkli.svg',doc(*lockup(ACC,BLK,GRY),20))
 w('enar-isaret.svg',f'<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 100 100">'+mark(BLK,0,0,1)+'</svg>\n')
 w('enar-kesim-300mm.svg',doc(*lockup('#000','#000','#000'),8,mm=300))
 w('enar-isaret-kesim-100mm.svg',f'<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="100mm" viewBox="2 2 96 96">'+mark('#000',0,0,1)+'</svg>\n')
@@ -44,7 +44,7 @@ w('enar-isaret-kesim-100mm.svg',f'<?xml version="1.0" encoding="UTF-8"?>\n<svg x
 w('enar-etsy-ikon.svg','<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000">'+f'<rect width="1000" height="1000" fill="{ACC}"/>'+mark(WHT,500-50*6.2,500-50*6.2,6.2)+'</svg>')
 w('enar-etsy-ikon-siyah.svg','<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000">'+f'<rect width="1000" height="1000" fill="{BLK}"/>'+mark(WHT,500-50*6.2,500-50*6.2,6.2)+'</svg>')
 # kapak 3360x840
-b,W,top,bot=lockup(BLK,BLK,GRY,H=230);td,tb,_=text('outfit400.woff2','Line art  ·  Cut files  ·  Digital designs',56,0.02)
+b,W,top,bot=lockup(ACC,BLK,GRY,H=230);td,tb,_=text('outfit400.woff2','Line art  ·  Cut files  ·  Digital designs',56,0.02)
 big=mark(ACC,2700-50*9,420-50*9,9)
 kp=(f'<svg xmlns="http://www.w3.org/2000/svg" width="3360" height="840" viewBox="0 0 3360 840"><rect width="3360" height="840" fill="{OFF}"/>{big}'
     f'<g transform="translate(300 {330-115:.1f})">{b}</g><path fill="#555" transform="translate({300-tb[0]:.1f} {600:.1f})" d="{td}"/></svg>')
