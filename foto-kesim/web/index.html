@@ -84,10 +84,10 @@ select{width:100%;font:16px Inter;padding:9px;border:1px solid var(--line);borde
     </section>
     <section>
       <h2>Stil</h2>
-      <div class="seg" id="stilSec"><button data-v="cizgi">Çizgi</button><button data-v="spiral">Spiral</button><button data-v="nokta">Nokta</button><button data-v="sablon">Şablon</button></div>
+      <div class="seg" id="stilSec"><button data-v="cizgi">Çizgi</button><button data-v="dalga">Dalga</button><button data-v="spiral">Spiral</button><button data-v="nokta">Nokta</button><button data-v="sablon">Şablon</button></div>
       <div class="lbl">Çerçeve şekli</div>
       <div class="seg" id="sekilSec"><button data-v="gorsel">Görsel</button><button data-v="kare">Kare</button><button data-v="daire">Daire</button></div>
-      <div id="g-olcu"></div><div id="g-serit"></div><div id="g-cizgi"></div><div id="g-spiral"></div><div id="g-nokta"></div><div id="g-sablon"></div>
+      <div id="g-olcu"></div><div id="g-serit"></div><div id="g-dalga"></div><div id="g-cizgi"></div><div id="g-spiral"></div><div id="g-nokta"></div><div id="g-sablon"></div>
     </section>
     <section><h2>Ton</h2><div id="g-ton"></div></section>
     <section><h2>Renk</h2><div class="sw" id="renkSec"></div><p class="hint" id="renkAd"></p></section>
@@ -96,8 +96,8 @@ select{width:100%;font:16px Inter;padding:9px;border:1px solid var(--line);borde
     <section>
       <h2>Dışa aktar</h2>
       <div class="btns"><button class="btn" id="indSvg">SVG</button><button class="btn" id="indPdf">PDF</button><button class="btn" id="indPng">PNG</button></div>
-      <div class="chk"><input type="checkbox" id="pdfHat"><label for="pdfHat">PDF'te sadece kesim hattı (dolgusuz)</label></div>
-      <p class="hint">SVG: Cricut, Silhouette, GoSign. PDF: dolu görünür, kenarında Summa için CutContour kesim hattı var. PNG: seçili renklerde görsel (müşteriye göstermek için).</p>
+      <div class="chk"><input type="checkbox" id="pdfHat"><label for="pdfHat">PDF'e Summa CutContour kesim hattı ekle (pembe çizgi)</label></div>
+      <p class="hint">SVG: Cricut, Silhouette, GoSign. PDF: beyaz zemin üstüne sadece siyah desen, ekstra çizgi yok. GoSign/OPOS siyah dolgunun kenarını keser; CutContour isteyen RIP için kutuyu işaretle. PNG: seçili renklerde görsel (müşteriye göstermek için).</p>
       <button class="btn sec" id="kopya" style="width:100%;margin-top:8px">SVG kodunu kopyala</button>
       <p class="msg" id="msg" role="status"></p>
       <button class="btn sec" id="sifirla" style="width:100%;margin-top:8px">Ayarları sıfırla</button>
@@ -118,6 +118,11 @@ const SPEC=[
  ['g-serit','tmin','En ince çizgi',0.1,4,0.05,0.8,'mm',0],
  ['g-serit','bosluk','Çizgiler arası en dar boşluk',0.1,4,0.05,0.9,'mm',1],
  ['g-serit','yumusat','Kalınlık yumuşatma',0,12,1,3,'',1],
+ ['g-dalga','daralik','Dalga aralığı (satırlar arası)',2,15,0.1,4.5,'mm',0],
+ ['g-dalga','dkal','Çizgi kalınlığı (hep aynı)',0.3,4,0.05,0.9,'mm',0],
+ ['g-dalga','dfrek','Dalga sıklığı (koyu yerde)',0.05,1,0.01,0.3,'/mm',0],
+ ['g-dalga','dbosluk','Satırlar arası en dar boşluk',0.2,4,0.05,0.9,'mm',1],
+ ['g-dalga','dyum','Dalga yumuşaklığı',0.5,10,0.1,2.5,'mm',1],
  ['g-cizgi','aci','Çizgi açısı (0 yatay, 90 dikey, 45 çapraz)',0,179,1,0,'°',0],
  ['g-cizgi','minboy','En kısa parça',0,20,0.5,3,'mm',1],
  ['g-nokta','naralik','Nokta aralığı',1.5,15,0.1,4,'mm',0],
@@ -156,7 +161,7 @@ function segment(id,key,cb){const bs=[...$(id).querySelectorAll('button')];const
 const HINT={var:'Arka plan silinmez, görselin tamamı çizgiye dönüşür.',sil:'Kenarlardaki renge göre siler. Konu ile arka plan renkleri yakınsa toleransı ayarla; karmaşık arka planda şeffaf PNG kullan.',alfa:"iPhone Fotoğraflar'da konuya basılı tut, \"Kopyala\" ya da \"Paylaş\" ile PNG kaydet, buraya yükle. Şeffaf kısımlar silinir."};
 const upArka=segment('arkaSec','arka',()=>arkaGoster());function arkaGoster(){$('arkaHint').textContent=HINT[P.arka];$('tol').closest('.row').hidden=P.arka!=='sil';$('kenar').closest('.row').classList.toggle('gizli',P.arka==='var')}
 const upStil=segment('stilSec','stil',()=>stilGoster());
-function stilGoster(){for(const s of ['cizgi','spiral','nokta','sablon'])$('g-'+s).hidden=P.stil!==s;$('g-serit').hidden=!(P.stil==='cizgi'||P.stil==='spiral')}
+function stilGoster(){for(const s of ['dalga','cizgi','spiral','nokta','sablon'])$('g-'+s).hidden=P.stil!==s;if(P.stil==='dalga')$('g-cizgi').hidden=false;$('g-serit').hidden=!(P.stil==='cizgi'||P.stil==='spiral')}
 const upSekil=segment('sekilSec','sekil');
 const rs=$('renkSec');RENK.forEach(([ad,f,z],i)=>{const b=document.createElement('button');b.style.background=z;b.title=ad;b.setAttribute('aria-label',ad);b.innerHTML=`<i style="background:${f}"></i>`;b.addEventListener('click',()=>{P.renk=i;renkGoster();ciz();kaydet()});rs.appendChild(b)});
 function renkGoster(){[...rs.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===P.renk));$('renkAd').textContent=RENK[P.renk][0]+'. Sadece önizleme ve PNG için; kesim dosyası tek renktir.'}
@@ -249,6 +254,21 @@ function cizgiStili(F,D){const{Wm,Hm}=F,th=P.aci*Math.PI/180,u=[Math.cos(th),Mat
   for(let t=umin;t<=umax;t+=ds){const x=cx+u[0]*t+nv[0]*k,y=cy+u[1]*t+nv[1]*k,v=deger(F,D,x,y,true);
    if(v>=0){if(!run)run={P:[],T:[]};run.P.push([x,y]);run.T.push(P.tmin+(tmax-P.tmin)*v)}else bitir()}bitir()}
  return{polys,tmin:P.tmin,bosluk:P.aralik-tmax}}
+// dalga: sabit kalınlıkta tek parça satırlar; koyulukla dalga genliği ve sıklığı artar
+function dalgaStili(F,D){const{Wm,Hm}=F,th=P.aci*Math.PI/180,u=[Math.cos(th),Math.sin(th)],nv=[-u[1],u[0]],cx=Wm/2,cy=Hm/2,T=P.dkal;
+ const cr=[[0,0],[Wm,0],[0,Hm],[Wm,Hm]].map(([x,y])=>[(x-cx)*u[0]+(y-cy)*u[1],(x-cx)*nv[0]+(y-cy)*nv[1]]);
+ const umin=Math.min(...cr.map(c=>c[0])),umax=Math.max(...cr.map(c=>c[0])),nmin=Math.min(...cr.map(c=>c[1])),nmax=Math.max(...cr.map(c=>c[1]));
+ const Amax=Math.max(0,(P.daralik-T-P.dbosluk)/2),ds=0.2,polys=[],kw=Math.max(1,Math.round(P.dyum/ds));
+ const yap=run=>{const n=run.B.length;if((n-1)*ds<Math.max(P.minboy,0.4))return;const v=yumusatT(Float32Array.from(run.V),kw),Pp=[];let ph=0;
+  for(let i=0;i<n;i++){const A=Amax*v[i];let f=P.dfrek*(0.35+0.65*v[i]);if(A>0.01)f=Math.min(f,Math.sqrt(1/(0.75*T*A))/(2*Math.PI));
+   const o=A*Math.sin(ph);Pp.push([run.B[i][0]+nv[0]*o,run.B[i][1]+nv[1]*o]);ph+=2*Math.PI*f*ds}
+  const Nn=Pp.map((_,i)=>{const a=Pp[Math.max(0,i-1)],b=Pp[Math.min(n-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1;return[-dy/L,dx/L]});
+  polys.push(serit(Pp,Nn,new Float32Array(n).fill(T),{uc:P.uc}))};
+ const nOff=Math.floor((nmax-nmin)/P.daralik),k0=-(nOff*P.daralik)/2;
+ for(let k=k0;k<=nmax;k+=P.daralik){if(k<nmin)continue;let run=null;const bitir=()=>{if(run)yap(run);run=null};
+  for(let t=umin;t<=umax;t+=ds){const x=cx+u[0]*t+nv[0]*k,y=cy+u[1]*t+nv[1]*k,v=deger(F,D,x,y,true);
+   if(v>=0){if(!run)run={B:[],V:[]};run.B.push([x,y]);run.V.push(v)}else bitir()}bitir()}
+ return{polys,tmin:T,bosluk:P.daralik-T-2*Amax}}
 function spiralStili(F,D){const{Wm,Hm}=F,cx=Wm/2,cy=Hm/2,R=F.sekil==='daire'?Wm/2:Math.hypot(Wm,Hm)/2;const tmax=Math.max(P.tmin,P.aralik-P.bosluk),a=P.aralik/(2*Math.PI),polys=[];
  let run=null;const bitir=()=>{if(run&&run.P.length>3)polys.push(serit(run.P,run.N,run.T,{uc:P.suc,merkez:run.r[0]<0.01,r:run.r}));run=null};
  for(let th=0;;){const r=a*th;if(r+tmax/2>R)break;const ux=Math.cos(th),uy=Math.sin(th),x=cx+r*ux,y=cy+r*uy;
@@ -291,7 +311,7 @@ let GEO=null,FR=null,tmr=0;const kaydet=()=>{try{localStorage.setItem('cka2',JSO
 function plan(){clearTimeout(tmr);tmr=setTimeout(hesapla,90);kaydet()}
 function hesapla(){if(!GRAY)return;const t0=performance.now();
  const m=maskeYap(P.gen/W),F=cerceve(m),D=koyuluk(m);FR=F;
- const r=P.stil==='cizgi'?cizgiStili(F,D):P.stil==='spiral'?spiralStili(F,D):P.stil==='nokta'?noktaStili(F,D):sablonStili(F,D);
+ const r=P.stil==='cizgi'?cizgiStili(F,D):P.stil==='dalga'?dalgaStili(F,D):P.stil==='spiral'?spiralStili(F,D):P.stil==='nokta'?noktaStili(F,D):sablonStili(F,D);
  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of r.polys)for(const[x,y]of p){if(x<x0)x0=x;if(y<y0)y0=y;if(x>x1)x1=x;if(y>y1)y1=y}
  if(!r.polys.length){x0=y0=0;x1=F.Wm;y1=F.Hm}
  const pay=P.cerceve?P.pay:2,ox=pay-x0,oy=pay-y0;r.polys=r.polys.map(p=>p.map(([x,y])=>[x+ox,y+oy]));if(r.isaret)r.isaret=r.isaret.map(([x,y,v])=>[x+ox,y+oy,v]);
@@ -318,7 +338,7 @@ function ciz(){if(!GEO)return;const r=cv.getBoundingClientRect(),dpr=devicePixel
  x.save();x.translate(OX,OY);x.scale(K,K);
  if(P.orj&&IMG&&FR){x.save();x.globalAlpha=.35;const ix=g.ox+FR.Wm/2-FR.u*FR.s,iy=g.oy+FR.Hm/2-FR.v*FR.s;x.drawImage(IMG,ix,iy,W*FR.s,H*FR.s);x.restore()}
  const path=yol(g.polys);if(hatGor){x.strokeStyle='#e6007e';x.lineWidth=1/K;x.stroke(path)}else{x.fillStyle=fg;x.fill(path,'evenodd')}
- x.strokeStyle='#e6007e';x.lineWidth=1.5/K;for(const l of g.acik){x.beginPath();x.moveTo(l[0][0],l[0][1]);for(const q of l.slice(1))x.lineTo(q[0],q[1]);x.stroke()}
+ x.strokeStyle=hatGor?'#e6007e':'rgba(128,128,128,.8)';x.lineWidth=1.5/K;for(const l of g.acik){x.beginPath();x.moveTo(l[0][0],l[0][1]);for(const q of l.slice(1))x.lineTo(q[0],q[1]);x.stroke()}
  if(g.isaret){x.lineWidth=2/K;for(const[a,b,v]of g.isaret){x.strokeStyle=v?'#d93a1e':'#f08c00';x.beginPath();x.arc(a,b,6/K,0,7);x.stroke()}}
  x.restore()}
 // sürükle = kaydır, tekerlek = yakınlaştır
@@ -336,12 +356,12 @@ $('hatBtn').addEventListener('click',e=>{hatGor=!hatGor;e.currentTarget.setAttri
 // ---------- dışa aktarma ----------
 const n2=v=>(Math.round(v*100)/100).toString();
 function svgYap(){const g=GEO;let d='';for(const p of g.polys)d+='M'+p.map(q=>n2(q[0])+' '+n2(q[1])).join('L')+'Z';let a='';for(const l of g.acik)a+='M'+l.map(q=>n2(q[0])+' '+n2(q[1])).join('L');
- return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="${n2(g.PW)}mm" height="${n2(g.PH)}mm" viewBox="0 0 ${n2(g.PW)} ${n2(g.PH)}">\n<path id="tasarim" fill="#000000" fill-rule="evenodd" d="${d}"/>\n`+(a?`<path id="ayiklama" fill="none" stroke="#E6007E" stroke-width="0.1" d="${a}"/>\n`:'')+`</svg>\n`}
-function pdfYap(){const g=GEO,Kp=72/25.4,c=[],t=(x,y)=>n2(x*Kp)+' '+n2((g.PH-y)*Kp),sadece=$('pdfHat').checked;
+ return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="${n2(g.PW)}mm" height="${n2(g.PH)}mm" viewBox="0 0 ${n2(g.PW)} ${n2(g.PH)}">\n<path id="tasarim" fill="#000000" fill-rule="evenodd" d="${d}"/>\n`+(a?`<path id="ayiklama" fill="none" stroke="#000000" stroke-width="0.1" d="${a}"/>\n`:'')+`</svg>\n`}
+function pdfYap(){const g=GEO,Kp=72/25.4,c=[],t=(x,y)=>n2(x*Kp)+' '+n2((g.PH-y)*Kp),cc=$('pdfHat').checked;
  for(const p of g.polys){c.push(t(p[0][0],p[0][1])+' m');for(let i=1;i<p.length;i++)c.push(t(p[i][0],p[i][1])+' l');c.push('h')}
- c.push(sadece?'/CS1 CS 1 SCN 0.25 w 1 j 1 J S':'0 g /CS1 CS 1 SCN 0.25 w 1 j 1 J B*');
- for(const l of g.acik){c.push(t(l[0][0],l[0][1])+' m');for(const q of l.slice(1))c.push(t(q[0],q[1])+' l')}if(g.acik.length)c.push('/CS1 CS 1 SCN 0.25 w S');
- const st=c.join('\n'),o=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>',`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${n2(g.PW*Kp)} ${n2(g.PH*Kp)}] /Resources << /ColorSpace << /CS1 [/Separation /CutContour /DeviceCMYK << /FunctionType 2 /Domain [0 1] /C0 [0 0 0 0] /C1 [0 1 0 0] /N 1 >>] >> >> /Contents 4 0 R >>`,`<< /Length ${st.length} >>\nstream\n${st}\nendstream`];
+ c.push(cc?'0 g /CS1 CS 1 SCN 0.25 w 1 j 1 J B*':'0 g f*');
+ for(const l of g.acik){c.push(t(l[0][0],l[0][1])+' m');for(const q of l.slice(1))c.push(t(q[0],q[1])+' l')}if(g.acik.length)c.push(cc?'/CS1 CS 1 SCN 0.25 w S':'0 G 0.25 w S');
+ const st=c.join('\n'),o=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>',`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${n2(g.PW*Kp)} ${n2(g.PH*Kp)}] /Resources << ${cc?'/ColorSpace << /CS1 [/Separation /CutContour /DeviceCMYK << /FunctionType 2 /Domain [0 1] /C0 [0 0 0 0] /C1 [0 1 0 0] /N 1 >>] >>':''} >> /Contents 4 0 R >>`,`<< /Length ${st.length} >>\nstream\n${st}\nendstream`];
  let out='%PDF-1.4\n';const xr=[];o.forEach((b,i)=>{xr.push(out.length);out+=`${i+1} 0 obj\n${b}\nendobj\n`});const xs=out.length;
  return out+`xref\n0 ${o.length+1}\n0000000000 65535 f \n`+xr.map(v=>String(v).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${o.length+1} /Root 1 0 R >>\nstartxref\n${xs}\n%%EOF\n`}
 function pngYap(){return new Promise(res=>{const g=GEO,k=Math.min(3000/Math.max(g.PW,g.PH),12),c=document.createElement('canvas');c.width=Math.round(g.PW*k);c.height=Math.round(g.PH*k);const x=c.getContext('2d'),[,fg,bg]=RENK[P.renk];
