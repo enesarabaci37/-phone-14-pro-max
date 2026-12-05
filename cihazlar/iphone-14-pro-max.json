@@ -1,0 +1,10 @@
+{
+  "ad": "iPhone 14 Pro Max",
+  "kategori": "telefon",
+  "durum": "taslak - test kesimi ile dogrulanmali",
+  "not": "Olculer mm. Ekran aktif alani 2796x1290 px @ 460 ppi = 154.39 x 71.23 mm. Kasa 160.7 x 77.6 mm. Folyo dis hatti kasadan her kenarda ~1.5 mm iceride. Dynamic Island 126 x 37.33 pt (1 pt = 0.1657 mm), cevresine 0.5 mm pay eklendi.",
+  "dis_hat": { "en": 74.6, "boy": 157.7, "kose_r": 10.5 },
+  "kesikler": [
+    { "ad": "Dynamic Island", "cx": 37.3, "cy": 6.6, "en": 21.9, "boy": 7.2, "kose_r": 3.6 }
+  ]
+}
