@@ -1,6 +1,6 @@
 # EnarStudio Tasarım Standardı v1 (tüm ürünler)
 
-Bu standart; EN-001 alfabesi ve ileride yapılacak çerçeve, düğün tabelası ve aile adı paketlerinin
+Bu standart; tüm EnarStudio kesim dosyaları ve ileride yapılacak çerçeve, düğün tabelası ve aile adı paketlerinin
 aynı aileden görünmesi için **bağlayıcıdır**. Kesim kuralları (bölüm 5–6) tüm ürünler için geçerlidir. Bölüm 1–4 (split monogram ölçüleri) arşivdeki monogram pilotuna aittir: `arsiv/Monogram-Pilot-kaynak/geo.py`.
 
 ## 1. Tuval ve ölçek
