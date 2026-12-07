@@ -1,0 +1,2 @@
+Bu ürün EnarStudio Tasarım Standardı v1'in kesim kurallarına uyar: ../../EnarStudio-Tasarim-Standardi-v1.md
+(min. pozitif detay 1.2 mm, min. negatif boşluk 1.0 mm @ 100 mm, kapalı tek bileşik yol, siyah tek renk).

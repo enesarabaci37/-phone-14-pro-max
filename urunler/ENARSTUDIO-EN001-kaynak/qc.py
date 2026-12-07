@@ -1,4 +1,4 @@
-"""EN-001 otomatik kalite kontrolu.
+"""EN-001 Valentine Hearts SVG Bundle otomatik kalite kontrolu.
 
 Teslim edilen dosyalari BAGIMSIZ olarak geri okur (uretim kodundaki geometriye
 guvenmez): SVG (svgpathtools + Chromium), DXF (ezdxf), EPS ve PDF (Ghostscript,
@@ -14,15 +14,14 @@ from shapely.geometry import Polygon, LinearRing, MultiPolygon, box
 from shapely import wkt as WKT
 from shapely.ops import unary_union
 
+def yaz_f(v): return f'{v:.3f}'.rstrip('0').rstrip('.')
+
 KOK = os.path.dirname(os.path.abspath(__file__))
 URUN = os.path.join(os.path.dirname(KOK), 'ENARSTUDIO-EN001')
+META = {m['no']: m for m in json.load(open(os.path.join(KOK, 'referans', 'meta.json')))}
 QC = os.path.join(URUN, '11-Quality-Control')
-AD = 'EN001-Botanical-Split-Monogram-{}'
-W, H = 100.0, 72.0
-PX = 10                     # karsilastirma rasterlari: 10 px/mm
-ISIM = box(50 - 27.0, 36 - 6.4, 50 + 27.0, 36 + 6.4)       # bos isim alani (tuval koord.)
-RAYLAR = [box(1.5, 26.2, 98.5, 27.6), box(1.5, 44.4, 98.5, 45.8)]  # her harfte bulunmasi gereken raylar
-BEKLENEN_DELIK = {'A': 1, 'M': 2, 'S': 1}   # tasarim spesifikasyonu: korunmasi gereken ic bosluklar
+W, H = 100.0, 100.0   # kontrol edilen dosyaya gore guncellenir
+PX = 20                     # karsilastirma rasterlari: 20 px/mm
 POZ_MIN, NEG_MIN = 1.2, 1.0  # mm
 YASAK_SVG = ['image', 'text', 'filter', 'linearGradient', 'radialGradient', 'pattern', 'mask',
              'clipPath', 'use', 'style', 'foreignObject', 'script', 'rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon']
@@ -62,14 +61,20 @@ def raster_ref(g, ss=4):
     return np.array(im) > 127
 
 
-def iou(a, b):
-    return float((a & b).sum() / max(1, (a | b).sum()))
+def iou(a, b, kay=2):
+    """IoU; renderer'larin sayfa yuvarlamasi icin +-2 px (0.2 mm) hizalama toleransi."""
+    en = 0.0
+    for dy in range(-kay, kay + 1):
+        for dx in range(-kay, kay + 1):
+            m = np.roll(np.roll(a, dy, 0), dx, 1)
+            en = max(en, float((m & b).sum() / max(1, (m | b).sum())))
+    return en
 
 
 def gs_png(dosya, eps=False):
     out = tempfile.mktemp(suffix='.png')
     cmd = ['gs', '-q', '-dSAFER', '-dBATCH', '-dNOPAUSE', '-sDEVICE=pngalpha', f'-r{PX * 25.4}',
-           '-dTextAlphaBits=1', '-dGraphicsAlphaBits=1']
+           '-dTextAlphaBits=4', '-dGraphicsAlphaBits=4']
     if eps: cmd.append('-dEPSCrop')
     r = subprocess.run(cmd + [f'-sOutputFile={out}', dosya], capture_output=True, text=True)
     if r.returncode != 0: raise RuntimeError(r.stderr[:300])
@@ -100,8 +105,10 @@ def ince_kalin(g):
     return parca(poz), parca(neg)
 
 
-def kontrol(ch):
-    ad = AD.format(ch); S = {}; R = {'harf': ch, 'kontroller': S, 'olcumler': {}}
+def kontrol(no):
+    global W, H
+    m0 = META[no]; ad = m0['ad']; W, H = m0['w'], m0['h']; ch = no
+    S = {}; R = {'harf': f"{no} {m0['baslik']}", 'no': no, 'kontroller': S, 'olcumler': {}}
     f = {k: os.path.join(URUN, d, f'{ad}.{k}') for k, d in
          [('svg', '01-SVG'), ('dxf', '02-DXF'), ('eps', '03-EPS'), ('pdf', '04-PDF'), ('png', '05-PNG')]}
     def ok(ad_, sonuc, detay=''):
@@ -118,8 +125,9 @@ def kontrol(ch):
     yasak = sorted({t for t in etiketler if t in YASAK_SVG})
     paths = root.findall(f'.//{ns}path')
     ok('svg: XML gecerli, kok <svg>', root.tag == f'{ns}svg')
-    ok('svg: fiziksel olcu 100x72 mm ve viewBox', root.get('width') == '100mm' and root.get('height') == '72mm'
-       and root.get('viewBox') == '0 0 100 72', f"{root.get('width')} x {root.get('height')}, viewBox {root.get('viewBox')}")
+    vb = [float(v) for v in root.get('viewBox').split()]
+    ok(f'svg: fiziksel olcu {W:g}x{H:g} mm, viewBox ayni', root.get('width') == f'{yaz_f(W)}mm' and root.get('height') == f'{yaz_f(H)}mm'
+       and abs(vb[2] - W) < 1e-3 and abs(vb[3] - H) < 1e-3 and vb[0] == 0 and vb[1] == 0, f"{root.get('width')} x {root.get('height')}, viewBox {root.get('viewBox')}")
     ok('svg: raster/metin/efekt/gradyan/stil/dis baglanti yok', not yasak and 'href' not in open(f['svg']).read(),
        'yasak oge: ' + (', '.join(yasak) or 'yok'))
     attr = paths[0].attrib if paths else {}
@@ -148,28 +156,22 @@ def kontrol(ch):
     ok('svg: geometri gecerli (shapely is_valid)', g.is_valid)
     delik = sum(len(p.interiors) for p in g.geoms)
     R['olcumler']['parca_sayisi'] = len(g.geoms); R['olcumler']['ic_bosluk_sayisi'] = delik
-    ok('ic bosluklar (counter) korunmus', delik == BEKLENEN_DELIK[ch], f'beklenen {BEKLENEN_DELIK[ch]}, bulunan {delik}')
-    ok('parca sayisi: 2 (ust yarim + alt yarim, havada parca yok)', len(g.geoms) == 2, f'{len(g.geoms)} parca, alanlar ' +
-       ', '.join(f'{p.area:.0f} mm2' for p in g.geoms))
+    rg0 = WKT.loads(open(os.path.join(KOK, 'referans', f'{ad}.wkt')).read())
+    bd = sum(len(p.interiors) for p in rg0.geoms); bp = len(rg0.geoms)
+    ok('ic bosluklar (counter) korunmus', delik == bd, f'tasarimda {bd}, dosyada {delik}')
+    ok('parca sayisi tasarimla ayni, kucuk ada yok (< 4 mm2)', len(g.geoms) == bp and min(p.area for p in g.geoms) >= 4,
+       f'{len(g.geoms)} parca, en kucugu {min(p.area for p in g.geoms):.1f} mm2')
     x0, y0, x1, y1 = g.bounds
     R['olcumler']['sinir_kutusu_mm'] = [round(v, 2) for v in (x0, y0, x1, y1)]
-    ok('tasarim tuval icinde (100x72 mm)', x0 >= 0 and y0 >= 0 and x1 <= W and y1 <= H, f'{x0:.2f},{y0:.2f} - {x1:.2f},{y1:.2f}')
-
-    # 3) isim alani
-    kes = g.intersection(ISIM).area; mes = g.distance(ISIM)
-    ok('isim alani bos (54 x 12.8 mm, tum harflerde ayni konum)', kes == 0 and mes >= 1.0,
-       f'kesisim {kes:.3f} mm2, en yakin cizime mesafe {mes:.2f} mm')
-    R['olcumler']['isim_alani_mesafe_mm'] = round(mes, 2)
-    ray = all(g.buffer(1e-6).contains(r) for r in RAYLAR)
-    ok('standart raylar ayni konumda (y=26.2-27.6 / 44.4-45.8 mm)', ray)
+    ok('tasarim tuval icinde', x0 >= 0 and y0 >= 0 and x1 <= W and y1 <= H, f'{x0:.2f},{y0:.2f} - {x1:.2f},{y1:.2f}')
 
     # 4) ince detay / dar bosluk
     poz, neg = ince_kalin(g)
     R['olcumler']['ince_pozitif_bolge'] = [{'alan_mm2': round(p.area, 3), 'konum': [round(v, 1) for v in p.centroid.coords[0]]} for p in poz]
     R['olcumler']['dar_negatif_bolge'] = [{'alan_mm2': round(p.area, 3), 'konum': [round(v, 1) for v in p.centroid.coords[0]]} for p in neg]
-    ok(f'pozitif detay >= {POZ_MIN} mm (100 mm referans genislikte)', not poz,
+    ok(f'pozitif detay >= {POZ_MIN} mm (uzun kenar 100 mm)', not poz,
        f'{len(poz)} ince bolge' + (f', en buyugu {poz[0].area:.3f} mm2' if poz else ''))
-    ok(f'negatif bosluk >= {NEG_MIN} mm (100 mm referans genislikte)', not neg,
+    ok(f'negatif bosluk >= {NEG_MIN} mm (uzun kenar 100 mm)', not neg,
        f'{len(neg)} dar bolge' + (f', en buyugu {neg[0].area:.3f} mm2' if neg else ''))
     ref_r = raster_ref(g)
 
@@ -189,7 +191,7 @@ def kontrol(ch):
         gd = halkalar_geometri(dxf_halka)
         R['olcumler']['dxf_vertex'] = sum(len(h) for h in dxf_halka)
         R['olcumler']['dxf_birim'] = doc.header.get('$INSUNITS')
-        ok('dxf: birim mm ($INSUNITS=4), olcu 100x72', doc.header.get('$INSUNITS') == 4 and
+        ok('dxf: birim mm ($INSUNITS=4), olcu dogru', doc.header.get('$INSUNITS') == 4 and
            abs(gd.bounds[2] - g.bounds[2]) < 0.05, f'genislik {gd.bounds[2]-gd.bounds[0]:.2f} mm')
         dxf_r = raster_ref(gd if gd.geom_type == 'MultiPolygon' else MultiPolygon([gd]))
     except Exception as e:
@@ -202,7 +204,7 @@ def kontrol(ch):
     icerik = pg.get_contents().get_data().decode('latin-1')
     ops = re.findall(r'\b(m|c|l|h|f\*|f|S|s|re|Do|Tj|TJ|BI|sh|gs|rg|RG|cm|q|Q)\b', icerik)
     ok('pdf: pypdf ile acildi, 1 sayfa', len(rd.pages) == 1)
-    ok('pdf: sayfa 100x72 mm', abs(mb[2] * 25.4 / 72 - W) < 0.01 and abs(mb[3] * 25.4 / 72 - H) < 0.01,
+    ok(f'pdf: sayfa {W:g}x{H:g} mm', abs(mb[2] * 25.4 / 72 - W) < 0.01 and abs(mb[3] * 25.4 / 72 - H) < 0.01,
        f'{mb[2]*25.4/72:.2f} x {mb[3]*25.4/72:.2f} mm')
     ok('pdf: gomulu goruntu/font/metin/golge yok (yalnizca vektor yol)',
        '/XObject' not in res and '/Font' not in res and not any(o in ops for o in ('Do', 'Tj', 'TJ', 'BI', 'sh')),
@@ -216,7 +218,9 @@ def kontrol(ch):
     e = open(f['eps']).read()
     yasak_ps = [k for k in ('image', 'colorimage', 'imagemask', 'findfont', 'show', ' run', 'file', 'shfill')
                 if re.search(r'\b' + k.strip() + r'\b', e)]
-    ok('eps: EPSF-3.0 baslik ve BoundingBox', e.startswith('%!PS-Adobe-3.0 EPSF-3.0') and '%%BoundingBox: 0 0 284 205' in e)
+    import math
+    bb = f'%%BoundingBox: 0 0 {math.ceil(W*72/25.4)} {math.ceil(H*72/25.4)}'
+    ok('eps: EPSF-3.0 baslik ve BoundingBox', e.startswith('%!PS-Adobe-3.0 EPSF-3.0') and bb in e, bb)
     ok('eps: raster/font/dis dosya yok', not yasak_ps, ', '.join(yasak_ps) or 'temiz')
     ok('eps: her alt yol kapali', e.count(' moveto') == e.count('closepath'),
        f"moveto={e.count(' moveto')}, closepath={e.count('closepath')}, curveto={e.count(' curveto')}")
@@ -226,9 +230,10 @@ def kontrol(ch):
     # 8) PNG
     im = Image.open(f['png']); a = np.array(im.convert('RGBA'))
     al = a[..., 3]
-    ok('png: RGBA, uzun kenar 3000 px, oran 100:72', im.mode == 'RGBA' and im.size == (3000, 2160), f'{im.mode} {im.size}')
+    beklenen = (3000, round(3000 * H / W)) if W >= H else (round(3000 * W / H), 3000)
+    ok('png: RGBA, uzun kenar 3000 px, oran dogru', im.mode == 'RGBA' and max(im.size) == 3000 and abs(im.size[1] - beklenen[1]) <= 2, f'{im.mode} {im.size}')
     seffaf = float((al == 0).mean())
-    ok('png: arka plan seffaf (koseler alpha=0, beyaz zemin yok)', al[0, 0] == 0 and al[-1, -1] == 0 and seffaf > 0.4,
+    ok('png: arka plan seffaf (koseler alpha=0, beyaz zemin yok)', al[0, 0] == 0 and al[-1, -1] == 0 and seffaf > 0.2,
        f'tamamen seffaf piksel orani %{seffaf*100:.1f}')
     rgb_ink = a[..., :3][al > 200]
     ok('png: tek renk siyah', rgb_ink.size and rgb_ink.max() < 40, f'opak piksellerde en yuksek RGB {int(rgb_ink.max()) if rgb_ink.size else "-"}')
@@ -244,7 +249,7 @@ def kontrol(ch):
             'eps (Ghostscript)': iou(eps_r, ref_r), 'png (3000 px)': iou(png_r, ref_r)}
     if dxf_r is not None: ious['dxf (ezdxf)'] = iou(dxf_r, ref_r)
     R['olcumler']['format_iou'] = {k: round(v, 4) for k, v in ious.items()}
-    ok('5 format ayni tasarimi iceriyor (piksel IoU >= 0.98, 10 px/mm)', min(ious.values()) >= 0.98,
+    ok('5 format ayni tasarimi iceriyor (piksel IoU >= 0.98, 20 px/mm, +-0.1 mm hizalama)', min(ious.values()) >= 0.98,
        ', '.join(f'{k} {v:.4f}' for k, v in ious.items()))
     ok('svg/eps/pdf ayni Bezier sayisi', segs == R['olcumler']['eps_bezier'] == R['olcumler']['pdf_bezier'],
        f"svg {segs}, eps {R['olcumler']['eps_bezier']}, pdf {R['olcumler']['pdf_bezier']}")
@@ -256,28 +261,19 @@ def kontrol(ch):
         R['olcumler']['bezier_sapma_hausdorff_mm'] = round(rg.hausdorff_distance(g), 4)
         ok('Bezier uydurma sapmasi <= 0.05 mm', rg.hausdorff_distance(g) <= 0.05, f'{rg.hausdorff_distance(g):.4f} mm')
 
-    # 12) olcumler (tutarlilik icin)
-    harf = g.difference(box(0, 36 - 10.2, 100, 36 + 10.2))
-    R['olcumler']['harf_murekkep_alani_mm2'] = round(harf.area, 1)
-    R['olcumler']['harf_yukseklik_mm'] = round(y1 - y0, 2)
-    try:
-        import shapely
-        R['olcumler']['en_kalin_govde_mm'] = round(2 * shapely.maximum_inscribed_circle(harf.buffer(0)).length, 2)
-    except Exception:
-        pass
     R['_g'] = g; R['_poz'] = poz; R['_neg'] = neg
     return R
 
 
 def gorsel(R, yol):
+    global W, H
+    W, H = META[R['no']]['w'], META[R['no']]['h']
     s = 16; g = R['_g']
     im = Image.new('RGB', (int(W * s), int(H * s)), (250, 249, 246)); d = ImageDraw.Draw(im)
     def ciz(p, renk):
         d.polygon([(x * s, y * s) for x, y in p.exterior.coords], fill=renk)
         for r in p.interiors: d.polygon([(x * s, y * s) for x, y in r.coords], fill=(250, 249, 246))
     for p in g.geoms: ciz(p, (20, 20, 20))
-    x0, y0, x1, y1 = ISIM.bounds
-    d.rectangle([x0 * s, y0 * s, x1 * s, y1 * s], outline=(31, 95, 97), width=3)
     for p in R['_poz']: ciz(p, (220, 30, 30))
     for p in R['_neg']: ciz(p, (30, 90, 230))
     im.save(yol)
@@ -286,41 +282,33 @@ def gorsel(R, yol):
 def rapor(sonuclar):
     os.makedirs(QC, exist_ok=True); os.makedirs(os.path.join(QC, 'qc-gorseller'), exist_ok=True)
     zaman = datetime.datetime.now().strftime('%Y-%m-%d %H:%M')
-    L = ['# EN-001 Pilot - Otomatik Kalite Kontrol Raporu', '',
-         f'Tarih: {zaman}  ', 'Kapsam: pilot harfler ' + ', '.join(r['harf'] for r in sonuclar) +
-         ' (SVG, DXF, EPS, PDF, PNG)  ', 'Arac: `ENARSTUDIO-EN001-kaynak/qc.py` (dosyalari bagimsiz olarak geri okur)', '',
-         '> Bu rapor yalnizca dijital kontrolleri kapsar. **Fiziksel kesim testi yapilmadi.** '
-         'Kesilebilirlik, gercek bicak/malzeme ile deneme kesimi yapilmadan garanti edilmez.', '']
-    toplam_k = sum(1 for r in sonuclar for v in r['kontroller'].values() if v['sonuc'] == 'KALDI')
-    L += [f'**Genel sonuc:** {"TUM KONTROLLER GECTI" if toplam_k == 0 else f"{toplam_k} KONTROL KALDI"}', '']
+    kalan = sum(1 for r in sonuclar for v in r['kontroller'].values() if v['sonuc'] == 'KALDI')
+    L = ['# EN-001 Valentine Hearts SVG Bundle - Otomatik Kalite Kontrol Raporu', '',
+         f'Tarih: {zaman}  ', f'Kapsam: {len(sonuclar)} tasarim x 5 format (SVG, DXF, EPS, PDF, PNG)  ',
+         'Arac: `ENARSTUDIO-EN001-kaynak/qc.py` (dosyalari bagimsiz olarak geri okur)', '',
+         '> Yalnizca dijital kontroller. **Fiziksel kesim testi bu rapora dahil degildir.**', '',
+         f'**Genel sonuc:** {"TUM KONTROLLER GECTI" if kalan == 0 else f"{kalan} KONTROL KALDI"} '
+         f'({sum(len(r["kontroller"]) for r in sonuclar)} kontrol)', '',
+         '## Ozet', '', '| # | Tasarim | Olcu (mm) | Parca | Ic bosluk | Bezier | Format IoU (min) | Sapma (mm) | Sonuc |', '|---|---|---|---|---|---|---|---|---|']
     for r in sonuclar:
-        L += [f'## Harf {r["harf"]}', '', '| Kontrol | Sonuc | Detay |', '|---|---|---|']
-        for k, v in r['kontroller'].items():
-            L.append(f'| {k} | {"✅ GECTI" if v["sonuc"] == "GECTI" else "❌ KALDI"} | {v["detay"]} |')
-        m = r['olcumler']
-        L += ['', '**Olcumler**', '',
-              f'- Bezier segmenti (SVG/EPS/PDF): {m.get("svg_bezier_segment")} | DXF vertex: {m.get("dxf_vertex")}',
-              f'- Parca: {m.get("parca_sayisi")}, ic bosluk: {m.get("ic_bosluk_sayisi")}, sinir kutusu (mm): {m.get("sinir_kutusu_mm")}',
-              f'- Harf yuksekligi: {m.get("harf_yukseklik_mm")} mm, en kalin govde: {m.get("en_kalin_govde_mm")} mm, harf murekkep alani: {m.get("harf_murekkep_alani_mm2")} mm2',
-              f'- Isim alanina en yakin cizim: {m.get("isim_alani_mesafe_mm")} mm',
-              f'- Format IoU: {m.get("format_iou")}',
-              f'- Bezier sapmasi (Hausdorff): {m.get("bezier_sapma_hausdorff_mm")} mm',
-              f'- QC gorseli: `qc-gorseller/QC-{r["harf"]}.png` (kirmizi: <1.2 mm pozitif, mavi: <1.0 mm negatif, petrol: isim alani)', '']
-    # tutarlilik
-    L += ['## Harfler arasi tutarlilik', '', '| Harf | Yukseklik (mm) | Sinir kutusu | Murekkep alani (mm2) | En kalin govde (mm) | Isim alani |', '|---|---|---|---|---|---|']
+        m = r['olcumler']; mt = META[r['no']]
+        k = sum(1 for v in r['kontroller'].values() if v['sonuc'] == 'KALDI')
+        L.append(f"| {r['no']} | {mt['baslik']} | {mt['w']:g} x {mt['h']:g} | {m.get('parca_sayisi')} | {m.get('ic_bosluk_sayisi')} | "
+                 f"{m.get('svg_bezier_segment')} | {min(m.get('format_iou', {0: 0}).values()):.4f} | {m.get('bezier_sapma_hausdorff_mm')} | "
+                 f"{'GECTI' if k == 0 else f'{k} KALDI'} |")
     for r in sonuclar:
-        m = r['olcumler']
-        L.append(f'| {r["harf"]} | {m.get("harf_yukseklik_mm")} | {m.get("sinir_kutusu_mm")} | {m.get("harf_murekkep_alani_mm2")} | {m.get("en_kalin_govde_mm")} | {r["kontroller"]["isim alani bos (54 x 12.8 mm, tum harflerde ayni konum)"]["sonuc"]} |')
-    L += ['', 'Not: S harfindeki ~1.3 mm fazla yukseklik, yuvarlak harflerin optik tasmasidir (overshoot); tasarim geregidir.', '']
+        L += ['', f"## {r['harf']}", '', '| Kontrol | Sonuc | Detay |', '|---|---|---|']
+        for n, v in r['kontroller'].items():
+            L.append(f"| {n} | {'GECTI' if v['sonuc'] == 'GECTI' else 'KALDI'} | {v['detay']} |")
     open(os.path.join(QC, 'EN001-QC-Raporu.md'), 'w').write('\n'.join(L) + '\n')
     js = [{k: v for k, v in r.items() if not k.startswith('_')} for r in sonuclar]
     json.dump(js, open(os.path.join(QC, 'EN001-QC-Sonuclari.json'), 'w'), ensure_ascii=False, indent=1)
-    for r in sonuclar: gorsel(r, os.path.join(QC, 'qc-gorseller', f'QC-{r["harf"]}.png'))
-    return toplam_k
+    for r in sonuclar: gorsel(r, os.path.join(QC, 'qc-gorseller', f"QC-{r['no']}.png"))
+    return kalan
 
 
 if __name__ == '__main__':
-    harfler = [c.upper() for c in (sys.argv[1:] or ['A', 'M', 'S'])]
+    harfler = sys.argv[1:] or sorted(META)
     sonuc = [kontrol(c) for c in harfler]
     k = rapor(sonuc)
     for r in sonuc:

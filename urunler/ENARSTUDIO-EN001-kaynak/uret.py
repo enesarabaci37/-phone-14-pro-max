@@ -1,30 +1,32 @@
-"""EN-001 pilot uretimi: python3 uret.py A M S"""
+"""EN-001 Valentine Hearts SVG Bundle uretimi: python3 uret.py"""
 import os, sys, json, subprocess
-from geo import monogram, tuvale, TUVAL_W, TUVAL_H
-import yaz
+import tasarim, yaz
 
 KOK = os.path.dirname(os.path.abspath(__file__))
 URUN = os.path.join(os.path.dirname(KOK), 'ENARSTUDIO-EN001')
 KLASOR = {'svg': '01-SVG', 'dxf': '02-DXF', 'eps': '03-EPS', 'pdf': '04-PDF', 'png': '05-PNG'}
-AD = 'EN001-Botanical-Split-Monogram-{}'
+AD = 'EN001-Valentine-{}-{}'
 
 
-def uret(ch):
-    g = tuvale(monogram(ch))
+def uret(no, kisa, baslik, fn):
+    g, w, h = tasarim.uret(fn)
     hk = yaz.bezier_geometri(g)
-    ad = AD.format(ch); baslik = f'EnarStudio EN001 Botanical Split Monogram {ch}'
+    ad = AD.format(no, kisa); tam = f'EnarStudio EN001 Valentine {no} {baslik}'
     yol = {k: os.path.join(URUN, v, f'{ad}.{k}') for k, v in KLASOR.items()}
     for v in KLASOR.values(): os.makedirs(os.path.join(URUN, v), exist_ok=True)
-    open(yol['svg'], 'w').write(yaz.svg(hk, TUVAL_W, TUVAL_H, baslik))
-    open(yol['eps'], 'w').write(yaz.eps(hk, TUVAL_W, TUVAL_H, baslik))
-    open(yol['pdf'], 'wb').write(yaz.pdf(hk, TUVAL_W, TUVAL_H, baslik))
-    open(yol['dxf'], 'w').write(yaz.dxf(hk, TUVAL_W, TUVAL_H))
-    subprocess.run(['node', os.path.join(KOK, 'png.js'), yol['svg'], yol['png'], '3000'], check=True)
-    # QC icin referans geometri (teslimata girmez)
+    open(yol['svg'], 'w').write(yaz.svg(hk, w, h, tam.replace('&', '&amp;')))
+    open(yol['eps'], 'w').write(yaz.eps(hk, w, h, tam))
+    open(yol['pdf'], 'wb').write(yaz.pdf(hk, w, h, tam.replace('(', '').replace(')', '')))
+    open(yol['dxf'], 'w').write(yaz.dxf(hk, w, h))
+    px = 3000 if w >= h else round(3000 * w / h)
+    subprocess.run(['node', os.path.join(KOK, 'png.js'), yol['svg'], yol['png'], str(px)], check=True)
     ref = os.path.join(KOK, 'referans'); os.makedirs(ref, exist_ok=True)
     open(os.path.join(ref, f'{ad}.wkt'), 'w').write(g.wkt)
-    print(ch, 'tamam:', sum(len(h) for h in hk), 'Bezier segmenti')
+    print(no, kisa, f'{w}x{h} mm', sum(len(x) for x in hk), 'Bezier')
+    return {'no': no, 'ad': ad, 'baslik': baslik, 'w': w, 'h': h}
 
 
 if __name__ == '__main__':
-    for ch in (sys.argv[1:] or ['A', 'M', 'S']): uret(ch.upper())
+    sec = sys.argv[1:]
+    meta = [uret(*t) for t in tasarim.TASARIMLAR if not sec or t[0] in sec]
+    if not sec: json.dump(meta, open(os.path.join(KOK, 'referans', 'meta.json'), 'w'), indent=1)
