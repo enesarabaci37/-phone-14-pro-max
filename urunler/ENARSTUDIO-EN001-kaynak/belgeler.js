@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path');
 const K = __dirname, U = path.join(K, '..', 'ENARSTUDIO-EN001');
 const META = JSON.parse(fs.readFileSync(path.join(K, 'referans', 'meta.json')));
 const f64 = n => fs.readFileSync(path.join(K, 'font', n)).toString('base64');
-const dOf = m => fs.readFileSync(path.join(U, '01-SVG', m.ad + '.svg'), 'utf8').match(/ d="([^"]+)"/)[1];
+const dOf = m => fs.readFileSync(path.join(U, 'Etsy', 'SVG', m.ad + '.svg'), 'utf8').match(/ d="([^"]+)"/)[1];
 const css = `@font-face{font-family:O4;src:url(data:font/woff2;base64,${f64('outfit400.woff2')})}
 @font-face{font-family:O7;src:url(data:font/woff2;base64,${f64('outfit700.woff2')})}
 @font-face{font-family:GV;src:url(data:font/woff2;base64,${f64('greatvibes.woff2')})}
@@ -58,8 +58,8 @@ const lisans = `${head}<h1>Commercial License</h1><div class="sub">VALENTINE HEA
 <p class="small">Fonts: lettering in designs 06, 08 and 09 is based on Pacifico and design 07 on Outfit, both under the SIL Open Font License 1.1, which allows use in commercial artwork. The designs were created with AI assistance and finished by EnarStudio.</p>
 <p class="small">Questions about extended or special licensing: contact EnarStudio through Etsy messages.</p>`;
 (async () => {
-  const out = path.join(U, '06-User-Guide'); fs.mkdirSync(out, { recursive: true });
-  const out2 = path.join(U, '07-Commercial-License'); fs.mkdirSync(out2, { recursive: true });
+  const out = path.join(U, 'Etsy'); fs.mkdirSync(out, { recursive: true });
+  const out2 = path.join(U, 'Etsy'); fs.mkdirSync(out2, { recursive: true });
   const b = await chromium.launch(); const p = await b.newPage();
   for (const [html, dosya] of [[guide, path.join(out, 'EN001-Valentine-Hearts-User-Guide.pdf')], [lisans, path.join(out2, 'EN001-Valentine-Hearts-Commercial-License.pdf')]]) {
     await p.setContent(`<html><head><style>${css}</style></head><body>${html}</body></html>`);

@@ -10,7 +10,7 @@ for i, m in enumerate(meta):
     cx = 20 + (i % 4) * 120 + 60; cy = 12 + (i // 4) * 122 + 61
     polys += list(affinity.translate(g, cx - m['w'] / 2, cy - m['h'] / 2).geoms)
 G = MultiPolygon(polys); assert G.is_valid
-hk = yaz.bezier_geometri(G); out = '../ENARSTUDIO-EN001/11-Quality-Control/EN001-Deneme-Kesim-500x380mm'
+hk = yaz.bezier_geometri(G); out = 'kontrol/Quality-Control/EN001-Deneme-Kesim-500x380mm'
 open(out + '.pdf', 'wb').write(yaz.pdf(hk, W, H, 'EN001 Deneme Kesim 500x380mm'))
 open(out + '.svg', 'w').write(yaz.svg(hk, W, H, 'EN001 Deneme Kesim 500x380mm'))
 print('deneme sayfasi:', len(polys), 'parca')

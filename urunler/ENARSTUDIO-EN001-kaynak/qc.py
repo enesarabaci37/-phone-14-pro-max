@@ -2,7 +2,7 @@
 
 Teslim edilen dosyalari BAGIMSIZ olarak geri okur (uretim kodundaki geometriye
 guvenmez): SVG (svgpathtools + Chromium), DXF (ezdxf), EPS ve PDF (Ghostscript,
-pypdf), PNG (Pillow). Sonuclari 11-Quality-Control altina yazar.
+pypdf), PNG (Pillow). Sonuclari kontrol/Quality-Control altina yazar.
 Kullanim: python3 qc.py A M S
 """
 import os, sys, re, json, subprocess, tempfile, hashlib, datetime, zlib
@@ -19,7 +19,7 @@ def yaz_f(v): return f'{v:.3f}'.rstrip('0').rstrip('.')
 KOK = os.path.dirname(os.path.abspath(__file__))
 URUN = os.path.join(os.path.dirname(KOK), 'ENARSTUDIO-EN001')
 META = {m['no']: m for m in json.load(open(os.path.join(KOK, 'referans', 'meta.json')))}
-QC = os.path.join(URUN, '11-Quality-Control')
+QC = os.path.join(KOK, 'kontrol', 'Quality-Control')
 W, H = 100.0, 100.0   # kontrol edilen dosyaya gore guncellenir
 PX = 20                     # karsilastirma rasterlari: 20 px/mm
 POZ_MIN, NEG_MIN = 1.2, 1.0  # mm
@@ -110,7 +110,7 @@ def kontrol(no):
     m0 = META[no]; ad = m0['ad']; W, H = m0['w'], m0['h']; ch = no
     S = {}; R = {'harf': f"{no} {m0['baslik']}", 'no': no, 'kontroller': S, 'olcumler': {}}
     f = {k: os.path.join(URUN, d, f'{ad}.{k}') for k, d in
-         [('svg', '01-SVG'), ('dxf', '02-DXF'), ('eps', '03-EPS'), ('pdf', '04-PDF'), ('png', '05-PNG')]}
+         [('svg', 'Etsy/SVG'), ('dxf', 'Etsy/DXF'), ('eps', 'Etsy/EPS'), ('pdf', 'Etsy/PDF'), ('png', 'Etsy/PNG')]}
     def ok(ad_, sonuc, detay=''):
         S[ad_] = {'sonuc': 'GECTI' if sonuc else 'KALDI', 'detay': detay}
 

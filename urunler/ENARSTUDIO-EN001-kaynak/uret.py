@@ -4,7 +4,7 @@ import tasarim, yaz
 
 KOK = os.path.dirname(os.path.abspath(__file__))
 URUN = os.path.join(os.path.dirname(KOK), 'ENARSTUDIO-EN001')
-KLASOR = {'svg': '01-SVG', 'dxf': '02-DXF', 'eps': '03-EPS', 'pdf': '04-PDF', 'png': '05-PNG'}
+KLASOR = {'svg': 'Etsy/SVG', 'dxf': 'Etsy/DXF', 'eps': 'Etsy/EPS', 'pdf': 'Etsy/PDF', 'png': 'Etsy/PNG'}
 AD = 'EN001-Valentine-{}-{}'
 
 

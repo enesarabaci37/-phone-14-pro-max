@@ -2,7 +2,7 @@
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const K = __dirname, U = path.join(K, '..', 'ENARSTUDIO-EN001');
-const OUT = path.join(U, '10-Listing-Images'); fs.mkdirSync(OUT, { recursive: true });
+const OUT = path.join(U, 'Etsy', '1-Kapak-Gorselleri'); fs.mkdirSync(OUT, { recursive: true });
 const META = JSON.parse(fs.readFileSync(path.join(K, 'referans', 'meta.json')));
 const f64 = n => fs.readFileSync(path.join(K, 'font', n)).toString('base64');
 const css = `@font-face{font-family:GV;src:url(data:font/woff2;base64,${f64('greatvibes.woff2')})}
@@ -12,7 +12,7 @@ const css = `@font-face{font-family:GV;src:url(data:font/woff2;base64,${f64('gre
 *{margin:0;box-sizing:border-box}body{width:3000px;height:2400px;overflow:hidden;font-family:O4;color:#3A1F24}
 .h1{font-family:O7;letter-spacing:2px}.gv{font-family:GV}.tag{display:inline-block;padding:18px 34px;border-radius:60px;font-family:O7;font-size:40px;letter-spacing:3px}
 .foot{position:absolute;left:0;right:0;bottom:46px;text-align:center;font-size:34px;letter-spacing:6px;opacity:.7}`;
-const svgOf = m => fs.readFileSync(path.join(U, '01-SVG', m.ad + '.svg'), 'utf8');
+const svgOf = m => fs.readFileSync(path.join(U, 'Etsy', 'SVG', m.ad + '.svg'), 'utf8');
 const dOf = m => svgOf(m).match(/ d="([^"]+)"/)[1];
 // tasarimi kutuya sigdir (kutu px), renk
 const art = (m, renk, kutuW, kutuH, extra = '') => {

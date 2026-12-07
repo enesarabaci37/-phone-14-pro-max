@@ -64,15 +64,10 @@ EnarStudio
 | Kategori | Etsy'nin önerdiğinden seç. Benzer SVG ilanları genelde **Craft Supplies & Tools** altında. Etsy'nin yapay zeka kuralı "desen/talimat" (pattern) ürünlerini kısıtladığı için "Patterns & How To" yerine Etsy'nin **Digital / Clip Art / Drawing & Illustration** gibi önerisini tercih et. Kategori listesine erişimim olmadığı için kesin yolunu doğrulayamadım. |
 | Fiyat önerisi | **6,99 $** (rakip paketler indirimde 1–8 $, bizimkinde 5 format + kılavuz + lisans var). Açılışta isteğe bağlı %20–30 indirim. |
 | Miktar | 999 |
-| Dosya | `13-Customer-Download/EN001-Valentine-Hearts-SVG-Bundle.zip` (1 dosya, 20 MB sınırının çok altında) |
-| Fotoğraflar | `10-Listing-Images/` içindeki 7 görsel, sırayla 01 → 07. Kapak = 01. |
+| Dosya | `3-Etsy-Yuklenecek-Dosya/EN001-Valentine-Hearts-SVG-Bundle.zip` (1 dosya, 20 MB sınırının çok altında) |
+| Fotoğraflar | `1-Kapak-Gorselleri/` içindeki 7 görsel, sırayla 01 → 07. Kapak = 01. |
 | Yenileme | Otomatik yenileme açık |
 
-## Pinterest pin metni
-**Başlık:** Valentine Hearts SVG Bundle · 12 Heart Cut Files for Cricut
-**Açıklama:** 12 one-color Valentine's Day SVG designs: striped heart, linked hearts, love, XOXO, be mine and more. SVG, DXF, EPS, PDF and PNG files for Cricut, Silhouette and laser. Perfect for mugs, shirts, cards and window decals. #valentinesvg #cricutvalentine #heartsvg #valentinesdaycrafts #svgbundle
-**Görsel:** 01-Cover (veya 03 kupa)
-
-## Instagram gönderisi
-Valentine's season is here ❤️ Our new Valentine Hearts bundle has 12 cut-ready designs in SVG, DXF, EPS, PDF and PNG. Make mugs, cards, shirts and window decals for your loved ones. Link in bio · EnarStudio
-#valentinesvg #cricutmade #svgfiles #valentinesdaygift #vinyldecal #silhouettecameo
+## Mağaza görselleri (Shop Manager → Settings → Info & Appearance)
+- Mağaza ikonu: `2-Magaza-Profil/EnarStudio-Etsy-Profil-Ikonu-1000x1000.png`
+- Mağaza kapağı (big banner): `2-Magaza-Profil/EnarStudio-Etsy-Magaza-Kapagi-3360x840.png`
