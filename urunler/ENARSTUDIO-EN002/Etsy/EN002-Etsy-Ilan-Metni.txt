@@ -1,0 +1,98 @@
+# EN-002 · Etsy İlanı (kopyala-yapıştır, sırayla)
+
+DURUM: Taslak, henüz yayında değil. Yayınlayınca link buraya eklenecek.
+
+## 1) Fotoğraflar (Photos)
+`1-Kapak-Gorselleri/` içindeki 7 görseli sırayla yükle: 01 → 07. Kapak = 01-Cover.
+
+## 2) Başlık (Title)
+```
+Kilim Motifs SVG Bundle, 12 Anatolian Symbol Cut Files for Cricut and Silhouette, Evil Eye Tree of Life Boho SVG, DXF EPS PDF PNG
+```
+
+## 3) Kategori (Category)
+Arama kutusuna `svg` yaz → **Cutting Machine Files** (EN-001'de seçtiğinle aynı).
+
+## 4) Özellikler (Attributes)
+- Craft type: **Scrapbooking** (EN-001'deki gibi; listede vinyl/laser yoktu)
+- Holiday / Occasion: boş bırak
+- Renk: istenirse **Red** / **Multicolor** (dosyalar tek renk, mockup'lar renkli)
+
+## 5) Ürün türü ve yapım (Item details)
+- What type of item is it? → **Digital files**
+- Who made it? → **I did**
+- What is it? → **A supply or tool to make things**
+- How was it made? → **With an AI generator** (açıklamadaki AI cümlesi bununla uyumlu)
+- When was it made? → **2020–2026**
+
+## 6) Açıklama (Description)
+```
+KILIM MOTIFS · 12 ANATOLIAN SYMBOL SVG CUT FILES
+
+12 bold, one-color designs inspired by traditional Anatolian kilim symbols, drawn for cutting machines, laser and sign software. Every design comes in 5 formats: SVG, DXF, EPS, PDF and PNG (60 files).
+
+WHAT'S INCLUDED
+01 Evil Eye (Göz) · 02 Star (Yıldız) · 03 Ram's Horn (Koçboynuzu)
+04 Hands on Hips (Elibelinde) · 05 Tree of Life (Hayat Ağacı) · 06 Amulet (Muska)
+07 Water Path (Su Yolu) · 08 Burdock (Pıtrak) · 09 Fetter (Bukağı)
+10 Hair Band (Saç Bağı) · 11 Scorpion (Akrep) · 12 Medallion (Göbek)
+
++ User Guide (PDF) with the traditional meaning of each symbol and Cricut, Silhouette and laser tips
++ Commercial License (PDF)
+
+WHAT THE SYMBOLS MEAN
+In Anatolian weaving, each motif traditionally carries a wish: the evil eye and amulet for protection, elibelinde for motherhood, the ram's horn for strength, the tree of life for hope, the hair band and fetter for love and family bonds. These are traditional interpretations; meanings vary by region.
+
+FILE DETAILS
+• SVG: Cricut Design Space, Silhouette Studio Designer Edition+, Inkscape, Illustrator, Glowforge, xTool
+• DXF: Silhouette Studio Basic Edition, CAD and laser software
+• EPS / PDF: Illustrator, CorelDRAW, sign-making software
+• PNG: transparent background, 3000 px long side
+• Each design is 100 mm (3.94 in) on its long side. Resize freely.
+
+CUT-READY
+• One color, single compound path per design
+• Closed paths, no overlapping lines, no stray nodes
+• Thinnest detail at least 1.2 mm and narrowest gap at least 1.0 mm at 100 mm (4 in)
+• Recommended size for vinyl and HTV: 75 mm (3 in) or larger
+• Every file was checked with automated quality control before release
+
+GREAT FOR
+Boho wall decals, mugs and tumblers, t-shirts and HTV, coasters, wood signs, laser cut and engraved gifts, home decor and housewarming gifts.
+
+COMMERCIAL USE
+You may sell physical products made with these designs (no limit). Reselling or sharing the digital files is not allowed. Full terms are in the license PDF. The license covers these specific EnarStudio drawings, not the traditional symbols themselves.
+
+INSTANT DOWNLOAD
+This is a digital product. No physical item will be shipped. After purchase, download the ZIP file from your Etsy account (Purchases and reviews). Please unzip it on a computer before uploading to Design Space.
+
+Mockup images are digital illustrations. Colors and materials shown are examples only.
+
+These designs were created with AI assistance and finished, checked and prepared for cutting by EnarStudio.
+
+Questions? Send us a message, we are happy to help.
+EnarStudio
+```
+
+## 7) Fiyat ve stok
+- Price: **6.99 USD** (EN-001 ile aynı seviye)
+- Quantity: **999**
+- SKU: `EN-002`
+
+## 8) Dijital dosya
+`3-Etsy-Yuklenecek-Dosya/EN002-Kilim-Motifs-SVG-Bundle.zip` (tek dosya)
+
+## 9) 13 Etiket (Tags, her biri en fazla 20 karakter)
+```
+kilim svg, turkish motif svg, evil eye svg, tree of life svg, boho svg bundle, anatolian svg, kilim pattern, ethnic svg, cricut svg bundle, silhouette svg, tribal symbol svg, nazar svg, wall decal svg
+```
+
+## 10) Materials (isteğe bağlı)
+```
+svg, dxf, eps, pdf, png
+```
+
+## 11) Ayarlar (Settings)
+- Section: istersen yeni bölüm **Kilim & Boho SVG**
+- Renewal: **Automatic**
+- Featured: isteğe bağlı

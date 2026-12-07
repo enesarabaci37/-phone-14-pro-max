@@ -1,0 +1,86 @@
+[
+ {
+  "no": "01",
+  "ad": "EN002-Kilim-01-Evil-Eye",
+  "baslik": "Evil Eye (G\u00f6z)",
+  "w": 100.0,
+  "h": 100.0
+ },
+ {
+  "no": "02",
+  "ad": "EN002-Kilim-02-Star",
+  "baslik": "Star (Y\u0131ld\u0131z)",
+  "w": 100.0,
+  "h": 100.0
+ },
+ {
+  "no": "03",
+  "ad": "EN002-Kilim-03-Rams-Horn",
+  "baslik": "Ram's Horn (Ko\u00e7boynuzu)",
+  "w": 93.762,
+  "h": 100.0
+ },
+ {
+  "no": "04",
+  "ad": "EN002-Kilim-04-Elibelinde",
+  "baslik": "Hands on Hips (Elibelinde)",
+  "w": 94.885,
+  "h": 100.0
+ },
+ {
+  "no": "05",
+  "ad": "EN002-Kilim-05-Tree-Of-Life",
+  "baslik": "Tree of Life (Hayat A\u011fac\u0131)",
+  "w": 73.228,
+  "h": 100.0
+ },
+ {
+  "no": "06",
+  "ad": "EN002-Kilim-06-Amulet",
+  "baslik": "Amulet (Muska)",
+  "w": 93.6,
+  "h": 100.0
+ },
+ {
+  "no": "07",
+  "ad": "EN002-Kilim-07-Water-Path",
+  "baslik": "Water Path (Su Yolu)",
+  "w": 100.0,
+  "h": 91.447
+ },
+ {
+  "no": "08",
+  "ad": "EN002-Kilim-08-Burdock",
+  "baslik": "Burdock (P\u0131trak)",
+  "w": 100.0,
+  "h": 100.0
+ },
+ {
+  "no": "09",
+  "ad": "EN002-Kilim-09-Fetter",
+  "baslik": "Fetter (Buka\u011f\u0131)",
+  "w": 100.0,
+  "h": 66.286
+ },
+ {
+  "no": "10",
+  "ad": "EN002-Kilim-10-Hair-Band",
+  "baslik": "Hair Band (Sa\u00e7 Ba\u011f\u0131)",
+  "w": 100.0,
+  "h": 82.545
+ },
+ {
+  "no": "11",
+  "ad": "EN002-Kilim-11-Scorpion",
+  "baslik": "Scorpion (Akrep)",
+  "w": 84.397,
+  "h": 100.0
+ },
+ {
+  "no": "12",
+  "ad": "EN002-Kilim-12-Medallion",
+  "baslik": "Medallion (G\u00f6bek)",
+  "w": 100.0,
+  "h": 100.0
+ }
+]
