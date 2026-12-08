@@ -1,7 +1,7 @@
 EN-002 · PINTEREST (kopyala-yapıştır)
 
 NASIL YÜKLENİR
-- Önce Etsy ilanını yayınla, linki kopyala ve bu dosyadaki "[ETSY LİNKİ - ilan yayınlanınca buraya yapıştır]" yerlerine yapıştır.
+- Önce Etsy ilanını yayınla, linki kopyala ve bu dosyadaki "https://enarstudio.etsy.com/listing/4635086180/kilim-motifs-svg-bundle-12-anatolian-cut" yerlerine yapıştır.
 - Pinterest → Oluştur → Pin oluştur. Görsel: 1-Pinler klasöründen.
 - Her pin için başlık, açıklama ve alternatif metni (Alt text) kopyala.
 - Konular (Topics): Turkish culture / Boho decor / Cricut / Home decor gibi önerilenlerden 3 tane.
@@ -18,7 +18,7 @@ PROFİL: değişiklik yok (2-Profil-ve-Kapak klasöründeki görseller EN-001 il
 ============================================================
 PIN 1 · Görsel: 1-Pinler/EN002-Pin-01-Bundle-Cover.jpg
 Pano: Kilim Motifs SVG
-Link: [ETSY LİNKİ - ilan yayınlanınca buraya yapıştır]
+Link: https://enarstudio.etsy.com/listing/4635086180/kilim-motifs-svg-bundle-12-anatolian-cut
 
 BAŞLIK:
 Kilim Motifs SVG Bundle, 12 Anatolian Symbol Cut Files for Cricut
@@ -32,7 +32,7 @@ Grid of 12 red, navy, mustard and teal geometric kilim symbols on a cream backgr
 ============================================================
 PIN 2 · Görsel: 1-Pinler/EN002-Pin-02-Symbol-Meanings.jpg
 Pano: Kilim Motifs SVG
-Link: [ETSY LİNKİ - ilan yayınlanınca buraya yapıştır]
+Link: https://enarstudio.etsy.com/listing/4635086180/kilim-motifs-svg-bundle-12-anatolian-cut
 
 BAŞLIK:
 Kilim Symbol Meanings, 12 Traditional Anatolian Motifs Explained
@@ -46,7 +46,7 @@ Chart of 12 kilim symbols with their English and Turkish names and short traditi
 ============================================================
 PIN 3 · Görsel: 1-Pinler/EN002-Pin-03-Wall-Decal-Idea.jpg
 Pano: Boho Decor Ideas
-Link: [ETSY LİNKİ - ilan yayınlanınca buraya yapıştır]
+Link: https://enarstudio.etsy.com/listing/4635086180/kilim-motifs-svg-bundle-12-anatolian-cut
 
 BAŞLIK:
 Boho Kilim Wall Decals, Tree of Life and Medallion SVG Cut Files
@@ -60,7 +60,7 @@ Digital mockup of a beige wall with a large teal tree of life, a red kilim medal
 ============================================================
 PIN 4 · Görsel: 1-Pinler/EN002-Pin-04-Mug-Idea.jpg
 Pano: Kilim Craft Ideas
-Link: [ETSY LİNKİ - ilan yayınlanınca buraya yapıştır]
+Link: https://enarstudio.etsy.com/listing/4635086180/kilim-motifs-svg-bundle-12-anatolian-cut
 
 BAŞLIK:
 Kilim Mug SVG, Elibelinde Motif Mug Decal Cut File
@@ -74,7 +74,7 @@ White mug with a red elibelinde kilim figure decal, shown as a digital mockup on
 ============================================================
 PIN 5 · Görsel: 1-Pinler/EN002-Pin-05-Coasters-Idea.jpg
 Pano: Kilim Craft Ideas
-Link: [ETSY LİNKİ - ilan yayınlanınca buraya yapıştır]
+Link: https://enarstudio.etsy.com/listing/4635086180/kilim-motifs-svg-bundle-12-anatolian-cut
 
 BAŞLIK:
 Kilim Coasters SVG, Evil Eye and Star Motif Laser Cut Files
@@ -88,7 +88,7 @@ Four round wooden coasters, each with a kilim symbol in navy, red, teal or musta
 ============================================================
 PIN 6 · Görsel: 1-Pinler/EN002-Pin-06-Whats-Included.jpg
 Pano: Kilim Motifs SVG
-Link: [ETSY LİNKİ - ilan yayınlanınca buraya yapıştır]
+Link: https://enarstudio.etsy.com/listing/4635086180/kilim-motifs-svg-bundle-12-anatolian-cut
 
 BAŞLIK:
 12 Kilim SVG Files, 60 Files in 5 Formats, Turkish Motif Bundle

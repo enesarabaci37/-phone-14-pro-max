@@ -1,6 +1,6 @@
 # EN-002 · Etsy İlanı (kopyala-yapıştır, sırayla)
 
-DURUM: Taslak, henüz yayında değil. Yayınlayınca link buraya eklenecek.
+**YAYINDA** · İlan no 4635086180 · https://enarstudio.etsy.com/listing/4635086180/kilim-motifs-svg-bundle-12-anatolian-cut
 
 ## 1) Fotoğraflar (Photos)
 `1-Kapak-Gorselleri/` içindeki 7 görseli sırayla yükle: 01 → 07. Kapak = 01-Cover.
