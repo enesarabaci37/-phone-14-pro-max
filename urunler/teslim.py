@@ -20,19 +20,19 @@ TESLIM = os.path.join(os.path.dirname(KOK), 'teslim')
 URUNLER = [
     dict(kod='EN001', klasor='001 Valentine Hearts',
          link='https://enarstudio.etsy.com/listing/4634617921/valentine-hearts-svg-bundle-12-heart-cut',
-         durum='YAYINDA · İlan no 4634617921. Bu belge yayındaki ilanın birebir kaydıdır; değişiklik yaparken başvuru için.',
+         durum='YAYINDA · İlan no 4634617921. Bu belge yayındaki ilanın kaydıdır; düzenleme yaparken başvuru için.',
          panolar=['Valentine SVG Files', 'Valentine Craft Ideas', "Valentine's Day DIY Gifts"],
-         konular='Valentine\'s Day, Cricut, DIY crafts (Pinterest\'in önerdiklerinden 3 tane)',
-         craft='Scrapbooking', holiday="Valentine's Day (listede varsa), yoksa boş bırak",
-         section='Valentine SVG', sku='EN-001',
-         materials='svg, dxf, eps, pdf, png'),
+         konular="Valentine's Day, Cricut, DIY crafts (Pinterest'in önerdiklerinden 3 tane)",
+         craft=['Card making & stationery', 'Scrapbooking'],
+         occasion='Anniversary', holiday="Valentine's Day",
+         section='None', feature='Açık (✓)', sku='EN-001'),
     dict(kod='EN002', klasor='002 Kilim Motif', link=None,
-         durum='TASLAK · Henüz yayında değil. Yayınlayınca linki Pinterest Metni\'ndeki boş link yerlerine yapıştır.',
+         durum='TASLAK · Henüz yayında değil.',
          panolar=['Kilim Motifs SVG', 'Kilim Craft Ideas', 'Boho Decor Ideas'],
-         konular='Turkish culture, Boho decor, Cricut (Pinterest\'in önerdiklerinden 3 tane)',
-         craft='Scrapbooking', holiday='Boş bırak (tatil ürünü değil)',
-         section='Kilim & Boho SVG', sku='EN-002',
-         materials='svg, dxf, eps, pdf, png'),
+         konular="Turkish culture, Boho decor, Cricut (Pinterest'in önerdiklerinden 3 tane)",
+         craft=['Card making & stationery', 'Scrapbooking'],
+         occasion='Boş bırak', holiday='Boş bırak (tatil ürünü değil)',
+         section='None', feature='Açık (✓), yeni ürün mağazanın en üstünde görünsün', sku='EN-002'),
 ]
 FIYAT = '6.99 USD'
 
@@ -91,68 +91,90 @@ def kopya(d, etiket, metin):
 
 
 # ------------------------------------------------------------------ belgeler
+def baslik_kontrol(t):
+    """Etsy kurallari: en fazla 140 karakter, 14 kelime, 3 tamami buyuk harf kelime."""
+    kelime = re.findall(r"[A-Za-z0-9'&]+", t)
+    buyuk = [k for k in kelime if len(k) > 1 and k.isupper()]
+    assert len(t) <= 140, ('baslik > 140', t)
+    assert len(kelime) <= 14, ('baslik > 14 kelime', len(kelime), t)
+    assert len(buyuk) <= 3, ('baslikta > 3 BUYUK kelime', buyuk, t)
+    return len(t), len(kelime), len(buyuk)
+
+
 def ilan_metni(u, txt, kapaklar, musteri_zip, yol):
     d = yeni_belge()
-    h = d.add_heading(f'{u["klasor"]} · Etsy İlan Metni', 0)
+    d.add_heading(f'{u["klasor"]} · Etsy İlan Metni', 0)
     alan(d, 'Durum', u['durum'])
-    yazi(d, 'Etsy → Shop Manager → Listings → Add a listing. Aşağıdaki adımları formdaki sırayla doldur.')
+    yazi(d, 'Etsy → Shop Manager → Listings → Add a listing → Standard list. '
+            'Form yukarıdan aşağıya bu sırayla gidiyor; her başlık formdaki bölümün adıyla aynı.')
 
-    baslik(d, '1. İlan türü')
-    yazi(d, '"Digital files" (Dijital dosyalar) seç.')
-
-    baslik(d, '2. Fotoğraflar (Photos)')
-    yazi(d, '"Etsy/Kapak Görselleri" klasöründeki görselleri bu sırayla yükle. 1 numara kapak olur.')
+    # ---------------------------------------------------------------- 1
+    baslik(d, '1. Photo and video')
+    yazi(d, 'Add photos\'a bas, "Etsy/Kapak Görselleri" klasöründeki 7 görseli bu sırayla seç. 1 numara otomatik "Featured" (kapak) olur.')
     for k in kapaklar:
         yazi(d, '• ' + k)
+    alan(d, 'Add videos', 'Boş bırak.')
+    alan(d, 'Thumbnails', 'Dokunma; kapak görseli düzgün ortalanıyor.')
 
-    baslik(d, '3. Başlık (Title)')
+    # ---------------------------------------------------------------- 2
+    baslik(d, '2. Item details')
+    alan(d, 'Category', 'Altta "Your top categories" kısmındaki "+ Cutting Machine Files (Digital)" yazısına tıkla.')
     t = kod_blok(txt, r'## \d*\)? ?Başlık')
-    kopya(d, f'Başlık ({len(t)} karakter, sınır 140)', t)
+    n, w, c = baslik_kontrol(t)
+    kopya(d, f'Title ({n}/140 karakter, {w} kelime, en fazla 3 tam büyük harfli kelime kuralına uygun)', t)
+    alan(d, 'Digital files', f'"This digital item is made to order" kutusu BOŞ kalsın. "+ Add file" → '
+                             f'"Etsy/Etsy Yüklenecek Dosya" klasöründeki {musteri_zip} dosyasını seç. Tek dosya yeterli.')
+    alan(d, 'Note to buyers for digital items', 'Dokunma. Bu mağaza ayarı; EnarStudio metni zaten kayıtlı. '
+                                                 'Sadece "StitchAnatolia" yazmadığını kontrol et.')
+    kopya(d, 'Description', kod_blok(txt, r'## \d*\)? ?Açıklama'))
 
-    baslik(d, '4. Kategori (Category)')
-    yazi(d, 'Kutuya "svg" yaz ve "Cutting Machine Files" seç.')
+    # ---------------------------------------------------------------- 3
+    baslik(d, '3. Item options')
+    alan(d, 'Variations', 'Dijital üründe kapalı, bir şey yapma.')
+    alan(d, 'Custom options', 'Ekleme ("Add field"a basma).')
 
-    baslik(d, '5. Özellikler (Attributes)')
-    alan(d, 'Craft type', u['craft'] + ' (listede vinyl / laser / party yok)')
+    # ---------------------------------------------------------------- 4
+    baslik(d, '4. Attributes')
+    tg = kod_blok(txt, r'## \d*\)? ?13 Etiket')
+    etiketler = [x.strip() for x in tg.split(',')]
+    assert len(etiketler) == 13 and all(len(x) <= 20 for x in etiketler), etiketler
+    kopya(d, 'Tags (13 etiket; hepsini tek seferde yapıştırıp Add\'e bas, sağda "All 13 used" yazmalı)', tg)
+    alan(d, 'Craft type', ' ve '.join(u['craft']) + ' (kutuya yazıp listeden seç)')
+    alan(d, 'Occasion', u['occasion'])
     alan(d, 'Holiday', u['holiday'])
-    alan(d, 'Diğerleri', 'Boş bırakabilirsin.')
+    yazi(d, 'Category seçince başka özellik kutuları çıkarsa boş bırakabilirsin.')
 
-    baslik(d, '6. Ürün bilgileri (Item details)')
-    alan(d, 'What type of item is it?', 'Digital files')
-    alan(d, 'Who made it?', 'I did')
-    alan(d, 'What is it?', 'A supply or tool to make things')
-    alan(d, 'How was it made?', 'With an AI generator')
-    alan(d, 'When was it made?', '2020 – 2026')
-
-    baslik(d, '7. Açıklama (Description)')
-    kopya(d, 'Açıklama', kod_blok(txt, r'## \d*\)? ?Açıklama'))
-
-    baslik(d, '8. Fiyat ve stok (Price & Inventory)')
-    alan(d, 'Price', FIYAT)
+    # ---------------------------------------------------------------- 5
+    baslik(d, '5. Price and inventory')
+    alan(d, 'Price', FIYAT.replace(' USD', '') + ' (US$)')
     alan(d, 'Quantity', '999')
     alan(d, 'SKU', u['sku'])
 
-    baslik(d, '9. Dijital dosya (Digital files)')
-    yazi(d, f'"Etsy/Etsy Yüklenecek Dosya" klasöründeki tek dosyayı yükle: {musteri_zip}')
+    # ---------------------------------------------------------------- 6
+    baslik(d, '6. Shipping, processing, and returns')
+    yazi(d, 'Bir şey yapma. Dijital üründe "Buyers will download your uploaded files immediately" yazıyor.')
 
-    baslik(d, '10. Etiketler (Tags)')
-    tg = kod_blok(txt, r'## \d*\)? ?13 Etiket')
-    kopya(d, f'13 etiket (her biri en fazla 20 karakter)', tg)
+    # ---------------------------------------------------------------- 7
+    baslik(d, "7. How it's made")
+    alan(d, 'Who made it?', 'I did')
+    alan(d, 'What is it?', 'A supply or tool to make things')
+    alan(d, 'How is this digital content created?', 'With an AI generator')
+    alan(d, 'Production partners for this listing', 'Ekleme.')
 
-    baslik(d, '11. Malzemeler (Materials)')
-    kopya(d, 'Materials', u['materials'])
+    # ---------------------------------------------------------------- 8
+    baslik(d, '8. Legal and compliance')
+    alan(d, 'GPSR manufacturer and safety information', 'Boş bırak ("Add info"ya basma).')
 
-    baslik(d, '12. Ayarlar (Settings)')
-    alan(d, 'Shop section', u['section'] + ' (yoksa yeni bölüm oluştur)')
+    # ---------------------------------------------------------------- 9
+    baslik(d, '9. Settings')
+    alan(d, 'Shop section', u['section'])
+    alan(d, 'Feature this listing', u['feature'])
     alan(d, 'Renewal options', 'Automatic')
-    alan(d, 'Featured', 'İsteğe bağlı')
 
-    baslik(d, '13. Yayınla')
-    yazi(d, 'Önce "Preview" ile kontrol et, sonra "Publish". Yayınlanınca "Share" ile linki kopyala.')
-
-    baslik(d, 'Notlar')
-    yazi(d, '• Mockup görselleri dijitaldir; açıklamada bu yazıyor.')
-    yazi(d, '• Dosyalar yalnızca dijital kalite kontrolden geçti; fiziksel kesim testini sen yapacaksın.')
+    # ---------------------------------------------------------------- 10
+    baslik(d, '10. Kaydet ve yayınla')
+    yazi(d, '1) Save as draft  →  2) Preview ile kapak, başlık ve fiyatı kontrol et  →  3) Publish')
+    yazi(d, 'Yayınlanınca ilanın "Share" linkini kopyala; Pinterest Metni\'ndeki link yerlerine o yapıştırılacak.')
     d.save(yol)
 
 
@@ -174,12 +196,13 @@ def pinterest_metni(u, pinler, pin_adlari, yol):
     for i, (p, ad) in enumerate(zip(pinler, pin_adlari), 1):
         baslik(d, f'Pin {i}')
         alan(d, 'Görsel', ad)
-        alan(d, 'Pano', p['pano'])
-        alan(d, 'Konular (Topics)', u['konular'])
-        kopya(d, 'Başlık', p['baslik'])
-        kopya(d, 'Açıklama', p['aciklama'])
-        kopya(d, 'Link', link)
+        kopya(d, 'Başlık (Title)', p['baslik'])
+        kopya(d, 'Açıklama (Description)', p['aciklama'])
+        kopya(d, 'Bağlantı (Link)', link)
+        alan(d, 'Pano (Board)', p['pano'])
+        alan(d, 'Konular (Tagged topics)', u['konular'])
         kopya(d, 'Alternatif metin (Diğer seçenekler → Alt text)', p['alt'])
+        alan(d, 'Son', 'Yayınla (Publish)')
     d.save(yol)
 
 

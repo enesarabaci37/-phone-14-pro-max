@@ -20,6 +20,16 @@ Her ürün kullanıcıya tek bir ZIP olarak verilir: `teslim/<NNN> <Ürün Adı>
 - Metin dosyaları: başlıklar kalın, açıklamalar normal yazı, sade ve kafa karıştırmayan.
 - Üretici: `python3 urunler/teslim.py` (ürün listesi ve metinler script içinde / ürün klasörlerinde).
 
+## Etsy ilan metni kuralları
+- İlan Metni, Etsy "Standard list" formunun ekrandaki sırasıyla yazılır:
+  1 Photo and video → 2 Item details (Category, Title, Digital files, Note to buyers, Description)
+  → 3 Item options → 4 Attributes (Tags, Craft type, Occasion, Holiday) → 5 Price and inventory
+  → 6 Shipping → 7 How it's made → 8 Legal and compliance → 9 Settings → 10 Save/Preview/Publish.
+  Formda olmayan alan (ör. Materials) yazılmaz.
+- Başlık: en fazla 140 karakter, en fazla 14 kelime, TAMAMI BÜYÜK HARF en fazla 3 kelime
+  (SVG, DXF, EPS, PDF, PNG, XOXO hepsi sayılır; format listesi başlığa yazılmaz). teslim.py bunu kontrol eder.
+- Etiket: 13 adet, her biri en fazla 20 karakter.
+
 ## Diğer kalıcı kurallar
 - Kullanıcının portre fotoğrafı asla commit edilmez/yüklenmez; e-posta adresi paylaşılmaz.
 - Satış/arama rakamı uydurulmaz; fiziksel kesim testi veya gerçek fotoğraf iddia edilmez, mockup'lar "dijital" diye etiketlenir.
