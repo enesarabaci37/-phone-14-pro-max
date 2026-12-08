@@ -12,6 +12,7 @@ from shapely import affinity
 
 KOK = os.path.dirname(os.path.abspath(__file__))
 _FONT = {}
+ADIM_C, ADIM_Q = 16, 12   # egri bolme adimi (yuksek cozunurluklu cikti icin artirilabilir)
 
 
 def font(ad):
@@ -30,14 +31,14 @@ class _DuzPen(BasePen):
     def _lineTo(self, p): self.cur.append(p)
     def _curveToOne(self, p1, p2, p3):
         p0 = self.cur[-1]
-        for i in range(1, 17):
-            t = i / 16; u = 1 - t
+        for i in range(1, ADIM_C + 1):
+            t = i / ADIM_C; u = 1 - t
             self.cur.append((u**3*p0[0] + 3*u*u*t*p1[0] + 3*u*t*t*p2[0] + t**3*p3[0],
                              u**3*p0[1] + 3*u*u*t*p1[1] + 3*u*t*t*p2[1] + t**3*p3[1]))
     def _qCurveToOne(self, p1, p2):
         p0 = self.cur[-1]
-        for i in range(1, 13):
-            t = i / 12; u = 1 - t
+        for i in range(1, ADIM_Q + 1):
+            t = i / ADIM_Q; u = 1 - t
             self.cur.append((u*u*p0[0] + 2*u*t*p1[0] + t*t*p2[0], u*u*p0[1] + 2*u*t*p1[1] + t*t*p2[1]))
     def _closePath(self):
         if len(self.cur) >= 3: self.kons.append(self.cur)
