@@ -5,31 +5,31 @@
   "kontroller": {
    "svg: dosya var ve bos degil": {
     "sonuc": "GECTI",
-    "detay": "17414 bayt"
+    "detay": "14898 bayt"
    },
    "dxf: dosya var ve bos degil": {
     "sonuc": "GECTI",
-    "detay": "197670 bayt"
+    "detay": "182654 bayt"
    },
    "eps: dosya var ve bos degil": {
     "sonuc": "GECTI",
-    "detay": "22554 bayt"
+    "detay": "19400 bayt"
    },
    "pdf: dosya var ve bos degil": {
     "sonuc": "GECTI",
-    "detay": "8959 bayt"
+    "detay": "7929 bayt"
    },
    "png: dosya var ve bos degil": {
     "sonuc": "GECTI",
-    "detay": "247854 bayt"
+    "detay": "245182 bayt"
    },
    "svg: XML gecerli, kok <svg>": {
     "sonuc": "GECTI",
     "detay": ""
    },
-   "svg: fiziksel olcu 100x56.655 mm, viewBox ayni": {
+   "svg: fiziksel olcu 100x56.641 mm, viewBox ayni": {
     "sonuc": "GECTI",
-    "detay": "100mm x 56.655mm, viewBox 0 0 100 56.655"
+    "detay": "100mm x 56.641mm, viewBox 0 0 100 56.641"
    },
    "svg: raster/metin/efekt/gradyan/stil/dis baglanti yok": {
     "sonuc": "GECTI",
@@ -57,19 +57,19 @@
    },
    "parca sayisi tasarimla ayni, kucuk ada yok (< 4 mm2)": {
     "sonuc": "GECTI",
-    "detay": "5 parca, en kucugu 220.4 mm2"
+    "detay": "5 parca, en kucugu 219.8 mm2"
    },
    "tasarim tuval icinde": {
     "sonuc": "GECTI",
-    "detay": "1.97,1.98 - 98.02,54.63"
+    "detay": "2.04,2.06 - 98.00,54.62"
    },
    "pozitif detay >= 1.2 mm (uzun kenar 100 mm)": {
     "sonuc": "GECTI",
-    "detay": "0 ince bolge"
+    "detay": "0 sivri uc/ince bolge"
    },
    "negatif bosluk >= 1.0 mm (uzun kenar 100 mm)": {
-    "sonuc": "GECTI",
-    "detay": "0 dar bolge"
+    "sonuc": "UYARI",
+    "detay": "7 dar kama/bosluk, en buyugu 1.344 mm2 (tasarim ozelligi; ayiklarken dikkat)"
    },
    "dxf: ezdxf ile acildi, denetim hatasi yok": {
     "sonuc": "GECTI",
@@ -85,15 +85,15 @@
    },
    "dxf: birim mm ($INSUNITS=4), olcu dogru": {
     "sonuc": "GECTI",
-    "detay": "genislik 96.05 mm"
+    "detay": "genislik 95.96 mm"
    },
    "pdf: pypdf ile acildi, 1 sayfa": {
     "sonuc": "GECTI",
     "detay": ""
    },
-   "pdf: sayfa 100x56.655 mm": {
+   "pdf: sayfa 100x56.641 mm": {
     "sonuc": "GECTI",
-    "detay": "100.00 x 56.66 mm"
+    "detay": "100.00 x 56.64 mm"
    },
    "pdf: gomulu goruntu/font/metin/golge yok (yalnizca vektor yol)": {
     "sonuc": "GECTI",
@@ -101,7 +101,7 @@
    },
    "pdf: her alt yol kapali (m sayisi = h sayisi)": {
     "sonuc": "GECTI",
-    "detay": "m=12, h=12, c=415"
+    "detay": "m=12, h=12, c=352"
    },
    "eps: EPSF-3.0 baslik ve BoundingBox": {
     "sonuc": "GECTI",
@@ -113,15 +113,15 @@
    },
    "eps: her alt yol kapali": {
     "sonuc": "GECTI",
-    "detay": "moveto=12, closepath=12, curveto=415"
+    "detay": "moveto=12, closepath=12, curveto=352"
    },
    "png: RGBA, uzun kenar 3000 px, oran dogru": {
     "sonuc": "GECTI",
-    "detay": "RGBA (3000, 1700)"
+    "detay": "RGBA (3000, 1699)"
    },
    "png: arka plan seffaf (koseler alpha=0, beyaz zemin yok)": {
     "sonuc": "GECTI",
-    "detay": "tamamen seffaf piksel orani %60.3"
+    "detay": "tamamen seffaf piksel orani %60.5"
    },
    "png: tek renk siyah": {
     "sonuc": "GECTI",
@@ -129,42 +129,92 @@
    },
    "5 format ayni tasarimi iceriyor (piksel IoU >= 0.98, 20 px/mm, +-0.1 mm hizalama)": {
     "sonuc": "GECTI",
-    "detay": "svg (Chromium) 0.9971, pdf (Ghostscript) 0.9976, eps (Ghostscript) 0.9976, png (3000 px) 0.9968, dxf (ezdxf) 0.9989"
+    "detay": "svg (Chromium) 0.9934, pdf (Ghostscript) 0.9937, eps (Ghostscript) 0.9937, png (3000 px) 0.9954, dxf (ezdxf) 0.9989"
    },
    "svg/eps/pdf ayni Bezier sayisi": {
     "sonuc": "GECTI",
-    "detay": "svg 415, eps 415, pdf 415"
+    "detay": "svg 352, eps 352, pdf 352"
    },
    "Bezier uydurma sapmasi <= 0.05 mm": {
     "sonuc": "GECTI",
-    "detay": "0.0270 mm"
+    "detay": "0.0260 mm"
    }
   },
   "olcumler": {
-   "svg_bezier_segment": 415,
+   "svg_bezier_segment": 352,
    "svg_kontur_sayisi": 12,
    "parca_sayisi": 5,
    "ic_bosluk_sayisi": 7,
    "sinir_kutusu_mm": [
-    1.97,
-    1.98,
-    98.02,
-    54.63
+    2.04,
+    2.06,
+    98.0,
+    54.62
    ],
    "ince_pozitif_bolge": [],
-   "dar_negatif_bolge": [],
-   "dxf_vertex": 4497,
+   "dar_negatif_bolge": [
+    {
+     "alan_mm2": 1.344,
+     "konum": [
+      79.3,
+      18.0
+     ]
+    },
+    {
+     "alan_mm2": 1.221,
+     "konum": [
+      25.0,
+      39.6
+     ]
+    },
+    {
+     "alan_mm2": 1.202,
+     "konum": [
+      87.8,
+      39.7
+     ]
+    },
+    {
+     "alan_mm2": 1.147,
+     "konum": [
+      73.5,
+      39.6
+     ]
+    },
+    {
+     "alan_mm2": 1.097,
+     "konum": [
+      10.8,
+      39.7
+     ]
+    },
+    {
+     "alan_mm2": 0.461,
+     "konum": [
+      18.9,
+      38.4
+     ]
+    },
+    {
+     "alan_mm2": 0.434,
+     "konum": [
+      81.7,
+      38.4
+     ]
+    }
+   ],
+   "dxf_vertex": 4150,
    "dxf_birim": 4,
-   "pdf_bezier": 415,
-   "eps_bezier": 415,
+   "pdf_bezier": 352,
+   "eps_bezier": 352,
    "format_iou": {
-    "svg (Chromium)": 0.9971,
-    "pdf (Ghostscript)": 0.9976,
-    "eps (Ghostscript)": 0.9976,
-    "png (3000 px)": 0.9968,
+    "svg (Chromium)": 0.9934,
+    "pdf (Ghostscript)": 0.9937,
+    "eps (Ghostscript)": 0.9937,
+    "png (3000 px)": 0.9954,
     "dxf (ezdxf)": 0.9989
    },
-   "bezier_sapma_hausdorff_mm": 0.027
+   "bezier_sapma_hausdorff_mm": 0.026
   }
  },
  {
@@ -173,31 +223,31 @@
   "kontroller": {
    "svg: dosya var ve bos degil": {
     "sonuc": "GECTI",
-    "detay": "25221 bayt"
+    "detay": "15254 bayt"
    },
    "dxf: dosya var ve bos degil": {
     "sonuc": "GECTI",
-    "detay": "271952 bayt"
+    "detay": "218611 bayt"
    },
    "eps: dosya var ve bos degil": {
     "sonuc": "GECTI",
-    "detay": "33538 bayt"
+    "detay": "20518 bayt"
    },
    "pdf: dosya var ve bos degil": {
     "sonuc": "GECTI",
-    "detay": "12796 bayt"
+    "detay": "8488 bayt"
    },
    "png: dosya var ve bos degil": {
     "sonuc": "GECTI",
-    "detay": "373800 bayt"
+    "detay": "390566 bayt"
    },
    "svg: XML gecerli, kok <svg>": {
     "sonuc": "GECTI",
     "detay": ""
    },
-   "svg: fiziksel olcu 100x99.766 mm, viewBox ayni": {
+   "svg: fiziksel olcu 100x99.756 mm, viewBox ayni": {
     "sonuc": "GECTI",
-    "detay": "100mm x 99.766mm, viewBox 0 0 100 99.766"
+    "detay": "100mm x 99.756mm, viewBox 0 0 100 99.756"
    },
    "svg: raster/metin/efekt/gradyan/stil/dis baglanti yok": {
     "sonuc": "GECTI",
@@ -225,19 +275,19 @@
    },
    "parca sayisi tasarimla ayni, kucuk ada yok (< 4 mm2)": {
     "sonuc": "GECTI",
-    "detay": "11 parca, en kucugu 27.2 mm2"
+    "detay": "11 parca, en kucugu 26.7 mm2"
    },
    "tasarim tuval icinde": {
     "sonuc": "GECTI",
-    "detay": "2.65,2.01 - 97.35,97.79"
+    "detay": "2.00,2.03 - 98.01,97.74"
    },
    "pozitif detay >= 1.2 mm (uzun kenar 100 mm)": {
-    "sonuc": "GECTI",
-    "detay": "0 ince bolge"
+    "sonuc": "UYARI",
+    "detay": "16 sivri uc/ince bolge, en buyugu 4.306 mm2 (tasarim ozelligi: yildiz ucu, kama, ilmek; normal kesilir)"
    },
    "negatif bosluk >= 1.0 mm (uzun kenar 100 mm)": {
-    "sonuc": "GECTI",
-    "detay": "0 dar bolge"
+    "sonuc": "UYARI",
+    "detay": "10 dar kama/bosluk, en buyugu 0.378 mm2 (tasarim ozelligi; ayiklarken dikkat)"
    },
    "dxf: ezdxf ile acildi, denetim hatasi yok": {
     "sonuc": "GECTI",
@@ -253,15 +303,15 @@
    },
    "dxf: birim mm ($INSUNITS=4), olcu dogru": {
     "sonuc": "GECTI",
-    "detay": "genislik 94.71 mm"
+    "detay": "genislik 96.00 mm"
    },
    "pdf: pypdf ile acildi, 1 sayfa": {
     "sonuc": "GECTI",
     "detay": ""
    },
-   "pdf: sayfa 100x99.766 mm": {
+   "pdf: sayfa 100x99.756 mm": {
     "sonuc": "GECTI",
-    "detay": "100.00 x 99.77 mm"
+    "detay": "100.00 x 99.76 mm"
    },
    "pdf: gomulu goruntu/font/metin/golge yok (yalnizca vektor yol)": {
     "sonuc": "GECTI",
@@ -269,7 +319,7 @@
    },
    "pdf: her alt yol kapali (m sayisi = h sayisi)": {
     "sonuc": "GECTI",
-    "detay": "m=22, h=22, c=601"
+    "detay": "m=22, h=22, c=359"
    },
    "eps: EPSF-3.0 baslik ve BoundingBox": {
     "sonuc": "GECTI",
@@ -281,7 +331,7 @@
    },
    "eps: her alt yol kapali": {
     "sonuc": "GECTI",
-    "detay": "moveto=22, closepath=22, curveto=601"
+    "detay": "moveto=22, closepath=22, curveto=359"
    },
    "png: RGBA, uzun kenar 3000 px, oran dogru": {
     "sonuc": "GECTI",
@@ -289,7 +339,7 @@
    },
    "png: arka plan seffaf (koseler alpha=0, beyaz zemin yok)": {
     "sonuc": "GECTI",
-    "detay": "tamamen seffaf piksel orani %68.4"
+    "detay": "tamamen seffaf piksel orani %68.0"
    },
    "png: tek renk siyah": {
     "sonuc": "GECTI",
@@ -297,42 +347,226 @@
    },
    "5 format ayni tasarimi iceriyor (piksel IoU >= 0.98, 20 px/mm, +-0.1 mm hizalama)": {
     "sonuc": "GECTI",
-    "detay": "svg (Chromium) 0.9975, pdf (Ghostscript) 0.9959, eps (Ghostscript) 0.9959, png (3000 px) 0.9977, dxf (ezdxf) 0.9989"
+    "detay": "svg (Chromium) 0.9972, pdf (Ghostscript) 0.9959, eps (Ghostscript) 0.9959, png (3000 px) 0.9955, dxf (ezdxf) 0.9987"
    },
    "svg/eps/pdf ayni Bezier sayisi": {
     "sonuc": "GECTI",
-    "detay": "svg 601, eps 601, pdf 601"
+    "detay": "svg 359, eps 359, pdf 359"
    },
    "Bezier uydurma sapmasi <= 0.05 mm": {
     "sonuc": "GECTI",
-    "detay": "0.0266 mm"
+    "detay": "0.0308 mm"
    }
   },
   "olcumler": {
-   "svg_bezier_segment": 601,
+   "svg_bezier_segment": 359,
    "svg_kontur_sayisi": 22,
    "parca_sayisi": 11,
    "ic_bosluk_sayisi": 11,
    "sinir_kutusu_mm": [
-    2.65,
-    2.01,
-    97.35,
-    97.79
+    2.0,
+    2.03,
+    98.01,
+    97.74
    ],
-   "ince_pozitif_bolge": [],
-   "dar_negatif_bolge": [],
-   "dxf_vertex": 6164,
+   "ince_pozitif_bolge": [
+    {
+     "alan_mm2": 4.306,
+     "konum": [
+      39.6,
+      86.6
+     ]
+    },
+    {
+     "alan_mm2": 4.209,
+     "konum": [
+      65.0,
+      86.7
+     ]
+    },
+    {
+     "alan_mm2": 4.139,
+     "konum": [
+      60.2,
+      86.5
+     ]
+    },
+    {
+     "alan_mm2": 4.092,
+     "konum": [
+      34.8,
+      86.8
+     ]
+    },
+    {
+     "alan_mm2": 2.077,
+     "konum": [
+      62.7,
+      86.6
+     ]
+    },
+    {
+     "alan_mm2": 2.062,
+     "konum": [
+      37.3,
+      86.6
+     ]
+    },
+    {
+     "alan_mm2": 0.551,
+     "konum": [
+      10.1,
+      32.6
+     ]
+    },
+    {
+     "alan_mm2": 0.542,
+     "konum": [
+      89.9,
+      32.6
+     ]
+    },
+    {
+     "alan_mm2": 0.542,
+     "konum": [
+      12.9,
+      41.3
+     ]
+    },
+    {
+     "alan_mm2": 0.537,
+     "konum": [
+      7.3,
+      41.3
+     ]
+    },
+    {
+     "alan_mm2": 0.534,
+     "konum": [
+      92.8,
+      41.3
+     ]
+    },
+    {
+     "alan_mm2": 0.531,
+     "konum": [
+      87.1,
+      41.3
+     ]
+    },
+    {
+     "alan_mm2": 0.524,
+     "konum": [
+      94.5,
+      35.9
+     ]
+    },
+    {
+     "alan_mm2": 0.511,
+     "konum": [
+      5.5,
+      35.9
+     ]
+    },
+    {
+     "alan_mm2": 0.501,
+     "konum": [
+      14.6,
+      35.9
+     ]
+    },
+    {
+     "alan_mm2": 0.499,
+     "konum": [
+      85.4,
+      35.9
+     ]
+    }
+   ],
+   "dar_negatif_bolge": [
+    {
+     "alan_mm2": 0.378,
+     "konum": [
+      19.8,
+      89.1
+     ]
+    },
+    {
+     "alan_mm2": 0.377,
+     "konum": [
+      73.8,
+      84.5
+     ]
+    },
+    {
+     "alan_mm2": 0.376,
+     "konum": [
+      77.8,
+      81.7
+     ]
+    },
+    {
+     "alan_mm2": 0.37,
+     "konum": [
+      75.3,
+      89.1
+     ]
+    },
+    {
+     "alan_mm2": 0.369,
+     "konum": [
+      22.2,
+      81.6
+     ]
+    },
+    {
+     "alan_mm2": 0.368,
+     "konum": [
+      80.2,
+      89.1
+     ]
+    },
+    {
+     "alan_mm2": 0.367,
+     "konum": [
+      24.7,
+      89.1
+     ]
+    },
+    {
+     "alan_mm2": 0.366,
+     "konum": [
+      18.3,
+      84.5
+     ]
+    },
+    {
+     "alan_mm2": 0.362,
+     "konum": [
+      26.2,
+      84.5
+     ]
+    },
+    {
+     "alan_mm2": 0.347,
+     "konum": [
+      81.7,
+      84.5
+     ]
+    }
+   ],
+   "dxf_vertex": 4943,
    "dxf_birim": 4,
-   "pdf_bezier": 601,
-   "eps_bezier": 601,
+   "pdf_bezier": 359,
+   "eps_bezier": 359,
    "format_iou": {
-    "svg (Chromium)": 0.9975,
+    "svg (Chromium)": 0.9972,
     "pdf (Ghostscript)": 0.9959,
     "eps (Ghostscript)": 0.9959,
-    "png (3000 px)": 0.9977,
-    "dxf (ezdxf)": 0.9989
+    "png (3000 px)": 0.9955,
+    "dxf (ezdxf)": 0.9987
    },
-   "bezier_sapma_hausdorff_mm": 0.0266
+   "bezier_sapma_hausdorff_mm": 0.0308
   }
  },
  {
@@ -341,31 +575,31 @@
   "kontroller": {
    "svg: dosya var ve bos degil": {
     "sonuc": "GECTI",
-    "detay": "13270 bayt"
+    "detay": "8579 bayt"
    },
    "dxf: dosya var ve bos degil": {
     "sonuc": "GECTI",
-    "detay": "154879 bayt"
+    "detay": "125492 bayt"
    },
    "eps: dosya var ve bos degil": {
     "sonuc": "GECTI",
-    "detay": "17126 bayt"
+    "detay": "11289 bayt"
    },
    "pdf: dosya var ve bos degil": {
     "sonuc": "GECTI",
-    "detay": "6770 bayt"
+    "detay": "4824 bayt"
    },
    "png: dosya var ve bos degil": {
     "sonuc": "GECTI",
-    "detay": "207735 bayt"
+    "detay": "204911 bayt"
    },
    "svg: XML gecerli, kok <svg>": {
     "sonuc": "GECTI",
     "detay": ""
    },
-   "svg: fiziksel olcu 100x54.341 mm, viewBox ayni": {
+   "svg: fiziksel olcu 100x54.321 mm, viewBox ayni": {
     "sonuc": "GECTI",
-    "detay": "100mm x 54.341mm, viewBox 0 0 100 54.341"
+    "detay": "100mm x 54.321mm, viewBox 0 0 100 54.321"
    },
    "svg: raster/metin/efekt/gradyan/stil/dis baglanti yok": {
     "sonuc": "GECTI",
@@ -393,19 +627,19 @@
    },
    "parca sayisi tasarimla ayni, kucuk ada yok (< 4 mm2)": {
     "sonuc": "GECTI",
-    "detay": "4 parca, en kucugu 371.6 mm2"
+    "detay": "4 parca, en kucugu 371.0 mm2"
    },
    "tasarim tuval icinde": {
     "sonuc": "GECTI",
-    "detay": "1.98,2.01 - 98.02,51.87"
+    "detay": "2.04,2.03 - 98.00,52.23"
    },
    "pozitif detay >= 1.2 mm (uzun kenar 100 mm)": {
-    "sonuc": "GECTI",
-    "detay": "0 ince bolge"
+    "sonuc": "UYARI",
+    "detay": "1 sivri uc/ince bolge, en buyugu 0.392 mm2 (tasarim ozelligi: yildiz ucu, kama, ilmek; normal kesilir)"
    },
    "negatif bosluk >= 1.0 mm (uzun kenar 100 mm)": {
-    "sonuc": "GECTI",
-    "detay": "0 dar bolge"
+    "sonuc": "UYARI",
+    "detay": "11 dar kama/bosluk, en buyugu 2.373 mm2 (tasarim ozelligi; ayiklarken dikkat)"
    },
    "dxf: ezdxf ile acildi, denetim hatasi yok": {
     "sonuc": "GECTI",
@@ -421,15 +655,15 @@
    },
    "dxf: birim mm ($INSUNITS=4), olcu dogru": {
     "sonuc": "GECTI",
-    "detay": "genislik 96.05 mm"
+    "detay": "genislik 95.96 mm"
    },
    "pdf: pypdf ile acildi, 1 sayfa": {
     "sonuc": "GECTI",
     "detay": ""
    },
-   "pdf: sayfa 100x54.341 mm": {
+   "pdf: sayfa 100x54.321 mm": {
     "sonuc": "GECTI",
-    "detay": "100.00 x 54.34 mm"
+    "detay": "100.00 x 54.32 mm"
    },
    "pdf: gomulu goruntu/font/metin/golge yok (yalnizca vektor yol)": {
     "sonuc": "GECTI",
@@ -437,11 +671,11 @@
    },
    "pdf: her alt yol kapali (m sayisi = h sayisi)": {
     "sonuc": "GECTI",
-    "detay": "m=7, h=7, c=317"
+    "detay": "m=7, h=7, c=202"
    },
    "eps: EPSF-3.0 baslik ve BoundingBox": {
     "sonuc": "GECTI",
-    "detay": "%%BoundingBox: 0 0 284 155"
+    "detay": "%%BoundingBox: 0 0 284 154"
    },
    "eps: raster/font/dis dosya yok": {
     "sonuc": "GECTI",
@@ -449,7 +683,7 @@
    },
    "eps: her alt yol kapali": {
     "sonuc": "GECTI",
-    "detay": "moveto=7, closepath=7, curveto=317"
+    "detay": "moveto=7, closepath=7, curveto=202"
    },
    "png: RGBA, uzun kenar 3000 px, oran dogru": {
     "sonuc": "GECTI",
@@ -457,7 +691,7 @@
    },
    "png: arka plan seffaf (koseler alpha=0, beyaz zemin yok)": {
     "sonuc": "GECTI",
-    "detay": "tamamen seffaf piksel orani %58.4"
+    "detay": "tamamen seffaf piksel orani %58.7"
    },
    "png: tek renk siyah": {
     "sonuc": "GECTI",
@@ -465,42 +699,128 @@
    },
    "5 format ayni tasarimi iceriyor (piksel IoU >= 0.98, 20 px/mm, +-0.1 mm hizalama)": {
     "sonuc": "GECTI",
-    "detay": "svg (Chromium) 0.9947, pdf (Ghostscript) 0.9963, eps (Ghostscript) 0.9963, png (3000 px) 0.9978, dxf (ezdxf) 0.9992"
+    "detay": "svg (Chromium) 0.9966, pdf (Ghostscript) 0.9962, eps (Ghostscript) 0.9962, png (3000 px) 0.9972, dxf (ezdxf) 0.9992"
    },
    "svg/eps/pdf ayni Bezier sayisi": {
     "sonuc": "GECTI",
-    "detay": "svg 317, eps 317, pdf 317"
+    "detay": "svg 202, eps 202, pdf 202"
    },
    "Bezier uydurma sapmasi <= 0.05 mm": {
     "sonuc": "GECTI",
-    "detay": "0.0257 mm"
+    "detay": "0.0285 mm"
    }
   },
   "olcumler": {
-   "svg_bezier_segment": 317,
+   "svg_bezier_segment": 202,
    "svg_kontur_sayisi": 7,
    "parca_sayisi": 4,
    "ic_bosluk_sayisi": 3,
    "sinir_kutusu_mm": [
-    1.98,
-    2.01,
-    98.02,
-    51.87
+    2.04,
+    2.03,
+    98.0,
+    52.23
    ],
-   "ince_pozitif_bolge": [],
-   "dar_negatif_bolge": [],
-   "dxf_vertex": 3528,
+   "ince_pozitif_bolge": [
+    {
+     "alan_mm2": 0.392,
+     "konum": [
+      50.0,
+      51.5
+     ]
+    }
+   ],
+   "dar_negatif_bolge": [
+    {
+     "alan_mm2": 2.373,
+     "konum": [
+      40.1,
+      16.3
+     ]
+    },
+    {
+     "alan_mm2": 1.362,
+     "konum": [
+      72.2,
+      18.7
+     ]
+    },
+    {
+     "alan_mm2": 1.261,
+     "konum": [
+      25.0,
+      38.1
+     ]
+    },
+    {
+     "alan_mm2": 1.174,
+     "konum": [
+      87.8,
+      38.3
+     ]
+    },
+    {
+     "alan_mm2": 1.132,
+     "konum": [
+      73.5,
+      38.2
+     ]
+    },
+    {
+     "alan_mm2": 1.101,
+     "konum": [
+      10.7,
+      38.3
+     ]
+    },
+    {
+     "alan_mm2": 0.792,
+     "konum": [
+      38.4,
+      19.3
+     ]
+    },
+    {
+     "alan_mm2": 0.678,
+     "konum": [
+      38.9,
+      13.6
+     ]
+    },
+    {
+     "alan_mm2": 0.466,
+     "konum": [
+      18.9,
+      37.0
+     ]
+    },
+    {
+     "alan_mm2": 0.449,
+     "konum": [
+      81.7,
+      37.0
+     ]
+    },
+    {
+     "alan_mm2": 0.415,
+     "konum": [
+      50.0,
+      33.5
+     ]
+    }
+   ],
+   "dxf_vertex": 2850,
    "dxf_birim": 4,
-   "pdf_bezier": 317,
-   "eps_bezier": 317,
+   "pdf_bezier": 202,
+   "eps_bezier": 202,
    "format_iou": {
-    "svg (Chromium)": 0.9947,
-    "pdf (Ghostscript)": 0.9963,
-    "eps (Ghostscript)": 0.9963,
-    "png (3000 px)": 0.9978,
+    "svg (Chromium)": 0.9966,
+    "pdf (Ghostscript)": 0.9962,
+    "eps (Ghostscript)": 0.9962,
+    "png (3000 px)": 0.9972,
     "dxf (ezdxf)": 0.9992
    },
-   "bezier_sapma_hausdorff_mm": 0.0257
+   "bezier_sapma_hausdorff_mm": 0.0285
   }
  },
  {
@@ -509,31 +829,31 @@
   "kontroller": {
    "svg: dosya var ve bos degil": {
     "sonuc": "GECTI",
-    "detay": "22258 bayt"
+    "detay": "12020 bayt"
    },
    "dxf: dosya var ve bos degil": {
     "sonuc": "GECTI",
-    "detay": "237438 bayt"
+    "detay": "178649 bayt"
    },
    "eps: dosya var ve bos degil": {
     "sonuc": "GECTI",
-    "detay": "29863 bayt"
+    "detay": "16147 bayt"
    },
    "pdf: dosya var ve bos degil": {
     "sonuc": "GECTI",
-    "detay": "11562 bayt"
+    "detay": "6808 bayt"
    },
    "png: dosya var ve bos degil": {
     "sonuc": "GECTI",
-    "detay": "340722 bayt"
+    "detay": "360252 bayt"
    },
    "svg: XML gecerli, kok <svg>": {
     "sonuc": "GECTI",
     "detay": ""
    },
-   "svg: fiziksel olcu 99.965x100 mm, viewBox ayni": {
+   "svg: fiziksel olcu 99.976x100 mm, viewBox ayni": {
     "sonuc": "GECTI",
-    "detay": "99.965mm x 100mm, viewBox 0 0 99.965 100"
+    "detay": "99.976mm x 100mm, viewBox 0 0 99.976 100"
    },
    "svg: raster/metin/efekt/gradyan/stil/dis baglanti yok": {
     "sonuc": "GECTI",
@@ -561,19 +881,19 @@
    },
    "parca sayisi tasarimla ayni, kucuk ada yok (< 4 mm2)": {
     "sonuc": "GECTI",
-    "detay": "14 parca, en kucugu 27.2 mm2"
+    "detay": "14 parca, en kucugu 26.2 mm2"
    },
    "tasarim tuval icinde": {
     "sonuc": "GECTI",
-    "detay": "2.65,1.99 - 97.32,98.02"
+    "detay": "2.00,2.02 - 97.97,97.98"
    },
    "pozitif detay >= 1.2 mm (uzun kenar 100 mm)": {
-    "sonuc": "GECTI",
-    "detay": "0 ince bolge"
+    "sonuc": "UYARI",
+    "detay": "16 sivri uc/ince bolge, en buyugu 4.218 mm2 (tasarim ozelligi: yildiz ucu, kama, ilmek; normal kesilir)"
    },
    "negatif bosluk >= 1.0 mm (uzun kenar 100 mm)": {
-    "sonuc": "GECTI",
-    "detay": "0 dar bolge"
+    "sonuc": "UYARI",
+    "detay": "10 dar kama/bosluk, en buyugu 0.385 mm2 (tasarim ozelligi; ayiklarken dikkat)"
    },
    "dxf: ezdxf ile acildi, denetim hatasi yok": {
     "sonuc": "GECTI",
@@ -589,15 +909,15 @@
    },
    "dxf: birim mm ($INSUNITS=4), olcu dogru": {
     "sonuc": "GECTI",
-    "detay": "genislik 94.67 mm"
+    "detay": "genislik 95.97 mm"
    },
    "pdf: pypdf ile acildi, 1 sayfa": {
     "sonuc": "GECTI",
     "detay": ""
    },
-   "pdf: sayfa 99.965x100 mm": {
+   "pdf: sayfa 99.976x100 mm": {
     "sonuc": "GECTI",
-    "detay": "99.96 x 100.00 mm"
+    "detay": "99.98 x 100.00 mm"
    },
    "pdf: gomulu goruntu/font/metin/golge yok (yalnizca vektor yol)": {
     "sonuc": "GECTI",
@@ -605,7 +925,7 @@
    },
    "pdf: her alt yol kapali (m sayisi = h sayisi)": {
     "sonuc": "GECTI",
-    "detay": "m=20, h=20, c=534"
+    "detay": "m=20, h=20, c=280"
    },
    "eps: EPSF-3.0 baslik ve BoundingBox": {
     "sonuc": "GECTI",
@@ -617,7 +937,7 @@
    },
    "eps: her alt yol kapali": {
     "sonuc": "GECTI",
-    "detay": "moveto=20, closepath=20, curveto=534"
+    "detay": "moveto=20, closepath=20, curveto=280"
    },
    "png: RGBA, uzun kenar 3000 px, oran dogru": {
     "sonuc": "GECTI",
@@ -625,7 +945,7 @@
    },
    "png: arka plan seffaf (koseler alpha=0, beyaz zemin yok)": {
     "sonuc": "GECTI",
-    "detay": "tamamen seffaf piksel orani %68.1"
+    "detay": "tamamen seffaf piksel orani %67.7"
    },
    "png: tek renk siyah": {
     "sonuc": "GECTI",
@@ -633,42 +953,226 @@
    },
    "5 format ayni tasarimi iceriyor (piksel IoU >= 0.98, 20 px/mm, +-0.1 mm hizalama)": {
     "sonuc": "GECTI",
-    "detay": "svg (Chromium) 0.9980, pdf (Ghostscript) 0.9973, eps (Ghostscript) 0.9973, png (3000 px) 0.9982, dxf (ezdxf) 0.9991"
+    "detay": "svg (Chromium) 0.9936, pdf (Ghostscript) 0.9962, eps (Ghostscript) 0.9962, png (3000 px) 0.9964, dxf (ezdxf) 0.9991"
    },
    "svg/eps/pdf ayni Bezier sayisi": {
     "sonuc": "GECTI",
-    "detay": "svg 534, eps 534, pdf 534"
+    "detay": "svg 280, eps 280, pdf 280"
    },
    "Bezier uydurma sapmasi <= 0.05 mm": {
     "sonuc": "GECTI",
-    "detay": "0.0262 mm"
+    "detay": "0.0266 mm"
    }
   },
   "olcumler": {
-   "svg_bezier_segment": 534,
+   "svg_bezier_segment": 280,
    "svg_kontur_sayisi": 20,
    "parca_sayisi": 14,
    "ic_bosluk_sayisi": 6,
    "sinir_kutusu_mm": [
-    2.65,
-    1.99,
-    97.32,
-    98.02
+    2.0,
+    2.02,
+    97.97,
+    97.98
    ],
-   "ince_pozitif_bolge": [],
-   "dar_negatif_bolge": [],
-   "dxf_vertex": 5381,
+   "ince_pozitif_bolge": [
+    {
+     "alan_mm2": 4.218,
+     "konum": [
+      65.0,
+      86.8
+     ]
+    },
+    {
+     "alan_mm2": 4.14,
+     "konum": [
+      60.2,
+      87.1
+     ]
+    },
+    {
+     "alan_mm2": 4.126,
+     "konum": [
+      39.7,
+      86.8
+     ]
+    },
+    {
+     "alan_mm2": 4.095,
+     "konum": [
+      34.8,
+      86.9
+     ]
+    },
+    {
+     "alan_mm2": 2.079,
+     "konum": [
+      37.3,
+      86.9
+     ]
+    },
+    {
+     "alan_mm2": 2.046,
+     "konum": [
+      62.7,
+      86.9
+     ]
+    },
+    {
+     "alan_mm2": 0.546,
+     "konum": [
+      84.5,
+      35.8
+     ]
+    },
+    {
+     "alan_mm2": 0.543,
+     "konum": [
+      8.2,
+      30.4
+     ]
+    },
+    {
+     "alan_mm2": 0.542,
+     "konum": [
+      9.9,
+      35.8
+     ]
+    },
+    {
+     "alan_mm2": 0.538,
+     "konum": [
+      17.3,
+      30.4
+     ]
+    },
+    {
+     "alan_mm2": 0.535,
+     "konum": [
+      91.8,
+      30.5
+     ]
+    },
+    {
+     "alan_mm2": 0.533,
+     "konum": [
+      15.5,
+      35.8
+     ]
+    },
+    {
+     "alan_mm2": 0.531,
+     "konum": [
+      12.7,
+      27.2
+     ]
+    },
+    {
+     "alan_mm2": 0.53,
+     "konum": [
+      90.1,
+      35.8
+     ]
+    },
+    {
+     "alan_mm2": 0.529,
+     "konum": [
+      82.7,
+      30.4
+     ]
+    },
+    {
+     "alan_mm2": 0.515,
+     "konum": [
+      87.3,
+      27.2
+     ]
+    }
+   ],
+   "dar_negatif_bolge": [
+    {
+     "alan_mm2": 0.385,
+     "konum": [
+      73.8,
+      84.7
+     ]
+    },
+    {
+     "alan_mm2": 0.381,
+     "konum": [
+      22.2,
+      81.9
+     ]
+    },
+    {
+     "alan_mm2": 0.376,
+     "konum": [
+      18.3,
+      84.7
+     ]
+    },
+    {
+     "alan_mm2": 0.373,
+     "konum": [
+      19.8,
+      89.4
+     ]
+    },
+    {
+     "alan_mm2": 0.371,
+     "konum": [
+      24.7,
+      89.4
+     ]
+    },
+    {
+     "alan_mm2": 0.365,
+     "konum": [
+      75.3,
+      89.4
+     ]
+    },
+    {
+     "alan_mm2": 0.364,
+     "konum": [
+      77.8,
+      81.9
+     ]
+    },
+    {
+     "alan_mm2": 0.363,
+     "konum": [
+      80.2,
+      89.4
+     ]
+    },
+    {
+     "alan_mm2": 0.36,
+     "konum": [
+      26.2,
+      84.7
+     ]
+    },
+    {
+     "alan_mm2": 0.357,
+     "konum": [
+      81.7,
+      84.7
+     ]
+    }
+   ],
+   "dxf_vertex": 4037,
    "dxf_birim": 4,
-   "pdf_bezier": 534,
-   "eps_bezier": 534,
+   "pdf_bezier": 280,
+   "eps_bezier": 280,
    "format_iou": {
-    "svg (Chromium)": 0.998,
-    "pdf (Ghostscript)": 0.9973,
-    "eps (Ghostscript)": 0.9973,
-    "png (3000 px)": 0.9982,
+    "svg (Chromium)": 0.9936,
+    "pdf (Ghostscript)": 0.9962,
+    "eps (Ghostscript)": 0.9962,
+    "png (3000 px)": 0.9964,
     "dxf (ezdxf)": 0.9991
    },
-   "bezier_sapma_hausdorff_mm": 0.0262
+   "bezier_sapma_hausdorff_mm": 0.0266
   }
  },
  {
@@ -677,1039 +1181,31 @@
   "kontroller": {
    "svg: dosya var ve bos degil": {
     "sonuc": "GECTI",
-    "detay": "24214 bayt"
+    "detay": "16480 bayt"
    },
    "dxf: dosya var ve bos degil": {
     "sonuc": "GECTI",
-    "detay": "258856 bayt"
+    "detay": "220767 bayt"
    },
    "eps: dosya var ve bos degil": {
     "sonuc": "GECTI",
-    "detay": "31728 bayt"
+    "detay": "21823 bayt"
    },
    "pdf: dosya var ve bos degil": {
     "sonuc": "GECTI",
-    "detay": "12271 bayt"
+    "detay": "8891 bayt"
    },
    "png: dosya var ve bos degil": {
     "sonuc": "GECTI",
-    "detay": "283653 bayt"
+    "detay": "289850 bayt"
    },
    "svg: XML gecerli, kok <svg>": {
     "sonuc": "GECTI",
     "detay": ""
    },
-   "svg: fiziksel olcu 100x56.16 mm, viewBox ayni": {
+   "svg: fiziksel olcu 100x56.177 mm, viewBox ayni": {
     "sonuc": "GECTI",
-    "detay": "100mm x 56.16mm, viewBox 0 0 100 56.16"
-   },
-   "svg: raster/metin/efekt/gradyan/stil/dis baglanti yok": {
-    "sonuc": "GECTI",
-    "detay": "yasak oge: yok"
-   },
-   "svg: tek renk dolgu, kontur (stroke) yok, arka plan nesnesi yok": {
-    "sonuc": "GECTI",
-    "detay": "1 path, fill=#000000"
-   },
-   "svg: tum konturlar kapali (acik kontur yok)": {
-    "sonuc": "GECTI",
-    "detay": "19 alt yol, acik: 0"
-   },
-   "svg: kendi kendini kesme / cift kesim / ust uste cizgi yok": {
-    "sonuc": "GECTI",
-    "detay": "temiz"
-   },
-   "svg: geometri gecerli (shapely is_valid)": {
-    "sonuc": "GECTI",
-    "detay": ""
-   },
-   "ic bosluklar (counter) korunmus": {
-    "sonuc": "GECTI",
-    "detay": "tasarimda 12, dosyada 12"
-   },
-   "parca sayisi tasarimla ayni, kucuk ada yok (< 4 mm2)": {
-    "sonuc": "GECTI",
-    "detay": "7 parca, en kucugu 61.8 mm2"
-   },
-   "tasarim tuval icinde": {
-    "sonuc": "GECTI",
-    "detay": "1.98,2.00 - 98.03,54.15"
-   },
-   "pozitif detay >= 1.2 mm (uzun kenar 100 mm)": {
-    "sonuc": "GECTI",
-    "detay": "0 ince bolge"
-   },
-   "negatif bosluk >= 1.0 mm (uzun kenar 100 mm)": {
-    "sonuc": "GECTI",
-    "detay": "0 dar bolge"
-   },
-   "dxf: ezdxf ile acildi, denetim hatasi yok": {
-    "sonuc": "GECTI",
-    "detay": "surum AC1009, uyari 0"
-   },
-   "dxf: yalnizca kapali POLYLINE (acik kontur yok), katman CUT": {
-    "sonuc": "GECTI",
-    "detay": "19 kontur, tipler ['POLYLINE']"
-   },
-   "dxf: kendi kendini kesme / cift kesim yok": {
-    "sonuc": "GECTI",
-    "detay": "temiz"
-   },
-   "dxf: birim mm ($INSUNITS=4), olcu dogru": {
-    "sonuc": "GECTI",
-    "detay": "genislik 96.05 mm"
-   },
-   "pdf: pypdf ile acildi, 1 sayfa": {
-    "sonuc": "GECTI",
-    "detay": ""
-   },
-   "pdf: sayfa 100x56.16 mm": {
-    "sonuc": "GECTI",
-    "detay": "100.00 x 56.16 mm"
-   },
-   "pdf: gomulu goruntu/font/metin/golge yok (yalnizca vektor yol)": {
-    "sonuc": "GECTI",
-    "detay": "kaynaklar: yok"
-   },
-   "pdf: her alt yol kapali (m sayisi = h sayisi)": {
-    "sonuc": "GECTI",
-    "detay": "m=19, h=19, c=580"
-   },
-   "eps: EPSF-3.0 baslik ve BoundingBox": {
-    "sonuc": "GECTI",
-    "detay": "%%BoundingBox: 0 0 284 160"
-   },
-   "eps: raster/font/dis dosya yok": {
-    "sonuc": "GECTI",
-    "detay": "temiz"
-   },
-   "eps: her alt yol kapali": {
-    "sonuc": "GECTI",
-    "detay": "moveto=19, closepath=19, curveto=580"
-   },
-   "png: RGBA, uzun kenar 3000 px, oran dogru": {
-    "sonuc": "GECTI",
-    "detay": "RGBA (3000, 1685)"
-   },
-   "png: arka plan seffaf (koseler alpha=0, beyaz zemin yok)": {
-    "sonuc": "GECTI",
-    "detay": "tamamen seffaf piksel orani %50.3"
-   },
-   "png: tek renk siyah": {
-    "sonuc": "GECTI",
-    "detay": "opak piksellerde en yuksek RGB 0"
-   },
-   "5 format ayni tasarimi iceriyor (piksel IoU >= 0.98, 20 px/mm, +-0.1 mm hizalama)": {
-    "sonuc": "GECTI",
-    "detay": "svg (Chromium) 0.9969, pdf (Ghostscript) 0.9971, eps (Ghostscript) 0.9971, png (3000 px) 0.9966, dxf (ezdxf) 0.9989"
-   },
-   "svg/eps/pdf ayni Bezier sayisi": {
-    "sonuc": "GECTI",
-    "detay": "svg 580, eps 580, pdf 580"
-   },
-   "Bezier uydurma sapmasi <= 0.05 mm": {
-    "sonuc": "GECTI",
-    "detay": "0.0271 mm"
-   }
-  },
-  "olcumler": {
-   "svg_bezier_segment": 580,
-   "svg_kontur_sayisi": 19,
-   "parca_sayisi": 7,
-   "ic_bosluk_sayisi": 12,
-   "sinir_kutusu_mm": [
-    1.98,
-    2.0,
-    98.03,
-    54.15
-   ],
-   "ince_pozitif_bolge": [],
-   "dar_negatif_bolge": [],
-   "dxf_vertex": 5881,
-   "dxf_birim": 4,
-   "pdf_bezier": 580,
-   "eps_bezier": 580,
-   "format_iou": {
-    "svg (Chromium)": 0.9969,
-    "pdf (Ghostscript)": 0.9971,
-    "eps (Ghostscript)": 0.9971,
-    "png (3000 px)": 0.9966,
-    "dxf (ezdxf)": 0.9989
-   },
-   "bezier_sapma_hausdorff_mm": 0.0271
-  }
- },
- {
-  "harf": "06 Softball Mom Badge",
-  "no": "06",
-  "kontroller": {
-   "svg: dosya var ve bos degil": {
-    "sonuc": "GECTI",
-    "detay": "26040 bayt"
-   },
-   "dxf: dosya var ve bos degil": {
-    "sonuc": "GECTI",
-    "detay": "285895 bayt"
-   },
-   "eps: dosya var ve bos degil": {
-    "sonuc": "GECTI",
-    "detay": "34869 bayt"
-   },
-   "pdf: dosya var ve bos degil": {
-    "sonuc": "GECTI",
-    "detay": "13546 bayt"
-   },
-   "png: dosya var ve bos degil": {
-    "sonuc": "GECTI",
-    "detay": "385971 bayt"
-   },
-   "svg: XML gecerli, kok <svg>": {
-    "sonuc": "GECTI",
-    "detay": ""
-   },
-   "svg: fiziksel olcu 99.972x100 mm, viewBox ayni": {
-    "sonuc": "GECTI",
-    "detay": "99.972mm x 100mm, viewBox 0 0 99.972 100"
-   },
-   "svg: raster/metin/efekt/gradyan/stil/dis baglanti yok": {
-    "sonuc": "GECTI",
-    "detay": "yasak oge: yok"
-   },
-   "svg: tek renk dolgu, kontur (stroke) yok, arka plan nesnesi yok": {
-    "sonuc": "GECTI",
-    "detay": "1 path, fill=#000000"
-   },
-   "svg: tum konturlar kapali (acik kontur yok)": {
-    "sonuc": "GECTI",
-    "detay": "24 alt yol, acik: 0"
-   },
-   "svg: kendi kendini kesme / cift kesim / ust uste cizgi yok": {
-    "sonuc": "GECTI",
-    "detay": "temiz"
-   },
-   "svg: geometri gecerli (shapely is_valid)": {
-    "sonuc": "GECTI",
-    "detay": ""
-   },
-   "ic bosluklar (counter) korunmus": {
-    "sonuc": "GECTI",
-    "detay": "tasarimda 9, dosyada 9"
-   },
-   "parca sayisi tasarimla ayni, kucuk ada yok (< 4 mm2)": {
-    "sonuc": "GECTI",
-    "detay": "15 parca, en kucugu 27.2 mm2"
-   },
-   "tasarim tuval icinde": {
-    "sonuc": "GECTI",
-    "detay": "2.65,2.12 - 97.33,98.03"
-   },
-   "pozitif detay >= 1.2 mm (uzun kenar 100 mm)": {
-    "sonuc": "GECTI",
-    "detay": "0 ince bolge"
-   },
-   "negatif bosluk >= 1.0 mm (uzun kenar 100 mm)": {
-    "sonuc": "GECTI",
-    "detay": "0 dar bolge"
-   },
-   "dxf: ezdxf ile acildi, denetim hatasi yok": {
-    "sonuc": "GECTI",
-    "detay": "surum AC1009, uyari 0"
-   },
-   "dxf: yalnizca kapali POLYLINE (acik kontur yok), katman CUT": {
-    "sonuc": "GECTI",
-    "detay": "24 kontur, tipler ['POLYLINE']"
-   },
-   "dxf: kendi kendini kesme / cift kesim yok": {
-    "sonuc": "GECTI",
-    "detay": "temiz"
-   },
-   "dxf: birim mm ($INSUNITS=4), olcu dogru": {
-    "sonuc": "GECTI",
-    "detay": "genislik 94.68 mm"
-   },
-   "pdf: pypdf ile acildi, 1 sayfa": {
-    "sonuc": "GECTI",
-    "detay": ""
-   },
-   "pdf: sayfa 99.972x100 mm": {
-    "sonuc": "GECTI",
-    "detay": "99.97 x 100.00 mm"
-   },
-   "pdf: gomulu goruntu/font/metin/golge yok (yalnizca vektor yol)": {
-    "sonuc": "GECTI",
-    "detay": "kaynaklar: yok"
-   },
-   "pdf: her alt yol kapali (m sayisi = h sayisi)": {
-    "sonuc": "GECTI",
-    "detay": "m=24, h=24, c=625"
-   },
-   "eps: EPSF-3.0 baslik ve BoundingBox": {
-    "sonuc": "GECTI",
-    "detay": "%%BoundingBox: 0 0 284 284"
-   },
-   "eps: raster/font/dis dosya yok": {
-    "sonuc": "GECTI",
-    "detay": "temiz"
-   },
-   "eps: her alt yol kapali": {
-    "sonuc": "GECTI",
-    "detay": "moveto=24, closepath=24, curveto=625"
-   },
-   "png: RGBA, uzun kenar 3000 px, oran dogru": {
-    "sonuc": "GECTI",
-    "detay": "RGBA (2999, 3000)"
-   },
-   "png: arka plan seffaf (koseler alpha=0, beyaz zemin yok)": {
-    "sonuc": "GECTI",
-    "detay": "tamamen seffaf piksel orani %56.8"
-   },
-   "png: tek renk siyah": {
-    "sonuc": "GECTI",
-    "detay": "opak piksellerde en yuksek RGB 0"
-   },
-   "5 format ayni tasarimi iceriyor (piksel IoU >= 0.98, 20 px/mm, +-0.1 mm hizalama)": {
-    "sonuc": "GECTI",
-    "detay": "svg (Chromium) 0.9976, pdf (Ghostscript) 0.9976, eps (Ghostscript) 0.9976, png (3000 px) 0.9976, dxf (ezdxf) 0.9992"
-   },
-   "svg/eps/pdf ayni Bezier sayisi": {
-    "sonuc": "GECTI",
-    "detay": "svg 625, eps 625, pdf 625"
-   },
-   "Bezier uydurma sapmasi <= 0.05 mm": {
-    "sonuc": "GECTI",
-    "detay": "0.0263 mm"
-   }
-  },
-  "olcumler": {
-   "svg_bezier_segment": 625,
-   "svg_kontur_sayisi": 24,
-   "parca_sayisi": 15,
-   "ic_bosluk_sayisi": 9,
-   "sinir_kutusu_mm": [
-    2.65,
-    2.12,
-    97.33,
-    98.03
-   ],
-   "ince_pozitif_bolge": [],
-   "dar_negatif_bolge": [],
-   "dxf_vertex": 6481,
-   "dxf_birim": 4,
-   "pdf_bezier": 625,
-   "eps_bezier": 625,
-   "format_iou": {
-    "svg (Chromium)": 0.9976,
-    "pdf (Ghostscript)": 0.9976,
-    "eps (Ghostscript)": 0.9976,
-    "png (3000 px)": 0.9976,
-    "dxf (ezdxf)": 0.9992
-   },
-   "bezier_sapma_hausdorff_mm": 0.0263
-  }
- },
- {
-  "harf": "07 Volleyball Mom Script",
-  "no": "07",
-  "kontroller": {
-   "svg: dosya var ve bos degil": {
-    "sonuc": "GECTI",
-    "detay": "24603 bayt"
-   },
-   "dxf: dosya var ve bos degil": {
-    "sonuc": "GECTI",
-    "detay": "270127 bayt"
-   },
-   "eps: dosya var ve bos degil": {
-    "sonuc": "GECTI",
-    "detay": "32663 bayt"
-   },
-   "pdf: dosya var ve bos degil": {
-    "sonuc": "GECTI",
-    "detay": "12574 bayt"
-   },
-   "png: dosya var ve bos degil": {
-    "sonuc": "GECTI",
-    "detay": "305661 bayt"
-   },
-   "svg: XML gecerli, kok <svg>": {
-    "sonuc": "GECTI",
-    "detay": ""
-   },
-   "svg: fiziksel olcu 100x61.869 mm, viewBox ayni": {
-    "sonuc": "GECTI",
-    "detay": "100mm x 61.869mm, viewBox 0 0 100 61.869"
-   },
-   "svg: raster/metin/efekt/gradyan/stil/dis baglanti yok": {
-    "sonuc": "GECTI",
-    "detay": "yasak oge: yok"
-   },
-   "svg: tek renk dolgu, kontur (stroke) yok, arka plan nesnesi yok": {
-    "sonuc": "GECTI",
-    "detay": "1 path, fill=#000000"
-   },
-   "svg: tum konturlar kapali (acik kontur yok)": {
-    "sonuc": "GECTI",
-    "detay": "25 alt yol, acik: 0"
-   },
-   "svg: kendi kendini kesme / cift kesim / ust uste cizgi yok": {
-    "sonuc": "GECTI",
-    "detay": "temiz"
-   },
-   "svg: geometri gecerli (shapely is_valid)": {
-    "sonuc": "GECTI",
-    "detay": ""
-   },
-   "ic bosluklar (counter) korunmus": {
-    "sonuc": "GECTI",
-    "detay": "tasarimda 21, dosyada 21"
-   },
-   "parca sayisi tasarimla ayni, kucuk ada yok (< 4 mm2)": {
-    "sonuc": "GECTI",
-    "detay": "4 parca, en kucugu 292.8 mm2"
-   },
-   "tasarim tuval icinde": {
-    "sonuc": "GECTI",
-    "detay": "1.97,2.00 - 98.02,59.85"
-   },
-   "pozitif detay >= 1.2 mm (uzun kenar 100 mm)": {
-    "sonuc": "GECTI",
-    "detay": "0 ince bolge"
-   },
-   "negatif bosluk >= 1.0 mm (uzun kenar 100 mm)": {
-    "sonuc": "GECTI",
-    "detay": "0 dar bolge"
-   },
-   "dxf: ezdxf ile acildi, denetim hatasi yok": {
-    "sonuc": "GECTI",
-    "detay": "surum AC1009, uyari 0"
-   },
-   "dxf: yalnizca kapali POLYLINE (acik kontur yok), katman CUT": {
-    "sonuc": "GECTI",
-    "detay": "25 kontur, tipler ['POLYLINE']"
-   },
-   "dxf: kendi kendini kesme / cift kesim yok": {
-    "sonuc": "GECTI",
-    "detay": "temiz"
-   },
-   "dxf: birim mm ($INSUNITS=4), olcu dogru": {
-    "sonuc": "GECTI",
-    "detay": "genislik 96.05 mm"
-   },
-   "pdf: pypdf ile acildi, 1 sayfa": {
-    "sonuc": "GECTI",
-    "detay": ""
-   },
-   "pdf: sayfa 100x61.869 mm": {
-    "sonuc": "GECTI",
-    "detay": "100.00 x 61.87 mm"
-   },
-   "pdf: gomulu goruntu/font/metin/golge yok (yalnizca vektor yol)": {
-    "sonuc": "GECTI",
-    "detay": "kaynaklar: yok"
-   },
-   "pdf: her alt yol kapali (m sayisi = h sayisi)": {
-    "sonuc": "GECTI",
-    "detay": "m=25, h=25, c=589"
-   },
-   "eps: EPSF-3.0 baslik ve BoundingBox": {
-    "sonuc": "GECTI",
-    "detay": "%%BoundingBox: 0 0 284 176"
-   },
-   "eps: raster/font/dis dosya yok": {
-    "sonuc": "GECTI",
-    "detay": "temiz"
-   },
-   "eps: her alt yol kapali": {
-    "sonuc": "GECTI",
-    "detay": "moveto=25, closepath=25, curveto=589"
-   },
-   "png: RGBA, uzun kenar 3000 px, oran dogru": {
-    "sonuc": "GECTI",
-    "detay": "RGBA (3000, 1856)"
-   },
-   "png: arka plan seffaf (koseler alpha=0, beyaz zemin yok)": {
-    "sonuc": "GECTI",
-    "detay": "tamamen seffaf piksel orani %59.7"
-   },
-   "png: tek renk siyah": {
-    "sonuc": "GECTI",
-    "detay": "opak piksellerde en yuksek RGB 0"
-   },
-   "5 format ayni tasarimi iceriyor (piksel IoU >= 0.98, 20 px/mm, +-0.1 mm hizalama)": {
-    "sonuc": "GECTI",
-    "detay": "svg (Chromium) 0.9960, pdf (Ghostscript) 0.9954, eps (Ghostscript) 0.9954, png (3000 px) 0.9964, dxf (ezdxf) 0.9986"
-   },
-   "svg/eps/pdf ayni Bezier sayisi": {
-    "sonuc": "GECTI",
-    "detay": "svg 589, eps 589, pdf 589"
-   },
-   "Bezier uydurma sapmasi <= 0.05 mm": {
-    "sonuc": "GECTI",
-    "detay": "0.0272 mm"
-   }
-  },
-  "olcumler": {
-   "svg_bezier_segment": 589,
-   "svg_kontur_sayisi": 25,
-   "parca_sayisi": 4,
-   "ic_bosluk_sayisi": 21,
-   "sinir_kutusu_mm": [
-    1.97,
-    2.0,
-    98.02,
-    59.85
-   ],
-   "ince_pozitif_bolge": [],
-   "dar_negatif_bolge": [],
-   "dxf_vertex": 6130,
-   "dxf_birim": 4,
-   "pdf_bezier": 589,
-   "eps_bezier": 589,
-   "format_iou": {
-    "svg (Chromium)": 0.996,
-    "pdf (Ghostscript)": 0.9954,
-    "eps (Ghostscript)": 0.9954,
-    "png (3000 px)": 0.9964,
-    "dxf (ezdxf)": 0.9986
-   },
-   "bezier_sapma_hausdorff_mm": 0.0272
-  }
- },
- {
-  "harf": "08 Volleyball Mom Badge",
-  "no": "08",
-  "kontroller": {
-   "svg: dosya var ve bos degil": {
-    "sonuc": "GECTI",
-    "detay": "26712 bayt"
-   },
-   "dxf: dosya var ve bos degil": {
-    "sonuc": "GECTI",
-    "detay": "308838 bayt"
-   },
-   "eps: dosya var ve bos degil": {
-    "sonuc": "GECTI",
-    "detay": "35652 bayt"
-   },
-   "pdf: dosya var ve bos degil": {
-    "sonuc": "GECTI",
-    "detay": "13775 bayt"
-   },
-   "png: dosya var ve bos degil": {
-    "sonuc": "GECTI",
-    "detay": "437734 bayt"
-   },
-   "svg: XML gecerli, kok <svg>": {
-    "sonuc": "GECTI",
-    "detay": ""
-   },
-   "svg: fiziksel olcu 100x97.622 mm, viewBox ayni": {
-    "sonuc": "GECTI",
-    "detay": "100mm x 97.622mm, viewBox 0 0 100 97.622"
-   },
-   "svg: raster/metin/efekt/gradyan/stil/dis baglanti yok": {
-    "sonuc": "GECTI",
-    "detay": "yasak oge: yok"
-   },
-   "svg: tek renk dolgu, kontur (stroke) yok, arka plan nesnesi yok": {
-    "sonuc": "GECTI",
-    "detay": "1 path, fill=#000000"
-   },
-   "svg: tum konturlar kapali (acik kontur yok)": {
-    "sonuc": "GECTI",
-    "detay": "30 alt yol, acik: 0"
-   },
-   "svg: kendi kendini kesme / cift kesim / ust uste cizgi yok": {
-    "sonuc": "GECTI",
-    "detay": "temiz"
-   },
-   "svg: geometri gecerli (shapely is_valid)": {
-    "sonuc": "GECTI",
-    "detay": ""
-   },
-   "ic bosluklar (counter) korunmus": {
-    "sonuc": "GECTI",
-    "detay": "tasarimda 15, dosyada 15"
-   },
-   "parca sayisi tasarimla ayni, kucuk ada yok (< 4 mm2)": {
-    "sonuc": "GECTI",
-    "detay": "15 parca, en kucugu 25.8 mm2"
-   },
-   "tasarim tuval icinde": {
-    "sonuc": "GECTI",
-    "detay": "2.23,2.13 - 97.82,95.64"
-   },
-   "pozitif detay >= 1.2 mm (uzun kenar 100 mm)": {
-    "sonuc": "GECTI",
-    "detay": "0 ince bolge"
-   },
-   "negatif bosluk >= 1.0 mm (uzun kenar 100 mm)": {
-    "sonuc": "GECTI",
-    "detay": "0 dar bolge"
-   },
-   "dxf: ezdxf ile acildi, denetim hatasi yok": {
-    "sonuc": "GECTI",
-    "detay": "surum AC1009, uyari 0"
-   },
-   "dxf: yalnizca kapali POLYLINE (acik kontur yok), katman CUT": {
-    "sonuc": "GECTI",
-    "detay": "30 kontur, tipler ['POLYLINE']"
-   },
-   "dxf: kendi kendini kesme / cift kesim yok": {
-    "sonuc": "GECTI",
-    "detay": "temiz"
-   },
-   "dxf: birim mm ($INSUNITS=4), olcu dogru": {
-    "sonuc": "GECTI",
-    "detay": "genislik 95.59 mm"
-   },
-   "pdf: pypdf ile acildi, 1 sayfa": {
-    "sonuc": "GECTI",
-    "detay": ""
-   },
-   "pdf: sayfa 100x97.622 mm": {
-    "sonuc": "GECTI",
-    "detay": "100.00 x 97.62 mm"
-   },
-   "pdf: gomulu goruntu/font/metin/golge yok (yalnizca vektor yol)": {
-    "sonuc": "GECTI",
-    "detay": "kaynaklar: yok"
-   },
-   "pdf: her alt yol kapali (m sayisi = h sayisi)": {
-    "sonuc": "GECTI",
-    "detay": "m=30, h=30, c=636"
-   },
-   "eps: EPSF-3.0 baslik ve BoundingBox": {
-    "sonuc": "GECTI",
-    "detay": "%%BoundingBox: 0 0 284 277"
-   },
-   "eps: raster/font/dis dosya yok": {
-    "sonuc": "GECTI",
-    "detay": "temiz"
-   },
-   "eps: her alt yol kapali": {
-    "sonuc": "GECTI",
-    "detay": "moveto=30, closepath=30, curveto=636"
-   },
-   "png: RGBA, uzun kenar 3000 px, oran dogru": {
-    "sonuc": "GECTI",
-    "detay": "RGBA (3000, 2929)"
-   },
-   "png: arka plan seffaf (koseler alpha=0, beyaz zemin yok)": {
-    "sonuc": "GECTI",
-    "detay": "tamamen seffaf piksel orani %66.6"
-   },
-   "png: tek renk siyah": {
-    "sonuc": "GECTI",
-    "detay": "opak piksellerde en yuksek RGB 0"
-   },
-   "5 format ayni tasarimi iceriyor (piksel IoU >= 0.98, 20 px/mm, +-0.1 mm hizalama)": {
-    "sonuc": "GECTI",
-    "detay": "svg (Chromium) 0.9963, pdf (Ghostscript) 0.9942, eps (Ghostscript) 0.9942, png (3000 px) 0.9954, dxf (ezdxf) 0.9986"
-   },
-   "svg/eps/pdf ayni Bezier sayisi": {
-    "sonuc": "GECTI",
-    "detay": "svg 636, eps 636, pdf 636"
-   },
-   "Bezier uydurma sapmasi <= 0.05 mm": {
-    "sonuc": "GECTI",
-    "detay": "0.0266 mm"
-   }
-  },
-  "olcumler": {
-   "svg_bezier_segment": 636,
-   "svg_kontur_sayisi": 30,
-   "parca_sayisi": 15,
-   "ic_bosluk_sayisi": 15,
-   "sinir_kutusu_mm": [
-    2.23,
-    2.13,
-    97.82,
-    95.64
-   ],
-   "ince_pozitif_bolge": [],
-   "dar_negatif_bolge": [],
-   "dxf_vertex": 6993,
-   "dxf_birim": 4,
-   "pdf_bezier": 636,
-   "eps_bezier": 636,
-   "format_iou": {
-    "svg (Chromium)": 0.9963,
-    "pdf (Ghostscript)": 0.9942,
-    "eps (Ghostscript)": 0.9942,
-    "png (3000 px)": 0.9954,
-    "dxf (ezdxf)": 0.9986
-   },
-   "bezier_sapma_hausdorff_mm": 0.0266
-  }
- },
- {
-  "harf": "09 Basketball Mom Script",
-  "no": "09",
-  "kontroller": {
-   "svg: dosya var ve bos degil": {
-    "sonuc": "GECTI",
-    "detay": "24019 bayt"
-   },
-   "dxf: dosya var ve bos degil": {
-    "sonuc": "GECTI",
-    "detay": "256255 bayt"
-   },
-   "eps: dosya var ve bos degil": {
-    "sonuc": "GECTI",
-    "detay": "31503 bayt"
-   },
-   "pdf: dosya var ve bos degil": {
-    "sonuc": "GECTI",
-    "detay": "12147 bayt"
-   },
-   "png: dosya var ve bos degil": {
-    "sonuc": "GECTI",
-    "detay": "252860 bayt"
-   },
-   "svg: XML gecerli, kok <svg>": {
-    "sonuc": "GECTI",
-    "detay": ""
-   },
-   "svg: fiziksel olcu 100x50.32 mm, viewBox ayni": {
-    "sonuc": "GECTI",
-    "detay": "100mm x 50.32mm, viewBox 0 0 100 50.32"
-   },
-   "svg: raster/metin/efekt/gradyan/stil/dis baglanti yok": {
-    "sonuc": "GECTI",
-    "detay": "yasak oge: yok"
-   },
-   "svg: tek renk dolgu, kontur (stroke) yok, arka plan nesnesi yok": {
-    "sonuc": "GECTI",
-    "detay": "1 path, fill=#000000"
-   },
-   "svg: tum konturlar kapali (acik kontur yok)": {
-    "sonuc": "GECTI",
-    "detay": "22 alt yol, acik: 0"
-   },
-   "svg: kendi kendini kesme / cift kesim / ust uste cizgi yok": {
-    "sonuc": "GECTI",
-    "detay": "temiz"
-   },
-   "svg: geometri gecerli (shapely is_valid)": {
-    "sonuc": "GECTI",
-    "detay": ""
-   },
-   "ic bosluklar (counter) korunmus": {
-    "sonuc": "GECTI",
-    "detay": "tasarimda 10, dosyada 10"
-   },
-   "parca sayisi tasarimla ayni, kucuk ada yok (< 4 mm2)": {
-    "sonuc": "GECTI",
-    "detay": "12 parca, en kucugu 47.7 mm2"
-   },
-   "tasarim tuval icinde": {
-    "sonuc": "GECTI",
-    "detay": "1.99,1.99 - 98.03,48.25"
-   },
-   "pozitif detay >= 1.2 mm (uzun kenar 100 mm)": {
-    "sonuc": "GECTI",
-    "detay": "0 ince bolge"
-   },
-   "negatif bosluk >= 1.0 mm (uzun kenar 100 mm)": {
-    "sonuc": "GECTI",
-    "detay": "0 dar bolge"
-   },
-   "dxf: ezdxf ile acildi, denetim hatasi yok": {
-    "sonuc": "GECTI",
-    "detay": "surum AC1009, uyari 0"
-   },
-   "dxf: yalnizca kapali POLYLINE (acik kontur yok), katman CUT": {
-    "sonuc": "GECTI",
-    "detay": "22 kontur, tipler ['POLYLINE']"
-   },
-   "dxf: kendi kendini kesme / cift kesim yok": {
-    "sonuc": "GECTI",
-    "detay": "temiz"
-   },
-   "dxf: birim mm ($INSUNITS=4), olcu dogru": {
-    "sonuc": "GECTI",
-    "detay": "genislik 96.04 mm"
-   },
-   "pdf: pypdf ile acildi, 1 sayfa": {
-    "sonuc": "GECTI",
-    "detay": ""
-   },
-   "pdf: sayfa 100x50.32 mm": {
-    "sonuc": "GECTI",
-    "detay": "100.00 x 50.32 mm"
-   },
-   "pdf: gomulu goruntu/font/metin/golge yok (yalnizca vektor yol)": {
-    "sonuc": "GECTI",
-    "detay": "kaynaklar: yok"
-   },
-   "pdf: her alt yol kapali (m sayisi = h sayisi)": {
-    "sonuc": "GECTI",
-    "detay": "m=22, h=22, c=577"
-   },
-   "eps: EPSF-3.0 baslik ve BoundingBox": {
-    "sonuc": "GECTI",
-    "detay": "%%BoundingBox: 0 0 284 143"
-   },
-   "eps: raster/font/dis dosya yok": {
-    "sonuc": "GECTI",
-    "detay": "temiz"
-   },
-   "eps: her alt yol kapali": {
-    "sonuc": "GECTI",
-    "detay": "moveto=22, closepath=22, curveto=577"
-   },
-   "png: RGBA, uzun kenar 3000 px, oran dogru": {
-    "sonuc": "GECTI",
-    "detay": "RGBA (3000, 1510)"
-   },
-   "png: arka plan seffaf (koseler alpha=0, beyaz zemin yok)": {
-    "sonuc": "GECTI",
-    "detay": "tamamen seffaf piksel orani %51.0"
-   },
-   "png: tek renk siyah": {
-    "sonuc": "GECTI",
-    "detay": "opak piksellerde en yuksek RGB 0"
-   },
-   "5 format ayni tasarimi iceriyor (piksel IoU >= 0.98, 20 px/mm, +-0.1 mm hizalama)": {
-    "sonuc": "GECTI",
-    "detay": "svg (Chromium) 0.9953, pdf (Ghostscript) 0.9963, eps (Ghostscript) 0.9963, png (3000 px) 0.9949, dxf (ezdxf) 0.9989"
-   },
-   "svg/eps/pdf ayni Bezier sayisi": {
-    "sonuc": "GECTI",
-    "detay": "svg 577, eps 577, pdf 577"
-   },
-   "Bezier uydurma sapmasi <= 0.05 mm": {
-    "sonuc": "GECTI",
-    "detay": "0.0263 mm"
-   }
-  },
-  "olcumler": {
-   "svg_bezier_segment": 577,
-   "svg_kontur_sayisi": 22,
-   "parca_sayisi": 12,
-   "ic_bosluk_sayisi": 10,
-   "sinir_kutusu_mm": [
-    1.99,
-    1.99,
-    98.03,
-    48.25
-   ],
-   "ince_pozitif_bolge": [],
-   "dar_negatif_bolge": [],
-   "dxf_vertex": 5819,
-   "dxf_birim": 4,
-   "pdf_bezier": 577,
-   "eps_bezier": 577,
-   "format_iou": {
-    "svg (Chromium)": 0.9953,
-    "pdf (Ghostscript)": 0.9963,
-    "eps (Ghostscript)": 0.9963,
-    "png (3000 px)": 0.9949,
-    "dxf (ezdxf)": 0.9989
-   },
-   "bezier_sapma_hausdorff_mm": 0.0263
-  }
- },
- {
-  "harf": "10 Basketball Mom Badge",
-  "no": "10",
-  "kontroller": {
-   "svg: dosya var ve bos degil": {
-    "sonuc": "GECTI",
-    "detay": "26423 bayt"
-   },
-   "dxf: dosya var ve bos degil": {
-    "sonuc": "GECTI",
-    "detay": "299310 bayt"
-   },
-   "eps: dosya var ve bos degil": {
-    "sonuc": "GECTI",
-    "detay": "35301 bayt"
-   },
-   "pdf: dosya var ve bos degil": {
-    "sonuc": "GECTI",
-    "detay": "13378 bayt"
-   },
-   "png: dosya var ve bos degil": {
-    "sonuc": "GECTI",
-    "detay": "382687 bayt"
-   },
-   "svg: XML gecerli, kok <svg>": {
-    "sonuc": "GECTI",
-    "detay": ""
-   },
-   "svg: fiziksel olcu 100x97.12 mm, viewBox ayni": {
-    "sonuc": "GECTI",
-    "detay": "100mm x 97.12mm, viewBox 0 0 100 97.12"
-   },
-   "svg: raster/metin/efekt/gradyan/stil/dis baglanti yok": {
-    "sonuc": "GECTI",
-    "detay": "yasak oge: yok"
-   },
-   "svg: tek renk dolgu, kontur (stroke) yok, arka plan nesnesi yok": {
-    "sonuc": "GECTI",
-    "detay": "1 path, fill=#000000"
-   },
-   "svg: tum konturlar kapali (acik kontur yok)": {
-    "sonuc": "GECTI",
-    "detay": "33 alt yol, acik: 0"
-   },
-   "svg: kendi kendini kesme / cift kesim / ust uste cizgi yok": {
-    "sonuc": "GECTI",
-    "detay": "temiz"
-   },
-   "svg: geometri gecerli (shapely is_valid)": {
-    "sonuc": "GECTI",
-    "detay": ""
-   },
-   "ic bosluklar (counter) korunmus": {
-    "sonuc": "GECTI",
-    "detay": "tasarimda 11, dosyada 11"
-   },
-   "parca sayisi tasarimla ayni, kucuk ada yok (< 4 mm2)": {
-    "sonuc": "GECTI",
-    "detay": "22 parca, en kucugu 25.5 mm2"
-   },
-   "tasarim tuval icinde": {
-    "sonuc": "GECTI",
-    "detay": "2.18,2.07 - 97.83,95.14"
-   },
-   "pozitif detay >= 1.2 mm (uzun kenar 100 mm)": {
-    "sonuc": "GECTI",
-    "detay": "0 ince bolge"
-   },
-   "negatif bosluk >= 1.0 mm (uzun kenar 100 mm)": {
-    "sonuc": "GECTI",
-    "detay": "0 dar bolge"
-   },
-   "dxf: ezdxf ile acildi, denetim hatasi yok": {
-    "sonuc": "GECTI",
-    "detay": "surum AC1009, uyari 0"
-   },
-   "dxf: yalnizca kapali POLYLINE (acik kontur yok), katman CUT": {
-    "sonuc": "GECTI",
-    "detay": "33 kontur, tipler ['POLYLINE']"
-   },
-   "dxf: kendi kendini kesme / cift kesim yok": {
-    "sonuc": "GECTI",
-    "detay": "temiz"
-   },
-   "dxf: birim mm ($INSUNITS=4), olcu dogru": {
-    "sonuc": "GECTI",
-    "detay": "genislik 95.64 mm"
-   },
-   "pdf: pypdf ile acildi, 1 sayfa": {
-    "sonuc": "GECTI",
-    "detay": ""
-   },
-   "pdf: sayfa 100x97.12 mm": {
-    "sonuc": "GECTI",
-    "detay": "100.00 x 97.12 mm"
-   },
-   "pdf: gomulu goruntu/font/metin/golge yok (yalnizca vektor yol)": {
-    "sonuc": "GECTI",
-    "detay": "kaynaklar: yok"
-   },
-   "pdf: her alt yol kapali (m sayisi = h sayisi)": {
-    "sonuc": "GECTI",
-    "detay": "m=33, h=33, c=628"
-   },
-   "eps: EPSF-3.0 baslik ve BoundingBox": {
-    "sonuc": "GECTI",
-    "detay": "%%BoundingBox: 0 0 284 276"
-   },
-   "eps: raster/font/dis dosya yok": {
-    "sonuc": "GECTI",
-    "detay": "temiz"
-   },
-   "eps: her alt yol kapali": {
-    "sonuc": "GECTI",
-    "detay": "moveto=33, closepath=33, curveto=628"
-   },
-   "png: RGBA, uzun kenar 3000 px, oran dogru": {
-    "sonuc": "GECTI",
-    "detay": "RGBA (3000, 2914)"
-   },
-   "png: arka plan seffaf (koseler alpha=0, beyaz zemin yok)": {
-    "sonuc": "GECTI",
-    "detay": "tamamen seffaf piksel orani %57.2"
-   },
-   "png: tek renk siyah": {
-    "sonuc": "GECTI",
-    "detay": "opak piksellerde en yuksek RGB 0"
-   },
-   "5 format ayni tasarimi iceriyor (piksel IoU >= 0.98, 20 px/mm, +-0.1 mm hizalama)": {
-    "sonuc": "GECTI",
-    "detay": "svg (Chromium) 0.9975, pdf (Ghostscript) 0.9968, eps (Ghostscript) 0.9968, png (3000 px) 0.9980, dxf (ezdxf) 0.9992"
-   },
-   "svg/eps/pdf ayni Bezier sayisi": {
-    "sonuc": "GECTI",
-    "detay": "svg 628, eps 628, pdf 628"
-   },
-   "Bezier uydurma sapmasi <= 0.05 mm": {
-    "sonuc": "GECTI",
-    "detay": "0.0263 mm"
-   }
-  },
-  "olcumler": {
-   "svg_bezier_segment": 628,
-   "svg_kontur_sayisi": 33,
-   "parca_sayisi": 22,
-   "ic_bosluk_sayisi": 11,
-   "sinir_kutusu_mm": [
-    2.18,
-    2.07,
-    97.83,
-    95.14
-   ],
-   "ince_pozitif_bolge": [],
-   "dar_negatif_bolge": [],
-   "dxf_vertex": 6772,
-   "dxf_birim": 4,
-   "pdf_bezier": 628,
-   "eps_bezier": 628,
-   "format_iou": {
-    "svg (Chromium)": 0.9975,
-    "pdf (Ghostscript)": 0.9968,
-    "eps (Ghostscript)": 0.9968,
-    "png (3000 px)": 0.998,
-    "dxf (ezdxf)": 0.9992
-   },
-   "bezier_sapma_hausdorff_mm": 0.0263
-  }
- },
- {
-  "harf": "11 Baseball Mom Script",
-  "no": "11",
-  "kontroller": {
-   "svg: dosya var ve bos degil": {
-    "sonuc": "GECTI",
-    "detay": "22820 bayt"
-   },
-   "dxf: dosya var ve bos degil": {
-    "sonuc": "GECTI",
-    "detay": "242005 bayt"
-   },
-   "eps: dosya var ve bos degil": {
-    "sonuc": "GECTI",
-    "detay": "29746 bayt"
-   },
-   "pdf: dosya var ve bos degil": {
-    "sonuc": "GECTI",
-    "detay": "11562 bayt"
-   },
-   "png: dosya var ve bos degil": {
-    "sonuc": "GECTI",
-    "detay": "264876 bayt"
-   },
-   "svg: XML gecerli, kok <svg>": {
-    "sonuc": "GECTI",
-    "detay": ""
-   },
-   "svg: fiziksel olcu 100x54.755 mm, viewBox ayni": {
-    "sonuc": "GECTI",
-    "detay": "100mm x 54.755mm, viewBox 0 0 100 54.755"
+    "detay": "100mm x 56.177mm, viewBox 0 0 100 56.177"
    },
    "svg: raster/metin/efekt/gradyan/stil/dis baglanti yok": {
     "sonuc": "GECTI",
@@ -1737,19 +1233,19 @@
    },
    "parca sayisi tasarimla ayni, kucuk ada yok (< 4 mm2)": {
     "sonuc": "GECTI",
-    "detay": "7 parca, en kucugu 64.7 mm2"
+    "detay": "7 parca, en kucugu 66.5 mm2"
    },
    "tasarim tuval icinde": {
     "sonuc": "GECTI",
-    "detay": "1.98,2.00 - 98.03,52.74"
+    "detay": "2.03,2.02 - 98.01,54.18"
    },
    "pozitif detay >= 1.2 mm (uzun kenar 100 mm)": {
-    "sonuc": "GECTI",
-    "detay": "0 ince bolge"
+    "sonuc": "UYARI",
+    "detay": "8 sivri uc/ince bolge, en buyugu 0.958 mm2 (tasarim ozelligi: yildiz ucu, kama, ilmek; normal kesilir)"
    },
    "negatif bosluk >= 1.0 mm (uzun kenar 100 mm)": {
-    "sonuc": "GECTI",
-    "detay": "0 dar bolge"
+    "sonuc": "UYARI",
+    "detay": "15 dar kama/bosluk, en buyugu 3.812 mm2 (tasarim ozelligi; ayiklarken dikkat)"
    },
    "dxf: ezdxf ile acildi, denetim hatasi yok": {
     "sonuc": "GECTI",
@@ -1765,15 +1261,15 @@
    },
    "dxf: birim mm ($INSUNITS=4), olcu dogru": {
     "sonuc": "GECTI",
-    "detay": "genislik 96.05 mm"
+    "detay": "genislik 95.98 mm"
    },
    "pdf: pypdf ile acildi, 1 sayfa": {
     "sonuc": "GECTI",
     "detay": ""
    },
-   "pdf: sayfa 100x54.755 mm": {
+   "pdf: sayfa 100x56.177 mm": {
     "sonuc": "GECTI",
-    "detay": "100.00 x 54.75 mm"
+    "detay": "100.00 x 56.18 mm"
    },
    "pdf: gomulu goruntu/font/metin/golge yok (yalnizca vektor yol)": {
     "sonuc": "GECTI",
@@ -1781,7 +1277,2173 @@
    },
    "pdf: her alt yol kapali (m sayisi = h sayisi)": {
     "sonuc": "GECTI",
-    "detay": "m=15, h=15, c=548"
+    "detay": "m=15, h=15, c=393"
+   },
+   "eps: EPSF-3.0 baslik ve BoundingBox": {
+    "sonuc": "GECTI",
+    "detay": "%%BoundingBox: 0 0 284 160"
+   },
+   "eps: raster/font/dis dosya yok": {
+    "sonuc": "GECTI",
+    "detay": "temiz"
+   },
+   "eps: her alt yol kapali": {
+    "sonuc": "GECTI",
+    "detay": "moveto=15, closepath=15, curveto=393"
+   },
+   "png: RGBA, uzun kenar 3000 px, oran dogru": {
+    "sonuc": "GECTI",
+    "detay": "RGBA (3000, 1685)"
+   },
+   "png: arka plan seffaf (koseler alpha=0, beyaz zemin yok)": {
+    "sonuc": "GECTI",
+    "detay": "tamamen seffaf piksel orani %50.6"
+   },
+   "png: tek renk siyah": {
+    "sonuc": "GECTI",
+    "detay": "opak piksellerde en yuksek RGB 0"
+   },
+   "5 format ayni tasarimi iceriyor (piksel IoU >= 0.98, 20 px/mm, +-0.1 mm hizalama)": {
+    "sonuc": "GECTI",
+    "detay": "svg (Chromium) 0.9933, pdf (Ghostscript) 0.9962, eps (Ghostscript) 0.9962, png (3000 px) 0.9966, dxf (ezdxf) 0.9989"
+   },
+   "svg/eps/pdf ayni Bezier sayisi": {
+    "sonuc": "GECTI",
+    "detay": "svg 393, eps 393, pdf 393"
+   },
+   "Bezier uydurma sapmasi <= 0.05 mm": {
+    "sonuc": "GECTI",
+    "detay": "0.0274 mm"
+   }
+  },
+  "olcumler": {
+   "svg_bezier_segment": 393,
+   "svg_kontur_sayisi": 15,
+   "parca_sayisi": 7,
+   "ic_bosluk_sayisi": 8,
+   "sinir_kutusu_mm": [
+    2.03,
+    2.02,
+    98.01,
+    54.18
+   ],
+   "ince_pozitif_bolge": [
+    {
+     "alan_mm2": 0.958,
+     "konum": [
+      43.2,
+      38.5
+     ]
+    },
+    {
+     "alan_mm2": 0.891,
+     "konum": [
+      57.3,
+      37.0
+     ]
+    },
+    {
+     "alan_mm2": 0.89,
+     "konum": [
+      43.4,
+      41.8
+     ]
+    },
+    {
+     "alan_mm2": 0.881,
+     "konum": [
+      56.9,
+      43.7
+     ]
+    },
+    {
+     "alan_mm2": 0.865,
+     "konum": [
+      42.8,
+      45.1
+     ]
+    },
+    {
+     "alan_mm2": 0.842,
+     "konum": [
+      56.6,
+      40.3
+     ]
+    },
+    {
+     "alan_mm2": 0.414,
+     "konum": [
+      58.6,
+      34.3
+     ]
+    },
+    {
+     "alan_mm2": 0.405,
+     "konum": [
+      41.5,
+      47.9
+     ]
+    }
+   ],
+   "dar_negatif_bolge": [
+    {
+     "alan_mm2": 3.812,
+     "konum": [
+      86.7,
+      10.4
+     ]
+    },
+    {
+     "alan_mm2": 2.145,
+     "konum": [
+      37.3,
+      21.6
+     ]
+    },
+    {
+     "alan_mm2": 1.233,
+     "konum": [
+      87.8,
+      39.0
+     ]
+    },
+    {
+     "alan_mm2": 1.168,
+     "konum": [
+      24.9,
+      39.2
+     ]
+    },
+    {
+     "alan_mm2": 1.155,
+     "konum": [
+      73.5,
+      39.2
+     ]
+    },
+    {
+     "alan_mm2": 1.114,
+     "konum": [
+      10.8,
+      39.3
+     ]
+    },
+    {
+     "alan_mm2": 1.029,
+     "konum": [
+      57.2,
+      14.5
+     ]
+    },
+    {
+     "alan_mm2": 0.763,
+     "konum": [
+      89.3,
+      16.9
+     ]
+    },
+    {
+     "alan_mm2": 0.759,
+     "konum": [
+      53.4,
+      15.2
+     ]
+    },
+    {
+     "alan_mm2": 0.739,
+     "konum": [
+      80.9,
+      16.9
+     ]
+    },
+    {
+     "alan_mm2": 0.712,
+     "konum": [
+      38.1,
+      14.7
+     ]
+    },
+    {
+     "alan_mm2": 0.568,
+     "konum": [
+      41.8,
+      14.2
+     ]
+    },
+    {
+     "alan_mm2": 0.466,
+     "konum": [
+      47.9,
+      12.9
+     ]
+    },
+    {
+     "alan_mm2": 0.465,
+     "konum": [
+      81.7,
+      38.0
+     ]
+    },
+    {
+     "alan_mm2": 0.436,
+     "konum": [
+      18.9,
+      38.0
+     ]
+    }
+   ],
+   "dxf_vertex": 5011,
+   "dxf_birim": 4,
+   "pdf_bezier": 393,
+   "eps_bezier": 393,
+   "format_iou": {
+    "svg (Chromium)": 0.9933,
+    "pdf (Ghostscript)": 0.9962,
+    "eps (Ghostscript)": 0.9962,
+    "png (3000 px)": 0.9966,
+    "dxf (ezdxf)": 0.9989
+   },
+   "bezier_sapma_hausdorff_mm": 0.0274
+  }
+ },
+ {
+  "harf": "06 Softball Mom Badge",
+  "no": "06",
+  "kontroller": {
+   "svg: dosya var ve bos degil": {
+    "sonuc": "GECTI",
+    "detay": "18460 bayt"
+   },
+   "dxf: dosya var ve bos degil": {
+    "sonuc": "GECTI",
+    "detay": "245998 bayt"
+   },
+   "eps: dosya var ve bos degil": {
+    "sonuc": "GECTI",
+    "detay": "24733 bayt"
+   },
+   "pdf: dosya var ve bos degil": {
+    "sonuc": "GECTI",
+    "detay": "10104 bayt"
+   },
+   "png: dosya var ve bos degil": {
+    "sonuc": "GECTI",
+    "detay": "410777 bayt"
+   },
+   "svg: XML gecerli, kok <svg>": {
+    "sonuc": "GECTI",
+    "detay": ""
+   },
+   "svg: fiziksel olcu 99.976x100 mm, viewBox ayni": {
+    "sonuc": "GECTI",
+    "detay": "99.976mm x 100mm, viewBox 0 0 99.976 100"
+   },
+   "svg: raster/metin/efekt/gradyan/stil/dis baglanti yok": {
+    "sonuc": "GECTI",
+    "detay": "yasak oge: yok"
+   },
+   "svg: tek renk dolgu, kontur (stroke) yok, arka plan nesnesi yok": {
+    "sonuc": "GECTI",
+    "detay": "1 path, fill=#000000"
+   },
+   "svg: tum konturlar kapali (acik kontur yok)": {
+    "sonuc": "GECTI",
+    "detay": "24 alt yol, acik: 0"
+   },
+   "svg: kendi kendini kesme / cift kesim / ust uste cizgi yok": {
+    "sonuc": "GECTI",
+    "detay": "temiz"
+   },
+   "svg: geometri gecerli (shapely is_valid)": {
+    "sonuc": "GECTI",
+    "detay": ""
+   },
+   "ic bosluklar (counter) korunmus": {
+    "sonuc": "GECTI",
+    "detay": "tasarimda 9, dosyada 9"
+   },
+   "parca sayisi tasarimla ayni, kucuk ada yok (< 4 mm2)": {
+    "sonuc": "GECTI",
+    "detay": "15 parca, en kucugu 26.2 mm2"
+   },
+   "tasarim tuval icinde": {
+    "sonuc": "GECTI",
+    "detay": "2.00,2.02 - 97.97,97.98"
+   },
+   "pozitif detay >= 1.2 mm (uzun kenar 100 mm)": {
+    "sonuc": "UYARI",
+    "detay": "26 sivri uc/ince bolge, en buyugu 4.218 mm2 (tasarim ozelligi: yildiz ucu, kama, ilmek; normal kesilir)"
+   },
+   "negatif bosluk >= 1.0 mm (uzun kenar 100 mm)": {
+    "sonuc": "UYARI",
+    "detay": "11 dar kama/bosluk, en buyugu 1.444 mm2 (tasarim ozelligi; ayiklarken dikkat)"
+   },
+   "dxf: ezdxf ile acildi, denetim hatasi yok": {
+    "sonuc": "GECTI",
+    "detay": "surum AC1009, uyari 0"
+   },
+   "dxf: yalnizca kapali POLYLINE (acik kontur yok), katman CUT": {
+    "sonuc": "GECTI",
+    "detay": "24 kontur, tipler ['POLYLINE']"
+   },
+   "dxf: kendi kendini kesme / cift kesim yok": {
+    "sonuc": "GECTI",
+    "detay": "temiz"
+   },
+   "dxf: birim mm ($INSUNITS=4), olcu dogru": {
+    "sonuc": "GECTI",
+    "detay": "genislik 95.97 mm"
+   },
+   "pdf: pypdf ile acildi, 1 sayfa": {
+    "sonuc": "GECTI",
+    "detay": ""
+   },
+   "pdf: sayfa 99.976x100 mm": {
+    "sonuc": "GECTI",
+    "detay": "99.98 x 100.00 mm"
+   },
+   "pdf: gomulu goruntu/font/metin/golge yok (yalnizca vektor yol)": {
+    "sonuc": "GECTI",
+    "detay": "kaynaklar: yok"
+   },
+   "pdf: her alt yol kapali (m sayisi = h sayisi)": {
+    "sonuc": "GECTI",
+    "detay": "m=24, h=24, c=435"
+   },
+   "eps: EPSF-3.0 baslik ve BoundingBox": {
+    "sonuc": "GECTI",
+    "detay": "%%BoundingBox: 0 0 284 284"
+   },
+   "eps: raster/font/dis dosya yok": {
+    "sonuc": "GECTI",
+    "detay": "temiz"
+   },
+   "eps: her alt yol kapali": {
+    "sonuc": "GECTI",
+    "detay": "moveto=24, closepath=24, curveto=435"
+   },
+   "png: RGBA, uzun kenar 3000 px, oran dogru": {
+    "sonuc": "GECTI",
+    "detay": "RGBA (2999, 3000)"
+   },
+   "png: arka plan seffaf (koseler alpha=0, beyaz zemin yok)": {
+    "sonuc": "GECTI",
+    "detay": "tamamen seffaf piksel orani %56.3"
+   },
+   "png: tek renk siyah": {
+    "sonuc": "GECTI",
+    "detay": "opak piksellerde en yuksek RGB 0"
+   },
+   "5 format ayni tasarimi iceriyor (piksel IoU >= 0.98, 20 px/mm, +-0.1 mm hizalama)": {
+    "sonuc": "GECTI",
+    "detay": "svg (Chromium) 0.9940, pdf (Ghostscript) 0.9964, eps (Ghostscript) 0.9964, png (3000 px) 0.9970, dxf (ezdxf) 0.9992"
+   },
+   "svg/eps/pdf ayni Bezier sayisi": {
+    "sonuc": "GECTI",
+    "detay": "svg 435, eps 435, pdf 435"
+   },
+   "Bezier uydurma sapmasi <= 0.05 mm": {
+    "sonuc": "GECTI",
+    "detay": "0.0257 mm"
+   }
+  },
+  "olcumler": {
+   "svg_bezier_segment": 435,
+   "svg_kontur_sayisi": 24,
+   "parca_sayisi": 15,
+   "ic_bosluk_sayisi": 9,
+   "sinir_kutusu_mm": [
+    2.0,
+    2.02,
+    97.97,
+    97.98
+   ],
+   "ince_pozitif_bolge": [
+    {
+     "alan_mm2": 4.218,
+     "konum": [
+      65.0,
+      86.8
+     ]
+    },
+    {
+     "alan_mm2": 4.129,
+     "konum": [
+      60.2,
+      87.1
+     ]
+    },
+    {
+     "alan_mm2": 4.124,
+     "konum": [
+      39.7,
+      86.8
+     ]
+    },
+    {
+     "alan_mm2": 4.095,
+     "konum": [
+      34.8,
+      86.9
+     ]
+    },
+    {
+     "alan_mm2": 2.079,
+     "konum": [
+      37.3,
+      86.9
+     ]
+    },
+    {
+     "alan_mm2": 2.04,
+     "konum": [
+      62.7,
+      86.9
+     ]
+    },
+    {
+     "alan_mm2": 0.545,
+     "konum": [
+      87.9,
+      47.2
+     ]
+    },
+    {
+     "alan_mm2": 0.542,
+     "konum": [
+      3.0,
+      47.2
+     ]
+    },
+    {
+     "alan_mm2": 0.535,
+     "konum": [
+      10.3,
+      52.6
+     ]
+    },
+    {
+     "alan_mm2": 0.534,
+     "konum": [
+      97.0,
+      47.2
+     ]
+    },
+    {
+     "alan_mm2": 0.528,
+     "konum": [
+      12.1,
+      47.2
+     ]
+    },
+    {
+     "alan_mm2": 0.526,
+     "konum": [
+      89.7,
+      52.6
+     ]
+    },
+    {
+     "alan_mm2": 0.526,
+     "konum": [
+      92.5,
+      43.9
+     ]
+    },
+    {
+     "alan_mm2": 0.525,
+     "konum": [
+      7.5,
+      43.9
+     ]
+    },
+    {
+     "alan_mm2": 0.525,
+     "konum": [
+      95.3,
+      52.6
+     ]
+    },
+    {
+     "alan_mm2": 0.517,
+     "konum": [
+      4.7,
+      52.6
+     ]
+    },
+    {
+     "alan_mm2": 0.475,
+     "konum": [
+      64.3,
+      57.4
+     ]
+    },
+    {
+     "alan_mm2": 0.464,
+     "konum": [
+      63.9,
+      52.2
+     ]
+    },
+    {
+     "alan_mm2": 0.46,
+     "konum": [
+      64.4,
+      47.1
+     ]
+    },
+    {
+     "alan_mm2": 0.459,
+     "konum": [
+      34.0,
+      63.3
+     ]
+    },
+    {
+     "alan_mm2": 0.447,
+     "konum": [
+      34.4,
+      42.9
+     ]
+    },
+    {
+     "alan_mm2": 0.447,
+     "konum": [
+      66.0,
+      42.1
+     ]
+    },
+    {
+     "alan_mm2": 0.436,
+     "konum": [
+      35.6,
+      58.3
+     ]
+    },
+    {
+     "alan_mm2": 0.433,
+     "konum": [
+      35.7,
+      47.9
+     ]
+    },
+    {
+     "alan_mm2": 0.427,
+     "konum": [
+      68.4,
+      37.5
+     ]
+    },
+    {
+     "alan_mm2": 0.422,
+     "konum": [
+      36.1,
+      53.1
+     ]
+    }
+   ],
+   "dar_negatif_bolge": [
+    {
+     "alan_mm2": 1.444,
+     "konum": [
+      70.2,
+      11.5
+     ]
+    },
+    {
+     "alan_mm2": 0.388,
+     "konum": [
+      22.2,
+      81.9
+     ]
+    },
+    {
+     "alan_mm2": 0.375,
+     "konum": [
+      18.3,
+      84.7
+     ]
+    },
+    {
+     "alan_mm2": 0.372,
+     "konum": [
+      19.8,
+      89.4
+     ]
+    },
+    {
+     "alan_mm2": 0.371,
+     "konum": [
+      73.8,
+      84.7
+     ]
+    },
+    {
+     "alan_mm2": 0.364,
+     "konum": [
+      26.2,
+      84.7
+     ]
+    },
+    {
+     "alan_mm2": 0.362,
+     "konum": [
+      75.3,
+      89.4
+     ]
+    },
+    {
+     "alan_mm2": 0.362,
+     "konum": [
+      24.7,
+      89.4
+     ]
+    },
+    {
+     "alan_mm2": 0.362,
+     "konum": [
+      77.8,
+      81.9
+     ]
+    },
+    {
+     "alan_mm2": 0.356,
+     "konum": [
+      81.7,
+      84.7
+     ]
+    },
+    {
+     "alan_mm2": 0.353,
+     "konum": [
+      80.2,
+      89.4
+     ]
+    }
+   ],
+   "dxf_vertex": 5566,
+   "dxf_birim": 4,
+   "pdf_bezier": 435,
+   "eps_bezier": 435,
+   "format_iou": {
+    "svg (Chromium)": 0.994,
+    "pdf (Ghostscript)": 0.9964,
+    "eps (Ghostscript)": 0.9964,
+    "png (3000 px)": 0.997,
+    "dxf (ezdxf)": 0.9992
+   },
+   "bezier_sapma_hausdorff_mm": 0.0257
+  }
+ },
+ {
+  "harf": "07 Volleyball Mom Script",
+  "no": "07",
+  "kontroller": {
+   "svg: dosya var ve bos degil": {
+    "sonuc": "GECTI",
+    "detay": "17100 bayt"
+   },
+   "dxf: dosya var ve bos degil": {
+    "sonuc": "GECTI",
+    "detay": "231954 bayt"
+   },
+   "eps: dosya var ve bos degil": {
+    "sonuc": "GECTI",
+    "detay": "23057 bayt"
+   },
+   "pdf: dosya var ve bos degil": {
+    "sonuc": "GECTI",
+    "detay": "9164 bayt"
+   },
+   "png: dosya var ve bos degil": {
+    "sonuc": "GECTI",
+    "detay": "311413 bayt"
+   },
+   "svg: XML gecerli, kok <svg>": {
+    "sonuc": "GECTI",
+    "detay": ""
+   },
+   "svg: fiziksel olcu 100x61.865 mm, viewBox ayni": {
+    "sonuc": "GECTI",
+    "detay": "100mm x 61.865mm, viewBox 0 0 100 61.865"
+   },
+   "svg: raster/metin/efekt/gradyan/stil/dis baglanti yok": {
+    "sonuc": "GECTI",
+    "detay": "yasak oge: yok"
+   },
+   "svg: tek renk dolgu, kontur (stroke) yok, arka plan nesnesi yok": {
+    "sonuc": "GECTI",
+    "detay": "1 path, fill=#000000"
+   },
+   "svg: tum konturlar kapali (acik kontur yok)": {
+    "sonuc": "GECTI",
+    "detay": "27 alt yol, acik: 0"
+   },
+   "svg: kendi kendini kesme / cift kesim / ust uste cizgi yok": {
+    "sonuc": "GECTI",
+    "detay": "temiz"
+   },
+   "svg: geometri gecerli (shapely is_valid)": {
+    "sonuc": "GECTI",
+    "detay": ""
+   },
+   "ic bosluklar (counter) korunmus": {
+    "sonuc": "GECTI",
+    "detay": "tasarimda 23, dosyada 23"
+   },
+   "parca sayisi tasarimla ayni, kucuk ada yok (< 4 mm2)": {
+    "sonuc": "GECTI",
+    "detay": "4 parca, en kucugu 283.6 mm2"
+   },
+   "tasarim tuval icinde": {
+    "sonuc": "GECTI",
+    "detay": "2.04,2.05 - 98.00,59.84"
+   },
+   "pozitif detay >= 1.2 mm (uzun kenar 100 mm)": {
+    "sonuc": "GECTI",
+    "detay": "0 sivri uc/ince bolge"
+   },
+   "negatif bosluk >= 1.0 mm (uzun kenar 100 mm)": {
+    "sonuc": "UYARI",
+    "detay": "21 dar kama/bosluk, en buyugu 3.441 mm2 (tasarim ozelligi; ayiklarken dikkat)"
+   },
+   "dxf: ezdxf ile acildi, denetim hatasi yok": {
+    "sonuc": "GECTI",
+    "detay": "surum AC1009, uyari 0"
+   },
+   "dxf: yalnizca kapali POLYLINE (acik kontur yok), katman CUT": {
+    "sonuc": "GECTI",
+    "detay": "27 kontur, tipler ['POLYLINE']"
+   },
+   "dxf: kendi kendini kesme / cift kesim yok": {
+    "sonuc": "GECTI",
+    "detay": "temiz"
+   },
+   "dxf: birim mm ($INSUNITS=4), olcu dogru": {
+    "sonuc": "GECTI",
+    "detay": "genislik 95.96 mm"
+   },
+   "pdf: pypdf ile acildi, 1 sayfa": {
+    "sonuc": "GECTI",
+    "detay": ""
+   },
+   "pdf: sayfa 100x61.865 mm": {
+    "sonuc": "GECTI",
+    "detay": "100.00 x 61.86 mm"
+   },
+   "pdf: gomulu goruntu/font/metin/golge yok (yalnizca vektor yol)": {
+    "sonuc": "GECTI",
+    "detay": "kaynaklar: yok"
+   },
+   "pdf: her alt yol kapali (m sayisi = h sayisi)": {
+    "sonuc": "GECTI",
+    "detay": "m=27, h=27, c=404"
+   },
+   "eps: EPSF-3.0 baslik ve BoundingBox": {
+    "sonuc": "GECTI",
+    "detay": "%%BoundingBox: 0 0 284 176"
+   },
+   "eps: raster/font/dis dosya yok": {
+    "sonuc": "GECTI",
+    "detay": "temiz"
+   },
+   "eps: her alt yol kapali": {
+    "sonuc": "GECTI",
+    "detay": "moveto=27, closepath=27, curveto=404"
+   },
+   "png: RGBA, uzun kenar 3000 px, oran dogru": {
+    "sonuc": "GECTI",
+    "detay": "RGBA (3000, 1856)"
+   },
+   "png: arka plan seffaf (koseler alpha=0, beyaz zemin yok)": {
+    "sonuc": "GECTI",
+    "detay": "tamamen seffaf piksel orani %60.4"
+   },
+   "png: tek renk siyah": {
+    "sonuc": "GECTI",
+    "detay": "opak piksellerde en yuksek RGB 0"
+   },
+   "5 format ayni tasarimi iceriyor (piksel IoU >= 0.98, 20 px/mm, +-0.1 mm hizalama)": {
+    "sonuc": "GECTI",
+    "detay": "svg (Chromium) 0.9960, pdf (Ghostscript) 0.9955, eps (Ghostscript) 0.9955, png (3000 px) 0.9969, dxf (ezdxf) 0.9986"
+   },
+   "svg/eps/pdf ayni Bezier sayisi": {
+    "sonuc": "GECTI",
+    "detay": "svg 404, eps 404, pdf 404"
+   },
+   "Bezier uydurma sapmasi <= 0.05 mm": {
+    "sonuc": "GECTI",
+    "detay": "0.0286 mm"
+   }
+  },
+  "olcumler": {
+   "svg_bezier_segment": 404,
+   "svg_kontur_sayisi": 27,
+   "parca_sayisi": 4,
+   "ic_bosluk_sayisi": 23,
+   "sinir_kutusu_mm": [
+    2.04,
+    2.05,
+    98.0,
+    59.84
+   ],
+   "ince_pozitif_bolge": [],
+   "dar_negatif_bolge": [
+    {
+     "alan_mm2": 3.441,
+     "konum": [
+      88.2,
+      9.1
+     ]
+    },
+    {
+     "alan_mm2": 3.316,
+     "konum": [
+      35.8,
+      9.2
+     ]
+    },
+    {
+     "alan_mm2": 1.951,
+     "konum": [
+      54.4,
+      21.4
+     ]
+    },
+    {
+     "alan_mm2": 1.217,
+     "konum": [
+      25.0,
+      44.8
+     ]
+    },
+    {
+     "alan_mm2": 1.207,
+     "konum": [
+      87.8,
+      44.8
+     ]
+    },
+    {
+     "alan_mm2": 1.199,
+     "konum": [
+      10.7,
+      44.9
+     ]
+    },
+    {
+     "alan_mm2": 1.168,
+     "konum": [
+      73.5,
+      44.9
+     ]
+    },
+    {
+     "alan_mm2": 1.029,
+     "konum": [
+      63.9,
+      12.1
+     ]
+    },
+    {
+     "alan_mm2": 0.815,
+     "konum": [
+      31.2,
+      14.1
+     ]
+    },
+    {
+     "alan_mm2": 0.793,
+     "konum": [
+      90.5,
+      14.1
+     ]
+    },
+    {
+     "alan_mm2": 0.776,
+     "konum": [
+      38.1,
+      14.1
+     ]
+    },
+    {
+     "alan_mm2": 0.764,
+     "konum": [
+      83.6,
+      14.1
+     ]
+    },
+    {
+     "alan_mm2": 0.521,
+     "konum": [
+      54.0,
+      25.0
+     ]
+    },
+    {
+     "alan_mm2": 0.455,
+     "konum": [
+      47.7,
+      56.6
+     ]
+    },
+    {
+     "alan_mm2": 0.453,
+     "konum": [
+      47.7,
+      50.1
+     ]
+    },
+    {
+     "alan_mm2": 0.449,
+     "konum": [
+      59.7,
+      43.9
+     ]
+    },
+    {
+     "alan_mm2": 0.439,
+     "konum": [
+      18.9,
+      43.7
+     ]
+    },
+    {
+     "alan_mm2": 0.439,
+     "konum": [
+      42.6,
+      39.8
+     ]
+    },
+    {
+     "alan_mm2": 0.434,
+     "konum": [
+      81.7,
+      43.7
+     ]
+    },
+    {
+     "alan_mm2": 0.431,
+     "konum": [
+      54.0,
+      47.2
+     ]
+    },
+    {
+     "alan_mm2": 0.418,
+     "konum": [
+      48.3,
+      43.1
+     ]
+    }
+   ],
+   "dxf_vertex": 5250,
+   "dxf_birim": 4,
+   "pdf_bezier": 404,
+   "eps_bezier": 404,
+   "format_iou": {
+    "svg (Chromium)": 0.996,
+    "pdf (Ghostscript)": 0.9955,
+    "eps (Ghostscript)": 0.9955,
+    "png (3000 px)": 0.9969,
+    "dxf (ezdxf)": 0.9986
+   },
+   "bezier_sapma_hausdorff_mm": 0.0286
+  }
+ },
+ {
+  "harf": "08 Volleyball Mom Badge",
+  "no": "08",
+  "kontroller": {
+   "svg: dosya var ve bos degil": {
+    "sonuc": "GECTI",
+    "detay": "16855 bayt"
+   },
+   "dxf: dosya var ve bos degil": {
+    "sonuc": "GECTI",
+    "detay": "257402 bayt"
+   },
+   "eps: dosya var ve bos degil": {
+    "sonuc": "GECTI",
+    "detay": "22696 bayt"
+   },
+   "pdf: dosya var ve bos degil": {
+    "sonuc": "GECTI",
+    "detay": "9282 bayt"
+   },
+   "png: dosya var ve bos degil": {
+    "sonuc": "GECTI",
+    "detay": "462139 bayt"
+   },
+   "svg: XML gecerli, kok <svg>": {
+    "sonuc": "GECTI",
+    "detay": ""
+   },
+   "svg: fiziksel olcu 100x97.607 mm, viewBox ayni": {
+    "sonuc": "GECTI",
+    "detay": "100mm x 97.607mm, viewBox 0 0 100 97.607"
+   },
+   "svg: raster/metin/efekt/gradyan/stil/dis baglanti yok": {
+    "sonuc": "GECTI",
+    "detay": "yasak oge: yok"
+   },
+   "svg: tek renk dolgu, kontur (stroke) yok, arka plan nesnesi yok": {
+    "sonuc": "GECTI",
+    "detay": "1 path, fill=#000000"
+   },
+   "svg: tum konturlar kapali (acik kontur yok)": {
+    "sonuc": "GECTI",
+    "detay": "30 alt yol, acik: 0"
+   },
+   "svg: kendi kendini kesme / cift kesim / ust uste cizgi yok": {
+    "sonuc": "GECTI",
+    "detay": "temiz"
+   },
+   "svg: geometri gecerli (shapely is_valid)": {
+    "sonuc": "GECTI",
+    "detay": ""
+   },
+   "ic bosluklar (counter) korunmus": {
+    "sonuc": "GECTI",
+    "detay": "tasarimda 15, dosyada 15"
+   },
+   "parca sayisi tasarimla ayni, kucuk ada yok (< 4 mm2)": {
+    "sonuc": "GECTI",
+    "detay": "15 parca, en kucugu 24.7 mm2"
+   },
+   "tasarim tuval icinde": {
+    "sonuc": "GECTI",
+    "detay": "2.00,2.02 - 98.00,95.61"
+   },
+   "pozitif detay >= 1.2 mm (uzun kenar 100 mm)": {
+    "sonuc": "UYARI",
+    "detay": "18 sivri uc/ince bolge, en buyugu 4.278 mm2 (tasarim ozelligi: yildiz ucu, kama, ilmek; normal kesilir)"
+   },
+   "negatif bosluk >= 1.0 mm (uzun kenar 100 mm)": {
+    "sonuc": "UYARI",
+    "detay": "18 dar kama/bosluk, en buyugu 1.576 mm2 (tasarim ozelligi; ayiklarken dikkat)"
+   },
+   "dxf: ezdxf ile acildi, denetim hatasi yok": {
+    "sonuc": "GECTI",
+    "detay": "surum AC1009, uyari 0"
+   },
+   "dxf: yalnizca kapali POLYLINE (acik kontur yok), katman CUT": {
+    "sonuc": "GECTI",
+    "detay": "30 kontur, tipler ['POLYLINE']"
+   },
+   "dxf: kendi kendini kesme / cift kesim yok": {
+    "sonuc": "GECTI",
+    "detay": "temiz"
+   },
+   "dxf: birim mm ($INSUNITS=4), olcu dogru": {
+    "sonuc": "GECTI",
+    "detay": "genislik 96.00 mm"
+   },
+   "pdf: pypdf ile acildi, 1 sayfa": {
+    "sonuc": "GECTI",
+    "detay": ""
+   },
+   "pdf: sayfa 100x97.607 mm": {
+    "sonuc": "GECTI",
+    "detay": "100.00 x 97.61 mm"
+   },
+   "pdf: gomulu goruntu/font/metin/golge yok (yalnizca vektor yol)": {
+    "sonuc": "GECTI",
+    "detay": "kaynaklar: yok"
+   },
+   "pdf: her alt yol kapali (m sayisi = h sayisi)": {
+    "sonuc": "GECTI",
+    "detay": "m=30, h=30, c=394"
+   },
+   "eps: EPSF-3.0 baslik ve BoundingBox": {
+    "sonuc": "GECTI",
+    "detay": "%%BoundingBox: 0 0 284 277"
+   },
+   "eps: raster/font/dis dosya yok": {
+    "sonuc": "GECTI",
+    "detay": "temiz"
+   },
+   "eps: her alt yol kapali": {
+    "sonuc": "GECTI",
+    "detay": "moveto=30, closepath=30, curveto=394"
+   },
+   "png: RGBA, uzun kenar 3000 px, oran dogru": {
+    "sonuc": "GECTI",
+    "detay": "RGBA (3000, 2928)"
+   },
+   "png: arka plan seffaf (koseler alpha=0, beyaz zemin yok)": {
+    "sonuc": "GECTI",
+    "detay": "tamamen seffaf piksel orani %66.3"
+   },
+   "png: tek renk siyah": {
+    "sonuc": "GECTI",
+    "detay": "opak piksellerde en yuksek RGB 0"
+   },
+   "5 format ayni tasarimi iceriyor (piksel IoU >= 0.98, 20 px/mm, +-0.1 mm hizalama)": {
+    "sonuc": "GECTI",
+    "detay": "svg (Chromium) 0.9964, pdf (Ghostscript) 0.9953, eps (Ghostscript) 0.9953, png (3000 px) 0.9966, dxf (ezdxf) 0.9986"
+   },
+   "svg/eps/pdf ayni Bezier sayisi": {
+    "sonuc": "GECTI",
+    "detay": "svg 394, eps 394, pdf 394"
+   },
+   "Bezier uydurma sapmasi <= 0.05 mm": {
+    "sonuc": "GECTI",
+    "detay": "0.0277 mm"
+   }
+  },
+  "olcumler": {
+   "svg_bezier_segment": 394,
+   "svg_kontur_sayisi": 30,
+   "parca_sayisi": 15,
+   "ic_bosluk_sayisi": 15,
+   "sinir_kutusu_mm": [
+    2.0,
+    2.02,
+    98.0,
+    95.61
+   ],
+   "ince_pozitif_bolge": [
+    {
+     "alan_mm2": 4.278,
+     "konum": [
+      40.5,
+      84.8
+     ]
+    },
+    {
+     "alan_mm2": 4.27,
+     "konum": [
+      60.4,
+      84.7
+     ]
+    },
+    {
+     "alan_mm2": 4.259,
+     "konum": [
+      65.2,
+      84.9
+     ]
+    },
+    {
+     "alan_mm2": 4.004,
+     "konum": [
+      35.8,
+      85.1
+     ]
+    },
+    {
+     "alan_mm2": 2.088,
+     "konum": [
+      62.9,
+      84.8
+     ]
+    },
+    {
+     "alan_mm2": 2.079,
+     "konum": [
+      38.2,
+      84.7
+     ]
+    },
+    {
+     "alan_mm2": 0.542,
+     "konum": [
+      91.3,
+      55.0
+     ]
+    },
+    {
+     "alan_mm2": 0.539,
+     "konum": [
+      9.8,
+      55.0
+     ]
+    },
+    {
+     "alan_mm2": 0.536,
+     "konum": [
+      14.2,
+      58.2
+     ]
+    },
+    {
+     "alan_mm2": 0.53,
+     "konum": [
+      7.1,
+      63.4
+     ]
+    },
+    {
+     "alan_mm2": 0.529,
+     "konum": [
+      94.0,
+      63.4
+     ]
+    },
+    {
+     "alan_mm2": 0.514,
+     "konum": [
+      95.7,
+      58.2
+     ]
+    },
+    {
+     "alan_mm2": 0.511,
+     "konum": [
+      12.5,
+      63.4
+     ]
+    },
+    {
+     "alan_mm2": 0.508,
+     "konum": [
+      88.6,
+      63.4
+     ]
+    },
+    {
+     "alan_mm2": 0.503,
+     "konum": [
+      86.8,
+      58.2
+     ]
+    },
+    {
+     "alan_mm2": 0.499,
+     "konum": [
+      5.4,
+      58.2
+     ]
+    },
+    {
+     "alan_mm2": 0.425,
+     "konum": [
+      69.4,
+      69.9
+     ]
+    },
+    {
+     "alan_mm2": 0.419,
+     "konum": [
+      31.7,
+      69.9
+     ]
+    }
+   ],
+   "dar_negatif_bolge": [
+    {
+     "alan_mm2": 1.576,
+     "konum": [
+      12.7,
+      40.5
+     ]
+    },
+    {
+     "alan_mm2": 1.447,
+     "konum": [
+      80.8,
+      18.6
+     ]
+    },
+    {
+     "alan_mm2": 0.908,
+     "konum": [
+      36.6,
+      37.7
+     ]
+    },
+    {
+     "alan_mm2": 0.895,
+     "konum": [
+      45.6,
+      61.1
+     ]
+    },
+    {
+     "alan_mm2": 0.884,
+     "konum": [
+      61.3,
+      51.0
+     ]
+    },
+    {
+     "alan_mm2": 0.874,
+     "konum": [
+      69.5,
+      46.3
+     ]
+    },
+    {
+     "alan_mm2": 0.836,
+     "konum": [
+      44.7,
+      42.4
+     ]
+    },
+    {
+     "alan_mm2": 0.537,
+     "konum": [
+      56.6,
+      7.4
+     ]
+    },
+    {
+     "alan_mm2": 0.385,
+     "konum": [
+      23.5,
+      79.9
+     ]
+    },
+    {
+     "alan_mm2": 0.377,
+     "konum": [
+      73.8,
+      82.7
+     ]
+    },
+    {
+     "alan_mm2": 0.373,
+     "konum": [
+      27.3,
+      82.7
+     ]
+    },
+    {
+     "alan_mm2": 0.372,
+     "konum": [
+      81.4,
+      82.7
+     ]
+    },
+    {
+     "alan_mm2": 0.367,
+     "konum": [
+      19.7,
+      82.7
+     ]
+    },
+    {
+     "alan_mm2": 0.365,
+     "konum": [
+      80.0,
+      87.2
+     ]
+    },
+    {
+     "alan_mm2": 0.363,
+     "konum": [
+      77.6,
+      79.9
+     ]
+    },
+    {
+     "alan_mm2": 0.363,
+     "konum": [
+      25.8,
+      87.2
+     ]
+    },
+    {
+     "alan_mm2": 0.363,
+     "konum": [
+      75.2,
+      87.2
+     ]
+    },
+    {
+     "alan_mm2": 0.347,
+     "konum": [
+      21.1,
+      87.2
+     ]
+    }
+   ],
+   "dxf_vertex": 5816,
+   "dxf_birim": 4,
+   "pdf_bezier": 394,
+   "eps_bezier": 394,
+   "format_iou": {
+    "svg (Chromium)": 0.9964,
+    "pdf (Ghostscript)": 0.9953,
+    "eps (Ghostscript)": 0.9953,
+    "png (3000 px)": 0.9966,
+    "dxf (ezdxf)": 0.9986
+   },
+   "bezier_sapma_hausdorff_mm": 0.0277
+  }
+ },
+ {
+  "harf": "09 Basketball Mom Script",
+  "no": "09",
+  "kontroller": {
+   "svg: dosya var ve bos degil": {
+    "sonuc": "GECTI",
+    "detay": "14875 bayt"
+   },
+   "dxf: dosya var ve bos degil": {
+    "sonuc": "GECTI",
+    "detay": "205046 bayt"
+   },
+   "eps: dosya var ve bos degil": {
+    "sonuc": "GECTI",
+    "detay": "19862 bayt"
+   },
+   "pdf: dosya var ve bos degil": {
+    "sonuc": "GECTI",
+    "detay": "7995 bayt"
+   },
+   "png: dosya var ve bos degil": {
+    "sonuc": "GECTI",
+    "detay": "255138 bayt"
+   },
+   "svg: XML gecerli, kok <svg>": {
+    "sonuc": "GECTI",
+    "detay": ""
+   },
+   "svg: fiziksel olcu 100x50.317 mm, viewBox ayni": {
+    "sonuc": "GECTI",
+    "detay": "100mm x 50.317mm, viewBox 0 0 100 50.317"
+   },
+   "svg: raster/metin/efekt/gradyan/stil/dis baglanti yok": {
+    "sonuc": "GECTI",
+    "detay": "yasak oge: yok"
+   },
+   "svg: tek renk dolgu, kontur (stroke) yok, arka plan nesnesi yok": {
+    "sonuc": "GECTI",
+    "detay": "1 path, fill=#000000"
+   },
+   "svg: tum konturlar kapali (acik kontur yok)": {
+    "sonuc": "GECTI",
+    "detay": "21 alt yol, acik: 0"
+   },
+   "svg: kendi kendini kesme / cift kesim / ust uste cizgi yok": {
+    "sonuc": "GECTI",
+    "detay": "temiz"
+   },
+   "svg: geometri gecerli (shapely is_valid)": {
+    "sonuc": "GECTI",
+    "detay": ""
+   },
+   "ic bosluklar (counter) korunmus": {
+    "sonuc": "GECTI",
+    "detay": "tasarimda 9, dosyada 9"
+   },
+   "parca sayisi tasarimla ayni, kucuk ada yok (< 4 mm2)": {
+    "sonuc": "GECTI",
+    "detay": "12 parca, en kucugu 47.9 mm2"
+   },
+   "tasarim tuval icinde": {
+    "sonuc": "GECTI",
+    "detay": "2.01,2.00 - 97.99,48.31"
+   },
+   "pozitif detay >= 1.2 mm (uzun kenar 100 mm)": {
+    "sonuc": "GECTI",
+    "detay": "0 sivri uc/ince bolge"
+   },
+   "negatif bosluk >= 1.0 mm (uzun kenar 100 mm)": {
+    "sonuc": "UYARI",
+    "detay": "18 dar kama/bosluk, en buyugu 3.101 mm2 (tasarim ozelligi; ayiklarken dikkat)"
+   },
+   "dxf: ezdxf ile acildi, denetim hatasi yok": {
+    "sonuc": "GECTI",
+    "detay": "surum AC1009, uyari 0"
+   },
+   "dxf: yalnizca kapali POLYLINE (acik kontur yok), katman CUT": {
+    "sonuc": "GECTI",
+    "detay": "21 kontur, tipler ['POLYLINE']"
+   },
+   "dxf: kendi kendini kesme / cift kesim yok": {
+    "sonuc": "GECTI",
+    "detay": "temiz"
+   },
+   "dxf: birim mm ($INSUNITS=4), olcu dogru": {
+    "sonuc": "GECTI",
+    "detay": "genislik 95.99 mm"
+   },
+   "pdf: pypdf ile acildi, 1 sayfa": {
+    "sonuc": "GECTI",
+    "detay": ""
+   },
+   "pdf: sayfa 100x50.317 mm": {
+    "sonuc": "GECTI",
+    "detay": "100.00 x 50.32 mm"
+   },
+   "pdf: gomulu goruntu/font/metin/golge yok (yalnizca vektor yol)": {
+    "sonuc": "GECTI",
+    "detay": "kaynaklar: yok"
+   },
+   "pdf: her alt yol kapali (m sayisi = h sayisi)": {
+    "sonuc": "GECTI",
+    "detay": "m=21, h=21, c=353"
+   },
+   "eps: EPSF-3.0 baslik ve BoundingBox": {
+    "sonuc": "GECTI",
+    "detay": "%%BoundingBox: 0 0 284 143"
+   },
+   "eps: raster/font/dis dosya yok": {
+    "sonuc": "GECTI",
+    "detay": "temiz"
+   },
+   "eps: her alt yol kapali": {
+    "sonuc": "GECTI",
+    "detay": "moveto=21, closepath=21, curveto=353"
+   },
+   "png: RGBA, uzun kenar 3000 px, oran dogru": {
+    "sonuc": "GECTI",
+    "detay": "RGBA (3000, 1510)"
+   },
+   "png: arka plan seffaf (koseler alpha=0, beyaz zemin yok)": {
+    "sonuc": "GECTI",
+    "detay": "tamamen seffaf piksel orani %51.7"
+   },
+   "png: tek renk siyah": {
+    "sonuc": "GECTI",
+    "detay": "opak piksellerde en yuksek RGB 0"
+   },
+   "5 format ayni tasarimi iceriyor (piksel IoU >= 0.98, 20 px/mm, +-0.1 mm hizalama)": {
+    "sonuc": "GECTI",
+    "detay": "svg (Chromium) 0.9944, pdf (Ghostscript) 0.9953, eps (Ghostscript) 0.9953, png (3000 px) 0.9950, dxf (ezdxf) 0.9989"
+   },
+   "svg/eps/pdf ayni Bezier sayisi": {
+    "sonuc": "GECTI",
+    "detay": "svg 353, eps 353, pdf 353"
+   },
+   "Bezier uydurma sapmasi <= 0.05 mm": {
+    "sonuc": "GECTI",
+    "detay": "0.0257 mm"
+   }
+  },
+  "olcumler": {
+   "svg_bezier_segment": 353,
+   "svg_kontur_sayisi": 21,
+   "parca_sayisi": 12,
+   "ic_bosluk_sayisi": 9,
+   "sinir_kutusu_mm": [
+    2.01,
+    2.0,
+    97.99,
+    48.31
+   ],
+   "ince_pozitif_bolge": [],
+   "dar_negatif_bolge": [
+    {
+     "alan_mm2": 3.101,
+     "konum": [
+      88.9,
+      8.6
+     ]
+    },
+    {
+     "alan_mm2": 2.923,
+     "konum": [
+      41.6,
+      13.2
+     ]
+    },
+    {
+     "alan_mm2": 1.147,
+     "konum": [
+      87.8,
+      33.4
+     ]
+    },
+    {
+     "alan_mm2": 1.146,
+     "konum": [
+      24.9,
+      33.4
+     ]
+    },
+    {
+     "alan_mm2": 1.137,
+     "konum": [
+      73.6,
+      33.4
+     ]
+    },
+    {
+     "alan_mm2": 1.136,
+     "konum": [
+      10.7,
+      33.4
+     ]
+    },
+    {
+     "alan_mm2": 1.013,
+     "konum": [
+      66.6,
+      11.1
+     ]
+    },
+    {
+     "alan_mm2": 0.975,
+     "konum": [
+      42.0,
+      16.7
+     ]
+    },
+    {
+     "alan_mm2": 0.836,
+     "konum": [
+      91.0,
+      12.9
+     ]
+    },
+    {
+     "alan_mm2": 0.814,
+     "konum": [
+      84.7,
+      13.0
+     ]
+    },
+    {
+     "alan_mm2": 0.745,
+     "konum": [
+      41.2,
+      10.3
+     ]
+    },
+    {
+     "alan_mm2": 0.583,
+     "konum": [
+      59.7,
+      10.0
+     ]
+    },
+    {
+     "alan_mm2": 0.56,
+     "konum": [
+      31.2,
+      18.3
+     ]
+    },
+    {
+     "alan_mm2": 0.556,
+     "konum": [
+      54.8,
+      12.6
+     ]
+    },
+    {
+     "alan_mm2": 0.544,
+     "konum": [
+      63.6,
+      12.1
+     ]
+    },
+    {
+     "alan_mm2": 0.468,
+     "konum": [
+      18.9,
+      32.1
+     ]
+    },
+    {
+     "alan_mm2": 0.467,
+     "konum": [
+      81.7,
+      32.1
+     ]
+    },
+    {
+     "alan_mm2": 0.323,
+     "konum": [
+      16.5,
+      12.4
+     ]
+    }
+   ],
+   "dxf_vertex": 4644,
+   "dxf_birim": 4,
+   "pdf_bezier": 353,
+   "eps_bezier": 353,
+   "format_iou": {
+    "svg (Chromium)": 0.9944,
+    "pdf (Ghostscript)": 0.9953,
+    "eps (Ghostscript)": 0.9953,
+    "png (3000 px)": 0.995,
+    "dxf (ezdxf)": 0.9989
+   },
+   "bezier_sapma_hausdorff_mm": 0.0257
+  }
+ },
+ {
+  "harf": "10 Basketball Mom Badge",
+  "no": "10",
+  "kontroller": {
+   "svg: dosya var ve bos degil": {
+    "sonuc": "GECTI",
+    "detay": "15050 bayt"
+   },
+   "dxf: dosya var ve bos degil": {
+    "sonuc": "GECTI",
+    "detay": "229324 bayt"
+   },
+   "eps: dosya var ve bos degil": {
+    "sonuc": "GECTI",
+    "detay": "20297 bayt"
+   },
+   "pdf: dosya var ve bos degil": {
+    "sonuc": "GECTI",
+    "detay": "8292 bayt"
+   },
+   "png: dosya var ve bos degil": {
+    "sonuc": "GECTI",
+    "detay": "397526 bayt"
+   },
+   "svg: XML gecerli, kok <svg>": {
+    "sonuc": "GECTI",
+    "detay": ""
+   },
+   "svg: fiziksel olcu 100x97.119 mm, viewBox ayni": {
+    "sonuc": "GECTI",
+    "detay": "100mm x 97.119mm, viewBox 0 0 100 97.119"
+   },
+   "svg: raster/metin/efekt/gradyan/stil/dis baglanti yok": {
+    "sonuc": "GECTI",
+    "detay": "yasak oge: yok"
+   },
+   "svg: tek renk dolgu, kontur (stroke) yok, arka plan nesnesi yok": {
+    "sonuc": "GECTI",
+    "detay": "1 path, fill=#000000"
+   },
+   "svg: tum konturlar kapali (acik kontur yok)": {
+    "sonuc": "GECTI",
+    "detay": "33 alt yol, acik: 0"
+   },
+   "svg: kendi kendini kesme / cift kesim / ust uste cizgi yok": {
+    "sonuc": "GECTI",
+    "detay": "temiz"
+   },
+   "svg: geometri gecerli (shapely is_valid)": {
+    "sonuc": "GECTI",
+    "detay": ""
+   },
+   "ic bosluklar (counter) korunmus": {
+    "sonuc": "GECTI",
+    "detay": "tasarimda 11, dosyada 11"
+   },
+   "parca sayisi tasarimla ayni, kucuk ada yok (< 4 mm2)": {
+    "sonuc": "GECTI",
+    "detay": "22 parca, en kucugu 24.4 mm2"
+   },
+   "tasarim tuval icinde": {
+    "sonuc": "GECTI",
+    "detay": "2.01,2.03 - 98.00,95.13"
+   },
+   "pozitif detay >= 1.2 mm (uzun kenar 100 mm)": {
+    "sonuc": "UYARI",
+    "detay": "16 sivri uc/ince bolge, en buyugu 4.252 mm2 (tasarim ozelligi: yildiz ucu, kama, ilmek; normal kesilir)"
+   },
+   "negatif bosluk >= 1.0 mm (uzun kenar 100 mm)": {
+    "sonuc": "UYARI",
+    "detay": "13 dar kama/bosluk, en buyugu 1.497 mm2 (tasarim ozelligi; ayiklarken dikkat)"
+   },
+   "dxf: ezdxf ile acildi, denetim hatasi yok": {
+    "sonuc": "GECTI",
+    "detay": "surum AC1009, uyari 0"
+   },
+   "dxf: yalnizca kapali POLYLINE (acik kontur yok), katman CUT": {
+    "sonuc": "GECTI",
+    "detay": "33 kontur, tipler ['POLYLINE']"
+   },
+   "dxf: kendi kendini kesme / cift kesim yok": {
+    "sonuc": "GECTI",
+    "detay": "temiz"
+   },
+   "dxf: birim mm ($INSUNITS=4), olcu dogru": {
+    "sonuc": "GECTI",
+    "detay": "genislik 95.99 mm"
+   },
+   "pdf: pypdf ile acildi, 1 sayfa": {
+    "sonuc": "GECTI",
+    "detay": ""
+   },
+   "pdf: sayfa 100x97.119 mm": {
+    "sonuc": "GECTI",
+    "detay": "100.00 x 97.12 mm"
+   },
+   "pdf: gomulu goruntu/font/metin/golge yok (yalnizca vektor yol)": {
+    "sonuc": "GECTI",
+    "detay": "kaynaklar: yok"
+   },
+   "pdf: her alt yol kapali (m sayisi = h sayisi)": {
+    "sonuc": "GECTI",
+    "detay": "m=33, h=33, c=350"
+   },
+   "eps: EPSF-3.0 baslik ve BoundingBox": {
+    "sonuc": "GECTI",
+    "detay": "%%BoundingBox: 0 0 284 276"
+   },
+   "eps: raster/font/dis dosya yok": {
+    "sonuc": "GECTI",
+    "detay": "temiz"
+   },
+   "eps: her alt yol kapali": {
+    "sonuc": "GECTI",
+    "detay": "moveto=33, closepath=33, curveto=350"
+   },
+   "png: RGBA, uzun kenar 3000 px, oran dogru": {
+    "sonuc": "GECTI",
+    "detay": "RGBA (3000, 2914)"
+   },
+   "png: arka plan seffaf (koseler alpha=0, beyaz zemin yok)": {
+    "sonuc": "GECTI",
+    "detay": "tamamen seffaf piksel orani %56.9"
+   },
+   "png: tek renk siyah": {
+    "sonuc": "GECTI",
+    "detay": "opak piksellerde en yuksek RGB 0"
+   },
+   "5 format ayni tasarimi iceriyor (piksel IoU >= 0.98, 20 px/mm, +-0.1 mm hizalama)": {
+    "sonuc": "GECTI",
+    "detay": "svg (Chromium) 0.9964, pdf (Ghostscript) 0.9955, eps (Ghostscript) 0.9955, png (3000 px) 0.9969, dxf (ezdxf) 0.9991"
+   },
+   "svg/eps/pdf ayni Bezier sayisi": {
+    "sonuc": "GECTI",
+    "detay": "svg 350, eps 350, pdf 350"
+   },
+   "Bezier uydurma sapmasi <= 0.05 mm": {
+    "sonuc": "GECTI",
+    "detay": "0.0276 mm"
+   }
+  },
+  "olcumler": {
+   "svg_bezier_segment": 350,
+   "svg_kontur_sayisi": 33,
+   "parca_sayisi": 22,
+   "ic_bosluk_sayisi": 11,
+   "sinir_kutusu_mm": [
+    2.01,
+    2.03,
+    98.0,
+    95.13
+   ],
+   "ince_pozitif_bolge": [
+    {
+     "alan_mm2": 4.252,
+     "konum": [
+      64.9,
+      84.6
+     ]
+    },
+    {
+     "alan_mm2": 4.23,
+     "konum": [
+      40.4,
+      84.5
+     ]
+    },
+    {
+     "alan_mm2": 4.046,
+     "konum": [
+      35.7,
+      84.8
+     ]
+    },
+    {
+     "alan_mm2": 3.971,
+     "konum": [
+      60.3,
+      84.6
+     ]
+    },
+    {
+     "alan_mm2": 2.068,
+     "konum": [
+      38.1,
+      84.3
+     ]
+    },
+    {
+     "alan_mm2": 2.065,
+     "konum": [
+      62.7,
+      84.3
+     ]
+    },
+    {
+     "alan_mm2": 0.526,
+     "konum": [
+      93.5,
+      63.9
+     ]
+    },
+    {
+     "alan_mm2": 0.526,
+     "konum": [
+      90.8,
+      55.5
+     ]
+    },
+    {
+     "alan_mm2": 0.525,
+     "konum": [
+      7.3,
+      63.9
+     ]
+    },
+    {
+     "alan_mm2": 0.522,
+     "konum": [
+      5.7,
+      58.7
+     ]
+    },
+    {
+     "alan_mm2": 0.52,
+     "konum": [
+      95.2,
+      58.7
+     ]
+    },
+    {
+     "alan_mm2": 0.519,
+     "konum": [
+      12.8,
+      63.9
+     ]
+    },
+    {
+     "alan_mm2": 0.519,
+     "konum": [
+      10.0,
+      55.6
+     ]
+    },
+    {
+     "alan_mm2": 0.519,
+     "konum": [
+      88.1,
+      63.9
+     ]
+    },
+    {
+     "alan_mm2": 0.517,
+     "konum": [
+      86.4,
+      58.8
+     ]
+    },
+    {
+     "alan_mm2": 0.514,
+     "konum": [
+      14.4,
+      58.7
+     ]
+    }
+   ],
+   "dar_negatif_bolge": [
+    {
+     "alan_mm2": 1.497,
+     "konum": [
+      81.4,
+      19.5
+     ]
+    },
+    {
+     "alan_mm2": 1.431,
+     "konum": [
+      12.8,
+      27.5
+     ]
+    },
+    {
+     "alan_mm2": 0.795,
+     "konum": [
+      32.2,
+      11.4
+     ]
+    },
+    {
+     "alan_mm2": 0.382,
+     "konum": [
+      27.3,
+      82.3
+     ]
+    },
+    {
+     "alan_mm2": 0.376,
+     "konum": [
+      77.3,
+      79.5
+     ]
+    },
+    {
+     "alan_mm2": 0.375,
+     "konum": [
+      81.1,
+      82.3
+     ]
+    },
+    {
+     "alan_mm2": 0.372,
+     "konum": [
+      19.7,
+      82.3
+     ]
+    },
+    {
+     "alan_mm2": 0.371,
+     "konum": [
+      73.5,
+      82.3
+     ]
+    },
+    {
+     "alan_mm2": 0.365,
+     "konum": [
+      75.0,
+      86.7
+     ]
+    },
+    {
+     "alan_mm2": 0.365,
+     "konum": [
+      79.7,
+      86.7
+     ]
+    },
+    {
+     "alan_mm2": 0.364,
+     "konum": [
+      23.5,
+      79.5
+     ]
+    },
+    {
+     "alan_mm2": 0.362,
+     "konum": [
+      21.1,
+      86.7
+     ]
+    },
+    {
+     "alan_mm2": 0.36,
+     "konum": [
+      25.8,
+      86.7
+     ]
+    }
+   ],
+   "dxf_vertex": 5175,
+   "dxf_birim": 4,
+   "pdf_bezier": 350,
+   "eps_bezier": 350,
+   "format_iou": {
+    "svg (Chromium)": 0.9964,
+    "pdf (Ghostscript)": 0.9955,
+    "eps (Ghostscript)": 0.9955,
+    "png (3000 px)": 0.9969,
+    "dxf (ezdxf)": 0.9991
+   },
+   "bezier_sapma_hausdorff_mm": 0.0276
+  }
+ },
+ {
+  "harf": "11 Baseball Mom Script",
+  "no": "11",
+  "kontroller": {
+   "svg: dosya var ve bos degil": {
+    "sonuc": "GECTI",
+    "detay": "14804 bayt"
+   },
+   "dxf: dosya var ve bos degil": {
+    "sonuc": "GECTI",
+    "detay": "201349 bayt"
+   },
+   "eps: dosya var ve bos degil": {
+    "sonuc": "GECTI",
+    "detay": "19458 bayt"
+   },
+   "pdf: dosya var ve bos degil": {
+    "sonuc": "GECTI",
+    "detay": "8005 bayt"
+   },
+   "png: dosya var ve bos degil": {
+    "sonuc": "GECTI",
+    "detay": "268249 bayt"
+   },
+   "svg: XML gecerli, kok <svg>": {
+    "sonuc": "GECTI",
+    "detay": ""
+   },
+   "svg: fiziksel olcu 100x54.761 mm, viewBox ayni": {
+    "sonuc": "GECTI",
+    "detay": "100mm x 54.761mm, viewBox 0 0 100 54.761"
+   },
+   "svg: raster/metin/efekt/gradyan/stil/dis baglanti yok": {
+    "sonuc": "GECTI",
+    "detay": "yasak oge: yok"
+   },
+   "svg: tek renk dolgu, kontur (stroke) yok, arka plan nesnesi yok": {
+    "sonuc": "GECTI",
+    "detay": "1 path, fill=#000000"
+   },
+   "svg: tum konturlar kapali (acik kontur yok)": {
+    "sonuc": "GECTI",
+    "detay": "14 alt yol, acik: 0"
+   },
+   "svg: kendi kendini kesme / cift kesim / ust uste cizgi yok": {
+    "sonuc": "GECTI",
+    "detay": "temiz"
+   },
+   "svg: geometri gecerli (shapely is_valid)": {
+    "sonuc": "GECTI",
+    "detay": ""
+   },
+   "ic bosluklar (counter) korunmus": {
+    "sonuc": "GECTI",
+    "detay": "tasarimda 7, dosyada 7"
+   },
+   "parca sayisi tasarimla ayni, kucuk ada yok (< 4 mm2)": {
+    "sonuc": "GECTI",
+    "detay": "7 parca, en kucugu 69.5 mm2"
+   },
+   "tasarim tuval icinde": {
+    "sonuc": "GECTI",
+    "detay": "2.01,2.02 - 97.99,52.75"
+   },
+   "pozitif detay >= 1.2 mm (uzun kenar 100 mm)": {
+    "sonuc": "UYARI",
+    "detay": "8 sivri uc/ince bolge, en buyugu 0.903 mm2 (tasarim ozelligi: yildiz ucu, kama, ilmek; normal kesilir)"
+   },
+   "negatif bosluk >= 1.0 mm (uzun kenar 100 mm)": {
+    "sonuc": "UYARI",
+    "detay": "10 dar kama/bosluk, en buyugu 3.708 mm2 (tasarim ozelligi; ayiklarken dikkat)"
+   },
+   "dxf: ezdxf ile acildi, denetim hatasi yok": {
+    "sonuc": "GECTI",
+    "detay": "surum AC1009, uyari 0"
+   },
+   "dxf: yalnizca kapali POLYLINE (acik kontur yok), katman CUT": {
+    "sonuc": "GECTI",
+    "detay": "14 kontur, tipler ['POLYLINE']"
+   },
+   "dxf: kendi kendini kesme / cift kesim yok": {
+    "sonuc": "GECTI",
+    "detay": "temiz"
+   },
+   "dxf: birim mm ($INSUNITS=4), olcu dogru": {
+    "sonuc": "GECTI",
+    "detay": "genislik 95.98 mm"
+   },
+   "pdf: pypdf ile acildi, 1 sayfa": {
+    "sonuc": "GECTI",
+    "detay": ""
+   },
+   "pdf: sayfa 100x54.761 mm": {
+    "sonuc": "GECTI",
+    "detay": "100.00 x 54.76 mm"
+   },
+   "pdf: gomulu goruntu/font/metin/golge yok (yalnizca vektor yol)": {
+    "sonuc": "GECTI",
+    "detay": "kaynaklar: yok"
+   },
+   "pdf: her alt yol kapali (m sayisi = h sayisi)": {
+    "sonuc": "GECTI",
+    "detay": "m=14, h=14, c=351"
    },
    "eps: EPSF-3.0 baslik ve BoundingBox": {
     "sonuc": "GECTI",
@@ -1793,7 +3455,7 @@
    },
    "eps: her alt yol kapali": {
     "sonuc": "GECTI",
-    "detay": "moveto=15, closepath=15, curveto=548"
+    "detay": "moveto=14, closepath=14, curveto=351"
    },
    "png: RGBA, uzun kenar 3000 px, oran dogru": {
     "sonuc": "GECTI",
@@ -1801,7 +3463,7 @@
    },
    "png: arka plan seffaf (koseler alpha=0, beyaz zemin yok)": {
     "sonuc": "GECTI",
-    "detay": "tamamen seffaf piksel orani %52.7"
+    "detay": "tamamen seffaf piksel orani %52.9"
    },
    "png: tek renk siyah": {
     "sonuc": "GECTI",
@@ -1809,42 +3471,170 @@
    },
    "5 format ayni tasarimi iceriyor (piksel IoU >= 0.98, 20 px/mm, +-0.1 mm hizalama)": {
     "sonuc": "GECTI",
-    "detay": "svg (Chromium) 0.9972, pdf (Ghostscript) 0.9979, eps (Ghostscript) 0.9979, png (3000 px) 0.9968, dxf (ezdxf) 0.9990"
+    "detay": "svg (Chromium) 0.9966, pdf (Ghostscript) 0.9972, eps (Ghostscript) 0.9972, png (3000 px) 0.9967, dxf (ezdxf) 0.9990"
    },
    "svg/eps/pdf ayni Bezier sayisi": {
     "sonuc": "GECTI",
-    "detay": "svg 548, eps 548, pdf 548"
+    "detay": "svg 351, eps 351, pdf 351"
    },
    "Bezier uydurma sapmasi <= 0.05 mm": {
     "sonuc": "GECTI",
-    "detay": "0.0263 mm"
+    "detay": "0.0275 mm"
    }
   },
   "olcumler": {
-   "svg_bezier_segment": 548,
-   "svg_kontur_sayisi": 15,
+   "svg_bezier_segment": 351,
+   "svg_kontur_sayisi": 14,
    "parca_sayisi": 7,
-   "ic_bosluk_sayisi": 8,
+   "ic_bosluk_sayisi": 7,
    "sinir_kutusu_mm": [
-    1.98,
-    2.0,
-    98.03,
-    52.74
+    2.01,
+    2.02,
+    97.99,
+    52.75
    ],
-   "ince_pozitif_bolge": [],
-   "dar_negatif_bolge": [],
-   "dxf_vertex": 5504,
+   "ince_pozitif_bolge": [
+    {
+     "alan_mm2": 0.903,
+     "konum": [
+      43.4,
+      40.4
+     ]
+    },
+    {
+     "alan_mm2": 0.89,
+     "konum": [
+      56.9,
+      42.3
+     ]
+    },
+    {
+     "alan_mm2": 0.864,
+     "konum": [
+      43.2,
+      37.0
+     ]
+    },
+    {
+     "alan_mm2": 0.864,
+     "konum": [
+      56.6,
+      39.0
+     ]
+    },
+    {
+     "alan_mm2": 0.835,
+     "konum": [
+      57.2,
+      35.6
+     ]
+    },
+    {
+     "alan_mm2": 0.76,
+     "konum": [
+      42.8,
+      43.7
+     ]
+    },
+    {
+     "alan_mm2": 0.415,
+     "konum": [
+      58.6,
+      32.9
+     ]
+    },
+    {
+     "alan_mm2": 0.406,
+     "konum": [
+      41.5,
+      46.4
+     ]
+    }
+   ],
+   "dar_negatif_bolge": [
+    {
+     "alan_mm2": 3.708,
+     "konum": [
+      87.2,
+      10.0
+     ]
+    },
+    {
+     "alan_mm2": 1.267,
+     "konum": [
+      87.8,
+      37.7
+     ]
+    },
+    {
+     "alan_mm2": 1.229,
+     "konum": [
+      25.0,
+      37.8
+     ]
+    },
+    {
+     "alan_mm2": 1.158,
+     "konum": [
+      10.7,
+      37.8
+     ]
+    },
+    {
+     "alan_mm2": 1.116,
+     "konum": [
+      73.5,
+      37.8
+     ]
+    },
+    {
+     "alan_mm2": 0.967,
+     "konum": [
+      59.4,
+      13.7
+     ]
+    },
+    {
+     "alan_mm2": 0.793,
+     "konum": [
+      89.7,
+      15.9
+     ]
+    },
+    {
+     "alan_mm2": 0.786,
+     "konum": [
+      81.8,
+      16.0
+     ]
+    },
+    {
+     "alan_mm2": 0.473,
+     "konum": [
+      81.7,
+      36.6
+     ]
+    },
+    {
+     "alan_mm2": 0.453,
+     "konum": [
+      18.9,
+      36.6
+     ]
+    }
+   ],
+   "dxf_vertex": 4571,
    "dxf_birim": 4,
-   "pdf_bezier": 548,
-   "eps_bezier": 548,
+   "pdf_bezier": 351,
+   "eps_bezier": 351,
    "format_iou": {
-    "svg (Chromium)": 0.9972,
-    "pdf (Ghostscript)": 0.9979,
-    "eps (Ghostscript)": 0.9979,
-    "png (3000 px)": 0.9968,
+    "svg (Chromium)": 0.9966,
+    "pdf (Ghostscript)": 0.9972,
+    "eps (Ghostscript)": 0.9972,
+    "png (3000 px)": 0.9967,
     "dxf (ezdxf)": 0.999
    },
-   "bezier_sapma_hausdorff_mm": 0.0263
+   "bezier_sapma_hausdorff_mm": 0.0275
   }
  },
  {
@@ -1853,31 +3643,31 @@
   "kontroller": {
    "svg: dosya var ve bos degil": {
     "sonuc": "GECTI",
-    "detay": "27277 bayt"
+    "detay": "18977 bayt"
    },
    "dxf: dosya var ve bos degil": {
     "sonuc": "GECTI",
-    "detay": "295203 bayt"
+    "detay": "253062 bayt"
    },
    "eps: dosya var ve bos degil": {
     "sonuc": "GECTI",
-    "detay": "36595 bayt"
+    "detay": "25450 bayt"
    },
    "pdf: dosya var ve bos degil": {
     "sonuc": "GECTI",
-    "detay": "14211 bayt"
+    "detay": "10366 bayt"
    },
    "png: dosya var ve bos degil": {
     "sonuc": "GECTI",
-    "detay": "389806 bayt"
+    "detay": "414750 bayt"
    },
    "svg: XML gecerli, kok <svg>": {
     "sonuc": "GECTI",
     "detay": ""
    },
-   "svg: fiziksel olcu 99.942x100 mm, viewBox ayni": {
+   "svg: fiziksel olcu 99.951x100 mm, viewBox ayni": {
     "sonuc": "GECTI",
-    "detay": "99.942mm x 100mm, viewBox 0 0 99.942 100"
+    "detay": "99.951mm x 100mm, viewBox 0 0 99.951 100"
    },
    "svg: raster/metin/efekt/gradyan/stil/dis baglanti yok": {
     "sonuc": "GECTI",
@@ -1905,19 +3695,19 @@
    },
    "parca sayisi tasarimla ayni, kucuk ada yok (< 4 mm2)": {
     "sonuc": "GECTI",
-    "detay": "15 parca, en kucugu 27.2 mm2"
+    "detay": "15 parca, en kucugu 26.2 mm2"
    },
    "tasarim tuval icinde": {
     "sonuc": "GECTI",
-    "detay": "2.65,2.08 - 97.30,98.02"
+    "detay": "1.97,2.00 - 97.94,97.98"
    },
    "pozitif detay >= 1.2 mm (uzun kenar 100 mm)": {
-    "sonuc": "GECTI",
-    "detay": "0 ince bolge"
+    "sonuc": "UYARI",
+    "detay": "26 sivri uc/ince bolge, en buyugu 4.215 mm2 (tasarim ozelligi: yildiz ucu, kama, ilmek; normal kesilir)"
    },
    "negatif bosluk >= 1.0 mm (uzun kenar 100 mm)": {
-    "sonuc": "GECTI",
-    "detay": "0 dar bolge"
+    "sonuc": "UYARI",
+    "detay": "12 dar kama/bosluk, en buyugu 1.414 mm2 (tasarim ozelligi; ayiklarken dikkat)"
    },
    "dxf: ezdxf ile acildi, denetim hatasi yok": {
     "sonuc": "GECTI",
@@ -1933,15 +3723,15 @@
    },
    "dxf: birim mm ($INSUNITS=4), olcu dogru": {
     "sonuc": "GECTI",
-    "detay": "genislik 94.65 mm"
+    "detay": "genislik 95.97 mm"
    },
    "pdf: pypdf ile acildi, 1 sayfa": {
     "sonuc": "GECTI",
     "detay": ""
    },
-   "pdf: sayfa 99.942x100 mm": {
+   "pdf: sayfa 99.951x100 mm": {
     "sonuc": "GECTI",
-    "detay": "99.94 x 100.00 mm"
+    "detay": "99.95 x 100.00 mm"
    },
    "pdf: gomulu goruntu/font/metin/golge yok (yalnizca vektor yol)": {
     "sonuc": "GECTI",
@@ -1949,7 +3739,7 @@
    },
    "pdf: her alt yol kapali (m sayisi = h sayisi)": {
     "sonuc": "GECTI",
-    "detay": "m=26, h=26, c=655"
+    "detay": "m=26, h=26, c=447"
    },
    "eps: EPSF-3.0 baslik ve BoundingBox": {
     "sonuc": "GECTI",
@@ -1961,15 +3751,15 @@
    },
    "eps: her alt yol kapali": {
     "sonuc": "GECTI",
-    "detay": "moveto=26, closepath=26, curveto=655"
+    "detay": "moveto=26, closepath=26, curveto=447"
    },
    "png: RGBA, uzun kenar 3000 px, oran dogru": {
     "sonuc": "GECTI",
-    "detay": "RGBA (2998, 3000)"
+    "detay": "RGBA (2999, 3000)"
    },
    "png: arka plan seffaf (koseler alpha=0, beyaz zemin yok)": {
     "sonuc": "GECTI",
-    "detay": "tamamen seffaf piksel orani %56.3"
+    "detay": "tamamen seffaf piksel orani %55.9"
    },
    "png: tek renk siyah": {
     "sonuc": "GECTI",
@@ -1977,42 +3767,310 @@
    },
    "5 format ayni tasarimi iceriyor (piksel IoU >= 0.98, 20 px/mm, +-0.1 mm hizalama)": {
     "sonuc": "GECTI",
-    "detay": "svg (Chromium) 0.9948, pdf (Ghostscript) 0.9960, eps (Ghostscript) 0.9960, png (3000 px) 0.9983, dxf (ezdxf) 0.9991"
+    "detay": "svg (Chromium) 0.9982, pdf (Ghostscript) 0.9979, eps (Ghostscript) 0.9979, png (3000 px) 0.9969, dxf (ezdxf) 0.9991"
    },
    "svg/eps/pdf ayni Bezier sayisi": {
     "sonuc": "GECTI",
-    "detay": "svg 655, eps 655, pdf 655"
+    "detay": "svg 447, eps 447, pdf 447"
    },
    "Bezier uydurma sapmasi <= 0.05 mm": {
     "sonuc": "GECTI",
-    "detay": "0.0260 mm"
+    "detay": "0.0305 mm"
    }
   },
   "olcumler": {
-   "svg_bezier_segment": 655,
+   "svg_bezier_segment": 447,
    "svg_kontur_sayisi": 26,
    "parca_sayisi": 15,
    "ic_bosluk_sayisi": 11,
    "sinir_kutusu_mm": [
-    2.65,
-    2.08,
-    97.3,
-    98.02
+    1.97,
+    2.0,
+    97.94,
+    97.98
    ],
-   "ince_pozitif_bolge": [],
-   "dar_negatif_bolge": [],
-   "dxf_vertex": 6690,
+   "ince_pozitif_bolge": [
+    {
+     "alan_mm2": 4.215,
+     "konum": [
+      39.6,
+      87.0
+     ]
+    },
+    {
+     "alan_mm2": 4.189,
+     "konum": [
+      34.8,
+      86.7
+     ]
+    },
+    {
+     "alan_mm2": 4.189,
+     "konum": [
+      65.0,
+      86.8
+     ]
+    },
+    {
+     "alan_mm2": 4.04,
+     "konum": [
+      60.2,
+      87.1
+     ]
+    },
+    {
+     "alan_mm2": 2.095,
+     "konum": [
+      62.7,
+      86.9
+     ]
+    },
+    {
+     "alan_mm2": 2.084,
+     "konum": [
+      37.3,
+      86.9
+     ]
+    },
+    {
+     "alan_mm2": 0.535,
+     "konum": [
+      92.5,
+      44.5
+     ]
+    },
+    {
+     "alan_mm2": 0.533,
+     "konum": [
+      89.7,
+      53.2
+     ]
+    },
+    {
+     "alan_mm2": 0.526,
+     "konum": [
+      7.5,
+      44.5
+     ]
+    },
+    {
+     "alan_mm2": 0.522,
+     "konum": [
+      95.3,
+      53.2
+     ]
+    },
+    {
+     "alan_mm2": 0.517,
+     "konum": [
+      10.3,
+      53.2
+     ]
+    },
+    {
+     "alan_mm2": 0.517,
+     "konum": [
+      87.9,
+      47.8
+     ]
+    },
+    {
+     "alan_mm2": 0.515,
+     "konum": [
+      12.0,
+      47.8
+     ]
+    },
+    {
+     "alan_mm2": 0.508,
+     "konum": [
+      97.0,
+      47.8
+     ]
+    },
+    {
+     "alan_mm2": 0.505,
+     "konum": [
+      4.7,
+      53.2
+     ]
+    },
+    {
+     "alan_mm2": 0.503,
+     "konum": [
+      2.9,
+      47.8
+     ]
+    },
+    {
+     "alan_mm2": 0.458,
+     "konum": [
+      34.0,
+      63.3
+     ]
+    },
+    {
+     "alan_mm2": 0.45,
+     "konum": [
+      65.9,
+      42.1
+     ]
+    },
+    {
+     "alan_mm2": 0.444,
+     "konum": [
+      64.4,
+      47.1
+     ]
+    },
+    {
+     "alan_mm2": 0.442,
+     "konum": [
+      36.1,
+      53.2
+     ]
+    },
+    {
+     "alan_mm2": 0.441,
+     "konum": [
+      64.2,
+      57.4
+     ]
+    },
+    {
+     "alan_mm2": 0.437,
+     "konum": [
+      34.4,
+      42.9
+     ]
+    },
+    {
+     "alan_mm2": 0.436,
+     "konum": [
+      35.7,
+      48.0
+     ]
+    },
+    {
+     "alan_mm2": 0.427,
+     "konum": [
+      35.6,
+      58.3
+     ]
+    },
+    {
+     "alan_mm2": 0.427,
+     "konum": [
+      63.9,
+      52.2
+     ]
+    },
+    {
+     "alan_mm2": 0.426,
+     "konum": [
+      68.4,
+      37.5
+     ]
+    }
+   ],
+   "dar_negatif_bolge": [
+    {
+     "alan_mm2": 1.414,
+     "konum": [
+      71.0,
+      11.9
+     ]
+    },
+    {
+     "alan_mm2": 1.385,
+     "konum": [
+      20.1,
+      17.9
+     ]
+    },
+    {
+     "alan_mm2": 0.385,
+     "konum": [
+      73.8,
+      84.7
+     ]
+    },
+    {
+     "alan_mm2": 0.381,
+     "konum": [
+      81.7,
+      84.7
+     ]
+    },
+    {
+     "alan_mm2": 0.378,
+     "konum": [
+      80.2,
+      89.4
+     ]
+    },
+    {
+     "alan_mm2": 0.376,
+     "konum": [
+      18.3,
+      84.7
+     ]
+    },
+    {
+     "alan_mm2": 0.372,
+     "konum": [
+      75.3,
+      89.4
+     ]
+    },
+    {
+     "alan_mm2": 0.368,
+     "konum": [
+      77.8,
+      81.9
+     ]
+    },
+    {
+     "alan_mm2": 0.367,
+     "konum": [
+      22.2,
+      81.9
+     ]
+    },
+    {
+     "alan_mm2": 0.366,
+     "konum": [
+      19.8,
+      89.4
+     ]
+    },
+    {
+     "alan_mm2": 0.365,
+     "konum": [
+      26.2,
+      84.7
+     ]
+    },
+    {
+     "alan_mm2": 0.358,
+     "konum": [
+      24.7,
+      89.4
+     ]
+    }
+   ],
+   "dxf_vertex": 5723,
    "dxf_birim": 4,
-   "pdf_bezier": 655,
-   "eps_bezier": 655,
+   "pdf_bezier": 447,
+   "eps_bezier": 447,
    "format_iou": {
-    "svg (Chromium)": 0.9948,
-    "pdf (Ghostscript)": 0.996,
-    "eps (Ghostscript)": 0.996,
-    "png (3000 px)": 0.9983,
+    "svg (Chromium)": 0.9982,
+    "pdf (Ghostscript)": 0.9979,
+    "eps (Ghostscript)": 0.9979,
+    "png (3000 px)": 0.9969,
     "dxf (ezdxf)": 0.9991
    },
-   "bezier_sapma_hausdorff_mm": 0.026
+   "bezier_sapma_hausdorff_mm": 0.0305
   }
  }
 ]

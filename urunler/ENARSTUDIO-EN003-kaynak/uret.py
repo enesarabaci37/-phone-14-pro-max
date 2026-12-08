@@ -1,6 +1,7 @@
 """EN-003 Sports Mom SVG Bundle uretimi: python3 uret.py"""
 import os, sys, json, subprocess
-import tasarim, yaz
+import tasarim, yaz, svg_oku
+from shapely.geometry import MultiPolygon
 
 KOK = os.path.dirname(os.path.abspath(__file__))
 URUN = os.path.join(os.path.dirname(KOK), 'ENARSTUDIO-EN003')
@@ -9,7 +10,10 @@ AD = 'EN003-Sports-Mom-{}-{}'
 
 
 def uret(no, kisa, baslik, fn):
-    g, w, h = tasarim.uret(fn)
+    # kaynak: kullanicinin elle vektorlestirdigi SVG (kullanici-svg/), degistirilmeden
+    g, w, h = svg_oku.oku(os.path.join(KOK, 'kullanici-svg', f'EN003-{no}-{kisa}.svg'))
+    if g.geom_type == 'Polygon': g = MultiPolygon([g])
+    g = MultiPolygon([p for p in g.geoms if p.area >= 0.5])   # yalniz mikroskobik kirinti (yok)
     hk = yaz.bezier_geometri(g)
     ad = AD.format(no, kisa); tam = f'EnarStudio EN003 Sports Mom {no} {kisa}'
     yol = {k: os.path.join(URUN, v, f'{ad}.{k}') for k, v in KLASOR.items()}

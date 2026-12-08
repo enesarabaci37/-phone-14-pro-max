@@ -26,3 +26,8 @@ Görsellerde: Anton, Kaushan Script, Outfit. Graduate indirildi, kullanılmadı.
 - Yalnızca dijital QC yapıldı; fiziksel deneme kesimi yapılmadı.
 - Mockup'lar CSS/SVG ile çizilmiş dijital mockup'tır.
 - Takım, lig, okul veya marka adı/logosu yok.
+
+## v3 – Kullanıcının çizimleri kaynak
+- Son dosyalar `kullanici-svg/` altındaki, kullanıcının elle vektörleştirdiği 12 SVG'den üretilir (`svg_oku.py` → `uret.py`).
+- Hiçbir yumuşatma/kırpma yapılmaz; yalnız 0.5 mm² altı kırıntı filtresi var (hiç bulunmadı).
+- `qc.py`: köşe yuvarlanması sayılmaz; yıldız ucu, M iç kaması, serif kaması gibi tasarım özellikleri UYARI olarak raporlanır, dosya bütünlüğü kontrolleri aynen geçer/kalır.

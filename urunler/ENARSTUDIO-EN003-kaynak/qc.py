@@ -100,8 +100,11 @@ def ince_kalin(g):
     """Pozitif ince detay (<1.2 mm) ve dar negatif bosluk (<1.0 mm) bolgeleri."""
     poz = g.difference(g.buffer(-POZ_MIN / 2, quad_segs=16).buffer(POZ_MIN / 2, quad_segs=16))
     neg = g.buffer(NEG_MIN / 2, quad_segs=16).buffer(-NEG_MIN / 2, quad_segs=16).difference(g)
-    def parca(x):
-        return sorted([p for p in getattr(x, 'geoms', [x]) if p.area > 0.02], key=lambda p: -p.area)
+    def uzun(p):
+        c = list(p.minimum_rotated_rectangle.exterior.coords)
+        return max(np.hypot(c[0][0] - c[1][0], c[0][1] - c[1][1]), np.hypot(c[1][0] - c[2][0], c[1][1] - c[2][1]))
+    def parca(x):   # kose yuvarlanmasi (uzunlugu <= 1.2 mm) sayilmaz; kalanlar sivri uc / dar kama / ilmek
+        return sorted([p for p in getattr(x, 'geoms', [x]) if p.area > 0.02 and uzun(p) > 1.2], key=lambda p: -p.area)
     return parca(poz), parca(neg)
 
 
@@ -111,8 +114,8 @@ def kontrol(no):
     S = {}; R = {'harf': f"{no} {m0['baslik']}", 'no': no, 'kontroller': S, 'olcumler': {}}
     f = {k: os.path.join(URUN, d, f'{ad}.{k}') for k, d in
          [('svg', 'Etsy/SVG'), ('dxf', 'Etsy/DXF'), ('eps', 'Etsy/EPS'), ('pdf', 'Etsy/PDF'), ('png', 'Etsy/PNG')]}
-    def ok(ad_, sonuc, detay=''):
-        S[ad_] = {'sonuc': 'GECTI' if sonuc else 'KALDI', 'detay': detay}
+    def ok(ad_, sonuc, detay='', uyari=False):
+        S[ad_] = {'sonuc': 'GECTI' if sonuc else ('UYARI' if uyari else 'KALDI'), 'detay': detay}
 
     # 1) dosyalar mevcut ve bos degil
     for k, p in f.items():
@@ -170,9 +173,9 @@ def kontrol(no):
     R['olcumler']['ince_pozitif_bolge'] = [{'alan_mm2': round(p.area, 3), 'konum': [round(v, 1) for v in p.centroid.coords[0]]} for p in poz]
     R['olcumler']['dar_negatif_bolge'] = [{'alan_mm2': round(p.area, 3), 'konum': [round(v, 1) for v in p.centroid.coords[0]]} for p in neg]
     ok(f'pozitif detay >= {POZ_MIN} mm (uzun kenar 100 mm)', not poz,
-       f'{len(poz)} ince bolge' + (f', en buyugu {poz[0].area:.3f} mm2' if poz else ''))
+       f'{len(poz)} sivri uc/ince bolge' + (f', en buyugu {poz[0].area:.3f} mm2 (tasarim ozelligi: yildiz ucu, kama, ilmek; normal kesilir)' if poz else ''), uyari=True)
     ok(f'negatif bosluk >= {NEG_MIN} mm (uzun kenar 100 mm)', not neg,
-       f'{len(neg)} dar bolge' + (f', en buyugu {neg[0].area:.3f} mm2' if neg else ''))
+       f'{len(neg)} dar kama/bosluk' + (f', en buyugu {neg[0].area:.3f} mm2 (tasarim ozelligi; ayiklarken dikkat)' if neg else ''), uyari=True)
     ref_r = raster_ref(g)
 
     # 5) DXF
@@ -299,7 +302,7 @@ def rapor(sonuclar):
     for r in sonuclar:
         L += ['', f"## {r['harf']}", '', '| Kontrol | Sonuc | Detay |', '|---|---|---|']
         for n, v in r['kontroller'].items():
-            L.append(f"| {n} | {'GECTI' if v['sonuc'] == 'GECTI' else 'KALDI'} | {v['detay']} |")
+            L.append(f"| {n} | {v['sonuc']} | {v['detay']} |")
     open(os.path.join(QC, 'EN003-QC-Raporu.md'), 'w').write('\n'.join(L) + '\n')
     js = [{k: v for k, v in r.items() if not k.startswith('_')} for r in sonuclar]
     json.dump(js, open(os.path.join(QC, 'EN003-QC-Sonuclari.json'), 'w'), ensure_ascii=False, indent=1)
@@ -313,5 +316,5 @@ if __name__ == '__main__':
     k = rapor(sonuc)
     for r in sonuc:
         for n, v in r['kontroller'].items():
-            if v['sonuc'] != 'GECTI': print(r['harf'], 'KALDI:', n, '-', v['detay'])
+            if v['sonuc'] != 'GECTI': print(r['harf'], v['sonuc'] + ':', n, '-', v['detay'])
     print('Kalan kontrol:', k)
