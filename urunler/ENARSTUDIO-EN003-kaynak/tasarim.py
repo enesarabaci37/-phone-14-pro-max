@@ -18,197 +18,82 @@ HEDEF = 96.0
 KENAR = 2.0
 
 
-# ------------------------------------------------------------------ yardimcilar
-def daire(cx, cy, r):
-    return Point(cx, cy).buffer(r, quad_segs=48)
+import toplar as T
+
+W_IKON = 1.9          # top dikis/cizgi kalinligi (tasarim birimi ~ mm)
 
 
-def cizgi(pts, w, uc=2):
-    return LineString(pts).buffer(w / 2, cap_style=uc, join_style=1, quad_segs=24)
-
-
-def yay(cx, cy, r, a0, a1, n=80):
-    return [(cx + r * math.cos(math.radians(a0 + (a1 - a0) * i / n)),
-             cy + r * math.sin(math.radians(a0 + (a1 - a0) * i / n))) for i in range(n + 1)]
-
-
-def yildiz(cx, cy, r, ic=0.45, don=0):
-    return Polygon([(cx + (r if i % 2 == 0 else r * ic) * math.sin(math.radians(i * 36 + don)),
-                     cy - (r if i % 2 == 0 else r * ic) * math.cos(math.radians(i * 36 + don))) for i in range(10)])
-
-
-def kalp(cx, cy, w):
-    s = w / 2
-    sol = daire(cx - s / 2, cy - s * 0.12, s / 2 * 1.02)
-    sag = daire(cx + s / 2, cy - s * 0.12, s / 2 * 1.02)
-    alt = Polygon([(cx - s * 0.97, cy + s * 0.05), (cx + s * 0.97, cy + s * 0.05), (cx, cy + s * 1.02)])
-    return unary_union([sol, sag, alt])
-
-
-# ------------------------------------------------------------------ toplar (R yaricap, seam bosluk g)
-def basketbol(cx, cy, R, g=None):
-    g = g or max(R * 0.085, 2.0)
-    disk = daire(cx, cy, R)
-    kes = [cizgi([(cx, cy - R * 1.1), (cx, cy + R * 1.1)], g), cizgi([(cx - R * 1.1, cy), (cx + R * 1.1, cy)], g)]
-    for s in (-1, 1):
-        kes.append(LineString(yay(cx + s * R * 1.32, cy, R * 1.02, 120 if s > 0 else -60, 240 if s > 0 else 60))
-                   .buffer(g / 2, cap_style=2, quad_segs=24))
-    return disk.difference(unary_union(kes))
-
-
-def beyzbol(cx, cy, R, g=None, dikis=True):
-    g = g or max(R * 0.075, 1.9)
-    disk = daire(cx, cy, R)
-    kes = []
-    for s in (-1, 1):
-        mx, rr = cx + s * R * 1.38, R * 0.98
-        a0, a1 = (140, 220) if s > 0 else (-40, 40)
-        pts = yay(mx, cy, rr, a0, a1)
-        kes.append(LineString(pts).buffer(g / 2, cap_style=1, quad_segs=24))
-        if dikis:                                   # dikis izleri: seam'in iki yaninda V-siz kisa egik cizgiler
-            for t in [i / 7 for i in range(1, 7)]:
-                a = math.radians(a0 + (a1 - a0) * t)
-                px, py = mx + rr * math.cos(a), cy + rr * math.sin(a)
-                nx, ny = math.cos(a), math.sin(a)          # seam'e dik (yaricap yonu)
-                tx, ty = -ny, nx
-                for yon in (-1, 1):
-                    b = (px, py)                                  # dikis seam'e bagli: arada ince serit kalmaz
-                    e = (px + nx * yon * g * 2.6 + tx * g * 0.9, py + ny * yon * g * 2.6 + ty * g * 0.9)
-                    kes.append(cizgi([b, e], g * 0.85, uc=1))
-    return disk.difference(unary_union(kes))
-
-
-def futbol(cx, cy, R):
-    """Klasik futbol topu: orta besgen, kose yonlerinde kenara tasan 5 besgen, aralarinda dikis cizgileri, dis halka."""
-    w = max(R * 0.075, 2.0)
-    disk = daire(cx, cy, R)
-    halka = disk.difference(daire(cx, cy, R - w * 1.2))
-    def besgen(x, y, r, don):
-        return Polygon([(x + r * math.sin(math.radians(don + 72 * i)), y - r * math.cos(math.radians(don + 72 * i))) for i in range(5)])
-    rp = R * 0.27
-    parca = [halka, besgen(cx, cy, rp, 0)]
-    dis_koseler = []
-    for i in range(5):
-        a = math.radians(72 * i)
-        ux, uy = math.sin(a), -math.cos(a)
-        d = R * 0.93
-        parca.append(besgen(cx + ux * d, cy + uy * d, rp * 0.95, 72 * i + 180).intersection(disk))   # ice bakan kose
-        ic_kose = (cx + ux * (d - rp * 0.95), cy + uy * (d - rp * 0.95))
-        parca.append(cizgi([(cx + ux * rp, cy + uy * rp), ic_kose], w, uc=1))                          # orta -> dis besgen
-        dis_koseler.append([(cx + ux * d + rp * 0.95 * math.sin(math.radians(72 * i + 180 + 72 * j)),
-                             cy + uy * d - rp * 0.95 * math.cos(math.radians(72 * i + 180 + 72 * j))) for j in range(5)])
-    for i in range(5):                                   # komsu dis besgenleri birlestiren altigen kenarlari
-        A, B = dis_koseler[i], dis_koseler[(i + 1) % 5]
-        pa = min(A, key=lambda p: math.dist(p, B[0]) + math.dist(p, B[4]))
-        pb = min(B, key=lambda p: math.dist(p, pa))
-        parca.append(cizgi([pa, pb], w, uc=1).intersection(disk))
-    return unary_union(parca)
-
-
-def voleybol(cx, cy, R, g=None):
-    """Voleybol: merkezden kenara giden 3 kavisli dikis + her panelde bir paralel kavis."""
-    g = g or max(R * 0.08, 2.0)
-    disk = daire(cx, cy, R)
-    def kavis(a0, r0, r1, buk):
-        pts = []
-        for i in range(41):
-            t = i / 40
-            r = r0 + (r1 - r0) * t
-            a = math.radians(a0 + buk * math.sin(math.pi * t * 0.9))
-            pts.append((cx + r * math.cos(a), cy + r * math.sin(a)))
-        return LineString(pts).buffer(g / 2, cap_style=2, quad_segs=16)
-    kes = []
-    for i in range(3):
-        a0 = 90 + 120 * i
-        kes.append(kavis(a0, 0, R * 1.05, 38))
-        kes.append(kavis(a0 + 62, R * 0.42, R * 1.05, 30))
-    return disk.difference(unary_union(kes))
-
-
-def megafon(cx, cy, s):
-    """Cheer megafonu: saga bakan koni, iki serit oyma, tutma kolu, ses cizgileri. s ~ yukseklik."""
-    h = s
-    koni = Polygon([(cx - h * 0.55, cy - h * 0.16), (cx + h * 0.35, cy - h * 0.48), (cx + h * 0.35, cy + h * 0.48), (cx - h * 0.55, cy + h * 0.16)])
-    agiz = box(cx - h * 0.72, cy - h * 0.13, cx - h * 0.52, cy + h * 0.13)
-    kol = cizgi([(cx - h * 0.18, cy + h * 0.22), (cx - h * 0.18, cy + h * 0.48)], h * 0.11, uc=1)
-    gov = unary_union([koni, agiz, kol])
-    serit = unary_union([box(cx + x - h * 0.025, cy - h, cx + x + h * 0.025, cy + h) for x in (-h * 0.12, h * 0.12)])
-    gov = gov.difference(serit.intersection(koni))
-    ses = [cizgi(yay(cx + h * 0.35, cy, h * r, -38, 38, 40), h * 0.075, uc=1) for r in (0.66, 0.86)]
-    return unary_union([gov] + ses)
-
-
-TOP = {
-    'Soccer': lambda x, y, r: futbol(x, y, r),
-    'Basketball': lambda x, y, r: basketbol(x, y, r),
-    'Baseball': lambda x, y, r: beyzbol(x, y, r),
-    'Softball': lambda x, y, r: beyzbol(x, y, r),
-    'Volleyball': lambda x, y, r: voleybol(x, y, r),
-    'Cheer': lambda x, y, r: megafon(x, y, r * 1.9),
-}
+def ikon(spor, cx, cy, R):
+    return {'Soccer': T.futbol, 'Basketball': T.basketbol, 'Baseball': T.beyzbol, 'Softball': T.beyzbol,
+            'Volleyball': T.voleybol}[spor](cx, cy, R, W_IKON)
 
 
 # ------------------------------------------------------------------ stil A: Script
 def stil_script(spor):
-    """El yazisi spor adi ustte, altinda dev MOM (O = top). Yazi altindaki MOM'dan bosluklu oyulur."""
+    """Ustte Pacifico el yazisi spor adi, altta kalin MOM (Alfa Slab One); O harfi = top (Cheer'da kalp).
+    El yazisi MOM'un ustunde durur; yalniz asagi inen kuyruklar MOM'a girer ve 1.8 birim bosluklu oyulur."""
     cap = 30.0
     M = Y.metin('alfaslabone', 'M', cap)
     mx0, _, mx1, _ = M.bounds
     mw = mx1 - mx0
     R = cap * 0.56
-    bosluk = 3.0
-    M1 = affinity.translate(M, -mx0, 0)
-    o_x = mw + bosluk + R
+    ara = 2.2
+    o_x = mw + ara + R
     if spor == 'Cheer':
-        O = kalp(o_x, -cap / 2, R * 2.15)
+        O = T.kalp(o_x, -cap / 2 + cap * 0.02, R * 1.98)
+    elif spor in ('Baseball', 'Softball'):
+        O = T.beyzbol(o_x, -cap / 2, R, W_IKON, n=4)
     else:
-        O = TOP[spor](o_x, -cap / 2, R)
-    M2 = affinity.translate(M, -mx0 + o_x + R + bosluk, 0)
-    mom = unary_union([M1, O, M2])
+        O = ikon(spor, o_x, -cap / 2, R)
+    mom = unary_union([affinity.translate(M, -mx0, 0), O, affinity.translate(M, -mx0 + o_x + R + ara, 0)])
     x0, y0, x1, y1 = mom.bounds
-    sc = Y.metin('kaushanscript', spor, 26.0)
-    sc = Y.genislige(sc, (x1 - x0) * 0.98)
+    sc = Y.metin('pacifico', spor, 20.0)           # taban y=0
+    k = (x1 - x0) * 0.96 / (sc.bounds[2] - sc.bounds[0])
+    sx0, sy0, sx1, sy1 = affinity.scale(sc, k, k, origin=(0, 0)).bounds
+    if -sy0 > cap * 1.05:                          # yukselen harfler cok uzamasin (kisa kelimeler)
+        k = k * cap * 1.05 / -sy0
+    sc = affinity.scale(sc, k, k, origin=(0, 0))
     sx0, sy0, sx1, sy1 = sc.bounds
-    if sy1 - sy0 > cap * 1.25:                     # kisa kelimeler (Cheer) asiri buyumesin
-        sc = affinity.scale(sc, cap * 1.25 / (sy1 - sy0), cap * 1.25 / (sy1 - sy0), origin='center')
-    sc = affinity.rotate(sc, -4, origin='center')
-    sx0, sy0, sx1, sy1 = sc.bounds
-    # taban cizgisi (yazinin govdesi) MOM'un ust kenarina biraz binsin; inen harfler MOM'a girer
-    taban = sy0 + (sy1 - sy0) * 0.80
-    sc = affinity.translate(sc, x0 + (x1 - x0) / 2 - (sx0 + sx1) / 2, y0 + cap * 0.05 - taban)
-    sc = sc.buffer(0.6, join_style=1, quad_segs=16)          # ince el yazisi cizgileri kesimde kaybolmasin
-    mom = mom.difference(sc.buffer(1.7, join_style=1))
+    taban = y0 - 2.4                               # taban MOM'un 2.4 ustunde
+    if spor in ('Volleyball',):                    # y kuyrugu topun ustunde biter, topu kesmez
+        taban = y0 - 2.6 - sy1
+    sc = affinity.translate(sc, (x0 + x1) / 2 - (sx0 + sx1) / 2, taban)
+    mom = mom.difference(sc.buffer(1.8, join_style=1, quad_segs=16))
     return unary_union([mom, sc])
 
 
 # ------------------------------------------------------------------ stil B: Badge
 def serit_bant(cx, cy, w, h, yazi):
-    """Uclari catal kesik serit; yazi icinden oyulur."""
-    c = h * 0.32
+    """Uclari catal kesik serit; yazi ve iki kucuk yildiz icinden oyulur."""
+    c = h * 0.34
     govde = Polygon([(cx - w / 2, cy - h / 2), (cx + w / 2, cy - h / 2), (cx + w / 2 - c, cy), (cx + w / 2, cy + h / 2),
                      (cx - w / 2, cy + h / 2), (cx - w / 2 + c, cy)])
-    t = Y.metin('bebasneue', yazi, h * 0.56, takip=h * 0.06)
-    t = Y.ortala(t, cx, cy)
-    if t.bounds[2] - t.bounds[0] > w - 2 * c - h * 0.5:
-        t = Y.ortala(Y.genislige(t, w - 2 * c - h * 0.5), cx, cy)
-    return govde.difference(t)
+    t = Y.ortala(Y.metin('bebasneue', yazi, h * 0.64, takip=h * 0.10), cx, cy)
+    tw = t.bounds[2] - t.bounds[0]
+    yz = [T.yildiz(cx + s * (tw / 2 + h * 0.42), cy, h * 0.20) for s in (-1, 1)]
+    return govde.difference(unary_union([t] + yz)), govde
 
 
-def stil_badge(spor, alt='LOUD & PROUD'):
-    cx, cy, R = 50.0, 52.0, 21.0
-    ikon = TOP[spor](cx, cy, R) if spor != 'Cheer' else megafon(cx - R * 0.12, cy, R * 1.45)
-    yazi = f'{spor.upper()} MOM'
-    r_yay, boy = R + 7.5, 10.0
-    tam = Y.metin('anton', yazi, boy, takip=0.8)
-    uzun = tam.bounds[2] - tam.bounds[0]
-    sinir = r_yay * math.radians(140)
-    if uzun > sinir:
-        boy = boy * sinir / uzun
-    ust = Y.yay_metin('anton', yazi, boy, r_yay, cx, cy, ust=True, takip=0.8 * boy / 10)
-    x0, y0, x1, y1 = ust.bounds
-    bant = serit_bant(cx, cy + R + 11.5, 84, 15, alt)
-    yz = [yildiz(cx - 40, cy + 2, 4.4), yildiz(cx + 40, cy + 2, 4.4)]
-    return unary_union([ikon, ust, bant] + yz)
+def stil_badge(spor):
+    cx, cy, R = 50.0, 50.0, 22.0
+    if spor == 'Cheer':
+        ik = T.megafon(cx - 1.0, cy - 2.0, R * 1.5, W_IKON)
+    elif spor in ('Baseball', 'Softball'):
+        ik = T.beyzbol(cx, cy, R, W_IKON, n=6, y_max=cy + R * 0.45)     # serit arkasinda kalan dikis cizilmez
+    else:
+        ik = ikon(spor, cx, cy, R)
+    boy = 12.0
+    r_yay = R + 4.0
+    yazi = spor.upper()
+    ust = Y.yay_metin('bebasneue', yazi, boy, r_yay, cx, cy, ust=True, takip=1.1)
+    # yaziyla ayni yayin uclarina yildiz
+    tam = Y.metin('bebasneue', yazi, boy, takip=1.1)
+    span = (tam.bounds[2] - tam.bounds[0]) / r_yay
+    rs = r_yay + boy / 2
+    yz = [T.yildiz(cx + s * rs * math.sin(span / 2 + 0.36), cy - rs * math.cos(span / 2 + 0.36), 4.2) for s in (-1, 1)]
+    bant, govde = serit_bant(cx, cy + R + 3.0, 72, 18, 'MOM')
+    ik = ik.difference(govde.buffer(1.6, join_style=2))
+    return unary_union([ik, ust, bant] + yz)
 
 
 # ------------------------------------------------------------------ liste
@@ -228,23 +113,23 @@ def _kapa(g, r):
     return g.buffer(r, quad_segs=QS).buffer(-r, quad_segs=QS)
 
 
-def _sorunlu(g):
-    """QC olcutunden biraz siki: pozitif < 1.26 mm ve negatif < 1.06 mm bolgeler."""
-    poz = g.difference(_ac(g, 0.63)); neg = _kapa(g, 0.53).difference(g)
-    al = lambda x: [p for p in getattr(x, 'geoms', [x]) if not p.is_empty and p.area > 0.005]
-    return al(poz), al(neg)
-
-
 def yumusat(g):
-    """Dis uclar r=0.65, ic koseler r=0.55. Sonra kalan ince boğum / dar bosluklar yalnizca malzeme
-    kaldirilarak (her adimda azalan, bu yuzden mutlaka biten) duzeltilir."""
-    g = _kapa(_ac(g, UC_R), IC_R)
-    for _ in range(10):
-        poz, neg = _sorunlu(g)
-        if not poz and not neg:
+    """Tek gecis: acma r=0.68 (ince < 1.36 mm uclari temizler, dis koseleri yuvarlar), kapama r=0.58
+    (dar < 1.16 mm bosluklari kapatir). QC sinirlarindan (1.2 / 1.0 mm) pay birakir; malzeme kesen dongu yok,
+    bu yuzden harflerde ve dikislerde centik olusmaz."""
+    g = _kapa(_ac(g, 0.72), 0.58)
+    for _ in range(4):                      # acma/kapama sabitlenene kadar (ince kopru <-> dar bogaz etkilesimi)
+        y = _kapa(_ac(g, 0.72), 0.58)
+        if y.symmetric_difference(g).area < 0.01:
             break
-        kes = unary_union([p.buffer(0.7, quad_segs=QS) for p in poz] + [p.buffer(0.6, quad_segs=QS) for p in neg])
-        g = _ac(g.difference(kes), 0.65).buffer(0)
+        g = y
+    # kalan sinirdaki ince kopruler: kesmek yerine malzeme ekleyerek kalinlastir (centik olusmaz)
+    for _ in range(3):
+        ince = g.difference(_ac(g, 0.66))
+        ince = [p for p in getattr(ince, 'geoms', [ince]) if not p.is_empty and p.area > 0.008]
+        if not ince:
+            break
+        g = _kapa(g.union(unary_union([p.buffer(0.35, quad_segs=QS) for p in ince])), 0.58)
     return g
 
 

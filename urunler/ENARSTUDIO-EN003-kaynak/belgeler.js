@@ -28,15 +28,15 @@ const guide = `${head}<h1>Sports Mom</h1><div class="sub">12 SVG CUT FILES · 6 
 <tr><td>EPS</td><td>Vector (PostScript)</td><td>Adobe Illustrator, CorelDRAW, sign-making software</td></tr>
 <tr><td>PDF</td><td>Vector page</td><td>Illustrator, CorelDRAW, Inkscape, print/cut software</td></tr>
 <tr><td>PNG</td><td>Transparent, 3000 px long side</td><td>Print then Cut, sublimation, DTF and digital crafts</td></tr></table>
-<p class="small">Each file is 100 mm (3.94 in) wide and can be resized freely. Designs are one color, built from closed paths with no overlapping lines.</p>
+<p class="small">Each file is 100 mm (3.94 in) on its long side and can be resized freely. Designs are one color, built from closed paths with no overlapping lines.</p>
 <h2>CRICUT DESIGN SPACE</h2><ul><li>Upload &gt; Upload Image &gt; choose the <b>SVG</b> file &gt; Upload &gt; add to canvas.</li>
 <li>Resize with the lock icon closed to keep the proportions.</li>
-<li>Each design is one layer, so all pieces (stars, ribbon text, ball seams) keep their places. Keep it <b>Attached</b>, do not Weld.</li>
+<li>Each design is one layer, so all pieces (stars, banner, ball seams) keep their places. Keep it <b>Attached</b>, do not Weld.</li>
 <li>For iron-on (HTV): put the vinyl <b>shiny side down</b> and turn <b>Mirror ON</b> before cutting. For adhesive vinyl: Mirror OFF.</li></ul>
 <h2>SILHOUETTE STUDIO</h2><ul><li>Basic Edition: File &gt; Open &gt; <b>DXF</b>. Designer Edition or higher: open the <b>SVG</b>.</li>
 <li>Open the Cut Settings panel and check that the lines are set to Cut. Mirror the design for HTV.</li></ul>
 <h2>VINYL PLOTTERS, LASER AND SIGN SOFTWARE</h2><ul><li>Open the <b>EPS</b>, <b>PDF</b> or <b>DXF</b> file. The design is a filled shape; most software cuts its outline automatically. If yours needs it, create a contour/cut line from the shape.</li>
-<li>Check the size after import (100 mm wide) and adjust it if your software uses a different unit.</li></ul>
+<li>Check the size after import (100 mm long side) and adjust it if your software uses a different unit.</li></ul>
 <h2>SIZE TIPS</h2>
 <div class="box">At 100 mm (4 in) wide, the thinnest detail is at least 1.2 mm and the narrowest gap at least 1.0 mm. Suggested sizes: <b>adult tee 9 to 11 in (23 to 28 cm)</b> wide, <b>youth tee 7 to 8 in</b>, <b>tote bag 8 to 10 in</b>, <b>20 oz tumbler 3 to 3.5 in</b>, <b>car decal 5 to 6 in</b>. The Script designs have finer letters than the Badge designs, so for small decals under 3 in the Badge style weeds easier. Always do a small test cut on your own machine and material first.</div>
 <h2>HTV PRESSING (GENERAL GUIDE)</h2><ul><li>Weed the design, place it on the garment and follow the temperature, time and peel (hot or cold) settings of <b>your vinyl brand</b>.</li>

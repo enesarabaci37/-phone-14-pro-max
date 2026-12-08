@@ -90,7 +90,7 @@ const sahne = {
    <div class="an" style="font-size:110px;margin:60px 0 56px;line-height:1.1">Cut-ready<br>vector files</div>
    ${[['SVG', 'Cricut Design Space, Silhouette (Designer+), Inkscape, Illustrator'], ['DXF', 'Silhouette Studio basic edition, CAD and laser software'], ['EPS / PDF', 'Illustrator, CorelDRAW, sign-making and laser software'], ['PNG', 'transparent background, 3000 px long side']].map(([a, b]) =>
     `<div style="margin-bottom:42px"><div class="h1" style="font-size:52px;color:${RED}">${a}</div><div style="font-size:40px;margin-top:8px;line-height:1.35">${b}</div></div>`).join('')}
-   <div style="font-size:40px;line-height:1.6;margin-top:60px;border-top:3px solid #e2dccf;padding-top:46px">· One color, single compound path<br>· Closed paths, no overlaps, no stray nodes<br>· Thick lines, easy to weed in HTV and vinyl<br>· Each design 100 mm wide, scale freely</div></div></div>`,
+   <div style="font-size:40px;line-height:1.6;margin-top:60px;border-top:3px solid #e2dccf;padding-top:46px">· One color, single compound path<br>· Closed paths, no overlaps, no stray nodes<br>· Thick lines, easy to weed in HTV and vinyl<br>· Each design 100 mm long side, scale freely</div></div></div>`,
 };
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 3000, height: 2400 } });

@@ -4,83 +4,83 @@
   "ad": "EN003-Sports-Mom-01-Soccer-Mom-Script",
   "baslik": "Soccer Mom Script",
   "w": 100.0,
-  "h": 51.313
+  "h": 56.655
  },
  {
   "no": "02",
   "ad": "EN003-Sports-Mom-02-Soccer-Mom-Badge",
   "baslik": "Soccer Mom Badge",
   "w": 100.0,
-  "h": 89.34
+  "h": 99.766
  },
  {
   "no": "03",
   "ad": "EN003-Sports-Mom-03-Cheer-Mom-Script",
   "baslik": "Cheer Mom Script",
   "w": 100.0,
-  "h": 53.254
+  "h": 54.341
  },
  {
   "no": "04",
   "ad": "EN003-Sports-Mom-04-Cheer-Mom-Badge",
   "baslik": "Cheer Mom Badge",
-  "w": 100.0,
-  "h": 89.208
+  "w": 99.965,
+  "h": 100.0
  },
  {
   "no": "05",
   "ad": "EN003-Sports-Mom-05-Softball-Mom-Script",
   "baslik": "Softball Mom Script",
   "w": 100.0,
-  "h": 55.209
+  "h": 56.16
  },
  {
   "no": "06",
   "ad": "EN003-Sports-Mom-06-Softball-Mom-Badge",
   "baslik": "Softball Mom Badge",
-  "w": 100.0,
-  "h": 88.594
+  "w": 99.972,
+  "h": 100.0
  },
  {
   "no": "07",
   "ad": "EN003-Sports-Mom-07-Volleyball-Mom-Script",
   "baslik": "Volleyball Mom Script",
   "w": 100.0,
-  "h": 54.883
+  "h": 61.869
  },
  {
   "no": "08",
   "ad": "EN003-Sports-Mom-08-Volleyball-Mom-Badge",
   "baslik": "Volleyball Mom Badge",
   "w": 100.0,
-  "h": 87.196
+  "h": 97.622
  },
  {
   "no": "09",
   "ad": "EN003-Sports-Mom-09-Basketball-Mom-Script",
   "baslik": "Basketball Mom Script",
   "w": 100.0,
-  "h": 49.589
+  "h": 50.32
  },
  {
   "no": "10",
   "ad": "EN003-Sports-Mom-10-Basketball-Mom-Badge",
   "baslik": "Basketball Mom Badge",
   "w": 100.0,
-  "h": 87.117
+  "h": 97.12
  },
  {
   "no": "11",
   "ad": "EN003-Sports-Mom-11-Baseball-Mom-Script",
   "baslik": "Baseball Mom Script",
   "w": 100.0,
-  "h": 53.415
+  "h": 54.755
  },
  {
   "no": "12",
   "ad": "EN003-Sports-Mom-12-Baseball-Mom-Badge",
   "baslik": "Baseball Mom Badge",
-  "w": 100.0,
-  "h": 88.477
+  "w": 99.942,
+  "h": 100.0
  }
 ]

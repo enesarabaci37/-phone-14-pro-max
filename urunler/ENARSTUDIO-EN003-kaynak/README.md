@@ -11,8 +11,16 @@
 6. `python3 ../teslim.py` → `teslim/003 Sports Mom.zip`
 
 ## Fontlar (hepsi SIL OFL)
-Alfa Slab One, Anton, Bebas Neue, Kaushan Script (tasarımlarda şekle çevrildi); Outfit (görseller/PDF).
-Graduate ve Pacifico indirildi ama kullanılmadı.
+Tasarımlarda (şekle çevrildi): Pacifico (el yazısı), Alfa Slab One (MOM), Bebas Neue (kavisli yazı ve şerit).
+Görsellerde: Anton, Kaushan Script, Outfit. Graduate indirildi, kullanılmadı.
+
+## v2 (yeniden çizim)
+- Toplar `toplar.py` içinde sıfırdan: futbol (orta beşgen + kenar beşgenler), basketbol, beyzbol/softbol ( ) dikiş + V izler,
+  voleybol (3 kavisli dikiş + paralel şeritler), megafon, kalp.
+- Script: el yazısı MOM'un üstünde, MOM'u kesmez; yalnız aşağı inen kuyruklar boşluklu oyulur.
+- Badge: kavisli spor adı + top + içinde MOM yazan şerit.
+- Yumuşatma: tek açma(0.72)/kapama(0.58), sabitlenene kadar; kalan ince köprüler malzeme EKLENEREK kalınlaştırılır.
+  Eski sürümdeki malzeme kesen döngü harflerde çentik açıyordu, kaldırıldı.
 
 ## Notlar
 - Yalnızca dijital QC yapıldı; fiziksel deneme kesimi yapılmadı.
