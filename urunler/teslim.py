@@ -34,8 +34,15 @@ URUNLER = [
          craft=['Card making & stationery', 'Scrapbooking'],
          occasion='Boş bırak', holiday='Boş bırak (tatil ürünü değil)',
          section='None', feature='Açık (✓), yeni ürün mağazanın en üstünde görünsün', sku='EN-002'),
+    dict(kod='EN003', klasor='003 Sports Mom', link=None, fiyat='4.99 USD',
+         durum='TASLAK · Henüz yayında değil. Onay verince bu sırayla yükle.',
+         panolar=['Sports Mom SVG', 'Game Day Shirt Ideas', 'Cricut Mom Shirts'],
+         konular="Cricut, DIY crafts, T-shirt design (Pinterest'in önerdiklerinden 3 tane)",
+         craft=['Card making & stationery', 'Scrapbooking'],
+         occasion='Boş bırak', holiday="Boş bırak (Mother's Day seçme; ürün tüm sezon satılır)",
+         section='None', feature='Açık (✓), yeni ürün mağazanın en üstünde görünsün', sku='EN-003'),
 ]
-FIYAT = '6.99 USD'
+FIYAT = '6.99 USD'  # varsayilan; urunde 'fiyat' varsa o kullanilir
 
 
 # ------------------------------------------------------------------ metin kaynaklari
@@ -147,7 +154,7 @@ def ilan_metni(u, txt, kapaklar, musteri_zip, yol):
 
     # ---------------------------------------------------------------- 5
     baslik(d, '5. Price and inventory')
-    alan(d, 'Price', FIYAT.replace(' USD', '') + ' (US$)')
+    alan(d, 'Price', u.get('fiyat', FIYAT).replace(' USD', '') + ' (US$)')
     alan(d, 'Quantity', '999')
     alan(d, 'SKU', u['sku'])
 

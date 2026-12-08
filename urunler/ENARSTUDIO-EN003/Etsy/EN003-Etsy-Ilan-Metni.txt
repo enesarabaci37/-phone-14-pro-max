@@ -1,0 +1,72 @@
+# EN-003 · Etsy İlanı (kopyala-yapıştır, sırayla)
+
+**TASLAK** · Henüz yayında değil. Onayından sonra yüklenecek.
+
+## 1) Fotoğraflar (Photos)
+`1-Kapak-Gorselleri/` içindeki 7 görseli sırayla yükle: 01 → 07. Kapak = 01-Cover.
+
+## 2) Başlık (Title)
+```
+Sports Mom SVG Bundle, Soccer Mom, Cheer Mom, Softball, Volleyball, Basketball, Baseball Mom Shirt
+```
+
+## 6) Açıklama (Description)
+```
+SPORTS MOM SVG BUNDLE · 12 CUT FILES · 6 SPORTS · 2 STYLES
+
+Cheer loud from the bleachers! 12 bold, one-color designs for proud sports moms, made for game day shirts, tumblers and tote bags. Every sport comes in two looks: a fun Script style and a classic "Loud & Proud" Badge style. Each design comes in 5 formats: SVG, DXF, EPS, PDF and PNG (60 files).
+
+WHAT'S INCLUDED
+01 Soccer Mom Script · 02 Soccer Mom Badge
+03 Cheer Mom Script · 04 Cheer Mom Badge
+05 Softball Mom Script · 06 Softball Mom Badge
+07 Volleyball Mom Script · 08 Volleyball Mom Badge
+09 Basketball Mom Script · 10 Basketball Mom Badge
+11 Baseball Mom Script · 12 Baseball Mom Badge
+
++ User Guide (PDF) with Cricut, Silhouette and HTV tips and recommended sizes
++ Commercial License (PDF)
+
+FILE DETAILS
+• SVG: Cricut Design Space, Silhouette Studio Designer Edition+, Inkscape, Illustrator
+• DXF: Silhouette Studio Basic Edition, CAD and laser software
+• EPS / PDF: Illustrator, CorelDRAW, sign-making software
+• PNG: transparent background, 3000 px long side, for Print then Cut, sublimation and DTF
+• Each design is 100 mm (3.94 in) wide. Resize freely.
+
+CUT-READY
+• One color, single compound path per design, easy to recolor in your team colors
+• Closed paths, no overlapping lines, no stray nodes
+• Thinnest detail at least 1.2 mm and narrowest gap at least 1.0 mm at 100 mm (4 in)
+• Suggested sizes: adult tee 9 to 11 in, youth tee 7 to 8 in, 20 oz tumbler 3 to 3.5 in
+• Every file was checked with automated quality control before release
+
+GREAT FOR
+Game day shirts and hoodies, team mom gifts, tumblers and cups, tote bags, stadium seat cushions, car decals and end of season gifts.
+
+COMMERCIAL USE
+You may sell physical products made with these designs (no limit). Reselling or sharing the digital files is not allowed. Full terms are in the license PDF. These are generic sports designs with no team, league, school or brand names or logos.
+
+INSTANT DOWNLOAD
+This is a digital product. No physical item will be shipped. After purchase, download the ZIP file from your Etsy account (Purchases and reviews). Please unzip it on a computer before uploading to Design Space.
+
+Mockup images are digital illustrations. Colors and materials shown are examples only.
+
+These designs were created with AI assistance and finished, checked and prepared for cutting by EnarStudio.
+
+Questions? Send us a message, we are happy to help.
+EnarStudio
+```
+
+## 7) Fiyat ve stok
+- Price: **4.99 USD** (rakipler 1-5 USD bandında)
+- Quantity: **999**
+- SKU: `EN-003`
+
+## 8) Dijital dosya
+`3-Etsy-Yuklenecek-Dosya/EN003-Sports-Mom-SVG-Bundle.zip` (tek dosya)
+
+## 9) 13 Etiket (Tags, her biri en fazla 20 karakter)
+```
+cheer mom svg, soccer mom svg, softball mom svg, volleyball mom svg, basketball mom svg, baseball mom svg, cheer mom svg bundle, sports mom svg, sports mom shirt, game day svg, mom shirt svg, loud and proud svg, team mom svg
+```
