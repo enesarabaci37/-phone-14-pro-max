@@ -1,0 +1,410 @@
+[
+ {
+  "ad": "EN006-100-Days-Of-School-01-100-Days-of-School",
+  "w": 254.0,
+  "h": 243.514,
+  "renkler": [
+   "#1B2440",
+   "#E63946",
+   "#1F6FD1",
+   "#2BA84A",
+   "#F4CF9A",
+   "#F6B51E",
+   "#E09A0B",
+   "#EF5DA8"
+  ],
+  "katman": [
+   "#1B2440",
+   "#E63946",
+   "#1F6FD1",
+   "#2BA84A",
+   "#F4CF9A",
+   "#F6B51E",
+   "#E09A0B",
+   "#EF5DA8"
+  ],
+  "no": "01",
+  "baslik": "100 Days of School",
+  "clipart": false
+ },
+ {
+  "ad": "EN006-100-Days-Of-School-02-100-Days-Smarter",
+  "w": 254.0,
+  "h": 195.685,
+  "renkler": [
+   "#1B2440",
+   "#E63946",
+   "#1F6FD1",
+   "#2BA84A"
+  ],
+  "katman": [
+   "#1B2440",
+   "#E63946",
+   "#1F6FD1",
+   "#2BA84A"
+  ],
+  "no": "02",
+  "baslik": "100 Days Smarter",
+  "clipart": false
+ },
+ {
+  "ad": "EN006-100-Days-Of-School-03-100-Days-Loved",
+  "w": 254.0,
+  "h": 227.088,
+  "renkler": [
+   "#1B2440",
+   "#E63946",
+   "#EF5DA8",
+   "#FFFFFF",
+   "#1F6FD1"
+  ],
+  "katman": [
+   "#1B2440",
+   "#E63946",
+   "#EF5DA8",
+   "#FFFFFF",
+   "#1F6FD1"
+  ],
+  "no": "03",
+  "baslik": "100 Days Loved",
+  "clipart": false
+ },
+ {
+  "ad": "EN006-100-Days-Of-School-04-Happy-100th-Day",
+  "w": 254.0,
+  "h": 154.833,
+  "renkler": [
+   "#1B2440",
+   "#EF5DA8",
+   "#E63946",
+   "#1F6FD1",
+   "#F6B51E",
+   "#2BA84A"
+  ],
+  "katman": [
+   "#1B2440",
+   "#EF5DA8",
+   "#E63946",
+   "#1F6FD1",
+   "#F6B51E",
+   "#2BA84A"
+  ],
+  "no": "04",
+  "baslik": "Happy 100th Day",
+  "clipart": false
+ },
+ {
+  "ad": "EN006-100-Days-Of-School-05-100-Days-Brighter",
+  "w": 254.0,
+  "h": 217.959,
+  "renkler": [
+   "#1B2440",
+   "#F08A24",
+   "#F6B51E",
+   "#1F6FD1"
+  ],
+  "katman": [
+   "#1B2440",
+   "#F08A24",
+   "#F6B51E",
+   "#1F6FD1"
+  ],
+  "no": "05",
+  "baslik": "100 Days Brighter",
+  "clipart": false
+ },
+ {
+  "ad": "EN006-100-Days-Of-School-06-100-Days-Sweeter",
+  "w": 254.0,
+  "h": 217.101,
+  "renkler": [
+   "#1B2440",
+   "#EF5DA8",
+   "#E0A050",
+   "#1F6FD1",
+   "#F6B51E",
+   "#FFFFFF",
+   "#2BA84A",
+   "#8B5A2B"
+  ],
+  "katman": [
+   "#1B2440",
+   "#EF5DA8",
+   "#E0A050",
+   "#1F6FD1",
+   "#F6B51E",
+   "#FFFFFF",
+   "#2BA84A",
+   "#8B5A2B"
+  ],
+  "no": "06",
+  "baslik": "100 Days Sweeter",
+  "clipart": false
+ },
+ {
+  "ad": "EN006-100-Days-Of-School-07-Level-100-Unlocked",
+  "w": 254.0,
+  "h": 213.464,
+  "renkler": [
+   "#1B2440",
+   "#1F6FD1",
+   "#2BA84A",
+   "#E63946"
+  ],
+  "katman": [
+   "#1B2440",
+   "#1F6FD1",
+   "#2BA84A",
+   "#E63946"
+  ],
+  "no": "07",
+  "baslik": "Level 100 Unlocked",
+  "clipart": false
+ },
+ {
+  "ad": "EN006-100-Days-Of-School-08-100-Days-of-Teaching",
+  "w": 175.355,
+  "h": 254.0,
+  "renkler": [
+   "#1B2440",
+   "#E63946",
+   "#8B5A2B",
+   "#2BA84A",
+   "#1F6FD1"
+  ],
+  "katman": [
+   "#1B2440",
+   "#E63946",
+   "#8B5A2B",
+   "#2BA84A",
+   "#1F6FD1"
+  ],
+  "no": "08",
+  "baslik": "100 Days of Teaching",
+  "clipart": false
+ },
+ {
+  "ad": "EN006-100-Days-Of-School-09-I-Survived-100-Days",
+  "w": 254.0,
+  "h": 220.75,
+  "renkler": [
+   "#1B2440",
+   "#1F6FD1",
+   "#E63946",
+   "#2BA84A",
+   "#F6B51E"
+  ],
+  "katman": [
+   "#1B2440",
+   "#1F6FD1",
+   "#E63946",
+   "#2BA84A",
+   "#F6B51E"
+  ],
+  "no": "09",
+  "baslik": "I Survived 100 Days",
+  "clipart": false
+ },
+ {
+  "ad": "EN006-100-Days-Of-School-10-100-Magical-Days",
+  "w": 254.0,
+  "h": 199.711,
+  "renkler": [
+   "#1B2440",
+   "#E63946",
+   "#F6B51E",
+   "#2BA84A",
+   "#1F6FD1",
+   "#FFFFFF",
+   "#EF5DA8",
+   "#8E44AD"
+  ],
+  "katman": [
+   "#1B2440",
+   "#E63946",
+   "#F6B51E",
+   "#2BA84A",
+   "#1F6FD1",
+   "#FFFFFF",
+   "#EF5DA8",
+   "#8E44AD"
+  ],
+  "no": "10",
+  "baslik": "100 Magical Days",
+  "clipart": false
+ },
+ {
+  "ad": "EN006-100-Days-Of-School-11-100-Days-Stronger",
+  "w": 254.0,
+  "h": 168.031,
+  "renkler": [
+   "#1B2440",
+   "#1F6FD1",
+   "#F6B51E",
+   "#E63946"
+  ],
+  "katman": [
+   "#1B2440",
+   "#1F6FD1",
+   "#F6B51E",
+   "#E63946"
+  ],
+  "no": "11",
+  "baslik": "100 Days Stronger",
+  "clipart": false
+ },
+ {
+  "ad": "EN006-100-Days-Of-School-12-100-Days-of-Learning",
+  "w": 188.7,
+  "h": 254.0,
+  "renkler": [
+   "#1B2440",
+   "#1F6FD1",
+   "#F6B51E",
+   "#E63946",
+   "#2BA84A"
+  ],
+  "katman": [
+   "#1B2440",
+   "#1F6FD1",
+   "#F6B51E",
+   "#E63946",
+   "#2BA84A"
+  ],
+  "no": "12",
+  "baslik": "100 Days of Learning",
+  "clipart": false
+ },
+ {
+  "ad": "EN006-100-Days-Of-School-13-Clipart-Pencil",
+  "w": 254.0,
+  "h": 158.379,
+  "renkler": [
+   "#1B2440",
+   "#F4CF9A",
+   "#F6B51E",
+   "#E09A0B",
+   "#1F6FD1",
+   "#EF5DA8"
+  ],
+  "katman": [
+   "#1B2440",
+   "#F4CF9A",
+   "#F6B51E",
+   "#E09A0B",
+   "#1F6FD1",
+   "#EF5DA8"
+  ],
+  "no": "13",
+  "baslik": "Clipart Pencil",
+  "clipart": true
+ },
+ {
+  "ad": "EN006-100-Days-Of-School-14-Clipart-Apple",
+  "w": 247.606,
+  "h": 254.0,
+  "renkler": [
+   "#1B2440",
+   "#E63946",
+   "#8B5A2B",
+   "#2BA84A"
+  ],
+  "katman": [
+   "#1B2440",
+   "#E63946",
+   "#8B5A2B",
+   "#2BA84A"
+  ],
+  "no": "14",
+  "baslik": "Clipart Apple",
+  "clipart": true
+ },
+ {
+  "ad": "EN006-100-Days-Of-School-15-Clipart-Glasses",
+  "w": 254.0,
+  "h": 99.719,
+  "renkler": [
+   "#1B2440",
+   "#1F6FD1"
+  ],
+  "katman": [
+   "#1B2440",
+   "#1F6FD1"
+  ],
+  "no": "15",
+  "baslik": "Clipart Glasses",
+  "clipart": true
+ },
+ {
+  "ad": "EN006-100-Days-Of-School-16-Clipart-Donut",
+  "w": 254.0,
+  "h": 254.0,
+  "renkler": [
+   "#1B2440",
+   "#E0A050",
+   "#EF5DA8",
+   "#1F6FD1",
+   "#F6B51E",
+   "#FFFFFF",
+   "#2BA84A"
+  ],
+  "katman": [
+   "#1B2440",
+   "#E0A050",
+   "#EF5DA8",
+   "#1F6FD1",
+   "#F6B51E",
+   "#FFFFFF",
+   "#2BA84A"
+  ],
+  "no": "16",
+  "baslik": "Clipart Donut",
+  "clipart": true
+ },
+ {
+  "ad": "EN006-100-Days-Of-School-17-Clipart-Rainbow",
+  "w": 254.0,
+  "h": 144.057,
+  "renkler": [
+   "#1B2440",
+   "#E63946",
+   "#F6B51E",
+   "#2BA84A",
+   "#1F6FD1",
+   "#FFFFFF"
+  ],
+  "katman": [
+   "#1B2440",
+   "#E63946",
+   "#F6B51E",
+   "#2BA84A",
+   "#1F6FD1",
+   "#FFFFFF"
+  ],
+  "no": "17",
+  "baslik": "Clipart Rainbow",
+  "clipart": true
+ },
+ {
+  "ad": "EN006-100-Days-Of-School-18-Clipart-Books",
+  "w": 254.0,
+  "h": 136.873,
+  "renkler": [
+   "#1B2440",
+   "#1F6FD1",
+   "#F6B51E",
+   "#E63946",
+   "#2BA84A"
+  ],
+  "katman": [
+   "#1B2440",
+   "#1F6FD1",
+   "#F6B51E",
+   "#E63946",
+   "#2BA84A"
+  ],
+  "no": "18",
+  "baslik": "Clipart Books",
+  "clipart": true
+ }
+]

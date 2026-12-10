@@ -56,6 +56,13 @@ URUNLER = [
          craft=['Card making & stationery', 'Scrapbooking'],
          occasion='Boş bırak', holiday='Listede "Mardi Gras" varsa onu seç, yoksa boş bırak',
          section='None', feature='Açık (✓), sezon ürünü mağazanın en üstünde görünsün', sku='EN-005'),
+    dict(kod='EN006', klasor='006 100 Days of School', link=None, fiyat='4.99 USD',
+         durum='TASLAK · Henüz yayında değil. Plan: 1. gün (EN-005 ile birlikte).',
+         panolar=['100 Days of School Ideas', 'Teacher Shirt Ideas', 'School SVG Files'],
+         konular="100th day of school, Cricut, T-shirt design (Pinterest'in önerdiklerinden 3 tane)",
+         craft=['Card making & stationery', 'Scrapbooking'],
+         occasion='Back to school (listede varsa), yoksa boş bırak', holiday='Boş bırak',
+         section='None', feature='Açık (✓), sezon ürünü mağazanın en üstünde görünsün', sku='EN-006'),
 ]
 FIYAT = '6.99 USD'  # varsayilan; urunde 'fiyat' varsa o kullanilir
 
