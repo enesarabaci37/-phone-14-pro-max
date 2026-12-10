@@ -29,6 +29,9 @@ Her ürün kullanıcıya tek bir ZIP olarak verilir: `teslim/<NNN> <Ürün Adı>
 - Başlık: en fazla 140 karakter, en fazla 14 kelime, TAMAMI BÜYÜK HARF en fazla 3 kelime
   (SVG, DXF, EPS, PDF, PNG, XOXO hepsi sayılır; format listesi başlığa yazılmaz). teslim.py bunu kontrol eder.
 - Etiket: 13 adet, her biri en fazla 20 karakter.
+- Craft type SADECE Etsy listesindeki şu seçeneklerden seçilir (teslim.py CRAFT_LISTE ile kontrol eder):
+  Card making & stationery, Dollhouses & miniatures, Engraving, Home improvement, Model making,
+  Robotics, Scrapbooking, Woodworking & carpentry. Listede olmayan isim (ör. Jewelry) yazılmaz.
 
 ## Diğer kalıcı kurallar
 - Kullanıcının portre fotoğrafı asla commit edilmez/yüklenmez; e-posta adresi paylaşılmaz.

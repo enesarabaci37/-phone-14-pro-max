@@ -64,6 +64,9 @@ URUNLER = [
          occasion='Back to school (listede varsa), yoksa boş bırak', holiday='Boş bırak',
          section='None', feature='Açık (✓), sezon ürünü mağazanın en üstünde görünsün', sku='EN-006'),
 ]
+# Etsy 'Craft type' listesinde (dijital dosya kategorisi) GERCEKTE olan secenekler (2026-12 ekran goruntusu).
+CRAFT_LISTE = ['Card making & stationery', 'Dollhouses & miniatures', 'Engraving', 'Home improvement',
+               'Model making', 'Robotics', 'Scrapbooking', 'Woodworking & carpentry']
 FIYAT = '6.99 USD'  # varsayilan; urunde 'fiyat' varsa o kullanilir
 
 
@@ -169,7 +172,8 @@ def ilan_metni(u, txt, kapaklar, musteri_zip, yol):
     etiketler = [x.strip() for x in tg.split(',')]
     assert len(etiketler) == 13 and all(len(x) <= 20 for x in etiketler), etiketler
     kopya(d, 'Tags (13 etiket; hepsini tek seferde yapıştırıp Add\'e bas, sağda "All 13 used" yazmalı)', tg)
-    alan(d, 'Craft type', ' ve '.join(u['craft']) + ' (kutuya yazıp listeden seç)')
+    assert all(c in CRAFT_LISTE for c in u['craft']), u['craft']
+    alan(d, 'Craft type', ' ve '.join(u['craft']) + ' (kutuya tıkla, açılan listeden bunları tikle; başka bir şey seçme)')
     alan(d, 'Occasion', u['occasion'])
     alan(d, 'Holiday', u['holiday'])
     yazi(d, 'Category seçince başka özellik kutuları çıkarsa boş bırakabilirsin.')
