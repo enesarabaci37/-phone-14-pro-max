@@ -35,4 +35,3 @@ Yeni oturumda Claude'a ilk mesaj olarak şunu yaz:
 1. Kullanıcı Instagram'da `birsifirteknoloji` hesabını açar. Profesyonel hesap, kategori "Dijital içerik üreticisi". Profil fotoğrafı ve biyografi Claude'dan alınır. 2FA açılır.
 2. İlk 9 gönderi tek seferde, vitrin gibi paylaşılır. Sıra ve açıklamalar rehberde.
 3. Haftalık içerik takvimi hazırlanır: haftada 3–4 gönderi, güncel "Kısa Kısa" haberleri, reels kapakları.
-4. Paralel proje: StitchAnatolia (Etsy kanaviçe deseni mağazası). Kaynak kodu `stitchanatolia_kaynak/` klasöründe. O proje kendi akışıyla devam ediyor.
