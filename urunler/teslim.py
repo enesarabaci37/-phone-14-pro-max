@@ -45,21 +45,21 @@ URUNLER = [
     dict(kod='EN004', klasor='004 Valentine Earrings', link='https://enarstudio.etsy.com/listing/4636934853/valentine-earring-svg-bundle-valentines', fiyat='4.99 USD',
          durum='YAYINDA · İlan no 4636934853. Bu belge yayındaki ilanın kaydıdır; düzenleme yaparken başvuru için.',
          panolar=['Valentine Earring SVGs', 'Faux Leather Earring Ideas', 'Valentine Gift Ideas DIY'],
-         konular="Valentine's Day, Jewelry making, DIY crafts (Pinterest'in önerdiklerinden 3 tane)",
+         konular="Sırayla dene: Earrings, DIY earrings, Valentines, Valentine's day crafts, Cricut, Laser cutting, Jewelry",
          craft=['Woodworking & carpentry', 'Engraving'],
          occasion='Anniversary', holiday="Valentine's Day",
          section='None', feature='Açık (✓), Sevgililer Günü ürünü mağazanın en üstünde görünsün', sku='EN-004'),
     dict(kod='EN005', klasor='005 Mardi Gras', link='https://enarstudio.etsy.com/listing/4636937022/mardi-gras-svg-bundle-mardi-gras-clipart', fiyat='5.99 USD',
          durum='YAYINDA · İlan no 4636937022. Bu belge yayındaki ilanın kaydıdır; düzenleme yaparken başvuru için.',
          panolar=['Mardi Gras SVG Files', 'Mardi Gras Shirt Ideas', 'Mardi Gras Party Ideas'],
-         konular="Mardi Gras, Cricut, T-shirt design (Pinterest'in önerdiklerinden 3 tane)",
+         konular="Sırayla dene: Mardi gras, Mardi gras party, Mardi gras outfit, Carnival, Cricut, T shirt",
          craft=['Card making & stationery', 'Scrapbooking'],
          occasion='Boş bırak', holiday='Listede "Mardi Gras" varsa onu seç, yoksa boş bırak',
          section='None', feature='Açık (✓), sezon ürünü mağazanın en üstünde görünsün', sku='EN-005'),
     dict(kod='EN006', klasor='006 100 Days of School', link='https://enarstudio.etsy.com/listing/4636938792/100-days-of-school-svg-bundle-100th-day', fiyat='4.99 USD',
          durum='YAYINDA · İlan no 4636938792. Bu belge yayındaki ilanın kaydıdır; düzenleme yaparken başvuru için.',
          panolar=['100 Days of School Ideas', 'Teacher Shirt Ideas', 'School SVG Files'],
-         konular="100th day of school, Cricut, T-shirt design (Pinterest'in önerdiklerinden 3 tane)",
+         konular="Sırayla dene: 100 days of school, School, Teacher, Teacher shirts, Classroom, Cricut, T shirt",
          craft=['Card making & stationery', 'Scrapbooking'],
          occasion='Back to school (listede varsa), yoksa boş bırak', holiday='Boş bırak',
          section='None', feature='Açık (✓), sezon ürünü mağazanın en üstünde görünsün', sku='EN-006'),
@@ -236,7 +236,8 @@ def pinterest_metni(u, pinler, pin_adlari, yol):
         kopya(d, 'Açıklama (Description)', p['aciklama'])
         kopya(d, 'Bağlantı (Link)', link)
         alan(d, 'Pano (Board)', p['pano'])
-        alan(d, 'Konular (Tagged topics)', u['konular'])
+        alan(d, 'Konular (Tagged topics)', u['konular'] + '. Kutuya kelimenin ilk harflerini yaz, '
+             'Pinterest\'in açılır listede gösterdiklerinden seç (liste dışı konu eklenemez). Çıkmayanı geç, 3-5 tane yeter.')
         kopya(d, 'Alternatif metin (Diğer seçenekler → Alt text)', p['alt'])
         alan(d, 'Son', 'Yayınla (Publish)')
     d.save(yol)
