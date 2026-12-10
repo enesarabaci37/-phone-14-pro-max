@@ -1,0 +1,402 @@
+[
+ {
+  "ad": "EN007-Teacher-Valentine-01-Teacher-of-Sweethearts",
+  "w": 254.0,
+  "h": 134.812,
+  "renkler": [
+   "#2E1A2B",
+   "#E63946",
+   "#FFFFFF",
+   "#F25C8A"
+  ],
+  "katman": [
+   "#2E1A2B",
+   "#E63946",
+   "#FFFFFF",
+   "#F25C8A"
+  ],
+  "no": "01",
+  "baslik": "Teacher of Sweethearts",
+  "clipart": false
+ },
+ {
+  "ad": "EN007-Teacher-Valentine-02-One-Loved-Teacher",
+  "w": 254.0,
+  "h": 108.23,
+  "renkler": [
+   "#2E1A2B",
+   "#F25C8A",
+   "#E63946"
+  ],
+  "katman": [
+   "#2E1A2B",
+   "#F25C8A",
+   "#E63946"
+  ],
+  "no": "02",
+  "baslik": "One Loved Teacher",
+  "clipart": false
+ },
+ {
+  "ad": "EN007-Teacher-Valentine-03-Teaching-Little-Hearts",
+  "w": 254.0,
+  "h": 165.903,
+  "renkler": [
+   "#2E1A2B",
+   "#8B5A2B",
+   "#2BA84A",
+   "#E63946",
+   "#FFFFFF",
+   "#F25C8A"
+  ],
+  "katman": [
+   "#2E1A2B",
+   "#8B5A2B",
+   "#2BA84A",
+   "#E63946",
+   "#FFFFFF",
+   "#F25C8A"
+  ],
+  "no": "03",
+  "baslik": "Teaching Little Hearts",
+  "clipart": false
+ },
+ {
+  "ad": "EN007-Teacher-Valentine-04-Love-Teaching",
+  "w": 254.0,
+  "h": 145.992,
+  "renkler": [
+   "#2E1A2B",
+   "#E63946",
+   "#F25C8A",
+   "#F4CF9A",
+   "#F6B51E",
+   "#E09A0B",
+   "#1F6FD1"
+  ],
+  "katman": [
+   "#2E1A2B",
+   "#E63946",
+   "#F25C8A",
+   "#F4CF9A",
+   "#F6B51E",
+   "#E09A0B",
+   "#1F6FD1"
+  ],
+  "no": "04",
+  "baslik": "Love Teaching",
+  "clipart": false
+ },
+ {
+  "ad": "EN007-Teacher-Valentine-05-XOXO-Teacher",
+  "w": 254.0,
+  "h": 106.152,
+  "renkler": [
+   "#2E1A2B",
+   "#E63946",
+   "#F25C8A",
+   "#F9A8C9"
+  ],
+  "katman": [
+   "#2E1A2B",
+   "#E63946",
+   "#F25C8A",
+   "#F9A8C9"
+  ],
+  "no": "05",
+  "baslik": "XOXO Teacher",
+  "clipart": false
+ },
+ {
+  "ad": "EN007-Teacher-Valentine-06-Cupid-s-Favorite-Teacher",
+  "w": 254.0,
+  "h": 138.494,
+  "renkler": [
+   "#2E1A2B",
+   "#E63946",
+   "#FFFFFF",
+   "#F4CF9A",
+   "#F6B51E",
+   "#E09A0B",
+   "#1F6FD1",
+   "#F25C8A"
+  ],
+  "katman": [
+   "#2E1A2B",
+   "#E63946",
+   "#FFFFFF",
+   "#F4CF9A",
+   "#F6B51E",
+   "#E09A0B",
+   "#1F6FD1",
+   "#F25C8A"
+  ],
+  "no": "06",
+  "baslik": "Cupid's Favorite Teacher",
+  "clipart": false
+ },
+ {
+  "ad": "EN007-Teacher-Valentine-07-Teacher-Valentine",
+  "w": 254.0,
+  "h": 171.962,
+  "renkler": [
+   "#2E1A2B",
+   "#F25C8A",
+   "#FFFFFF",
+   "#F4CF9A",
+   "#F6B51E",
+   "#E09A0B",
+   "#1F6FD1",
+   "#E63946"
+  ],
+  "katman": [
+   "#2E1A2B",
+   "#F25C8A",
+   "#FFFFFF",
+   "#F4CF9A",
+   "#F6B51E",
+   "#E09A0B",
+   "#1F6FD1",
+   "#E63946"
+  ],
+  "no": "07",
+  "baslik": "Teacher Valentine",
+  "clipart": false
+ },
+ {
+  "ad": "EN007-Teacher-Valentine-08-Happy-Valentine-s-Day-Class",
+  "w": 254.0,
+  "h": 129.378,
+  "renkler": [
+   "#2E1A2B",
+   "#F25C8A",
+   "#E63946"
+  ],
+  "katman": [
+   "#2E1A2B",
+   "#F25C8A",
+   "#E63946"
+  ],
+  "no": "08",
+  "baslik": "Happy Valentine's Day Class",
+  "clipart": false
+ },
+ {
+  "ad": "EN007-Teacher-Valentine-09-My-Students-Stole-My-Heart",
+  "w": 254.0,
+  "h": 105.027,
+  "renkler": [
+   "#2E1A2B",
+   "#F25C8A",
+   "#E63946",
+   "#FFFFFF"
+  ],
+  "katman": [
+   "#2E1A2B",
+   "#F25C8A",
+   "#E63946",
+   "#FFFFFF"
+  ],
+  "no": "09",
+  "baslik": "My Students Stole My Heart",
+  "clipart": false
+ },
+ {
+  "ad": "EN007-Teacher-Valentine-10-Sweet-on-My-Class",
+  "w": 254.0,
+  "h": 117.849,
+  "renkler": [
+   "#2E1A2B",
+   "#F9A8C9",
+   "#E63946",
+   "#FFE08A",
+   "#BFE3C9"
+  ],
+  "katman": [
+   "#2E1A2B",
+   "#F9A8C9",
+   "#E63946",
+   "#FFE08A",
+   "#BFE3C9"
+  ],
+  "no": "10",
+  "baslik": "Sweet on My Class",
+  "clipart": false
+ },
+ {
+  "ad": "EN007-Teacher-Valentine-11-Teach-Love-Inspire",
+  "w": 254.0,
+  "h": 164.034,
+  "renkler": [
+   "#2E1A2B",
+   "#F25C8A",
+   "#E63946",
+   "#8B5A2B",
+   "#2BA84A",
+   "#FFFFFF"
+  ],
+  "katman": [
+   "#2E1A2B",
+   "#F25C8A",
+   "#E63946",
+   "#8B5A2B",
+   "#2BA84A",
+   "#FFFFFF"
+  ],
+  "no": "11",
+  "baslik": "Teach Love Inspire",
+  "clipart": false
+ },
+ {
+  "ad": "EN007-Teacher-Valentine-12-Loving-My-Class",
+  "w": 254.0,
+  "h": 103.268,
+  "renkler": [
+   "#2E1A2B",
+   "#F25C8A",
+   "#E63946"
+  ],
+  "katman": [
+   "#2E1A2B",
+   "#F25C8A",
+   "#E63946"
+  ],
+  "no": "12",
+  "baslik": "Loving My Class",
+  "clipart": false
+ },
+ {
+  "ad": "EN007-Teacher-Valentine-13-Clipart-Heart-Apple",
+  "w": 227.857,
+  "h": 254.0,
+  "renkler": [
+   "#2E1A2B",
+   "#8B5A2B",
+   "#2BA84A",
+   "#E63946",
+   "#FFFFFF"
+  ],
+  "katman": [
+   "#2E1A2B",
+   "#8B5A2B",
+   "#2BA84A",
+   "#E63946",
+   "#FFFFFF"
+  ],
+  "no": "13",
+  "baslik": "Clipart Heart Apple",
+  "clipart": true
+ },
+ {
+  "ad": "EN007-Teacher-Valentine-14-Clipart-Pencil-Heart",
+  "w": 254.0,
+  "h": 163.968,
+  "renkler": [
+   "#2E1A2B",
+   "#E63946",
+   "#FFFFFF",
+   "#F4CF9A",
+   "#F6B51E",
+   "#E09A0B",
+   "#1F6FD1",
+   "#F25C8A"
+  ],
+  "katman": [
+   "#2E1A2B",
+   "#E63946",
+   "#FFFFFF",
+   "#F4CF9A",
+   "#F6B51E",
+   "#E09A0B",
+   "#1F6FD1",
+   "#F25C8A"
+  ],
+  "no": "14",
+  "baslik": "Clipart Pencil Heart",
+  "clipart": true
+ },
+ {
+  "ad": "EN007-Teacher-Valentine-15-Clipart-Conversation-Hearts",
+  "w": 254.0,
+  "h": 224.183,
+  "renkler": [
+   "#2E1A2B",
+   "#F9A8C9",
+   "#E63946",
+   "#FFE08A",
+   "#BFE3C9"
+  ],
+  "katman": [
+   "#2E1A2B",
+   "#F9A8C9",
+   "#E63946",
+   "#FFE08A",
+   "#BFE3C9"
+  ],
+  "no": "15",
+  "baslik": "Clipart Conversation Hearts",
+  "clipart": true
+ },
+ {
+  "ad": "EN007-Teacher-Valentine-16-Clipart-Love-Letter",
+  "w": 254.0,
+  "h": 170.155,
+  "renkler": [
+   "#2E1A2B",
+   "#FBE3EC",
+   "#E63946",
+   "#FFFFFF"
+  ],
+  "katman": [
+   "#2E1A2B",
+   "#FBE3EC",
+   "#E63946",
+   "#FFFFFF"
+  ],
+  "no": "16",
+  "baslik": "Clipart Love Letter",
+  "clipart": true
+ },
+ {
+  "ad": "EN007-Teacher-Valentine-17-Clipart-Heart-Glasses",
+  "w": 254.0,
+  "h": 101.806,
+  "renkler": [
+   "#2E1A2B",
+   "#E63946",
+   "#F9A8C9"
+  ],
+  "katman": [
+   "#2E1A2B",
+   "#E63946",
+   "#F9A8C9"
+  ],
+  "no": "17",
+  "baslik": "Clipart Heart Glasses",
+  "clipart": true
+ },
+ {
+  "ad": "EN007-Teacher-Valentine-18-Clipart-Books-and-Heart",
+  "w": 254.0,
+  "h": 230.466,
+  "renkler": [
+   "#2E1A2B",
+   "#F25C8A",
+   "#F6B51E",
+   "#E63946",
+   "#F9A8C9",
+   "#FFFFFF"
+  ],
+  "katman": [
+   "#2E1A2B",
+   "#F25C8A",
+   "#F6B51E",
+   "#E63946",
+   "#F9A8C9",
+   "#FFFFFF"
+  ],
+  "no": "18",
+  "baslik": "Clipart Books and Heart",
+  "clipart": true
+ }
+]

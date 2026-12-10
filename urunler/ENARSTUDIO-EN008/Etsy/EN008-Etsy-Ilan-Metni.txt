@@ -1,0 +1,67 @@
+# EN-008 · Etsy İlanı (kopyala-yapıştır, sırayla)
+
+**TASLAK** · Henüz yayında değil.
+
+## 1) Fotoğraflar (Photos)
+`1-Kapak-Gorselleri/` içindeki 7 görseli sırayla yükle: 01 → 07. Kapak = 01-Cover.
+
+## 2) Başlık (Title)
+```
+Nurse Valentine PNG, Valentines Day Nurse Shirt Design, Nurse Life Sublimation, Nurse Gift Download
+```
+
+## 6) Açıklama (Description)
+```
+NURSE VALENTINE PNG + SVG BUNDLE · 12 SHIRT DESIGNS + 6 CLIPART · 90 FILES
+
+Celebrate Valentine's Day on the unit! This nurse bundle has 12 sweet shirt designs and 6 bonus clipart pieces with stethoscope hearts, heartbeat lines and conversation hearts. Print the 300 DPI transparent PNG files for sublimation, DTF and DTG, or cut the layered SVG from heat transfer vinyl with your Cricut or Silhouette.
+
+WHAT'S INCLUDED
+01 Nurse Valentine · 02 Nursing Is a Work of Heart · 03 Cupid's Favorite Nurse
+04 XOXO Nurse · 05 Caring Hearts · 06 Taking Care of Hearts
+07 Love Nursing · 08 Nurse Life Valentine Edition · 09 Every Heartbeat Matters
+10 Sweetest Nurse · 11 Valentine Nurse Squad · 12 One Loved Nurse
+Bonus clipart: 13 Stethoscope Heart · 14 Heartbeat Heart · 15 Love Pills · 16 Bandage Hearts · 17 Syringe Heart · 18 Clipboard Heart
+
++ User Guide (PDF) with sublimation, Cricut, Silhouette and layering tips
++ Commercial License (PDF)
+
+FILE DETAILS
+• PNG: 300 DPI, transparent background, 10 in on the long side. Ready for sublimation, DTF, DTG, print then cut, stickers, mugs and tumblers.
+• SVG: Cricut Design Space, Silhouette Studio Designer Edition+, Inkscape, Illustrator. Each color is its own layer.
+• DXF: Silhouette Studio Basic Edition and laser or sign software
+• EPS / PDF: Illustrator, CorelDRAW, print and sign shops
+• Every design opens at 10 in (254 mm) on its long side. Resize freely.
+
+GOOD TO KNOW
+• Make matching shirts for the whole nursing team, or a sweet gift for a nurse you love.
+• The stethoscope and heartbeat clipart work great for badge reels, stickers, mugs and tumblers.
+• The colors fit together like a puzzle and do not overlap. For a one-color design, hide the dark outline layer and make the other layers one color.
+• Fonts used are licensed under the SIL Open Font License and are converted to shapes. No font install needed.
+
+COMMERCIAL USE
+You may sell physical products made with these designs, such as shirts, sweatshirts, totes, mugs and stickers (no limit). Reselling or sharing the digital files is not allowed. Full terms are in the license PDF.
+
+INSTANT DOWNLOAD
+This is a digital product. No physical item will be shipped. After purchase, download the ZIP file from your Etsy account (Purchases and reviews). Please unzip it on a computer before uploading to Cricut or Silhouette.
+
+Mockup images are digital illustrations. Colors on screen may look slightly different from vinyl, ink or sublimation prints.
+
+These designs were created with AI assistance and finished, checked and prepared by EnarStudio.
+
+Questions? Send us a message, we are happy to help.
+EnarStudio
+```
+
+## 7) Fiyat ve stok
+- Price: **4.99 USD** (eRank araştırması 2026-12-10, plan fiyatı)
+- Quantity: **999**
+- SKU: `EN-008`
+
+## 8) Dijital dosya
+`3-Etsy-Yuklenecek-Dosya/EN008-Nurse-Valentine-SVG-Bundle.zip` (tek dosya)
+
+## 9) 13 Etiket (Tags, her biri en fazla 20 karakter)
+```
+nurse valentine png, nurse valentine, nurse png, nurse svg, valentine png, valentines day png, funny valentine png, nurse life png, nurse gift, valentine shirt, sublimation png, nurse png bundle, png bundle
+```

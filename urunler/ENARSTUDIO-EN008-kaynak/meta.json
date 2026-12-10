@@ -1,0 +1,390 @@
+[
+ {
+  "ad": "EN008-Nurse-Valentine-01-Nurse-Valentine",
+  "w": 254.0,
+  "h": 179.535,
+  "renkler": [
+   "#2E1A2B",
+   "#2AA7A1",
+   "#B8C2CC",
+   "#FFFFFF",
+   "#E63946",
+   "#F25C8A"
+  ],
+  "katman": [
+   "#2E1A2B",
+   "#2AA7A1",
+   "#B8C2CC",
+   "#FFFFFF",
+   "#E63946",
+   "#F25C8A"
+  ],
+  "no": "01",
+  "baslik": "Nurse Valentine",
+  "clipart": false
+ },
+ {
+  "ad": "EN008-Nurse-Valentine-02-Nursing-Is-a-Work-of-Heart",
+  "w": 254.0,
+  "h": 103.096,
+  "renkler": [
+   "#2E1A2B",
+   "#2AA7A1",
+   "#F25C8A",
+   "#E63946",
+   "#FFFFFF"
+  ],
+  "katman": [
+   "#2E1A2B",
+   "#2AA7A1",
+   "#F25C8A",
+   "#E63946",
+   "#FFFFFF"
+  ],
+  "no": "02",
+  "baslik": "Nursing Is a Work of Heart",
+  "clipart": false
+ },
+ {
+  "ad": "EN008-Nurse-Valentine-03-Cupid-s-Favorite-Nurse",
+  "w": 254.0,
+  "h": 138.26,
+  "renkler": [
+   "#2E1A2B",
+   "#E63946",
+   "#FFFFFF",
+   "#F25C8A"
+  ],
+  "katman": [
+   "#2E1A2B",
+   "#E63946",
+   "#FFFFFF",
+   "#F25C8A"
+  ],
+  "no": "03",
+  "baslik": "Cupid's Favorite Nurse",
+  "clipart": false
+ },
+ {
+  "ad": "EN008-Nurse-Valentine-04-XOXO-Nurse",
+  "w": 254.0,
+  "h": 105.9,
+  "renkler": [
+   "#2E1A2B",
+   "#E63946",
+   "#F25C8A",
+   "#2AA7A1",
+   "#F9A8C9"
+  ],
+  "katman": [
+   "#2E1A2B",
+   "#E63946",
+   "#F25C8A",
+   "#2AA7A1",
+   "#F9A8C9"
+  ],
+  "no": "04",
+  "baslik": "XOXO Nurse",
+  "clipart": false
+ },
+ {
+  "ad": "EN008-Nurse-Valentine-05-Caring-Hearts",
+  "w": 254.0,
+  "h": 140.387,
+  "renkler": [
+   "#2E1A2B",
+   "#F25C8A",
+   "#FFFFFF",
+   "#E63946",
+   "#F2C7A5",
+   "#FBE7D8",
+   "#2AA7A1"
+  ],
+  "katman": [
+   "#2E1A2B",
+   "#F25C8A",
+   "#FFFFFF",
+   "#E63946",
+   "#F2C7A5",
+   "#FBE7D8",
+   "#2AA7A1"
+  ],
+  "no": "05",
+  "baslik": "Caring Hearts",
+  "clipart": false
+ },
+ {
+  "ad": "EN008-Nurse-Valentine-06-Taking-Care-of-Hearts",
+  "w": 254.0,
+  "h": 145.983,
+  "renkler": [
+   "#2E1A2B",
+   "#E63946",
+   "#2AA7A1",
+   "#F25C8A"
+  ],
+  "katman": [
+   "#2E1A2B",
+   "#E63946",
+   "#2AA7A1",
+   "#F25C8A"
+  ],
+  "no": "06",
+  "baslik": "Taking Care of Hearts",
+  "clipart": false
+ },
+ {
+  "ad": "EN008-Nurse-Valentine-07-Love-Nursing",
+  "w": 254.0,
+  "h": 163.338,
+  "renkler": [
+   "#2E1A2B",
+   "#E63946",
+   "#2AA7A1",
+   "#F25C8A"
+  ],
+  "katman": [
+   "#2E1A2B",
+   "#E63946",
+   "#2AA7A1",
+   "#F25C8A"
+  ],
+  "no": "07",
+  "baslik": "Love Nursing",
+  "clipart": false
+ },
+ {
+  "ad": "EN008-Nurse-Valentine-08-Nurse-Life-Valentine-Edition",
+  "w": 254.0,
+  "h": 78.99,
+  "renkler": [
+   "#2E1A2B",
+   "#2AA7A1",
+   "#E63946",
+   "#F25C8A"
+  ],
+  "katman": [
+   "#2E1A2B",
+   "#2AA7A1",
+   "#E63946",
+   "#F25C8A"
+  ],
+  "no": "08",
+  "baslik": "Nurse Life Valentine Edition",
+  "clipart": false
+ },
+ {
+  "ad": "EN008-Nurse-Valentine-09-Every-Heartbeat-Matters",
+  "w": 254.0,
+  "h": 122.333,
+  "renkler": [
+   "#2E1A2B",
+   "#E63946",
+   "#2AA7A1",
+   "#F25C8A"
+  ],
+  "katman": [
+   "#2E1A2B",
+   "#E63946",
+   "#2AA7A1",
+   "#F25C8A"
+  ],
+  "no": "09",
+  "baslik": "Every Heartbeat Matters",
+  "clipart": false
+ },
+ {
+  "ad": "EN008-Nurse-Valentine-10-Sweetest-Nurse",
+  "w": 254.0,
+  "h": 126.32,
+  "renkler": [
+   "#2E1A2B",
+   "#F9A8C9",
+   "#E63946",
+   "#BFE8E5",
+   "#FFE08A"
+  ],
+  "katman": [
+   "#2E1A2B",
+   "#F9A8C9",
+   "#E63946",
+   "#BFE8E5",
+   "#FFE08A"
+  ],
+  "no": "10",
+  "baslik": "Sweetest Nurse",
+  "clipart": false
+ },
+ {
+  "ad": "EN008-Nurse-Valentine-11-Valentine-Nurse-Squad",
+  "w": 254.0,
+  "h": 61.385,
+  "renkler": [
+   "#2E1A2B",
+   "#F25C8A",
+   "#2AA7A1",
+   "#E63946",
+   "#FFFFFF"
+  ],
+  "katman": [
+   "#2E1A2B",
+   "#F25C8A",
+   "#2AA7A1",
+   "#E63946",
+   "#FFFFFF"
+  ],
+  "no": "11",
+  "baslik": "Valentine Nurse Squad",
+  "clipart": false
+ },
+ {
+  "ad": "EN008-Nurse-Valentine-12-One-Loved-Nurse",
+  "w": 254.0,
+  "h": 110.447,
+  "renkler": [
+   "#2E1A2B",
+   "#F25C8A",
+   "#E63946",
+   "#2AA7A1"
+  ],
+  "katman": [
+   "#2E1A2B",
+   "#F25C8A",
+   "#E63946",
+   "#2AA7A1"
+  ],
+  "no": "12",
+  "baslik": "One Loved Nurse",
+  "clipart": false
+ },
+ {
+  "ad": "EN008-Nurse-Valentine-13-Clipart-Stethoscope-Heart",
+  "w": 186.531,
+  "h": 254.0,
+  "renkler": [
+   "#2E1A2B",
+   "#2AA7A1",
+   "#B8C2CC",
+   "#FFFFFF"
+  ],
+  "katman": [
+   "#2E1A2B",
+   "#2AA7A1",
+   "#B8C2CC",
+   "#FFFFFF"
+  ],
+  "no": "13",
+  "baslik": "Clipart Stethoscope Heart",
+  "clipart": true
+ },
+ {
+  "ad": "EN008-Nurse-Valentine-14-Clipart-Heartbeat-Heart",
+  "w": 254.0,
+  "h": 146.225,
+  "renkler": [
+   "#2E1A2B",
+   "#E63946",
+   "#FFFFFF"
+  ],
+  "katman": [
+   "#2E1A2B",
+   "#E63946",
+   "#FFFFFF"
+  ],
+  "no": "14",
+  "baslik": "Clipart Heartbeat Heart",
+  "clipart": true
+ },
+ {
+  "ad": "EN008-Nurse-Valentine-15-Clipart-Love-Pills",
+  "w": 251.454,
+  "h": 254.0,
+  "renkler": [
+   "#2E1A2B",
+   "#F25C8A",
+   "#FFFFFF",
+   "#E63946",
+   "#F9A8C9"
+  ],
+  "katman": [
+   "#2E1A2B",
+   "#F25C8A",
+   "#FFFFFF",
+   "#E63946",
+   "#F9A8C9"
+  ],
+  "no": "15",
+  "baslik": "Clipart Love Pills",
+  "clipart": true
+ },
+ {
+  "ad": "EN008-Nurse-Valentine-16-Clipart-Bandage-Hearts",
+  "w": 254.0,
+  "h": 204.378,
+  "renkler": [
+   "#2E1A2B",
+   "#F2C7A5",
+   "#FBE7D8",
+   "#E63946"
+  ],
+  "katman": [
+   "#2E1A2B",
+   "#F2C7A5",
+   "#FBE7D8",
+   "#E63946"
+  ],
+  "no": "16",
+  "baslik": "Clipart Bandage Hearts",
+  "clipart": true
+ },
+ {
+  "ad": "EN008-Nurse-Valentine-17-Clipart-Syringe-Heart",
+  "w": 254.0,
+  "h": 180.193,
+  "renkler": [
+   "#2E1A2B",
+   "#B8C2CC",
+   "#2AA7A1",
+   "#EAF6F6",
+   "#F25C8A",
+   "#E63946",
+   "#FFFFFF"
+  ],
+  "katman": [
+   "#2E1A2B",
+   "#B8C2CC",
+   "#2AA7A1",
+   "#EAF6F6",
+   "#F25C8A",
+   "#E63946",
+   "#FFFFFF"
+  ],
+  "no": "17",
+  "baslik": "Clipart Syringe Heart",
+  "clipart": true
+ },
+ {
+  "ad": "EN008-Nurse-Valentine-18-Clipart-Clipboard-Heart",
+  "w": 178.486,
+  "h": 254.0,
+  "renkler": [
+   "#2E1A2B",
+   "#C98A4B",
+   "#FFFFFF",
+   "#B8C2CC",
+   "#E63946",
+   "#F9A8C9"
+  ],
+  "katman": [
+   "#2E1A2B",
+   "#C98A4B",
+   "#FFFFFF",
+   "#B8C2CC",
+   "#E63946",
+   "#F9A8C9"
+  ],
+  "no": "18",
+  "baslik": "Clipart Clipboard Heart",
+  "clipart": true
+ }
+]

@@ -58,8 +58,23 @@ def _tek(ps):
     return temiz(q)
 
 
+def _bos_mu(p, tol=0.05):
+    if not len(list(p.segments)): return True
+    x0, y0, x1, y1 = p.bounds
+    return (x1 - x0) < tol or (y1 - y0) < tol
+
+
 def fark(a, *bs):
-    return pathops.op(_tek(a), _tek(list(bs)), pathops.PathOp.DIFFERENCE, fix_winding=True, keep_starting_points=False)
+    """a - bs. Skia nadiren teget sekillerde delik doldurabiliyor: sonuc a'nin disina tasarsa
+    b mikroskobik kaydirilip tekrar denenir."""
+    A, B = _tek(a), _tek(list(bs))
+    for e in (0, 1e-4, -2e-4, 3e-4, -5e-4):
+        Bk = tasi(B, e, -e) if e else B
+        q = pathops.op(A, Bk, pathops.PathOp.DIFFERENCE, fix_winding=True, keep_starting_points=False)
+        tas = pathops.op(q, A, pathops.PathOp.DIFFERENCE, fix_winding=True, keep_starting_points=False)
+        if _bos_mu(tas):
+            return q
+    raise ValueError('fark: kararli sonuc bulunamadi')
 
 
 def kesis(a, b):
