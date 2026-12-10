@@ -1,0 +1,71 @@
+# EN-004 · Etsy İlanı (kopyala-yapıştır, sırayla)
+
+**TASLAK** · Henüz yayında değil. Onayından sonra yüklenecek.
+
+## 1) Fotoğraflar (Photos)
+`1-Kapak-Gorselleri/` içindeki 7 görseli sırayla yükle: 01 → 07. Kapak = 01-Cover.
+
+## 2) Başlık (Title)
+```
+Valentine Earring SVG Bundle, Heart Earring SVG, Faux Leather Earring Template, Laser Cut Earrings
+```
+
+## 6) Açıklama (Description)
+```
+VALENTINE EARRING SVG BUNDLE · 12 EARRING CUT FILES · REAL SIZE PAIRS
+
+Make sweet Valentine earrings for your shop, a craft fair or as gifts. This bundle has 12 heart earring designs, and every file holds one pair at real size with 2.0 mm holes for jump rings, so they are ready to cut from faux leather, wood, acrylic or cork. Each design comes in 5 formats: SVG, DXF, EPS, PDF and PNG (60 files).
+
+WHAT'S INCLUDED
+01 Classic Heart · 02 Open Heart · 03 Heart Teardrop
+04 Heart Dangle · 05 Confetti Heart · 06 Sunset Heart
+07 Love Letter · 08 Heart Lock · 09 Arrow Heart
+10 Scalloped Heart · 11 Daisy Heart · 12 Heart Hoop
+
++ User Guide (PDF) with Cricut, Silhouette and laser tips and the size of every pair
++ Commercial License (PDF)
+
+FILE DETAILS
+• SVG: Cricut Design Space, Silhouette Studio Designer Edition+, Glowforge, Inkscape, Illustrator
+• DXF: Silhouette Studio Basic Edition, LightBurn, xTool Creative Space and other laser software
+• EPS / PDF: Illustrator, CorelDRAW
+• PNG: transparent background, 3000 px long side
+• Files are in millimeters at real size. Most earrings are about 30 to 44 mm (1.2 to 1.7 in).
+
+CUT-READY
+• One pair per file, one color, closed paths, no overlapping lines
+• 2.0 mm holes for jump rings, at least about 1.8 mm from the edge
+• Thinnest detail at least 1.5 mm and narrowest gap at least 1.0 mm at real size
+• Every file was checked with automated quality control before release
+
+GOOD TO KNOW
+• Faux leather usually needs a Cricut Maker or Maker 3. Smaller Cricut machines can cut thin cardstock or chipboard practice pieces.
+• Design 04 has two pieces per earring, linked with a jump ring.
+• Earring hooks and jump rings are not included (this is a digital file).
+
+COMMERCIAL USE
+You may sell physical earrings and other products made with these designs (no limit). Reselling or sharing the digital files is not allowed. Full terms are in the license PDF.
+
+INSTANT DOWNLOAD
+This is a digital product. No physical item will be shipped. After purchase, download the ZIP file from your Etsy account (Purchases and reviews). Please unzip it on a computer before uploading.
+
+Mockup images are digital illustrations. Colors, materials and hardware shown are examples only.
+
+These designs were created with AI assistance and finished, checked and prepared for cutting by EnarStudio.
+
+Questions? Send us a message, we are happy to help.
+EnarStudio
+```
+
+## 7) Fiyat ve stok
+- Price: **4.99 USD** (eRank Top Listings: earring svg ilk 5 ilan 2.49 - 11.96 USD)
+- Quantity: **999**
+- SKU: `EN-004`
+
+## 8) Dijital dosya
+`3-Etsy-Yuklenecek-Dosya/EN004-Valentine-Earrings-SVG-Bundle.zip` (tek dosya)
+
+## 9) 13 Etiket (Tags, her biri en fazla 20 karakter)
+```
+valentine earring, earring svg, heart earring svg, valentine earrings, faux leather earring, leather earring svg, earring template, earring svg files, laser earring file, acrylic earring svg, wood earring svg, valentines day svg, cricut earrings
+```

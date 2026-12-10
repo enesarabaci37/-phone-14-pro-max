@@ -42,6 +42,13 @@ URUNLER = [
          craft=['Card making & stationery', 'Scrapbooking'],
          occasion='Boş bırak', holiday="Boş bırak (Mother's Day seçme; ürün tüm sezon satılır)",
          section='None', feature='Açık (✓), yeni ürün mağazanın en üstünde görünsün', sku='EN-003'),
+    dict(kod='EN004', klasor='004 Valentine Earrings', link=None, fiyat='4.99 USD',
+         durum='TASLAK · Henüz yayında değil. Onay verince bu sırayla yükle.',
+         panolar=['Valentine Earring SVGs', 'Faux Leather Earring Ideas', 'Valentine Gift Ideas DIY'],
+         konular="Valentine's Day, Jewelry making, DIY crafts (Pinterest'in önerdiklerinden 3 tane)",
+         craft=['Jewelry making & beadwork (listede bu adla yoksa en yakın takı/jewelry seçeneği)'],
+         occasion='Anniversary', holiday="Valentine's Day",
+         section='None', feature='Açık (✓), Sevgililer Günü ürünü mağazanın en üstünde görünsün', sku='EN-004'),
 ]
 FIYAT = '6.99 USD'  # varsayilan; urunde 'fiyat' varsa o kullanilir
 
