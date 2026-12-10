@@ -5,7 +5,8 @@ Amaç: bir kere kapsamlı araştırma → 10 ürünlük plan → 5 günde yayın
 ## Mevcut durum
 - Yayında: EN-001 Valentine Hearts, EN-002 Kilim Motifs, EN-003 Sports Mom. Hazır ama yüklenmedi: EN-004 Valentine Earrings.
 - eRank Basic, mağaza eRank'e bağlı. Anahtar kelime kotası 100/gün; Yapay Zeka Listeleme Yardımcısı 10/gün.
-- eRank 8 Aralık duyurusu: resmi eRank eklentisi Claude'da var. Kullanıcı claude.ai > Ayarlar > Bağlayıcılar'dan eklerse yeni oturumda araştırmayı Claude doğrudan yapabilir.
+- **eRank bağlayıcısı Claude'a eklendi ve çalışıyor (10 Aralık).** Claude araştırmayı doğrudan yapıyor: Trend Buzz (kota yemiyor), toplu/tekil kelime, related, top listings (hepsi ortak 100/gün; toplu 20 kelime = 1), mağaza araması 200/gün, kayıtlı liste 25. Kota her gün 00:00 ET sıfırlanır.
+- Son büyük araştırma: `erank-arastirma-2026-12-10-mcp.md` (12 aylık takvim, rakipler, 10 ürünlük plan).
 - Eski araştırmalar: `erank-2026-12-08.md` (31 kelime), `erank-urun-turleri-2026-12-10.md` (ürün türleri).
 
 ## eRank araçları ve ne için kullanacağız
