@@ -218,14 +218,16 @@ def pinterest_metni(u, pinler, pin_adlari, yol):
     link = u['link'] or '[Etsy ilan linkini buraya yapıştır]'
 
     baslik(d, 'Önce yapılacaklar')
-    yazi(d, '• Aşağıdaki panoları (Boards) oluştur, varsa geç:')
+    yazi(d, '• Aşağıdaki panolar hesabında yoksa önce oluştur (bir kez yeterli, sonraki pinlerde listeden seçersin). '
+            'En kolayı: pin oluştururken "Pano seç" kutusunu aç → en alttaki "Pano oluştur" → adı aynen yaz → Oluştur. '
+            '"Gizli tut" kapalı kalsın:')
     for p in u['panolar']:
         yazi(d, '    – ' + p)
     if not u['link']:
         yazi(d, '• Etsy ilanını yayınlamadan pin atma; her pindeki linke ilan linkini yapıştır.')
     yazi(d, '• Pinterest → Oluştur → Pin oluştur. Görseli "Pinterest/Pinler" klasöründen sırayla seç.')
     yazi(d, '• "AI ile değiştirildi" sorusu çıkarsa işaretle (görseller dijital mockup).')
-    yazi(d, '• Pinleri birkaç güne yay: günde 1–2 pin.')
+    yazi(d, '• Pinleri birkaç güne yay: günde 3–5 pin, aynı ürünün pinleri arasına başka ürünlerin pinlerini karıştır.')
 
     for i, (p, ad) in enumerate(zip(pinler, pin_adlari), 1):
         baslik(d, f'Pin {i}')
