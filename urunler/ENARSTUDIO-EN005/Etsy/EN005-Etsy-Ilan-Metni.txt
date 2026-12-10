@@ -1,0 +1,66 @@
+# EN-005 · Etsy İlanı (kopyala-yapıştır, sırayla)
+
+**TASLAK** · Henüz yayında değil. Onayından sonra yüklenecek.
+
+## 1) Fotoğraflar (Photos)
+`1-Kapak-Gorselleri/` içindeki 7 görseli sırayla yükle: 01 → 07. Kapak = 01-Cover.
+
+## 2) Başlık (Title)
+```
+Mardi Gras SVG Bundle, Mardi Gras Clipart PNG, Mardi Gras Shirt, Fleur de Lis
+```
+
+## 6) Açıklama (Description)
+```
+MARDI GRAS SVG + PNG BUNDLE · 12 SHIRT DESIGNS + 6 CLIPART · 90 FILES
+
+Get ready for parade day! This Mardi Gras bundle has 12 shirt designs and 6 bonus clipart pieces in purple, green and gold. Cut them from heat transfer vinyl with your Cricut or Silhouette, or print the 300 DPI PNG files for sublimation, DTF, stickers and party decorations.
+
+WHAT'S INCLUDED
+01 Mardi Gras Fleur · 02 Let the Good Times Roll · 03 Mardi Gras Mask
+04 Fleur de Lis · 05 Fat Tuesday Crown · 06 Mardi Gras Mama
+07 Mardi Gras Mini · 08 Throw Me Something Mister · 09 Laissez Les Bons Temps Rouler
+10 Mardi Gras Vibes · 11 King Cake Season · 12 Happy Mardi Gras
+Bonus clipart: 13 Fleur de Lis · 14 Feather Mask · 15 Crown · 16 Bead Necklace · 17 Jester Hat · 18 Feathers
+
++ User Guide (PDF) with Cricut, Silhouette, layering and sublimation tips
++ Commercial License (PDF)
+
+FILE DETAILS
+• SVG: Cricut Design Space, Silhouette Studio Designer Edition+, Inkscape, Illustrator. Each color is its own layer.
+• PNG: 300 DPI, transparent background, 10 in on the long side
+• DXF: Silhouette Studio Basic Edition and laser or sign software
+• EPS / PDF: Illustrator, CorelDRAW, print and sign shops
+• Every design opens at 10 in (254 mm) on its long side. Resize freely.
+
+GOOD TO KNOW
+• The colors fit together like a puzzle and do not overlap. For a one-color design, hide the dark outline layer and make the other layers one color.
+• Mama and Mini designs match for family shirts.
+• Fonts used are licensed under the SIL Open Font License and are converted to shapes. No font install needed.
+
+COMMERCIAL USE
+You may sell physical products made with these designs, such as shirts, totes, mugs and stickers (no limit). Reselling or sharing the digital files is not allowed. Full terms are in the license PDF.
+
+INSTANT DOWNLOAD
+This is a digital product. No physical item will be shipped. After purchase, download the ZIP file from your Etsy account (Purchases and reviews). Please unzip it on a computer before uploading to Cricut or Silhouette.
+
+Mockup images are digital illustrations. Colors on screen may look slightly different from vinyl or ink.
+
+These designs were created with AI assistance and finished, checked and prepared by EnarStudio.
+
+Questions? Send us a message, we are happy to help.
+EnarStudio
+```
+
+## 7) Fiyat ve stok
+- Price: **5.99 USD** (eRank Top Listings: mardi gras svg ilanları 1 - 13 USD, çoğu 3 - 6 USD)
+- Quantity: **999**
+- SKU: `EN-005`
+
+## 8) Dijital dosya
+`3-Etsy-Yuklenecek-Dosya/EN005-Mardi-Gras-SVG-Bundle.zip` (tek dosya)
+
+## 9) 13 Etiket (Tags, her biri en fazla 20 karakter)
+```
+mardi gras svg, mardi gras png, mardi gras clipart, mardi gras shirt, mardi gras bundle, fleur de lis svg, mardi gras mask svg, fat tuesday svg, king cake svg, carnival svg, mardi gras cricut, louisiana svg, nola svg
+```

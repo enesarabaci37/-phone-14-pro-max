@@ -49,6 +49,13 @@ URUNLER = [
          craft=['Jewelry making & beadwork (listede bu adla yoksa en yakın takı/jewelry seçeneği)'],
          occasion='Anniversary', holiday="Valentine's Day",
          section='None', feature='Açık (✓), Sevgililer Günü ürünü mağazanın en üstünde görünsün', sku='EN-004'),
+    dict(kod='EN005', klasor='005 Mardi Gras', link=None, fiyat='5.99 USD',
+         durum='TASLAK · Henüz yayında değil. Plan: 1. gün (EN-006 ile birlikte).',
+         panolar=['Mardi Gras SVG Files', 'Mardi Gras Shirt Ideas', 'Mardi Gras Party Ideas'],
+         konular="Mardi Gras, Cricut, T-shirt design (Pinterest'in önerdiklerinden 3 tane)",
+         craft=['Card making & stationery', 'Scrapbooking'],
+         occasion='Boş bırak', holiday='Listede "Mardi Gras" varsa onu seç, yoksa boş bırak',
+         section='None', feature='Açık (✓), sezon ürünü mağazanın en üstünde görünsün', sku='EN-005'),
 ]
 FIYAT = '6.99 USD'  # varsayilan; urunde 'fiyat' varsa o kullanilir
 
@@ -264,5 +271,8 @@ def uret(u):
 
 
 if __name__ == '__main__':
+    import sys
+    sec = sys.argv[1:]   # orn: python3 teslim.py EN005  (bos = hepsi)
     for u in URUNLER:
-        print(uret(u))
+        if not sec or u['kod'] in sec:
+            print(uret(u))
