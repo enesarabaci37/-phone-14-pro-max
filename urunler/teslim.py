@@ -22,7 +22,7 @@ URUNLER = [
          link='https://enarstudio.etsy.com/listing/4634617921/valentine-hearts-svg-bundle-12-heart-cut',
          durum='YAYINDA · İlan no 4634617921. Bu belge yayındaki ilanın kaydıdır; düzenleme yaparken başvuru için.',
          panolar=['Valentine SVG Files', 'Valentine Craft Ideas', "Valentine's Day DIY Gifts"],
-         konular="Valentine's Day, Cricut, DIY crafts (Pinterest'in önerdiklerinden 3 tane)",
+         konular=['Sevgililer Günü', 'Sevgililer Günü El İşleri', 'Kendin Yap ve El Sanatları', 'Kalpler', 'El İşi', 'Cricut Projeleri', 'Vinil', 'Tişört Tasarımı', 'Kupa', 'Sevgililer Günü Hediyeleri'],
          craft=['Card making & stationery', 'Scrapbooking'],
          occasion='Anniversary', holiday="Valentine's Day",
          section='None', feature='Açık (✓)', sku='EN-001'),
@@ -30,7 +30,7 @@ URUNLER = [
          link='https://enarstudio.etsy.com/listing/4635086180/kilim-motifs-svg-bundle-12-anatolian-cut',
          durum='YAYINDA · İlan no 4635086180. Bu belge yayındaki ilanın kaydıdır; düzenleme yaparken başvuru için.',
          panolar=['Kilim Motifs SVG', 'Kilim Craft Ideas', 'Boho Decor Ideas'],
-         konular="Turkish culture, Boho decor, Cricut (Pinterest'in önerdiklerinden 3 tane)",
+         konular=['Kilim', 'Türk Motifleri', 'Nazar Boncuğu', 'Hayat Ağacı', 'Etnik Desenler', 'Bohem Dekorasyon', 'Duvar Dekorasyonu', 'Desenler', 'Cricut Projeleri', 'Kendin Yap ve El Sanatları'],
          craft=['Card making & stationery', 'Scrapbooking'],
          occasion='Boş bırak', holiday='Boş bırak (tatil ürünü değil)',
          section='None', feature='Açık (✓), yeni ürün mağazanın en üstünde görünsün', sku='EN-002'),
@@ -38,28 +38,28 @@ URUNLER = [
          link='https://enarstudio.etsy.com/listing/4635206965/sports-mom-svg-bundle-soccer-mom-cheer',
          durum='YAYINDA · İlan no 4635206965. Bu belge yayındaki ilanın kaydıdır; düzenleme yaparken başvuru için.',
          panolar=['Sports Mom SVG', 'Game Day Shirt Ideas', 'Cricut Mom Shirts'],
-         konular="Cricut, DIY crafts, T-shirt design (Pinterest'in önerdiklerinden 3 tane)",
+         konular=['Tişört Tasarımı', 'Anne Tişörtleri', 'Futbol', 'Beyzbol', 'Basketbol', 'Voleybol', 'Amigo', 'Cricut Projeleri', 'Vinil', 'Kendin Yap ve El Sanatları'],
          craft=['Card making & stationery', 'Scrapbooking'],
          occasion='Boş bırak', holiday="Boş bırak (Mother's Day seçme; ürün tüm sezon satılır)",
          section='None', feature='Açık (✓), yeni ürün mağazanın en üstünde görünsün', sku='EN-003'),
     dict(kod='EN004', klasor='004 Valentine Earrings', link='https://enarstudio.etsy.com/listing/4636934853/valentine-earring-svg-bundle-valentines', fiyat='4.99 USD',
          durum='YAYINDA · İlan no 4636934853. Bu belge yayındaki ilanın kaydıdır; düzenleme yaparken başvuru için.',
          panolar=['Valentine Earring SVGs', 'Faux Leather Earring Ideas', 'Valentine Gift Ideas DIY'],
-         konular="Sırayla dene: Earrings, DIY earrings, Valentines, Valentine's day crafts, Cricut, Laser cutting, Jewelry",
+         konular=['Küpe', 'Deri Küpe', 'Kendin Yap Küpe', 'Takı Yapımı', 'Kendin Yap Takı', 'Sevgililer Günü', 'Sevgililer Günü El İşleri', 'Lazer Kesim', 'Cricut Projeleri', 'Kendin Yap ve El Sanatları'],
          craft=['Woodworking & carpentry', 'Engraving'],
          occasion='Anniversary', holiday="Valentine's Day",
          section='None', feature='Açık (✓), Sevgililer Günü ürünü mağazanın en üstünde görünsün', sku='EN-004'),
     dict(kod='EN005', klasor='005 Mardi Gras', link='https://enarstudio.etsy.com/listing/4636937022/mardi-gras-svg-bundle-mardi-gras-clipart', fiyat='5.99 USD',
          durum='YAYINDA · İlan no 4636937022. Bu belge yayındaki ilanın kaydıdır; düzenleme yaparken başvuru için.',
          panolar=['Mardi Gras SVG Files', 'Mardi Gras Shirt Ideas', 'Mardi Gras Party Ideas'],
-         konular="Sırayla dene: Mardi gras, Mardi gras party, Mardi gras outfit, Carnival, Cricut, T shirt",
+         konular=['Mardi Gras', 'Mardi Gras Partisi', 'Karnaval', 'Mardi Gras Kıyafetleri', 'Parti Dekorasyonu', 'Parti', 'Tişört Tasarımı', 'Cricut Projeleri', 'Vinil', 'Kendin Yap ve El Sanatları'],
          craft=['Card making & stationery', 'Scrapbooking'],
          occasion='Boş bırak', holiday='Listede "Mardi Gras" varsa onu seç, yoksa boş bırak',
          section='None', feature='Açık (✓), sezon ürünü mağazanın en üstünde görünsün', sku='EN-005'),
     dict(kod='EN006', klasor='006 100 Days of School', link='https://enarstudio.etsy.com/listing/4636938792/100-days-of-school-svg-bundle-100th-day', fiyat='4.99 USD',
          durum='YAYINDA · İlan no 4636938792. Bu belge yayındaki ilanın kaydıdır; düzenleme yaparken başvuru için.',
          panolar=['100 Days of School Ideas', 'Teacher Shirt Ideas', 'School SVG Files'],
-         konular="Sırayla dene: 100 days of school, School, Teacher, Teacher shirts, Classroom, Cricut, T shirt",
+         konular=['Okulun 100. Günü', 'Okul', 'Öğretmen', 'Öğretmen Tişörtleri', 'Sınıf', 'Sınıf Dekorasyonu', 'Çocuk Tişörtleri', 'Tişört Tasarımı', 'Cricut Projeleri', 'Kendin Yap ve El Sanatları'],
          craft=['Card making & stationery', 'Scrapbooking'],
          occasion='Back to school (listede varsa), yoksa boş bırak', holiday='Boş bırak',
          section='None', feature='Açık (✓), sezon ürünü mağazanın en üstünde görünsün', sku='EN-006'),
@@ -106,6 +106,16 @@ def baslik(d, metin, boy=15):
 def alan(d, etiket, deger):
     """Kalin etiket + normal deger, tek satir."""
     p = d.add_paragraph(); r = p.add_run(etiket + (' ' if etiket.endswith('?') else ': ')); r.bold = True; p.add_run(deger)
+
+
+def liste(d, etiket, ogeler, not_=None):
+    """Kalin etiket, altinda her oge AYRI satirda numarali (kolay okunur, tek tek kopyalanir)."""
+    p = d.add_paragraph(); p.add_run(etiket + ':').bold = True
+    if not_:
+        p.add_run(' ' + not_)
+    for i, o in enumerate(ogeler, 1):
+        q = d.add_paragraph(f'{i}. {o}'); q.paragraph_format.space_after = Pt(0); q.paragraph_format.left_indent = Pt(10)
+    d.add_paragraph()
 
 
 def yazi(d, metin):
@@ -171,9 +181,10 @@ def ilan_metni(u, txt, kapaklar, musteri_zip, yol):
     tg = kod_blok(txt, r'## \d*\)? ?13 Etiket')
     etiketler = [x.strip() for x in tg.split(',')]
     assert len(etiketler) == 13 and all(len(x) <= 20 for x in etiketler), etiketler
-    kopya(d, 'Tags (13 etiket; hepsini tek seferde yapıştırıp Add\'e bas, sağda "All 13 used" yazmalı)', tg)
+    liste(d, 'Tags (13 etiket)', etiketler, 'Her birini kutuya yapıştırıp Add\'e bas. Sonunda sağda "All 13 used" yazmalı.')
+    kopya(d, 'Kısa yol: 13 etiketi tek seferde eklemek istersen bu satırı kutuya yapıştırıp Add\'e bas', tg)
     assert all(c in CRAFT_LISTE for c in u['craft']), u['craft']
-    alan(d, 'Craft type', ' ve '.join(u['craft']) + ' (kutuya tıkla, açılan listeden bunları tikle; başka bir şey seçme)')
+    liste(d, 'Craft type', u['craft'], 'Kutuya tıkla, açılan listeden bunları tikle; başka bir şey seçme.')
     alan(d, 'Occasion', u['occasion'])
     alan(d, 'Holiday', u['holiday'])
     yazi(d, 'Category seçince başka özellik kutuları çıkarsa boş bırakabilirsin.')
@@ -236,7 +247,8 @@ def pinterest_metni(u, pinler, pin_adlari, yol):
         kopya(d, 'Açıklama (Description)', p['aciklama'])
         kopya(d, 'Bağlantı (Link)', link)
         alan(d, 'Pano (Board)', p['pano'])
-        alan(d, 'Konular (Tagged topics)', 'Boş bırak (zorunlu değil; Pinterest konuyu başlık, açıklama ve görselden kendisi anlıyor).')
+        liste(d, 'Konular (Tagged topics)', u['konular'], 'Önem sırasına göre. 1\'den başla; çıkmazsa sıradakini dene. '
+              'Listede çıkan ilk 3-5 tanesini seç, yeter. Hiçbiri çıkmazsa boş bırak.')
         kopya(d, 'Alternatif metin (Diğer seçenekler → Alt text)', p['alt'])
         alan(d, 'Son', 'Yayınla (Publish)')
     d.save(yol)

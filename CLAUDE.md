@@ -33,6 +33,11 @@ Her ürün kullanıcıya tek bir ZIP olarak verilir: `teslim/<NNN> <Ürün Adı>
   Card making & stationery, Dollhouses & miniatures, Engraving, Home improvement, Model making,
   Robotics, Scrapbooking, Woodworking & carpentry. Listede olmayan isim (ör. Jewelry) yazılmaz.
 
+- Word metinlerinde birden fazla öğe (etiket, craft type, konu, pano...) VİRGÜLLE yan yana yazılmaz;
+  her öğe ayrı satırda, numaralı yazılır (etiketlerde ek olarak tek satırlık kısa yol bulunabilir).
+- Pinterest "Konular (Tagged topics)": TÜRKÇE, önem sırasına göre 10 aday, alt alta
+  (kullanıcı 1'den başlar, çıkmayanı geçer).
+
 ## Diğer kalıcı kurallar
 - Kullanıcının portre fotoğrafı asla commit edilmez/yüklenmez; e-posta adresi paylaşılmaz.
 - Satış/arama rakamı uydurulmaz; fiziksel kesim testi veya gerçek fotoğraf iddia edilmez, mockup'lar "dijital" diye etiketlenir.
