@@ -46,7 +46,7 @@ URUNLER = [
          durum='TASLAK · Henüz yayında değil. Onay verince bu sırayla yükle.',
          panolar=['Valentine Earring SVGs', 'Faux Leather Earring Ideas', 'Valentine Gift Ideas DIY'],
          konular="Valentine's Day, Jewelry making, DIY crafts (Pinterest'in önerdiklerinden 3 tane)",
-         craft=['Jewelry making & beadwork (listede bu adla yoksa en yakın takı/jewelry seçeneği)'],
+         craft=['Woodworking & carpentry', 'Engraving'],
          occasion='Anniversary', holiday="Valentine's Day",
          section='None', feature='Açık (✓), Sevgililer Günü ürünü mağazanın en üstünde görünsün', sku='EN-004'),
     dict(kod='EN005', klasor='005 Mardi Gras', link=None, fiyat='5.99 USD',
