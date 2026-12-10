@@ -1,7 +1,7 @@
 EN-004 · PINTEREST (kopyala-yapıştır)
 
 NASIL YÜKLENİR
-- Önce Etsy ilanını yayınla, linki kopyala ve bu dosyadaki "[ETSY LİNKİ - ilan yayınlanınca buraya yapıştır]" yerlerine yapıştır.
+- Önce Etsy ilanını yayınla, linki kopyala ve bu dosyadaki "https://enarstudio.etsy.com/listing/4636934853/valentine-earring-svg-bundle-valentines" yerlerine yapıştır.
 - Pinterest → Oluştur → Pin oluştur. Görsel: 1-Pinler klasöründen.
 - Pinleri birkaç güne yay (günde 1-2).
 
@@ -13,7 +13,7 @@ PANOLAR (Boards)
 ============================================================
 PIN 1 · Görsel: 1-Pinler/EN004-Pin-01-Bundle-Cover.jpg
 Pano: Valentine Earring SVGs
-Link: [ETSY LİNKİ - ilan yayınlanınca buraya yapıştır]
+Link: https://enarstudio.etsy.com/listing/4636934853/valentine-earring-svg-bundle-valentines
 
 BAŞLIK:
 Valentine Earring SVG Bundle, 12 Heart Earring Cut Files
@@ -27,7 +27,7 @@ Grid of 12 pairs of heart earrings in red, pink, burgundy, cream, black and gold
 ============================================================
 PIN 2 · Görsel: 1-Pinler/EN004-Pin-02-Earring-Display-Cards.jpg
 Pano: Faux Leather Earring Ideas
-Link: [ETSY LİNKİ - ilan yayınlanınca buraya yapıştır]
+Link: https://enarstudio.etsy.com/listing/4636934853/valentine-earring-svg-bundle-valentines
 
 BAŞLIK:
 Easy Valentine Earrings to Make, Faux Leather Heart Earrings
@@ -41,7 +41,7 @@ Three kraft earring display cards with the words with love, holding red confetti
 ============================================================
 PIN 3 · Görsel: 1-Pinler/EN004-Pin-03-Leather-Colors.jpg
 Pano: Faux Leather Earring Ideas
-Link: [ETSY LİNKİ - ilan yayınlanınca buraya yapıştır]
+Link: https://enarstudio.etsy.com/listing/4636934853/valentine-earring-svg-bundle-valentines
 
 BAŞLIK:
 Heart Lock Earring SVG in Every Color, Faux Leather Earrings
@@ -55,7 +55,7 @@ Six pairs of heart lock earrings with keyhole cutouts in red, pink, burgundy, bl
 ============================================================
 PIN 4 · Görsel: 1-Pinler/EN004-Pin-04-Size-Guide.jpg
 Pano: Valentine Earring SVGs
-Link: [ETSY LİNKİ - ilan yayınlanınca buraya yapıştır]
+Link: https://enarstudio.etsy.com/listing/4636934853/valentine-earring-svg-bundle-valentines
 
 BAŞLIK:
 Real Size Earring SVG Files with Jump Ring Holes
@@ -69,7 +69,7 @@ A pair of burgundy heart earrings with three horizontal stripe cutouts above a c
 ============================================================
 PIN 5 · Görsel: 1-Pinler/EN004-Pin-05-Galentines-Gift.jpg
 Pano: Valentine Gift Ideas DIY
-Link: [ETSY LİNKİ - ilan yayınlanınca buraya yapıştır]
+Link: https://enarstudio.etsy.com/listing/4636934853/valentine-earring-svg-bundle-valentines
 
 BAŞLIK:
 Handmade Valentine Gift, Gold Heart Hoop Earrings DIY
@@ -83,7 +83,7 @@ Pair of gold heart hoop earrings with a heart hanging inside a circle, on a deep
 ============================================================
 PIN 6 · Görsel: 1-Pinler/EN004-Pin-06-Whats-Included.jpg
 Pano: Valentine Earring SVGs
-Link: [ETSY LİNKİ - ilan yayınlanınca buraya yapıştır]
+Link: https://enarstudio.etsy.com/listing/4636934853/valentine-earring-svg-bundle-valentines
 
 BAŞLIK:
 12 Valentine Earring SVG Designs, SVG DXF EPS PDF PNG

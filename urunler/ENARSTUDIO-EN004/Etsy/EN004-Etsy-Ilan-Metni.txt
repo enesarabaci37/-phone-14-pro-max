@@ -1,6 +1,6 @@
 # EN-004 · Etsy İlanı (kopyala-yapıştır, sırayla)
 
-**TASLAK** · Henüz yayında değil. Onayından sonra yüklenecek.
+**YAYINDA**
 
 ## 1) Fotoğraflar (Photos)
 `1-Kapak-Gorselleri/` içindeki 7 görseli sırayla yükle: 01 → 07. Kapak = 01-Cover.
