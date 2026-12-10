@@ -236,8 +236,7 @@ def pinterest_metni(u, pinler, pin_adlari, yol):
         kopya(d, 'Açıklama (Description)', p['aciklama'])
         kopya(d, 'Bağlantı (Link)', link)
         alan(d, 'Pano (Board)', p['pano'])
-        alan(d, 'Konular (Tagged topics)', u['konular'] + '. Kutuya kelimenin ilk harflerini yaz, '
-             'Pinterest\'in açılır listede gösterdiklerinden seç (liste dışı konu eklenemez). Çıkmayanı geç, 3-5 tane yeter.')
+        alan(d, 'Konular (Tagged topics)', 'Boş bırak (zorunlu değil; Pinterest konuyu başlık, açıklama ve görselden kendisi anlıyor).')
         kopya(d, 'Alternatif metin (Diğer seçenekler → Alt text)', p['alt'])
         alan(d, 'Son', 'Yayınla (Publish)')
     d.save(yol)
