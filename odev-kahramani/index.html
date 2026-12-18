@@ -694,9 +694,7 @@ function ssSpeak(t){
       u.onerror=e=>{if(e&&e.error&&!/interrupted|canceled/.test(e.error)){lastErr='cihaz: '+e.error;note('🔇 Ses çalınamadı. Telefonun sessiz modunu kapatıp sesi açın.')}};speechSynthesis.speak(u)});
   }catch(e){lastErr='cihaz: '+e.message}
 }
-function say(text,force){
-  if((!S.cfg.voice&&!force)||!text)return;
-  const clean=cleanTxt(text);if(!clean)return;
+function ttsSay(clean){
   if(TTSo&&!ttsOff){
     const o={language:'tr',rate:S.cfg.rate||.95};if(S.cfg.vc)o.voice=S.cfg.vc;
     const lines=sentences(clean).map(x=>Object.assign({text:x},o));
@@ -710,7 +708,28 @@ function say(text,force){
   }
   ssSpeak(clean);
 }
-function hush(){try{if(hasSS)speechSynthesis.cancel()}catch(e){}try{TTSo&&TTSo.stop&&TTSo.stop()}catch(e){}}
+/* Anlatıcı: ElevenLabs ile önceden seslendirilmiş kadın sesi (vo/ klasörü). Her cümlenin anahtarı FNV-1a (UTF-8). Kaydı olmayan metinde yedek ses. */
+let VO=null,voInfo='';
+fetch('vo/index.json').then(r=>r.ok?r.json():null).then(j=>{if(j&&Array.isArray(j.keys)){VO=new Set(j.keys);voInfo=String(j.voice||'')}}).catch(()=>{});
+function vkey(t){const b=new TextEncoder().encode(t);let h=0x811c9dc5;for(const x of b){h^=x;h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,'0')}
+const voEl=new Audio();voEl.preload='auto';let voQ=[];
+voEl.addEventListener('ended',voNext);
+voEl.addEventListener('error',()=>{lastErr='ses dosyası açılamadı';voNext()});
+function voNext(){
+  const f=voQ.shift();if(!f)return;
+  voEl.src=f;
+  try{const pr=voEl.play();if(pr&&pr.catch)pr.catch(e=>{lastErr='oynatma: '+((e&&e.name)||e);voQ=[];note('🔇 Ses çalınamadı. Ekrana bir kez dokunup 🔊 düğmesine tekrar basın. Telefonun sessiz modunu kapatın.')})}catch(e){lastErr='oynatma: '+e.message}
+}
+function say(x,force){
+  if(!S.cfg.voice&&!force)return;
+  let segs=(Array.isArray(x)?x:[x]).map(cleanTxt).filter(Boolean);
+  if(V.pre){segs=V.pre.map(cleanTxt).concat(segs);V.pre=null}
+  if(!segs.length)return;
+  hush();
+  if(VO&&segs.every(t=>VO.has(vkey(t)))){voQ=segs.map(t=>'vo/'+vkey(t)+'.mp3');voNext();return}
+  ttsSay(segs.join(' '));
+}
+function hush(){try{voEl.pause();voQ=[]}catch(e){}try{if(hasSS)speechSynthesis.cancel()}catch(e){}try{TTSo&&TTSo.stop&&TTSo.stop()}catch(e){}}
 
 /* ekran açık kalsın (destekleniyorsa) */
 let wake=null;
@@ -792,14 +811,14 @@ function startFocus(tid,part,mins){
   sess={view:'focus',tid,part,total:mins*60000,end:now()+mins*60000,left:mins*60000,paused:false,half:false,over:false,used:0,seg:now()};
   saveSess();render();keepAwake(true);
   const ins=(t.pp&&t.pp[part-1])||'';
-  say(`${SUBS[t.sub].n}. ${ins?ins+' ':(t.parts>1?ORD[part-1]+' parça. ':'')}${mins} dakikan var. Hadi başla!`);
+  say([SUBS[t.sub].n+'.',ins||(t.parts>1?ORD[part-1]+' parça.':''),`${mins} dakikan var. Hadi başla, sen yaparsın!`]);
 }
 function startMoves(kind){
   const b=S.cfg.brk,n=kind==='warm'?4:b===1?2:b===3?4:3,sec=kind==='warm'?30:b===1?20:b===3?40:30;
   const ms=shuffle(MOVES).slice(0,n).map(m=>({...m,s:sec}));ms.push({...BREATH,s:20});
   sess={view:'moves',kind,moves:ms,mi:0,mEnd:now()+ms[0].s*1000,ready:false,lastBeep:0};
   saveSess();render();keepAwake(true);
-  say((kind==='warm'?'Önce ısınalım! ':'Hareket molası! ')+ms[0].t+'. '+ms[0].d);
+  say([kind==='warm'?'Önce ısınalım!':'Hareket molası!',ms[0].t+'. '+ms[0].d]);
 }
 function nextMove(){
   if(!sess||sess.view!=='moves')return;
@@ -807,7 +826,7 @@ function nextMove(){
   if(sess.mi>=sess.moves.length){
     sess.ready=true;if(sess.kind==='warm'){day().warm=true;save()}
     saveSess();render();sfx.good();
-    const n=nextStep();say(n&&n.k==='part'?`Hazır mısın? Sıradaki: ${SUBS[n.t.sub].n}.`:'Hazır mısın?');return;
+    const n=nextStep();say(n&&n.k==='part'?['Hazır mısın? Sıradaki ders:',SUBS[n.t.sub].n+'.']:'Hazır mısın?');return;
   }
   const m=sess.moves[sess.mi];sess.mEnd=now()+m.s*1000;saveSess();render();sfx.good();say(m.t+'. '+m.d);
 }
@@ -830,7 +849,7 @@ function endDay(){
   let bonus=false;
   if(allDone()&&!day().bonus){day().bonus=true;bonus=true;award(2)}
   sess={view:'end',bonus};saveSess();render();sfx.win();confetti();
-  say(allDone()?`Bugünkü ödevler bitti! ${bonus?'Günü tamamladığın için iki yıldız kazandın!':''}`:'Bugünlük bu kadar!');
+  say(allDone()?(bonus?['Bugünkü ödevler bitti!','Günü tamamladığın için iki yıldız kazandın!']:'Bugünkü ödevler bitti!'):'Bugünlük bu kadar!');
 }
 function award(n){
   if(n<=0)return;
@@ -1077,10 +1096,10 @@ PTABS.ayar=()=>`<section class="card"><h2>Süreler</h2>
   <span class="lbl">Hareket molası (dakika)</span><div class="seg">${[1,2,3].map(n=>`<button class="${S.cfg.brk===n?'on':''}" data-act="cfg" data-x="brk:${n}">${n}</button>`).join('')}</div>
   <span class="lbl">Başlamadan önce 2 dk ısınma</span><div class="seg"><button class="${S.cfg.warm?'on':''}" data-act="cfg" data-x="warm:1">Açık</button><button class="${S.cfg.warm?'':'on'}" data-act="cfg" data-x="warm:0">Kapalı</button></div>
   <span class="lbl">Sesli okuma</span><div class="seg"><button class="${S.cfg.voice?'on':''}" data-act="cfg" data-x="voice:1">Açık</button><button class="${S.cfg.voice?'':'on'}" data-act="cfg" data-x="voice:0">Kapalı</button></div>
-  <span class="lbl">Anlatıcı sesi (seçince örnek okur)</span><div class="seg">${[['','Varsayılan'],['buttery','Ses 1'],['airy','Ses 2'],['glassy','Ses 3'],['rounded','Ses 4']].map(([v,n])=>`<button class="${(S.cfg.vc||'')===v?'on':''}" data-act="cfg" data-x="vc:${v}">${n}</button>`).join('')}</div>
+  <span class="lbl">Yedek ses (kaydı olmayan cümleler için)</span><div class="seg">${[['','Varsayılan'],['buttery','Ses 1'],['airy','Ses 2'],['glassy','Ses 3'],['rounded','Ses 4']].map(([v,n])=>`<button class="${(S.cfg.vc||'')===v?'on':''}" data-act="cfg" data-x="vc:${v}">${n}</button>`).join('')}</div>
   <span class="lbl">Konuşma hızı</span><div class="seg">${[[.85,'Yavaş'],[.95,'Normal'],[1.05,'Biraz hızlı']].map(([v,n])=>`<button class="${(S.cfg.rate||.95)===v?'on':''}" data-act="cfg" data-x="rate:${v}">${n}</button>`).join('')}</div>
   <div class="row" style="justify-content:flex-start;margin-top:12px"><button class="btn ghost" data-act="vtest">▶ Sesi dene</button></div>
-  <p class="small">Ses: ${TTSo&&!ttsOff?'Claude anlatıcı sesi':hasSS?'cihazın Türkçe sesi':'bu cihazda sesli okuma yok'}${lastErr?` · son hata: ${esc(lastErr)}`:''}. iPhone'da ses gelmezse sessiz modu kapatın ve ses düzeyini açın.</p>
+  <p class="small">Anlatıcı: ${VO?`ElevenLabs kadın sesi${voInfo?' ('+esc(voInfo)+')':''}, ${VO.size} kayıt. Kaydı olmayan cümlelerde yedek ses: `:'yedek ses: '}${TTSo&&!ttsOff?'Claude sesi':hasSS?'cihazın Türkçe sesi':'yok'}${lastErr?` · son hata: ${esc(lastErr)}`:''}. iPhone'da ses gelmezse sessiz modu kapatın ve ses düzeyini açın.</p>
   <p class="small">Odaklanmakta çok zorlanıyorsa 5-8 dakikayla başlayıp yavaşça artırın.</p></section>
   <section class="card"><h2>Çocuk ve hayvan</h2>
   <label class="lbl" for="kName">Çocuğun adı</label><input id="kName" value="${esc(S.kid.name)}" maxlength="20">
@@ -1156,9 +1175,10 @@ function setPin(after){
     });
   });
 }
+const lvlText=L=>L===2?`${petName()} yumurtadan çıktı!`:`Seviye ${L}! Yuvana ${UNL[L].n.toLocaleLowerCase('tr')} geldi!`;
 function showLevelUp(L){
   const u=UNL[L];sfx.win();confetti();
-  const txt=L===2?`${petName()} yumurtadan çıktı!`:`Seviye ${L}! Yuvana ${u.n.toLowerCase()} geldi!`;
+  const txt=lvlText(L);
   openModal(`<div class="big">${L===2?pet().e:u.e}</div><h3>${L===2?'Yumurta çatladı! 🐣':'Seviye atladın!'}</h3><p>${esc(txt)}</p><button class="btn big wide" data-act="mclose">Yaşasın! 🎉</button>`);
   say(txt);
 }
@@ -1222,7 +1242,7 @@ ACT.hint=()=>{
   const t=S.tasks.find(x=>x.id===sess.tid);if(!t)return;const G=GUIDES[guideOf(t,sess.part)];
   openModal(`<div class="big">💡</div><h3>İpucu</h3>${G?`<p class="htip">${G.tip}</p>`:''}${t.hh?`<p class="htip">${esc(t.hh)}</p>`:''}${!G&&!t.hh?'<p class="htip">Soruyu yavaşça bir kez daha oku. Ne istediğini kendi cümlelerinle söyle. Sonra adım adım çöz.</p>':''}
     <div class="stack">${G?'<button class="btn" data-act="relearn">📖 Konuyu baştan dinle</button>':''}<button class="btn ok" data-act="mclose">Tamam, devam</button></div>`);
-  say([G?G.tip:'',t.hh||''].join(' ').trim()||'Soruyu yavaşça bir kez daha oku.');
+  say(G||t.hh?[G?G.tip:'',t.hh||'']:'Soruyu yavaşça bir kez daha oku.');
 };
 ACT.relearn=()=>{closeModal();const t=S.tasks.find(x=>x.id===sess.tid),gid=guideOf(t,sess.part);if(!GUIDES[gid])return;
   const back={...sess};if(back.view==='focus'&&!back.paused&&!back.over){back.left=back.end-now();back.used+=now()-back.seg}
@@ -1239,21 +1259,21 @@ ACT.apv=x=>{
   }
   if(fromChk)t.done=Math.min(t.parts,t.done+1);else{t.pend=Math.max(0,t.pend-1);t.done=Math.min(t.parts,t.done+1)}
   award(stars);sfx.good();
-  if(fromChk){say(stars===2?'Çok özenli! İki yıldız kazandın!':'Bir yıldız kazandın!');afterPart()}
-  else render();
+  if(fromChk){V.pre=[stars===2?'Çok özenli! İki yıldız kazandın!':'Bir yıldız kazandın!'];afterPart()}
+  else{render();say(stars===2?'Çok özenli! İki yıldız kazandın!':'Bir yıldız kazandın!')}
   if(V.lvlup&&$('#modal').hidden){const L=V.lvlup;V.lvlup=0;setTimeout(()=>showLevelUp(L),400)}
 };
 ACT.approveAll=()=>gate(()=>{const t=today().find(x=>x.pend>0);if(t)approveModal(t.id,false)});
 ACT.ap1=x=>approveModal(x,false);
 
 ACT.yuva=()=>{sess=null;saveSess();V.view='yuva';render();scrollTo(0,0)};
-ACT.setgoal=x=>{S.goal=x;save();render();sfx.good();const r=S.rewards.find(y=>y.id===x);r&&say(`Hedefin: ${r.name}. ${Math.max(0,r.cost-S.wallet)} yıldız daha!`)};
+ACT.setgoal=x=>{S.goal=x;save();render();sfx.good();say('Harika bir hedef seçtin! Yıldızlarını biriktirmeye devam et.')};
 ACT.buy=x=>{
   const r=S.rewards.find(y=>y.id===x);if(!r||S.wallet<r.cost)return;
   gate(()=>openModal(`<div class="big">${esc(r.ic)}</div><h3>${esc(r.name)}</h3><p>${r.cost} ⭐ harcanacak. Ödülü veriyor musunuz?</p>
     <div class="stack"><button class="btn ok" data-act="buyok" data-x="${r.id}">Evet, ödül verildi 🎉</button><button class="btn ghost" data-act="mclose">Vazgeç</button></div>`));
 };
-ACT.buyok=x=>{const r=S.rewards.find(y=>y.id===x);closeModal();if(!r||S.wallet<r.cost)return;S.wallet-=r.cost;day().spent.push(r.ic+' '+r.name);if(S.goal===r.id)S.goal=null;save();render();sfx.win();confetti();say(`Afiyet olsun! ${r.name} senin!`)};
+ACT.buyok=x=>{const r=S.rewards.find(y=>y.id===x);closeModal();if(!r||S.wallet<r.cost)return;S.wallet-=r.cost;day().spent.push(r.ic+' '+r.name);if(S.goal===r.id)S.goal=null;save();render();sfx.win();confetti();say('Tebrikler! Ödülünü hak ettin, tadını çıkar!')};
 
 ACT.news=()=>{sess=null;saveSess();keepAwake(false);V.news={step:'pick',subs:[],i:0,q:'',forgot:false};V.view='news';render();scrollTo(0,0);say('Okul muhabiri! Bugün hangi dersler vardı?')};
 ACT.nsub=x=>{const s=V.news.subs,i=s.indexOf(x);i<0?s.push(x):s.splice(i,1);render()};
@@ -1319,6 +1339,27 @@ ACT.s_done=()=>{
   S.kid={name:V.setup.name,pet:V.setup.pet,petName:pn.slice(0,16)};save();importInbox();V.view='home';render();scrollTo(0,0);sfx.win();
   say(`Bu senin yumurtan! Ödevlerini bitirip yıldız kazandıkça yumurtadan ${pn} çıkacak!`);
 };
+
+/* Seslendirilecek bütün cümlelerin listesi (anlatıcı kayıtlarını üretmek için kullanılır) */
+function voLines(){
+  const L=[],add=x=>(Array.isArray(x)?x:[x]).forEach(t=>{t=cleanTxt(t);if(t&&!L.includes(t))L.push(t)});
+  Object.values(GUIDES).forEach(G=>{add(G.tip);G.sl.forEach(sl=>{add(gtext(sl.s));if(sl.t){add(gtext(sl.t.ok));add(gtext(sl.t.no))}})});
+  MOVES.concat([BREATH]).forEach(m=>add(m.t+'. '+m.d));
+  add(['Önce ısınalım!','Hareket molası!','Hazır mısın? Sıradaki ders:','Hazır mısın?']);
+  Object.values(SUBS).forEach(x=>add(x.n+'.'));ORD.forEach(o=>add(o+' parça.'));
+  [3,5,8,10,12,15].forEach(m=>add(`${m} dakikan var. Hadi başla, sen yaparsın!`));
+  S.tasks.forEach(t=>{(t.pp||[]).forEach(add);if(t.hh)add(t.hh)});
+  add([`Süper ${S.kid.name}! Şimdi defterini veline göster.`,'Bugünkü ödevler bitti!','Günü tamamladığın için iki yıldız kazandın!','Bugünlük bu kadar!',
+    'Çok özenli! İki yıldız kazandın!','Bir yıldız kazandın!','Biraz düzeltelim. Beş dakikan var.','Yarıladın! Harika gidiyorsun.','Süre doldu! Bitirdin mi?',
+    'Üç dakika daha. Sen yaparsın!','Harika bir hedef seçtin! Yıldızlarını biriktirmeye devam et.','Tebrikler! Ödülünü hak ettin, tadını çıkar!',
+    'Okul muhabiri! Bugün hangi dersler vardı?','Sorun değil! Yarın derste kulaklarını kocaman aç. Akşam sana yine soracağım.','Harika muhabirlik!',
+    'Sesli okuma açık.','Hadi devam!','Soruyu yavaşça bir kez daha oku.',`Merhaba ${S.kid.name||'kahraman'}! Ben senin anlatıcınım. Ödevlerini birlikte, adım adım yapacağız. Hazır mısın?`]);
+  for(let l=2;l<UNL.length;l++)add(lvlText(l));
+  NEWS_SUBS.forEach(k=>{const p=k==='dig'?'Bugün okulda':`${SUBS[k].n} dersinde`;NEWS_Q.forEach(f=>add(f(p)))});
+  Object.values(PLAN).forEach(a=>a.forEach(x=>{if(x[4])add(x[4])}));
+  return L.map(t=>({k:vkey(t),t}));
+}
+window.odevVoLines=voLines;
 
 /* ================= başlat ================= */
 if(sess&&sess.view==='focus'&&!sess.paused&&!sess.over&&sess.end<=now()){sess.over=true;sess.left=0}
