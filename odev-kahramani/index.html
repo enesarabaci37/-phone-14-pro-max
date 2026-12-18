@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ödev Kahramanı</title>
-<meta name="claude:search" content="Ödev Kahramanı, ilkokul çocuğunun ev ödevine başlayıp bitirmesine yardım eden bir odak uygulaması. Veli ödevleri kısa parçalara böler; çocuk görsel sayaçla kısa odak turları yapar, aralarda hareket molası verir ve kazandığı yıldızlarla sanal hayvanını büyütüp ödül alır. Okul Muhabiri bölümünde derste öğrendiklerini anlatır. Pomodoro sayacı, yıldız tablosu ve sanal evcil hayvan oyununa benzer.">
+<meta name="claude:search" content="Ödev Kahramanı, ilkokul çocuğunun ev ödevine başlayıp bitirmesine yardım eden bir odak uygulaması. Veli ödevleri kısa parçalara böler; çocuk görsel sayaçla kısa odak turları yapar, aralarda hareket molası verir ve kazandığı yıldızlarla sanal hayvanını büyütüp ödül alır. Okul Muhabiri bölümünde derste öğrendiklerini anlatır; veli bölümünde 2. sınıf yıllık planı hafta hafta işlenen ve sıradaki konularla görünür. Pomodoro sayacı, yıldız tablosu ve sanal evcil hayvan oyununa benzer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap">
@@ -196,6 +196,12 @@ main.home{display:grid;gap:16px}
 .tips b{font-family:var(--display);font-size:20px;display:block}
 .tips p{margin:4px 0;font-size:16px;font-weight:600}
 .tips a{font-size:14px;color:var(--muted)}
+.mf .mfh{display:flex;gap:12px;align-items:center;margin-bottom:8px}.mf .mfh>span{font-size:36px}.mf h2{font-size:24px}.mf small{color:var(--muted)}
+.mf .bar{background:var(--well);height:10px;margin-bottom:10px}.mf p{margin:6px 0}
+.mf details{margin-top:8px}.mf summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--muted);font-size:15px}
+.mfl{list-style:none;margin:0;padding:0;display:grid;gap:4px}.mfl li{display:flex;gap:10px;align-items:baseline;padding:6px 8px;border-radius:10px;font-size:15px}
+.mfl li i{font-style:normal;width:18px;flex:none;text-align:center}.mfl li span{flex:1}.mfl li em{font-style:normal;font-size:13px;color:var(--muted);white-space:nowrap}
+.mfl li.done{color:var(--muted)}.mfl li.done i{color:var(--ok)}.mfl li.now{background:var(--pend);font-weight:800}
 .danger{background:light-dark(#FBD9D8,#4A1C20);color:light-dark(#9B2C2F,#FFC9C9);border-radius:14px;padding:12px 18px;min-height:48px}
 
 /* kurulum */
@@ -308,6 +314,135 @@ const NEWS_Q=[
 const PRAISE=['"Bugün çok güzel odaklandın!"','"Pes etmedin, bununla gurur duyuyorum."','"Ne kadar özenli yazmışsın!"','"Zor kısmı da kendin çözdün, bravo!"','"Saatin bitmesini beklemeden bitirdin, süpersin!"'];
 const DB_LINK='https://claude.ai/artifact/W2hwKHmJX7xmV5pv5S8Eaj';
 
+/* ===== 2026-2027 MEB Türkiye Yüzyılı Maarif Modeli 2. sınıf taslak çerçeve yıllık planları (tymm.meb.gov.tr) =====
+   Her satır: [başlangıç haftası, bitiş haftası, konu, öğrenme çıktısı kodu, Okul Muhabiri sorusu] */
+const WEEKS=['2026-09-14','2026-09-21','2026-09-28','2026-10-05','2026-10-12','2026-10-19','2026-10-26','2026-11-02','2026-11-09','2026-11-23','2026-11-30','2026-12-07','2026-12-14','2026-12-21','2026-12-28','2027-01-04','2027-01-11','2027-01-18','2027-02-08','2027-02-15','2027-02-22','2027-03-01','2027-03-15','2027-03-22','2027-03-29','2027-04-05','2027-04-12','2027-04-19','2027-04-26','2027-05-03','2027-05-10','2027-05-17','2027-05-24','2027-05-31','2027-06-07','2027-06-14','2027-06-21'];
+const BREAKS=[['2026-11-16','2026-11-20','1. ara tatil'],['2027-01-25','2027-02-05','Yarıyıl tatili'],['2027-03-08','2027-03-12','2. ara tatil (Ramazan Bayramı 9-11 Mart)'],['2027-05-16','2027-05-19','Kurban Bayramı']];
+const OTP={mat:[37],tur:[35,37],hay:[37],ing:[8,33,37],san:[27,28,32,36,37],muz:[17,18,36,37],bed:[8,16,24,34,37]};
+const PLAN_SUBS=['mat','tur','hay','ing','san','muz','bed'];
+const PLAN={
+mat:[[1,1,'Geometrik cisimler (küp, küre, silindir…)','MAT.2.3.1','Evde küpe, küreye ya da silindire benzeyen 3 eşya bul ve göster!'],
+ [2,2,'Geometrik cisim modelleriyle yapılar','MAT.2.3.2','Küp ve silindirlerle ne inşa ettiniz? Anlat!'],
+ [3,3,'Geometrik şekil modelleri','MAT.2.3.3','Üçgen, kare ve daireyle nasıl bir resim yapılır? Anlat.'],
+ [4,4,'Şekil ve cisimlerin yönü, konumu, büyüklüğü','MAT.2.3.4','Bir kareyi çevirince hâlâ kare olur mu? Ne dersin?'],
+ [5,5,'Sıvı miktarını tahmin etme','MAT.2.3.5','Bir şişe suyla kaç bardak dolar? Tahmin et!'],
+ [6,7,"100'e kadar sayılar",'MAT.2.1.1',"100'e kadar bir sayı söyle ve nasıl yazıldığını göster."],
+ [7,8,'Sayıları çözümleme (onluk, birlik)','MAT.2.1.2','47 sayısında kaç onluk, kaç birlik var?'],
+ [9,10,'Sayıları sıralama','MAT.2.1.3','35 mi büyük, 53 mü? Nasıl anladın?'],
+ [10,11,'Ritmik sayma (ikişer, üçer, dörder, beşer)','MAT.2.1.4',"Beşer beşer 50'ye kadar say bakalım!"],
+ [12,13,'Sayı ve şekil örüntüleri','MAT.2.1.5','Bana bir örüntü söyle: 2, 4, 6… sonra ne gelir?'],
+ [13,14,"Nesne sayısını tahmin etme (50'ye kadar)",'MAT.2.1.6','Bir avuç fasulyede kaç tane var? Önce tahmin et, sonra say!'],
+ [14,16,'Toplama ve çıkarma problemleri','MAT.2.2.1','Bana bir toplama problemi uydur, ben çözeyim!'],
+ [17,18,'Toplama ve çıkarmada tahmin, zihinden işlem','MAT.2.2.2','29 + 10 kaç eder? Kafandan nasıl buldun?'],
+ [19,20,'Toplama ve çıkarmanın ilişkisi','MAT.2.2.3','5 + 3 = 8 ise 8 − 3 kaç eder? Neden?'],
+ [20,21,"Çarpma ve bölme (5'e kadar çarpım tablosu)",'MAT.2.2.4','3 tabakta ikişer elma var. Toplam kaç elma eder?'],
+ [22,23,'Çarpma ve bölmede tahmin, zihinden işlem','MAT.2.2.5','12 şekeri 3 arkadaşa eşit paylaştır. Kaçar tane düşer?'],
+ [24,26,'Dört işlemde eşitlik','MAT.2.2.6','"=" işareti ne demek? Bana bir örnek ver.'],
+ [26,27,'Bütün, yarım ve çeyrek','MAT.2.1.7','Bir elmayı nasıl dört eşit parçaya bölersin? Göster!'],
+ [27,28,'Paralarımız','MAT.2.1.8','1 lira kaç kuruş eder? Hangi paraları biliyorsun?'],
+ [28,29,'Zaman ölçme (saat, gün, ay)','MAT.2.1.9','Saat kaç? Akrebi ve yelkovanı göster.'],
+ [30,30,'Uzunluk ve kütle ölçme araçları','MAT.2.1.10','Metreyle ne ölçülür, tartıyla ne ölçülür?'],
+ [31,32,'Uzunluk ve kütlede tahmin','MAT.2.1.11','Masamız kaç santimetre? Önce tahmin et!'],
+ [32,33,'Yer ve yön bulma','MAT.2.3.6','Kapıdan masana nasıl gidilir? Sağ-sol diye tarif et.'],
+ [33,34,'Simetri','MAT.2.3.7','Kelebek neden simetrik? Başka simetrik ne var?'],
+ [35,36,'Veriyle çalışma (tablo, grafik)','MAT.2.4.1','Sınıfta en çok hangi meyve seviliyor? Nasıl öğrendiniz?']],
+tur:[[1,1,'Hatırlatma haftası (1. sınıf tekrarı)','','Bu hafta Türkçede ne okudunuz?'],
+ [2,5,'1. Tema: Değerlerimizle Varız','','Okuduğunuz metinde kim neyi doğru yaptı?'],
+ [5,9,'2. Tema: Atatürk ve Çocuk','','Atatürk çocukları neden çok severmiş? Okuduğunuz metni anlat.'],
+ [10,13,'3. Tema: Doğada Neler Oluyor?','','Okuduğunuz metinde doğada neler oluyordu?'],
+ [13,17,'4. Tema: Okuma Serüvenimiz','','Okuduğunuz hikâyenin kahramanı kimdi, başına ne geldi?'],
+ [18,18,'Pekiştirme haftası','','Bu dönem okuduğun en sevdiğin metin hangisi?'],
+ [19,19,'Hatırlatma haftası','','Tatilden sonra ilk ne okudunuz?'],
+ [20,23,'5. Tema: Yeteneklerimizi Tanıyoruz','','Senin yeteneğin ne? Metindeki çocuğun yeteneği neydi?'],
+ [23,27,'6. Tema: Mucit Çocuk','','Bir mucit olsan ne icat ederdin?'],
+ [28,31,'7. Tema: Kültür Hazinemiz','','Okuduğunuz masal ya da tekerleme neydi? Anlat!'],
+ [31,34,'8. Tema: Haklarımızı Biliyoruz','','Çocukların hangi hakları var?'],
+ [36,36,'Pekiştirme haftası','','Bu yıl okuduğun en güzel metin hangisiydi?']],
+hay:[[1,2,'Zaman yönetimi, planlı olmak','HB.2.1.1','Günümüzü planlarsak ne olur? Senin bugünkü planın neydi?'],
+ [3,3,'İletişim kuralları','HB.2.1.2','Öğretmenle konuşurken nelere dikkat ederiz?'],
+ [4,4,'Arkadaşlık ilişkileri','HB.2.1.3','İyi bir arkadaş nasıl davranır?'],
+ [5,6,'Sınıf içi karar alma','HB.2.1.4','Sınıfta bir şeye birlikte nasıl karar veriyorsunuz?'],
+ [7,8,'Sağlıklı büyüme ve alışkanlıklar','HB.2.2.1','Büyümek için hangi alışkanlıklar iyidir?'],
+ [9,10,'İnternette kişisel güvenlik','HB.2.2.2','İnternette hangi bilgilerimizi paylaşmamalıyız?'],
+ [11,11,'Trafik işaret levhaları','HB.2.2.3','Hangi trafik işaretlerini biliyorsun? Ne anlama geliyorlar?'],
+ [12,13,'Acil durumlarda iletişim (112)','HB.2.2.4','Acil bir durumda hangi numarayı ararız, ne söyleriz?'],
+ [13,14,'Ailenin önemi','HB.2.3.1','Ailemiz bizim için neden önemli?'],
+ [15,15,'Nezaket ve görgü kuralları','HB.2.3.2','Hangi nezaket sözcüklerini kullanıyoruz?'],
+ [16,18,'Görev ve sorumluluklar','HB.2.3.3','Evde senin görevlerin neler?'],
+ [18,18,'Tarihî mekânlar ve doğal güzellikler','HB.2.4.1','Yaşadığımız yerde hangi tarihî ya da güzel yerler var?'],
+ [19,20,'Yaşadığımız yerin yönetimi (muhtar, belediye, valilik)','HB.2.4.2','Muhtar, belediye başkanı ve vali ne iş yapar?'],
+ [21,22,"Atatürk'ün öğrencilik hayatı",'HB.2.4.3','Atatürk küçükken nasıl bir öğrenciymiş?'],
+ [22,23,'Millî gün ve bayramlar','HB.2.4.4','Hangi millî bayramları kutlarız? Neden?'],
+ [24,25,'Dinî gün ve bayramlar','HB.2.4.5','Bayramlarda neler yaparız?'],
+ [26,26,'Hava olayları ve mevsimler','HB.2.5.1','Kışın hava nasıl olur, yazın nasıl?'],
+ [27,27,'Doğadan yararlanarak yön bulma','HB.2.5.2','Güneşe bakarak yön nasıl bulunur?'],
+ [28,29,'Afetlere karşı önlemler','HB.2.5.3','Deprem olursa ne yaparız? Çök-kapan-tutun hareketini göster!'],
+ [30,31,'Doğal kaynakları tasarruflu kullanma','HB.2.5.4','Suyu ve elektriği nasıl tasarruflu kullanırız?'],
+ [32,33,'Bilim insanlarının katkıları','HB.2.6.1','Hangi bilim insanını öğrendin? Ne bulmuş?'],
+ [33,34,'Teknolojik ürünlerin değişimi','HB.2.6.2','Eskiden telefonlar nasılmış, şimdi nasıl?'],
+ [35,36,'Sanatın günlük yaşamdaki yeri','HB.2.6.3','Etrafımızda sanat nerelerde var?']],
+ing:[[1,1,'Uyum haftası','',''],
+ [2,7,'Theme 1: School Life (okuldaki kişiler ve yerler, selamlaşma, haftanın günleri)','',"Öğretmen ve sınıf İngilizcede nasıl denir?"],
+ [9,13,'Theme 2: Classroom Life (sınıf eşyaları, renkler, 1-20 sayılar)','','Kalemin İngilizcesi ne? Bana İngilizce 3 renk söyle!'],
+ [14,18,'Theme 3: Personal Life (vücut, kıyafetler, yaş, doğum günü, hava durumu)','',"Burnunu göster: nose! Başka hangi vücut kelimelerini biliyorsun?"],
+ [19,24,'Theme 4: Family Life (aile bireyleri)','',"Anne ve babanın İngilizcesi ne? 'This is my…' diye tanıt!"],
+ [25,29,'Theme 5: Homes & Houses (odalar, eşyalar, evcil hayvanlar)','','Mutfak ve yatak odası İngilizcede nasıl denir?'],
+ [30,36,'Theme 6: Life in the City & the World (yiyecek ve içecekler)','','Sevdiğin 3 meyvenin İngilizcesini söyle!']],
+san:[[1,4,'Ana ve ara renkler, doğada renk ve biçim','GS.2.1.1','Ana renkler hangileri? Karıştırınca ne olur?'],
+ [5,8,'Türk bayrağındaki semboller ve millî motifler','GS.2.2.1','Bayrağımızdaki ay ve yıldız neyi anlatıyor?'],
+ [9,13,'Natürmort (çağdaş Türk ressamları)','GS.2.3.1','Natürmort ne demek? Nasıl bir resim yaptınız?'],
+ [14,18,'Farklı çizgilerle doğa peyzajı','GS.2.4.1','Hangi çizgileri kullandınız? Düz, dalgalı, zikzak…'],
+ [19,23,'Renkler ve çizgilerle kent peyzajı','GS.2.5.1','Şehir resminde neler çizdin?'],
+ [24,26,'Doğa ve vatan sevgisi','GS.2.6.1','Vatanımızın hangi güzelliğini çizdin?'],
+ [29,35,'Müze ve kültür: oyuncak müzesi','GS.2.7.1','Sınıfın oyuncak müzesine hangi oyuncağı koyardın?']],
+muz:[[1,2,'İstiklâl Marşı','MÜZ.2.1.1',"İstiklâl Marşı'nın ilk kıtasını birlikte söyleyelim mi?"],
+ [3,4,'İnce ve kalın sesler','MÜZ.2.1.2','Hangi sesler ince, hangileri kalın? Örnek ver.'],
+ [5,6,'Farklı türde şarkılar','MÜZ.2.1.3','Bu hafta hangi şarkıyı öğrendiniz? Söyler misin?'],
+ [7,7,'Belirli gün ve haftaların şarkıları','MÜZ.2.1.4','Bu hafta hangi şarkıyı öğrendiniz? Söyler misin?'],
+ [8,8,'Farklı türde şarkılar','MÜZ.2.1.3','Bu hafta hangi şarkıyı öğrendiniz? Söyler misin?'],
+ [9,10,'Belirli gün ve haftaların şarkıları','MÜZ.2.1.4','Bu hafta hangi şarkıyı öğrendiniz? Söyler misin?'],
+ [11,11,'Farklı türde şarkılar','MÜZ.2.1.3','Bu hafta hangi şarkıyı öğrendiniz? Söyler misin?'],
+ [12,14,'Ortak repertuvar şarkıları','MÜZ.2.1.5','Bu hafta hangi şarkıyı öğrendiniz? Söyler misin?'],
+ [15,16,'Şarkılara bedensel hareketlerle eşlik','MÜZ.2.1.6','Şarkıya hangi hareketlerle eşlik ettiniz? Göster!'],
+ [19,19,"İstiklâl Marşı'nın ögeleri",'MÜZ.2.2.1',"İstiklâl Marşı'nı kim yazmış, biliyor musun?"],
+ [20,22,'Ezgi veren vurmalı çalgılar','MÜZ.2.2.2','Ksilofon gibi çalgılar nasıl ses çıkarıyor?'],
+ [23,23,'Belirli gün ve haftaların şarkıları','MÜZ.2.2.4','Bu hafta hangi şarkıyı öğrendiniz? Söyler misin?'],
+ [24,27,'Farklı türde şarkılar','MÜZ.2.2.3','Bu hafta hangi şarkıyı öğrendiniz? Söyler misin?'],
+ [28,28,'Belirli gün şarkıları (23 Nisan)','MÜZ.2.2.4','23 Nisan için hangi şarkıyı öğrendiniz?'],
+ [29,31,'Ortak repertuvar şarkıları','MÜZ.2.2.5','Bu hafta hangi şarkıyı öğrendiniz? Söyler misin?'],
+ [32,32,'Belirli gün şarkıları (19 Mayıs)','MÜZ.2.2.4','19 Mayıs için hangi şarkıyı öğrendiniz?'],
+ [33,35,'Şarkılara bedensel hareketlerle eşlik','MÜZ.2.2.6','Şarkıya hangi hareketlerle eşlik ettiniz? Göster!']],
+bed:[[1,7,'Temel hareket becerileri (koşma, atlama, sekme)','BEO.2.1.1','Beden eğitiminde hangi hareketleri yaptınız?'],
+ [9,14,'Oyunlarda grupla hareket','BEO.2.1.2','Bu hafta hangi oyunu oynadınız? Kuralları neydi?'],
+ [15,15,'Oyunlarda hareket kavramları','BEO.2.2.1','Bu hafta hangi oyunu oynadınız?'],
+ [17,18,'Oyun kuralları','BEO.2.2.2','Oynadığınız oyunun kuralları neydi?'],
+ [18,20,'Oyunlarda taktik ve strateji','BEO.2.2.3','Oyunu kazanmak için nasıl bir plan yaptınız?'],
+ [21,22,'Müziğe uygun hareket','BEO.2.3.1','Müzikle hangi hareketleri yaptınız? Göster!'],
+ [22,26,'Eşle ya da grupla ritmik hareket','BEO.2.3.2','Arkadaşınla birlikte hangi ritmik hareketi yaptınız?'],
+ [27,29,'Hareket edince vücutta olan değişimler','BEO.2.4.1','Koşunca kalbin ve nefesin nasıl değişiyor?'],
+ [30,31,'Fiziksel aktiviteye katılım','BEO.2.4.2','Bugün ne kadar hareket ettin?'],
+ [31,33,'Fiziksel aktivite hedefleri','BEO.2.4.3','Kendine nasıl bir hareket hedefi koydun?'],
+ [33,35,'Fiziksel aktivite ve sağlık','BEO.2.4.4','Hareket etmek sağlığımıza nasıl iyi gelir?'],
+ [35,36,'Güvenli oyun ortamı','BEO.2.4.5','Oyun oynarken nasıl güvende kalırız?']]};
+const AYLAR=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+const DAYMS=864e5;
+const pdate=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+function weekInfo(dt=new Date()){
+  const t=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate()).getTime();
+  let cur=0,last=0;
+  WEEKS.forEach((w,i)=>{const s=pdate(w).getTime();if(t>=s){last=i+1;if(t<s+7*DAYMS)cur=i+1}});
+  const brk=BREAKS.find(b=>t>=pdate(b[0]).getTime()&&t<=pdate(b[1]).getTime()+DAYMS-1)||null;
+  const before=t<pdate(WEEKS[0]).getTime(),after=t>=pdate(WEEKS[36]).getTime()+7*DAYMS;
+  const nextBrk=BREAKS.find(b=>pdate(b[0]).getTime()>t)||null;
+  return {no:cur||last,inWeek:!!cur&&!(brk&&brk[2]!=='Kurban Bayramı'),cur,last,brk,before,after,nextBrk};
+}
+function wkLabel(n){
+  const s=pdate(WEEKS[n-1]),e=new Date(s.getTime()+4*DAYMS);
+  return s.getMonth()===e.getMonth()?`${s.getDate()}-${e.getDate()} ${AYLAR[e.getMonth()]}`:`${s.getDate()} ${AYLAR[s.getMonth()]} - ${e.getDate()} ${AYLAR[e.getMonth()]}`;
+}
+const segsAt=(k,n)=>(OTP[k]||[]).includes(n)?[]:(PLAN[k]||[]).filter(s=>s[0]<=n&&n<=s[1]);
+function topicNow(k){const w=weekInfo();if(!w.inWeek)return '';return segsAt(k,w.no).map(s=>s[2]).join(' · ')}
+
 /* ================= durum ================= */
 const KEY='odev-kahramani-v1',SKEY='odev-kahramani-sess';
 const DEF=()=>({v:1,t:0,kid:{name:'',pet:'kedi',petName:''},pin:'',cfg:{focus:10,brk:2,warm:true,voice:true},
@@ -349,19 +484,29 @@ async function flush(){
   try{await dbDoc.set({s:JSON.stringify(S),t:S.t})}catch(e){}
   writing=false;if(dirty)flush();
 }
+/* Kayıt yeri: odev/state (yalnızca sahip ve düzenleyiciler okur/yazar). Eski sürümün kişisel kaydı bir kez taşınır. */
+function adopt(d){
+  if(!d||!(d.t>S.t||!S.kid.name))return false;
+  try{const r=JSON.parse(d.s);if(r&&r.v){S=norm(r);saveLocal();softRender();return true}}catch(e){}
+  return false;
+}
 async function initSync(){
   try{
     const C=window.claude;if(!C||!C.use)return;
-    const db=await C.use('db');const u=await C.use('user');if(!db||!u)return;
-    const id=await u.id();if(!id)return;
-    dbDoc=db.doc('data/users/'+id+'/odev');
+    const db=await C.use('db');if(!db)return;
+    dbDoc=db.doc('odev/state');
+    let legacy=null,legacyDone=false;
+    try{const u=await C.use('user');const id=u&&await u.id();if(id)legacy=db.doc('data/users/'+id+'/odev')}catch(e){}
     dbDoc.onSnapshot(snap=>{
       if(!booted&&!(snap.metadata&&snap.metadata.fromCache&&!snap.exists)){booted=true;if(!S.kid.name)setTimeout(render,0)}
-      if(!snap.exists){if(!snap.metadata||!snap.metadata.fromCache)queueWrite();return}
+      if(!snap.exists){
+        if(snap.metadata&&snap.metadata.fromCache)return;
+        if(legacy&&!legacyDone){legacyDone=true;legacy.get().then(l=>{if(l.exists)adopt(l.data());queueWrite()},()=>queueWrite())}
+        else queueWrite();
+        return;
+      }
       const d=snap.data();
-      if(d&&(d.t>S.t||!S.kid.name)){
-        try{const r=JSON.parse(d.s);if(r&&r.v){S=norm(r);saveLocal();softRender()}}catch(e){}
-      }else if(d&&d.t<S.t)queueWrite();
+      if(!adopt(d)&&d&&d.t<S.t)queueWrite();
     },()=>{});
   }catch(e){}
 }
@@ -663,7 +808,7 @@ VIEWS.news=()=>{
   if(N.step==='ask'){
     const k=N.subs[N.i],p=k==='dig'?'Bugün okulda':`${SUBS[k].n} dersinde`;
     return `<div class="fbar"><button class="ib" data-act="home" aria-label="Ana sayfa">‹</button><div class="ft"><b>🎤 Okul Muhabiri</b><small>${N.i+1} / ${N.subs.length}</small></div>${voiceBtn()}</div>
-    <div class="card"><div class="qcard"><span>${SUBS[k].i}</span><div><h2>${N.q}</h2><p>Annene ya da babana anlat. Sen öğretmen ol, onlar öğrenci!</p></div></div>
+    <div class="card"><div class="qcard"><span>${SUBS[k].i}</span><div><h2>${esc(N.q)}</h2><p>Annene ya da babana anlat. Sen öğretmen ol, onlar öğrenci!</p>${N.topic?`<p class="small">📅 Bu hafta sınıfta: ${esc(N.topic)}</p>`:''}</div></div>
       ${N.forgot?`<div class="note"><b>Sorun değil!</b> Yarın ${k==='dig'?'derslerde':esc(SUBS[k].n)+' dersinde'} kulaklarını kocaman aç 👂 Akşam sana yine soracağım.
         ${['mat','tur','hay','ing'].includes(k)?`<br><a href="${DB_LINK}" target="_blank" rel="noopener">🌱 Ders Bahçesi'nde ${esc(SUBS[k].n)} çalış</a>`:''}</div>
         <div class="row" style="margin-top:14px"><button class="btn" data-act="nnext">Devam ▶</button></div>`
@@ -675,7 +820,7 @@ VIEWS.news=()=>{
 };
 
 VIEWS.parent=()=>{
-  const T=[['odev','📝 Ödevler'],['odul','🎁 Ödüller'],['rapor','📊 Rapor'],['ayar','⚙️ Ayarlar'],['ipucu','💡 Araştırma ne diyor?']];
+  const T=[['odev','📝 Ödevler'],['mufredat','📅 Müfredat'],['odul','🎁 Ödüller'],['rapor','📊 Rapor'],['ayar','⚙️ Ayarlar'],['ipucu','💡 Araştırma ne diyor?']];
   return `<div class="fbar"><button class="ib" data-act="home" aria-label="Ana sayfa">‹</button><div class="ft"><b>👪 Veli bölümü</b><small>Kilitlemek için ana sayfaya dönün</small></div><button class="ib" data-act="lock" aria-label="Kilitle">🔒</button></div>
   <div class="tabs">${T.map(([k,n])=>`<button class="tab ${V.ptab===k?'on':''}" data-act="ptab" data-x="${k}">${n}</button>`).join('')}</div>
   <div class="pgrid">${PTABS[V.ptab]()}</div>`;
@@ -686,13 +831,14 @@ PTABS.odev=()=>{
   const est=parts*f,old=S.tasks.filter(t=>t.d<dkey()&&t.done+t.pend<t.parts);
   return `<section class="card"><h2>Ödev ekle</h2>
     <span class="lbl">Ders</span><div class="chips" id="psub">${TASK_SUBS.map(k=>`<button class="chip ${V.psub===k?'on':''}" data-act="psub" data-x="${k}">${SUBS[k].i} ${SUBS[k].n}</button>`).join('')}</div>
+    <p class="small" id="psubHint" style="margin:8px 0 0">${psubHint(V.psub)}</p>
     <label class="lbl" for="tTxt">Ödev ne?</label><input id="tTxt" maxlength="70" placeholder="Örn. Etkinlik kitabı sayfa 45-46" autocomplete="off">
     <span class="lbl">Kaç parçaya bölünsün? (her parça ≈ ${f} dk)</span><div class="seg" id="pparts">${[1,2,3,4].map(n=>`<button class="${V.pparts===n?'on':''}" data-act="pparts" data-x="${n}">${n}</button>`).join('')}</div>
     <div class="row" style="justify-content:flex-start;margin-top:14px"><button class="btn" data-act="padd">+ Ekle</button></div>
     <span class="lbl">Hızlı ekle</span><div class="chips">${PRESETS.map((p,i)=>`<button class="chip" data-act="pquick" data-x="${i}">${SUBS[p.s].i} ${esc(p.x)}</button>`).join('')}</div>
   </section>
   <section class="card"><h2>Bugünün listesi</h2>
-    ${ts.length?`<div class="tl">${ts.map((t,i)=>`<div class="tr"><span>${SUBS[t.sub].i}</span><div><b>${SUBS[t.sub].n}</b> ${esc(t.txt)}<small>${t.done}/${t.parts} parça onaylı${t.pend?` · ${t.pend} kontrol bekliyor`:''}</small></div>
+    ${ts.length?`<div class="tl">${ts.map((t,i)=>`<div class="tr"><span>${SUBS[t.sub].i}</span><div><b>${SUBS[t.sub].n}</b> ${esc(t.txt)}${t.topic?`<small>📅 ${esc(t.topic)}</small>`:''}<small>${t.done}/${t.parts} parça onaylı${t.pend?` · ${t.pend} kontrol bekliyor`:''}</small></div>
       ${t.pend?`<button class="btn ok" data-act="ap1" data-x="${t.id}">Onayla ⭐</button>`:''}
       <button class="mini" data-act="pup" data-x="${t.id}" ${i?'':'disabled'} aria-label="Yukarı">▲</button><button class="mini" data-act="pdel" data-x="${t.id}" aria-label="Sil">🗑</button></div>`).join('')}</div>
       <p class="small" style="margin:10px 0 0">Toplam ≈ ${est} dk odak + ${brks*S.cfg.brk} dk hareket molası${S.cfg.warm?' + 2 dk ısınma':''}.</p>
@@ -700,6 +846,26 @@ PTABS.odev=()=>{
     :'<p class="sub">Bugün için ödev yok. Yukarıdan ekleyin.</p>'}
     ${old.length?`<div class="warn">${old.length} eski ödev bitmemiş görünüyor. <button class="sbtn" data-act="pmove">Bugüne taşı</button></div>`:''}
   </section>`;
+};
+PTABS.mufredat=()=>{
+  const w=weekInfo(),n=w.no;
+  const head=w.before?'Okullar 14 Eylül 2026\'da açılıyor.':w.after?'2026-2027 öğretim yılı bitti. İyi tatiller!':
+    w.brk&&!w.inWeek?`Şu an <b>${esc(w.brk[2])}</b>. Son işlenen: ${n}. hafta (${wkLabel(n)}).`:`Bu hafta <b>${n}. hafta</b> (${wkLabel(n)}).`;
+  const nb=w.nextBrk?`Sıradaki tatil: ${w.nextBrk[2]} (${pdate(w.nextBrk[0]).getDate()} ${AYLAR[pdate(w.nextBrk[0]).getMonth()]} - ${pdate(w.nextBrk[1]).getDate()} ${AYLAR[pdate(w.nextBrk[1]).getMonth()]})`:'';
+  const st=sg=>sg[1]<n||(sg[1]===n&&!w.inWeek)?'done':(sg[0]<=n&&n<=sg[1]&&w.inWeek)?'now':'next';
+  const cards=PLAN_SUBS.map(k=>{
+    const P=PLAN[k].filter(x=>x[2]!=='Uyum haftası'),done=P.filter(x=>st(x)==='done').length,pct=Math.round(done/P.length*100);
+    const nowT=w.inWeek?segsAt(k,n).map(x=>x[2]).join(' · '):'';
+    const nx=P.find(x=>x[0]>n&&st(x)==='next');
+    return `<section class="card mf"><div class="mfh"><span>${SUBS[k].i}</span><div><h2>${SUBS[k].n}</h2><small>${done} / ${P.length} konu işlendi</small></div></div>
+      <div class="bar"><i style="width:${pct}%"></i></div>
+      <p><b>Bu hafta:</b> ${nowT?esc(nowT):(OTP[k].includes(n)&&w.inWeek?'Okul temelli planlama / etkinlik haftası':'—')}</p>
+      ${nx?`<p class="small"><b>Sırada:</b> ${esc(nx[2])} (${nx[0]}. hafta, ${wkLabel(nx[0])})</p>`:''}
+      ${k==='tur'?'<p class="small">Her temada okuma, dinleme, konuşma ve yazma birlikte işlenir. Yazmada noktalama işaretleri ve büyük harf kullanımı yıl boyu çalışılır. Zıt anlamlı sözcükler 1. ve 5. temalarda, kısaltmalar 3. temada, tebrik kartı, mektup ve mesaj yazma 7. temada geçer.</p>':''}
+      <details><summary>Tüm yıl</summary><ol class="mfl">${P.map(x=>{const s2=st(x);return `<li class="${s2}"><i>${s2==='done'?'✓':s2==='now'?'▶':'○'}</i><span>${esc(x[2])}${x[3]?` <small>${esc(x[3])}</small>`:''}</span><em>${x[0]===x[1]?x[0]+'. hf':x[0]+'-'+x[1]+'. hf'}</em></li>`}).join('')}</ol></details></section>`;
+  }).join('');
+  return `<section class="card"><h2>2026-2027 · 2. sınıf yıllık plan</h2><p style="margin:8px 0 4px">${head}</p>${nb?`<p class="small">${nb}</p>`:''}
+    <p class="small">Kaynak: MEB Türkiye Yüzyılı Maarif Modeli <a href="https://tymm.meb.gov.tr/taslak-cerceve-planlari" target="_blank" rel="noopener">taslak çerçeve yıllık planları</a>. Okullar bu sırayı birkaç hafta önden ya da geriden takip edebilir. "İşlendi" bilgisi plana göredir, ödevler gerçekte nerede olduğunuzu gösterir.</p></section>${cards}`;
 };
 PTABS.odul=()=>`<section class="card"><h2>Ödül menüsü</h2><p class="sub">Ödülleri birlikte seçin. Araştırmalar, ödülü çocuğun önceden seçmesinin ve hemen verilmesinin işe yaradığını söylüyor. Günde ortalama 5-7 ⭐ kazanılır.</p>
   <div class="tl">${S.rewards.map(r=>`<div class="tr"><button class="mini" style="font-size:26px" data-act="rwic" data-x="${r.id}" aria-label="Simgeyi değiştir">${esc(r.ic)}</button>
@@ -720,7 +886,7 @@ PTABS.rapor=()=>{
     <div class="days" style="margin-top:12px">${rows.map(([k,d])=>`<div class="dr"><span>${fmtDay(k)}</span><div class="bar"><i style="width:${Math.round(d.stars/mx*100)}%"></i></div><small>${d.stars} ⭐ · ${d.blocks} parça · ${d.mins} dk</small></div>`).join('')}</div></section>
   <section class="card"><h2>Okul Muhabiri notları</h2>
     ${flag.length?flag.map(([s,c])=>`<div class="warn">${SUBS[s].i} <b>${SUBS[s].n}</b> için son iki haftada ${c} kez "hatırlamıyorum" dedi. Öğretmeniyle bu dersi konuşmak ve sınıfta ön sıralarda oturmasını istemek iyi olabilir.</div>`).join(''):''}
-    ${news.length?`<div class="tl">${news.slice(0,20).map(n=>`<div class="tr"><span>${n.ok?'✅':'🤔'}</span><div><b>${SUBS[n.sub].n}</b> · ${fmtDay(n.k)}<small>${n.ok?(n.note?esc(n.note):'Anlattı'):'Hatırlamadı'}</small></div></div>`).join('')}</div>`:'<p class="sub">Henüz kayıt yok. Okuldan dönünce "Okul Muhabiri"ni birlikte açın.</p>'}
+    ${news.length?`<div class="tl">${news.slice(0,20).map(n=>`<div class="tr"><span>${n.ok?'✅':'🤔'}</span><div><b>${SUBS[n.sub].n}</b> · ${fmtDay(n.k)}${n.topic?`<small>📅 ${esc(n.topic)}</small>`:''}<small>${n.ok?(n.note?esc(n.note):'Anlattı'):'Hatırlamadı'}</small></div></div>`).join('')}</div>`:'<p class="sub">Henüz kayıt yok. Okuldan dönünce "Okul Muhabiri"ni birlikte açın.</p>'}
   </section>`;
 };
 PTABS.ayar=()=>`<section class="card"><h2>Süreler</h2>
@@ -886,10 +1052,10 @@ ACT.buyok=x=>{const r=S.rewards.find(y=>y.id===x);closeModal();if(!r||S.wallet<r
 
 ACT.news=()=>{sess=null;saveSess();keepAwake(false);V.news={step:'pick',subs:[],i:0,q:'',forgot:false};V.view='news';render();scrollTo(0,0);say('Okul muhabiri! Bugün hangi dersler vardı?')};
 ACT.nsub=x=>{const s=V.news.subs,i=s.indexOf(x);i<0?s.push(x):s.splice(i,1);render()};
-function askNews(){const N=V.news,k=N.subs[N.i],p=k==='dig'?'Bugün okulda':`${SUBS[k].n} dersinde`;N.q=pick(NEWS_Q)(p);N.forgot=false;render();say(N.q)}
+function askNews(){const N=V.news,k=N.subs[N.i],p=k==='dig'?'Bugün okulda':`${SUBS[k].n} dersinde`,w=weekInfo(),sg=w.inWeek?segsAt(k,w.no):[],tq=sg.filter(x=>x[4]);N.topic=sg.map(x=>x[2]).join(' · ');N.q=tq.length&&Math.random()<.7?pick(tq)[4]:pick(NEWS_Q)(p);N.forgot=false;render();say(N.q)}
 ACT.nstart=()=>{V.news.step='ask';V.news.i=0;askNews()};
 ACT.nnext=()=>{const N=V.news;N.i++;if(N.i>=N.subs.length){N.step='end';render();sfx.win();say('Harika muhabirlik!')}else askNews()};
-ACT.nforgot=()=>{const N=V.news,k=N.subs[N.i];day().news.push({sub:k,ok:false,at:now()});save();N.forgot=true;render();say('Sorun değil! Yarın derste kulaklarını kocaman aç. Akşam sana yine soracağım.')};
+ACT.nforgot=()=>{const N=V.news,k=N.subs[N.i];day().news.push({sub:k,ok:false,at:now(),topic:N.topic||''});save();N.forgot=true;render();say('Sorun değil! Yarın derste kulaklarını kocaman aç. Akşam sana yine soracağım.')};
 ACT.ntold=()=>gate(()=>{
   const N=V.news,k=N.subs[N.i],got=day().news.filter(x=>x.ok).length;
   openModal(`<div class="big">🎤</div><h3>Ne anlattı?</h3><p>İsterseniz kısaca not alın (rapor bölümünde görünür).</p>
@@ -899,7 +1065,7 @@ ACT.ntold=()=>gate(()=>{
 });
 ACT.nsave=()=>{
   const N=V.news,k=N.subs[N.i],note=(($('#nNote')||{}).value||'').trim().slice(0,80),got=day().news.filter(x=>x.ok).length;
-  day().news.push({sub:k,ok:true,note,at:now()});closeModal();
+  day().news.push({sub:k,ok:true,note,at:now(),topic:N.topic||''});closeModal();
   if(got<3){award(1);sfx.good();say('Bir yıldız kazandın!')}else save();
   ACT.nnext();
 };
@@ -908,9 +1074,10 @@ ACT.nsave=()=>{
 ACT.parent=()=>gate(()=>{sess=null;saveSess();keepAwake(false);V.view='parent';render();scrollTo(0,0)});
 ACT.lock=()=>{V.unlock=0;V.view='home';render();scrollTo(0,0)};
 ACT.ptab=x=>{V.ptab=x;render()};
-ACT.psub=(x,b)=>{V.psub=x;$$('#psub .chip').forEach(c=>c.classList.toggle('on',c===b))};
+ACT.psub=(x,b)=>{V.psub=x;$$('#psub .chip').forEach(c=>c.classList.toggle('on',c===b));const h=$('#psubHint');if(h)h.innerHTML=psubHint(x)};
+function psubHint(k){const t=topicNow(k);return t?`📅 Bu hafta sınıfta ${SUBS[k].n}: <b>${esc(t)}</b>`:''}
 ACT.pparts=(x,b)=>{V.pparts=+x;$$('#pparts button').forEach(c=>c.classList.toggle('on',c===b))};
-function addTask(sub,txt,parts){S.tasks.push({id:uid(),d:dkey(),sub,txt,parts,done:0,pend:0});save();render();sfx.good()}
+function addTask(sub,txt,parts){S.tasks.push({id:uid(),d:dkey(),sub,txt,parts,done:0,pend:0,topic:topicNow(sub)});save();render();sfx.good()}
 ACT.padd=()=>{const i=$('#tTxt'),txt=(i.value||'').trim().slice(0,70)||SUBS[V.psub].n+' ödevi';addTask(V.psub,txt,V.pparts);V.pparts=1};
 ACT.pquick=x=>{const p=PRESETS[+x];addTask(p.s,p.x,p.p)};
 ACT.pdel=x=>{S.tasks=S.tasks.filter(t=>t.id!==x);save();render()};
