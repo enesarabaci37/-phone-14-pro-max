@@ -4,7 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ödev Kahramanı</title>
-<meta name="claude:search" content="Ödev Kahramanı, ilkokul çocuğunun ev ödevine başlayıp bitirmesine yardım eden bir odak uygulaması. Veli ödevleri kısa parçalara böler; çocuk görsel sayaçla kısa odak turları yapar, aralarda hareket molası verir ve kazandığı yıldızlarla sanal hayvanını büyütüp ödül alır. Okul Muhabiri bölümünde derste öğrendiklerini anlatır; veli bölümünde 2. sınıf yıllık planı hafta hafta işlenen ve sıradaki konularla görünür. Pomodoro sayacı, yıldız tablosu ve sanal evcil hayvan oyununa benzer.">
+<link rel="artifact-thumbnail" href="assets/thumb.png">
+<link rel="icon" type="image/png" href="assets/icon-180.png">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Ödev Kahramanı">
+<meta name="claude:search" content="Ödev Kahramanı, ilkokul çocuğunun ev ödevine başlayıp bitirmesine yardım eden bir odak uygulaması. Veli ödevleri kısa parçalara böler; çocuk görsel sayaçla kısa odak turları yapar, aralarda hareket molası verir ve kazandığı yıldızlarla sanal hayvanını büyütüp ödül alır. Okul Muhabiri bölümünde derste öğrendiklerini anlatır; veli bölümünde 2. sınıf yıllık planı hafta hafta görünür. Her ödevden önce konuyu örnekle anlatan "Nasıl çözülür?" sayfaları, ipucu düğmesi ve veli için cevap anahtarı vardır. Pomodoro sayacı, yıldız tablosu ve sanal evcil hayvan oyununa benzer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap">
@@ -202,6 +206,54 @@ main.home{display:grid;gap:16px}
 .mfl{list-style:none;margin:0;padding:0;display:grid;gap:4px}.mfl li{display:flex;gap:10px;align-items:baseline;padding:6px 8px;border-radius:10px;font-size:15px}
 .mfl li i{font-style:normal;width:18px;flex:none;text-align:center}.mfl li span{flex:1}.mfl li em{font-style:normal;font-size:13px;color:var(--muted);white-space:nowrap}
 .mfl li.done{color:var(--muted)}.mfl li.done i{color:var(--ok)}.mfl li.now{background:var(--pend);font-weight:800}
+/* logo, rehber */
+.splash{text-align:center;padding-top:26vh;color:var(--on);font-family:var(--display);font-size:26px}.splash img{border-radius:28px;box-shadow:0 6px 0 rgba(0,0,0,.15)}
+.slogo{display:block;border-radius:24px;margin:0 0 10px;box-shadow:0 5px 0 rgba(0,0,0,.15)}
+.hlogo{flex:none;border-radius:16px;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+.pinst{max-width:560px;margin:4px auto 6px;background:var(--card);color:var(--ink);border-radius:16px;padding:10px 14px;text-align:center;font-size:17px;box-shadow:0 4px 0 rgba(0,0,0,.12)}
+.lcard{max-width:760px;margin:0 auto}
+.lteach{display:flex;gap:12px;align-items:flex-start}
+.lteach .owl{font-size:54px;line-height:1;flex:none;animation:bob 2.6s ease-in-out infinite}
+.lbub{flex:1;background:var(--well);border-radius:20px;padding:14px 16px}
+.lbub h2{font-size:clamp(24px,5vw,30px);margin-bottom:6px;color:var(--accd)}
+:root[data-theme=dark] .lbub h2{color:var(--sun)}
+.lbub p{margin:0;font-size:19px;line-height:1.55;font-weight:600}
+.lfoot{display:flex;gap:10px;justify-content:center;max-width:760px;margin:16px auto 0}
+.lfoot .btn.big{flex:1}
+.gv{margin:16px 0 0}
+.gline{width:100%;height:auto;display:block}.gl{stroke:var(--ink);stroke-width:3}.gline text{fill:var(--ink);font:700 18px var(--body)}
+.gline .gm{fill:var(--acc);font-size:24px;font-weight:800}.gline .gb{font-size:22px;font-weight:800}.gline .gt{fill:var(--muted)}
+.garc{fill:none;stroke:var(--acc);stroke-width:4;stroke-dasharray:8 6}.gend{fill:var(--acc)}.gdot{fill:var(--acc)}
+.grule{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grule div{background:light-dark(#E3F0FC,#1E3A6A);border-radius:16px;padding:12px;text-align:center}
+.grule div.up{background:light-dark(#FFE3CC,#5A3416)}.grule b{display:block;font-family:var(--display);font-size:30px;letter-spacing:4px}.grule span{font-size:15px}
+.gex{display:grid;gap:8px}.gex div{display:flex;align-items:center;gap:12px;background:var(--well);border-radius:14px;padding:8px 14px}
+.gex b{font-family:var(--display);font-size:30px;min-width:56px}.gex span{flex:1;color:var(--muted);font-size:16px}.gex b.r{color:var(--ok);text-align:right}
+.gtext{font-family:var(--display);font-size:clamp(22px,5vw,28px);text-align:center;background:var(--well);border-radius:16px;padding:14px;line-height:1.3}
+.gtext small{font-family:var(--body);font-size:15px;color:var(--muted)}.gtext u{text-decoration-color:var(--acc);text-decoration-thickness:3px}
+.gel{display:grid;gap:6px}.gel p{margin:0;color:var(--muted)}.gel div{background:var(--well);border-radius:12px;padding:8px 12px;font-size:18px}
+.gel .x{text-decoration:line-through;text-decoration-color:var(--no);text-decoration-thickness:3px;color:var(--muted)}.gel .ok{background:light-dark(#DDF5E7,#16403A)}
+.gopt{display:inline-grid;gap:6px;background:light-dark(#FFF6DA,#3A3216);border-radius:14px;padding:10px 14px}
+.gopt div{display:flex;gap:8px;align-items:center}.gopt b{width:22px}.gopt i{font-style:normal;width:30px;height:30px;border-radius:50%;border:2px solid var(--muted);display:grid;place-items:center;font-size:14px}
+.gopt i.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.grange{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}.grange span{min-width:48px;height:48px;border-radius:12px;background:var(--well);display:grid;place-items:center;font-family:var(--display);font-size:22px;padding:0 6px}
+.grange span.c{background:var(--acc);color:#fff}.grange em{font-style:normal;color:var(--ok);font-weight:800}
+.grange.tens span{flex-direction:column;height:auto;padding:6px 8px;font-family:var(--body);font-size:14px}.grange.tens span b{font-family:var(--display);font-size:22px}
+.gblk{display:flex;align-items:flex-end;gap:8px;justify-content:center;background:var(--well);border-radius:16px;padding:12px}
+.gblk .rod{width:20px;height:150px;border-radius:4px;background:#3399E6;background-image:repeating-linear-gradient(to bottom,transparent 0 13px,rgba(255,255,255,.7) 13px 15px)}
+.gblk span{display:grid;grid-template-columns:repeat(2,20px);gap:5px}.gblk .cube{width:20px;height:20px;border-radius:4px;background:#FFC93C}
+.gblk b{font-family:var(--display);font-size:34px;margin-left:10px}
+.gwords{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.gwords span{border:2px solid var(--acc);border-radius:12px;padding:6px 14px;font-size:20px}
+.gwords span.x{text-decoration:line-through;color:var(--muted);border-color:var(--muted)}
+.gstory{background:light-dark(#FFFBEA,#3A3216);border-radius:16px;padding:12px 16px}.gstory p{margin:4px 0;font-size:18px}
+.gpaper{text-align:center;font-size:64px}
+.gtry{margin-top:16px;border:3px dashed var(--sun);border-radius:18px;padding:12px}
+.lopt{min-height:56px;min-width:80px;padding:8px 18px;border-radius:16px;background:var(--well);font-family:var(--display);font-size:21px;box-shadow:0 4px 0 rgba(0,0,0,.1)}
+.lopt.ok{background:var(--ok);color:#fff}.lopt.no{background:light-dark(#FBD9D8,#4A1C20);animation:shake .35s}.lopt:disabled{cursor:default}
+.gfb{margin:10px 0 0;border-radius:12px;padding:10px 12px;text-align:center;font-size:17px}.gfb.ok{background:light-dark(#DDF5E7,#16403A)}.gfb.no{background:var(--pend)}
+.htip{color:var(--ink)!important;text-align:left;background:var(--well);border-radius:14px;padding:10px 12px;font-size:17px}
+details.akey{margin:8px 0;text-align:left;background:light-dark(#EEF7F1,#16302A);border-radius:12px;padding:6px 12px}
+details.akey summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-size:15px;color:var(--ok)}
+details.akey p{margin:6px 0;font-size:15px;color:var(--ink)}
 .danger{background:light-dark(#FBD9D8,#4A1C20);color:light-dark(#9B2C2F,#FFC9C9);border-radius:14px;padding:12px 18px;min-height:48px}
 
 /* kurulum */
@@ -255,7 +307,7 @@ main.home{display:grid;gap:16px}
 </style>
 </head>
 <body>
-<div id="app"><p class="on-bg" style="text-align:center;padding-top:30vh;font-family:var(--display);font-size:28px">Ödev Kahramanı yükleniyor…</p></div>
+<div id="app"><div class="splash"><img src="assets/icon-180.png" alt="" width="120" height="120"><p>Ödev Kahramanı yükleniyor…</p></div></div>
 <div id="modal" hidden><div class="mbox" id="mbox" role="dialog" aria-modal="true"></div></div>
 <canvas id="fx"></canvas>
 
@@ -276,9 +328,9 @@ const GUN=['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];
 /* ================= sabit veriler ================= */
 const SUBS={
   mat:{n:'Matematik',i:'🔢'},tur:{n:'Türkçe',i:'📖'},hay:{n:'Hayat Bilgisi',i:'🌍'},ing:{n:'İngilizce',i:'🔤'},
-  oku:{n:'Kitap okuma',i:'📚'},san:{n:'Görsel Sanatlar',i:'🎨'},muz:{n:'Müzik',i:'🎵'},bed:{n:'Beden Eğitimi',i:'⚽'},dig:{n:'Diğer',i:'✏️'}};
-const SHORT={mat:'Mat.',tur:'Türkçe',hay:'Hayat B.',ing:'İng.',oku:'Kitap',san:'Resim',muz:'Müzik',bed:'Beden',dig:'Diğer'};
-const TASK_SUBS=['mat','tur','hay','ing','oku','san','dig'];
+  oku:{n:'Kitap okuma',i:'📚'},deg:{n:'Değerlendirme',i:'📝'},san:{n:'Görsel Sanatlar',i:'🎨'},muz:{n:'Müzik',i:'🎵'},bed:{n:'Beden Eğitimi',i:'⚽'},dig:{n:'Diğer',i:'✏️'}};
+const SHORT={deg:'Değ.',mat:'Mat.',tur:'Türkçe',hay:'Hayat B.',ing:'İng.',oku:'Kitap',san:'Resim',muz:'Müzik',bed:'Beden',dig:'Diğer'};
+const TASK_SUBS=['mat','tur','hay','ing','oku','deg','san','dig'];
 const NEWS_SUBS=['mat','tur','hay','ing','san','muz','bed','dig'];
 const PETS=[{id:'kedi',e:'🐈',n:'Kedi'},{id:'kopek',e:'🐕',n:'Köpek'},{id:'dino',e:'🦕',n:'Dinozor'},{id:'ejder',e:'🐉',n:'Ejderha'},
   {id:'unicorn',e:'🦄',n:'Unicorn'},{id:'panda',e:'🐼',n:'Panda'},{id:'tavsan',e:'🐇',n:'Tavşan'},{id:'tilki',e:'🦊',n:'Tilki'}];
@@ -443,15 +495,88 @@ function wkLabel(n){
 const segsAt=(k,n)=>(OTP[k]||[]).includes(n)?[]:(PLAN[k]||[]).filter(s=>s[0]<=n&&n<=s[1]);
 function topicNow(k){const w=weekInfo();if(!w.inWeek)return '';return segsAt(k,w.no).map(s=>s[2]).join(' · ')}
 
+/* ===== "Nasıl çözülür?" rehberleri: ödev fotoğraflarındaki konulara göre yazıldı. Ödevdeki sayılar kullanılmaz, cevap verilmez. =====
+   sl: slaytlar {h: başlık, s: ekranda yazan ve sesli okunan metin, v: görsel, t: mini deneme} */
+const GUIDES={
+yuvarlama:{n:'En yakın onluğa yuvarlama',tip:'Birler basamağına bak. 0, 1, 2, 3 ya da 4 ise aşağıdaki onluğa in. 5, 6, 7, 8 ya da 9 ise yukarıdaki onluğa çık.',sl:[
+ {h:'Onluklar kimdir?',s:'Onluklar sonu sıfırla biten sayılardır: on, yirmi, otuz, kırk, elli gibi. Bir sayıyı en yakın onluğa yuvarlamak, o sayıya en yakın onluğu bulmak demektir. Sayı doğrusuna bak: otuz yedi, kırka daha yakın.',v:{line:[30,40,37]}},
+ {h:'Sihirli kural: birler basamağı',s:'Sayının birler basamağına bakarız. Birler basamağı sıfır, bir, iki, üç ya da dört ise aşağıdaki onluğa ineriz. Beş, altı, yedi, sekiz ya da dokuz ise yukarıdaki onluğa çıkarız. Kısaca: dört ve altı aşağı, beş ve üstü yukarı!',v:{rule:1}},
+ {h:'Birlikte deneyelim',s:'Kırk üçe bakalım. Birler basamağında üç var. Üç küçük, aşağı ineriz: kırk. Şimdi otuz sekiz. Birler basamağında sekiz var. Sekiz büyük, yukarı çıkarız: kırk. Doksan sekizde de birler basamağı sekiz, yukarı çıkarız. Doksandan sonraki onluk yüzdür!',v:{ex:[['43','birler 3, aşağı','40'],['38','birler 8, yukarı','40'],['98','birler 8, yukarı','100']]}},
+ {h:'Sıra sende!',s:'Otuz altı hangi onluğa yuvarlanır? Otuz mu, kırk mı?',t:{o:['30','40'],a:'40',ok:'Süper! Birler basamağı altı, yukarı çıktık.',no:'Birler basamağına bak: altı. Altı, beşten büyük mü küçük mü?'}},
+ {h:'Şimdi kâğıda!',s:'Şimdi kitabını aç. Her sayının birler basamağını parmağınla göster, sonra kutuya en yakın onluğu yaz. Takılırsan ipucu düğmesine bas.',v:{paper:1}}]},
+testcoz:{n:'Test sorusu nasıl çözülür?',tip:'Soruyu yavaşça oku. Altı çizili kelimeye dikkat et. Şıkları tek tek oku, olmayanların üstünü hafifçe çiz. Cevabı bulunca optik formda o sorunun numarasındaki harfi boya.',sl:[
+ {h:'Önce soruyu yavaşça oku',s:'Test sorusunu çözerken acele etmeyiz. Soruyu yavaşça, gerekirse iki kez okuruz. Altı çizili bir kelime varsa ona çok dikkat ederiz. Soruda yanlış kelimesinin altı çiziliyse, yanlış olanı arıyoruz demektir.',v:{text:'Hangisi <u>yanlıştır</u>?'}},
+ {h:'Şıkları tek tek oku ve ele',s:'Sonra A, B ve C şıklarını tek tek okuruz. Olamayacağını bildiğimiz şıkkın üstünü kurşun kalemle hafifçe çizeriz. Buna eleme denir. Geriye kalan şık çoğu zaman doğru cevaptır.',v:{elim:[['A) Balıklar ağaçta yaşar.',1],['B) Kuşların kanadı vardır.',0],['C) Kediler havlar.',1]]}},
+ {h:'Optik formu boya',s:'Cevabı bulunca sayfadaki küçük dairelere bakarız. Buna optik form denir. Sorunun numarasını buluruz ve yanındaki doğru harfi boyarız. Mesela birinci sorunun cevabı B ise, bir numaranın yanındaki B dairesini boyarız.',v:{optic:1}},
+ {h:'Sıra sende!',s:'Diyelim ki üçüncü sorunun cevabı A. Optik formda hangi daireyi boyarsın?',t:{o:['3 numaradaki A','1 numaradaki C'],a:'3 numaradaki A',ok:'Aferin! Önce soru numarası, sonra harf.',no:'Önce sorunun numarasını bul: üç. Sonra harfi: A.'}},
+ {h:'Şimdi kâğıda!',s:'Şimdi kitabını aç. Her soruyu yavaşça oku, şıkları ele, cevabı işaretle ve optik formu boya. Takılırsan ipucu düğmesine bas.',v:{paper:1}}]},
+benzetme:{n:'Benzetme cümleleri',tip:'Benzetmede bir şeyi başka bir şeye benzetiriz ve gibi kelimesini kullanırız. Cümlenin sonundaki ipucuna bak: sert mi, düz mü, parlıyor mu, sallanıyor mu? Sonra kutudan buna uyan kelimeyi seç ve üstünü çiz.',sl:[
+ {h:'Benzetme nedir?',s:'Benzetmede bir şeyi, ona benzeyen başka bir şeye benzetiriz. Arada çoğunlukla gibi kelimesini kullanırız. Mesela: Kar, yorgan gibi her yeri örttü. Burada karı yorgana benzettik, çünkü ikisi de her yeri kaplar.',v:{text:'Kar, <b>yorgan gibi</b> her yeri örttü.'}},
+ {h:'İpucu kelimeyi bul',s:'Boşluğu doldururken cümlenin sonuna bakarız. Orada bir ipucu vardır: sert, düz, parlak ya da sallanıyor gibi. Sonra kendimize sorarız: Çok sert olan ne? Sallanan ne? Kutudaki kelimelerden buna uyanı seçeriz.',v:{text:'Ekmek ______ gibi <u>sert</u> olmuş.<br><small>Sert olan ne olabilir?</small>'}},
+ {h:'Kullandığın kelimenin üstünü çiz',s:'Bir kelimeyi kullanınca kutudaki üstünü hafifçe çiz. Böylece kalan kelimeler azalır ve son boşluklar kolaylaşır.',v:{words:['elma','yorgan','buz','kuş']}},
+ {h:'Sıra sende!',s:'Bebek, şeker gibi tatlıydı mı, taş gibi tatlıydı mı? Boşluğa hangisi gelir?',t:{o:['şeker','taş'],a:'şeker',ok:'Evet! Şeker tatlıdır, bebeği şekere benzettik.',no:'Taş tatlı mı? Tatlı olan hangisi?'}},
+ {h:'Şimdi kâğıda!',s:'Şimdi kitabını aç. Her cümleyi sesli oku, ipucu kelimeyi bul ve uygun kelimeyi boşluğa yaz.',v:{paper:1}}]},
+soruunlem:{n:'Soru ve ünlem cümleleri',tip:'Soru cümlesi bir şey sorar: içinde mi, mı, mu, mü, kim, ne, kaçta, niçin olabilir. Ünlem cümlesi bir duygu anlatır: Oh, Eyvah, Aa, Tüh, Yaşasın gibi kelimelerle başlayabilir.',sl:[
+ {h:'Soru cümlesi',s:'Soru cümlesi bir şey sorar ve cevap bekler. Sonuna soru işareti koyarız. İçinde çoğunlukla mi, mı, mu, mü ya da kim, ne, nerede, kaçta, niçin gibi soru kelimeleri olur. Mesela: Yarın parka gidecek miyiz?',v:{text:'Yarın parka gidecek <b>miyiz</b>?'}},
+ {h:'Ünlem cümlesi',s:'Ünlem cümlesi bir duyguyu anlatır: sevinç, şaşkınlık, korku ya da üzüntü. Sonuna ünlem işareti koyarız. Çoğu zaman Oh, Eyvah, Aa, Tüh, Yaşasın gibi kelimelerle başlar. Mesela: Yaşasın, kar yağıyor!',v:{text:'<b>Yaşasın</b>, kar yağıyor!'}},
+ {h:'Sesli okuma hilesi',s:'Emin olamazsan cümleyi sesli oku. Bir şey soruyorsan sesin sonda yükselir. Bir duyguyu söylüyorsan heyecanla söylersin. Cümlenin ilk kelimesi de sana ipucu verir.'},
+ {h:'Sıra sende!',s:'Eyvah, şemsiyemi unuttum. Bu hangi cümle? Soru cümlesi mi, ünlem cümlesi mi?',t:{o:['Soru','Ünlem'],a:'Ünlem',ok:'Doğru! Eyvah bir duyguyu anlatıyor.',no:'Bu cümle bir şey soruyor mu? Eyvah hangi duyguyu anlatır?'}},
+ {h:'Şimdi kâğıda!',s:'Şimdi tabloya geç. Her cümleyi oku, soru mu ünlem mi karar ver ve doğru sütuna işaret koy.',v:{paper:1}}]},
+karma12:{n:'Haftanın karışık soruları',tip:'Tersten yuvarlama: Elliye kırk beşten elli dörde kadar olan sayılar yuvarlanır. Her gibi benzetme değildir: girdiği gibi, girer girmez demektir. Soru cümlesinde niçin, kim, ne gibi bir soru kelimesi vardır.',sl:[
+ {h:'Bu sayfada neler var?',s:'Bu sayfada bu haftanın konuları karışık: yuvarlama, benzetme, soru cümlesi ve acil durumlar. Her soruda doğru olan seçeneğin yanındaki daireye tik işareti koyacaksın.'},
+ {h:'Tersten yuvarlama',s:'Bazen soru tersten sorulur: Hangi sayılar elliye yuvarlanır? Kırk beşten elli dörde kadar olan sayılar! Kırk beşin birler basamağı beş, yukarı çıkar ve elli olur. Elli dördün birler basamağı dört, aşağı iner ve yine elli olur. Yani elliye yuvarlanan en küçük sayı kırk beş, en büyük sayı elli dörttür.',v:{range:[45,50,54]}},
+ {h:'Her "gibi" benzetme değildir!',s:'Dikkat! Gibi kelimesi her zaman benzetme yapmaz. Eve girdiği gibi uyudu cümlesinde gibi, girer girmez demektir. Benzetmede bir şey gerçekten başka bir şeye benzetilir: Bulutlar pamuk gibi.',v:{text:'Eve girdiği gibi uyudu. <small>(benzetme değil)</small><br>Bulutlar <b>pamuk gibi</b>. <small>(benzetme)</small>'}},
+ {h:'Sıra sende!',s:'Hangisi kırka yuvarlanır? Otuz dört mü, kırk dört mü?',t:{o:['34','44'],a:'44',ok:'Harika! Kırk dördün birleri dört, aşağı iner ve kırk olur.',no:'Otuz dört aşağı inince kaç olur? Otuz! Diğerine bak.'}},
+ {h:'Şimdi kâğıda!',s:'Şimdi kitabını aç. Her soruyu yavaşça oku ve doğru seçeneğe tik işareti koy. Takılırsan ipucu düğmesine bas.',v:{paper:1}}]},
+konuana:{n:'Konu ve ana düşünce',tip:'Konu için sor: Bu metinde ne anlatılıyor? Ana düşünce için sor: Bu metinden nasıl bir ders çıkardım? Cevabını tam cümleyle yaz, büyük harfle başla, sonuna nokta koy.',sl:[
+ {h:'Konu nedir?',s:'Bir metnin konusu, metinde en çok anlatılan şeydir. Konuyu bulmak için kendimize sorarız: Bu metinde ne anlatılıyor? Kim, ne yaptı?',v:{text:'❓ Bu metinde <b>ne anlatılıyor</b>?'}},
+ {h:'Ana düşünce nedir?',s:'Ana düşünce, yazarın bize vermek istediği mesajdır. Bulmak için sorarız: Bu metinden nasıl bir ders çıkardım? Ana düşünce çoğunlukla herkese verilen bir öğüt gibidir.',v:{text:'💡 Bu metinden <b>nasıl bir ders</b> çıkardım?'}},
+ {h:'Birlikte deneyelim',s:'Bu küçük hikâyeyi dinle. Ali her akşam saksıdaki çiçeğini suladı. Bir gün çiçek kocaman açtı ve Ali çok sevindi. Konusu: Ali\'nin çiçeğini sulaması ve çiçeğin açması. Ana düşüncesi: Emek verirsek güzel sonuçlar alırız.',v:{story:['Ali her akşam saksıdaki çiçeğini suladı. Bir gün çiçek kocaman açtı ve Ali çok sevindi.','Konu: Ali\'nin çiçeğini sulaması ve çiçeğin açması.','Ana düşünce: Emek verirsek güzel sonuçlar alırız.']}},
+ {h:'Sıra sende!',s:'Hangisi bir ders veriyor, yani ana düşünce?',t:{o:['Ali\'nin bir çiçeği vardı.','Emek verirsek güzel sonuçlar alırız.'],a:'Emek verirsek güzel sonuçlar alırız.',ok:'Evet! Bu bir ders, yani ana düşünce.',no:'Bu sadece olanı anlatıyor. Ders veren hangisi?'}},
+ {h:'Şimdi kâğıda!',s:'Şimdi metni yavaşça ve sesli oku. Önce konusunu, sonra ana düşüncesini tam cümleyle yaz. Cümleye büyük harfle başla, sonuna nokta koy.',v:{paper:1}}]},
+sayilar100:{n:'Sayılar: okunuş, bloklar, örüntü',tip:'Okunuşta önce onlar, sonra birler söylenir. Uzun çubuk on, küp birdir. Örüntüde sayılar arasındaki farka bak. Geriye doğru sayarken başladığın sayıyı da kâğıda yaz. Basamak değeri: otuz sekizde üç, otuz eder.',sl:[
+ {h:'Sayıların okunuşu',s:'İki basamaklı bir sayıyı okurken önce onlar basamağını, sonra birler basamağını söyleriz: otuz beş gibi. Onlukları hatırlayalım: on, yirmi, otuz, kırk, elli, altmış, yetmiş, seksen, doksan.',v:{tens:1}},
+ {h:'Onluk bloklar',s:'Uzun çubuk on küpten oluşur, yani on eder. Tek küp ise birdir. Önce çubukları onar onar sayarız: on, yirmi. Sonra küpleri ekleriz: yirmi bir, yirmi iki, yirmi üç.',v:{blocks:[2,3]}},
+ {h:'Örüntü ve ritmik sayma',s:'Örüntüde sayılar hep aynı miktarda artar ya da azalır. Üç, altı, dokuz, on iki: hep üç artıyor. Geriye doğru sayarken başladığın sayıyı da kâğıda yaz, sonra her seferinde aynı miktarı çıkar. Kâğıda yazarak saymak hatayı önler.',v:{seq:[3,6,9,12]}},
+ {h:'Basamak değeri',s:'Bir rakamın değeri, bulunduğu basamağa göre değişir. Elli ikide beş onlar basamağında, değeri elli. İki birler basamağında, değeri iki. Elli iki sayısında beşin basamak değeri kaçtır?',t:{o:['5','50'],a:'50',ok:'Süper! Beş onlar basamağında, değeri elli.',no:'Beş hangi basamakta? Onlar basamağındaysa değeri kaç olur?'}},
+ {h:'Şimdi kâğıda!',s:'Şimdi kitabını aç. Her soruyu yavaşça oku. Yanlış kelimesinin altı çiziliyse dikkat et. Şıkları ele ve cevabını optik formda boya.',v:{paper:1}}]}
+};
+function gLine(a,b,m){
+  const X=v=>36+(v-a)/(b-a)*528,near=Math.round(m/10)*10;
+  let s='<svg viewBox="0 0 600 124" class="gline" aria-hidden="true"><line x1="16" y1="76" x2="584" y2="76" class="gl"/>';
+  for(let v=a;v<=b;v++){const big=v%10===0;s+=`<line x1="${X(v)}" y1="${big?60:67}" x2="${X(v)}" y2="${big?92:85}" class="gl"/><text x="${X(v)}" y="114" text-anchor="middle" class="${v===m?'gm':big?'gb':'gt'}">${v}</text>`}
+  s+=`<path d="M${X(m)} 58 Q ${(X(m)+X(near))/2} 8 ${X(near)} 56" class="garc"/><circle cx="${X(near)}" cy="56" r="7" class="gend"/><circle cx="${X(m)}" cy="76" r="10" class="gdot"/>`;
+  return s+'</svg>';
+}
+function gvis(v){
+  if(!v)return '';
+  if(v.line)return `<div class="gv">${gLine(...v.line)}</div>`;
+  if(v.rule)return `<div class="gv grule"><div><b>0 1 2 3 4</b><span>⬇️ aşağıdaki onluğa</span></div><div class="up"><b>5 6 7 8 9</b><span>⬆️ yukarıdaki onluğa</span></div></div>`;
+  if(v.ex)return `<div class="gv gex">${v.ex.map(([a,b,c])=>`<div><b>${a}</b><span>${b}</span><b class="r">${c}</b></div>`).join('')}</div>`;
+  if(v.text)return `<p class="gv gtext">${v.text}</p>`;
+  if(v.elim)return `<div class="gv gel"><p>Hangisi doğrudur?</p>${v.elim.map(([t,x])=>`<div class="${x?'x':'ok'}">${t}${x?'':' ✓'}</div>`).join('')}</div>`;
+  if(v.optic)return `<div class="gv gopt">${[1,2,3].map(n=>`<div><b>${n}</b>${['A','B','C'].map(l=>`<i class="${n===1&&l==='B'?'on':''}">${l}</i>`).join('')}</div>`).join('')}</div>`;
+  if(v.range){const [lo,c,hi]=v.range;let h='';for(let k=lo;k<=hi;k++)h+=`<span class="${k===c?'c':''}">${k}</span>`;return `<div class="gv grange">${h}</div>`}
+  if(v.tens)return `<div class="gv grange tens">${['on','yirmi','otuz','kırk','elli','altmış','yetmiş','seksen','doksan'].map((w,i)=>`<span><b>${(i+1)*10}</b>${w}</span>`).join('')}</div>`;
+  if(v.blocks){const [T,O]=v.blocks;return `<div class="gv gblk">${'<i class="rod"></i>'.repeat(T)}<span>${'<i class="cube"></i>'.repeat(O)}</span><b>= ${T*10+O}</b></div>`}
+  if(v.seq)return `<div class="gv grange">${v.seq.map((n,i)=>`<span class="c">${n}</span>${i<v.seq.length-1?'<em>+3</em>':''}`).join('')}</div>`;
+  if(v.words)return `<div class="gv gwords">${v.words.map((w,i)=>`<span class="${i<2?'x':''}">${w}</span>`).join('')}</div>`;
+  if(v.story)return `<div class="gv gstory"><p>${v.story[0]}</p><p><b>${v.story[1]}</b></p><p><b>${v.story[2]}</b></p></div>`;
+  if(v.paper)return `<div class="gv gpaper">📒 ✏️</div>`;
+  return '';
+}
+const ORD=['Birinci','İkinci','Üçüncü','Dördüncü'];
+const guideOf=(t,part)=>(t&&((t.gp&&t.gp[part-1])||t.g))||'';
+
 /* ================= durum ================= */
 const KEY='odev-kahramani-v1',SKEY='odev-kahramani-sess';
 const DEF=()=>({v:1,t:0,kid:{name:'',pet:'kedi',petName:''},pin:'',cfg:{focus:10,brk:2,warm:true,voice:true},
-  tasks:[],rewards:DEF_RW.map(r=>({...r,id:uid()})),goal:null,xp:0,wallet:0,log:{}});
+  tasks:[],rewards:DEF_RW.map(r=>({...r,id:uid()})),goal:null,xp:0,wallet:0,log:{},imp:[]});
 function norm(r){
   const d=DEF();if(!r||typeof r!=='object')return d;
   const o=Object.assign(d,r);
   o.kid=Object.assign(DEF().kid,r.kid||{});o.cfg=Object.assign(DEF().cfg,r.cfg||{});
-  o.tasks=Array.isArray(r.tasks)?r.tasks:[];o.rewards=Array.isArray(r.rewards)?r.rewards:d.rewards;o.log=r.log&&typeof r.log==='object'?r.log:{};
+  o.tasks=Array.isArray(r.tasks)?r.tasks:[];o.imp=Array.isArray(r.imp)?r.imp.slice(-300):[];o.rewards=Array.isArray(r.rewards)?r.rewards:d.rewards;o.log=r.log&&typeof r.log==='object'?r.log:{};
   return o;
 }
 let S=DEF();
@@ -495,6 +620,7 @@ async function initSync(){
     const C=window.claude;if(!C||!C.use)return;
     const db=await C.use('db');if(!db)return;
     dbDoc=db.doc('odev/state');
+    db.doc('odev/inbox').onSnapshot(sn=>{if(sn.exists){const d=sn.data();importInbox(d&&d.items)}},()=>{});
     let legacy=null,legacyDone=false;
     try{const u=await C.use('user');const id=u&&await u.id();if(id)legacy=db.doc('data/users/'+id+'/odev')}catch(e){}
     dbDoc.onSnapshot(snap=>{
@@ -509,6 +635,21 @@ async function initSync(){
       if(!adopt(d)&&d&&d.t<S.t)queueWrite();
     },()=>{});
   }catch(e){}
+}
+let inboxCache=null;
+function importInbox(items){
+  if(items)inboxCache=items;items=inboxCache;
+  if(!Array.isArray(items)||!S.kid.name)return;
+  S.imp=S.imp||[];let n=0;const td=dkey(),L=a=>Array.isArray(a)?a.map(x=>String(x)):[];
+  items.forEach(it=>{
+    if(!it||!it.id||S.imp.includes(String(it.id)))return;S.imp.push(String(it.id));
+    if(S.tasks.some(t=>t.id===String(it.id)))return;
+    const sub=SUBS[it.sub]?it.sub:'dig',parts=Math.min(4,Math.max(1,parseInt(it.parts)||1));
+    S.tasks.push({id:String(it.id),d:(typeof it.d==='string'&&it.d>td)?it.d:td,sub,txt:String(it.txt||SUBS[sub].n).slice(0,80),parts,
+      done:Math.min(parts,parseInt(it.done)||0),pend:Math.min(parts,parseInt(it.pend)||0),topic:String(it.topic||''),book:String(it.book||''),
+      g:String(it.g||''),gp:Array.isArray(it.gp)?L(it.gp):null,pp:L(it.pp),hh:String(it.hh||''),kk:L(it.kk),seen:[]});n++;
+  });
+  if(n){save();softRender()}
 }
 function softRender(){
   const a=document.activeElement;
@@ -545,7 +686,7 @@ function say(text){
   if(!S.cfg.voice||!text)return;
   const clean=String(text).replace(/<[^>]+>/g,' ').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}⭐]/gu,' ').replace(/\s+/g,' ').trim();
   getTTS().then(t=>{
-    if(t&&t!=='wait'){t.speak(clean,{language:'tr',rate:.95}).catch(e=>{if(e&&(e.code==='not_granted'||e.code==='unavailable')){ttsOff=true;ssSpeak(clean)}});return}
+    if(t&&t!=='wait'){t.speak(clean,{language:'tr',rate:1}).catch(e=>{if(e&&(e.code==='not_granted'||e.code==='unavailable')){ttsOff=true;ssSpeak(clean)}});return}
     ssSpeak(clean);
   });
 }
@@ -614,13 +755,23 @@ function go(){
   const n=nextStep();
   if(!n){endDay();return}
   if(n.k==='warm'){startMoves('warm');return}
+  const gid=guideOf(n.t,n.p);
+  if(gid&&GUIDES[gid]&&!(n.t.seen||[]).includes(gid)){startLearn(n.t.id,n.p,gid,null);return}
   startFocus(n.t.id,n.p,S.cfg.focus);
+}
+function startLearn(tid,part,gid,back){sess={view:'learn',tid,part,gid,i:0,back};saveSess();keepAwake(true);render();scrollTo(0,0);say(GUIDES[gid].sl[0].h+'. '+GUIDES[gid].sl[0].s)}
+function finishLearn(){
+  const t=S.tasks.find(x=>x.id===sess.tid),gid=sess.gid,back=sess.back,part=sess.part;
+  if(t){t.seen=t.seen||[];if(!t.seen.includes(gid))t.seen.push(gid);save()}
+  if(back){sess=back;if(!sess.paused&&!sess.over){sess.end=now()+sess.left;sess.seg=now()}saveSess();render();say('Hadi devam!');return}
+  startFocus(sess.tid,part,S.cfg.focus);
 }
 function startFocus(tid,part,mins){
   const t=S.tasks.find(x=>x.id===tid);if(!t){sess=null;saveSess();render();return}
   sess={view:'focus',tid,part,total:mins*60000,end:now()+mins*60000,left:mins*60000,paused:false,half:false,over:false,used:0,seg:now()};
   saveSess();render();keepAwake(true);
-  say(`${SUBS[t.sub].n}. ${t.parts>1?'Parça '+part+'. ':''}${mins} dakikan var. Hadi başla!`);
+  const ins=(t.pp&&t.pp[part-1])||'';
+  say(`${SUBS[t.sub].n}. ${ins?ins+' ':(t.parts>1?ORD[part-1]+' parça. ':'')}${mins} dakikan var. Hadi başla!`);
 }
 function startMoves(kind){
   const b=S.cfg.brk,n=kind==='warm'?4:b===1?2:b===3?4:3,sec=kind==='warm'?30:b===1?20:b===3?40:30;
@@ -716,7 +867,7 @@ VIEWS.home=()=>{
   }
   const startLbl=n?(n.k==='warm'?'Başla: Isınma 🤸':`Başla: ${SUBS[n.t.sub].n}${n.t.parts>1?' '+n.p+'/'+n.t.parts:''} ▶`):'';
   return `
-  <header class="top"><div><h1>Merhaba, ${esc(S.kid.name)}!</h1><p>${greet}</p></div>
+  <header class="top"><img class="hlogo" src="assets/icon-180.png" alt="" width="56" height="56"><div style="flex:1"><h1>Merhaba, ${esc(S.kid.name)}!</h1><p>${greet}</p></div>
     <div class="tools"><span class="pill" aria-label="Harcanabilir yıldız">⭐ <b>${S.wallet}</b></span>${voiceBtn()}</div></header>
   <div class="hab">${habitat(L)}<div class="tag">${esc(petName())} · Seviye ${L}</div></div>
   <div class="xp"><div class="bar"><i style="width:${pct}%"></i></div><small>${nx==null?'En yüksek seviye! 🏆':`${nx-S.xp} ⭐ daha → ${UNL[L+1].e} ${UNL[L+1].n}`}</small></div>
@@ -741,13 +892,23 @@ VIEWS.focus=()=>{
   const L=level(S.xp);
   return `
   <div class="fbar"><button class="ib" data-act="quit" aria-label="Çık">✕</button>
-    <div class="ft"><b>${SUBS[t.sub].i} ${SUBS[t.sub].n}</b><small>${esc(t.txt)}${t.parts>1?` · Parça ${sess.part}/${t.parts}`:''}</small></div>${voiceBtn()}</div>
+    <div class="ft"><b>${SUBS[t.sub].i} ${SUBS[t.sub].n}</b><small>${esc(t.book||t.txt)}${t.parts>1?` · Parça ${sess.part}/${t.parts}`:''}</small></div>${voiceBtn()}</div>
+  ${t.pp&&t.pp[sess.part-1]&&!sess.over?`<p class="pinst">✏️ ${esc(t.pp[sess.part-1])}</p>`:''}
   ${sess.over?`<div class="over card"><div style="font-size:64px">⏰</div><h2>Süre doldu! Bitirdin mi?</h2>
       <div class="stack"><button class="btn big ok" data-act="fin">Bitirdim ✓</button><button class="btn ghost" data-act="more">3 dakika daha</button></div></div>`
    :`<div class="timer">${timerSVG()}<div class="buddy">${L<=1?'🥚':pet().e}<i>✏️</i></div></div>
     <div class="tdig" id="tdig">${mmss(sess.left)}</div>
-    <p class="say">${sess.paused?'⏸ Durduruldu. Hazır olunca devam et.':'✏️ Kalem kâğıt zamanı! Tablet masada beklesin, sen defterine odaklan.'}</p>
-    <div class="row"><button class="btn ghost" data-act="pause">${sess.paused?'▶ Devam':'⏸ Dur'}</button><button class="btn big ok" data-act="fin">Bitirdim ✓</button></div>`}`;
+    <p class="say">${sess.paused?'⏸ Durduruldu. Hazır olunca devam et.':'Kalem kâğıt zamanı! Tablet masada beklesin, sen kitabına odaklan.'}</p>
+    <div class="row"><button class="btn ghost" data-act="pause">${sess.paused?'▶ Devam':'⏸ Dur'}</button><button class="btn ghost" data-act="hint">💡 İpucu</button><button class="btn big ok" data-act="fin">Bitirdim ✓</button></div>`}`;
+};
+
+VIEWS.learn=()=>{
+  const G=GUIDES[sess.gid];if(!G){sess=null;return VIEWS.home()}
+  const sl=G.sl[sess.i],last=sess.i===G.sl.length-1,t=S.tasks.find(x=>x.id===sess.tid);
+  return `<div class="fbar"><button class="ib" data-act="${sess.back?'lback':'quit'}" aria-label="Kapat">✕</button><div class="ft"><b>📖 ${G.n}</b><small>${t?SUBS[t.sub].n+' · ':''}Nasıl çözülür? ${sess.i+1} / ${G.sl.length}</small></div>${voiceBtn()}</div>
+  <div class="card lcard"><div class="lteach"><span class="owl">${level(S.xp)<=1?'🦉':pet().e}</span><div class="lbub"><h2>${sl.h}</h2><p>${sl.s}</p></div></div>${gvis(sl.v)}
+    ${sl.t?`<div class="gtry"><div class="row">${sl.t.o.map((o,i)=>`<button class="lopt" data-act="gtry" data-x="${i}">${o}</button>`).join('')}</div><p class="gfb" id="gfb" hidden></p></div>`:''}</div>
+  <div class="lfoot"><button class="btn ghost" data-act="lprev" aria-label="Geri" ${sess.i?'':'disabled'}>◀</button><button class="btn ghost" data-act="lsay" aria-label="Tekrar dinle">🔊</button><button class="btn big ${last?'ok':''}" data-act="lnext">${last?(sess.back?'Ödeve dön ✏️':'Kâğıda geçiyorum ✏️'):'İleri ▶'}</button></div>`;
 };
 
 VIEWS.moves=()=>{
@@ -828,7 +989,7 @@ VIEWS.parent=()=>{
 const PTABS={};
 PTABS.odev=()=>{
   const ts=today(),f=S.cfg.focus,parts=ts.reduce((a,t)=>a+t.parts,0),brks=Math.max(0,parts-1);
-  const est=parts*f,old=S.tasks.filter(t=>t.d<dkey()&&t.done+t.pend<t.parts);
+  const est=parts*f,old=S.tasks.filter(t=>t.d<dkey()&&t.done+t.pend<t.parts),up=S.tasks.filter(t=>t.d>dkey()).sort((a,b)=>a.d<b.d?-1:1);
   return `<section class="card"><h2>Ödev ekle</h2>
     <span class="lbl">Ders</span><div class="chips" id="psub">${TASK_SUBS.map(k=>`<button class="chip ${V.psub===k?'on':''}" data-act="psub" data-x="${k}">${SUBS[k].i} ${SUBS[k].n}</button>`).join('')}</div>
     <p class="small" id="psubHint" style="margin:8px 0 0">${psubHint(V.psub)}</p>
@@ -838,14 +999,15 @@ PTABS.odev=()=>{
     <span class="lbl">Hızlı ekle</span><div class="chips">${PRESETS.map((p,i)=>`<button class="chip" data-act="pquick" data-x="${i}">${SUBS[p.s].i} ${esc(p.x)}</button>`).join('')}</div>
   </section>
   <section class="card"><h2>Bugünün listesi</h2>
-    ${ts.length?`<div class="tl">${ts.map((t,i)=>`<div class="tr"><span>${SUBS[t.sub].i}</span><div><b>${SUBS[t.sub].n}</b> ${esc(t.txt)}${t.topic?`<small>📅 ${esc(t.topic)}</small>`:''}<small>${t.done}/${t.parts} parça onaylı${t.pend?` · ${t.pend} kontrol bekliyor`:''}</small></div>
+    ${ts.length?`<div class="tl">${ts.map((t,i)=>`<div class="tr"><span>${SUBS[t.sub].i}</span><div><b>${SUBS[t.sub].n}</b> ${esc(t.txt)}${t.book?`<small>📘 ${esc(t.book)}</small>`:''}${t.topic?`<small>📅 ${esc(t.topic)}</small>`:''}${t.kk&&t.kk.length?`<details class="akey"><summary>Cevap anahtarı</summary>${t.kk.map((k,j)=>`<p>${t.kk.length>1?`<b>${j+1}. parça:</b> `:''}${esc(k)}</p>`).join('')}</details>`:''}<small>${t.done}/${t.parts} parça onaylı${t.pend?` · ${t.pend} kontrol bekliyor`:''}</small></div>
       ${t.pend?`<button class="btn ok" data-act="ap1" data-x="${t.id}">Onayla ⭐</button>`:''}
       <button class="mini" data-act="pup" data-x="${t.id}" ${i?'':'disabled'} aria-label="Yukarı">▲</button><button class="mini" data-act="pdel" data-x="${t.id}" aria-label="Sil">🗑</button></div>`).join('')}</div>
       <p class="small" style="margin:10px 0 0">Toplam ≈ ${est} dk odak + ${brks*S.cfg.brk} dk hareket molası${S.cfg.warm?' + 2 dk ısınma':''}.</p>
       ${est>25?`<div class="warn">2. sınıf için önerilen ev ödevi süresi günde <b>yaklaşık 20 dakika</b>. Ödevler düzenli olarak bundan çok uzun sürüyorsa öğretmenle konuşup kısaltma isteyebilirsiniz.</div>`:''}`
     :'<p class="sub">Bugün için ödev yok. Yukarıdan ekleyin.</p>'}
     ${old.length?`<div class="warn">${old.length} eski ödev bitmemiş görünüyor. <button class="sbtn" data-act="pmove">Bugüne taşı</button></div>`:''}
-  </section>`;
+  </section>
+  ${up.length?`<section class="card"><h2>Yaklaşan ödevler</h2><p class="sub">Günü gelince çocuğun yolunda görünür. Erken başlamak isterse bugüne alabilirsiniz.</p><div class="tl">${up.map(t=>`<div class="tr"><span>${SUBS[t.sub].i}</span><div><b>${fmtDay(t.d)}</b> · ${SUBS[t.sub].n}: ${esc(t.txt)}<small>${esc(t.book||'')}${t.book?' · ':''}${t.parts} parça</small></div><button class="btn" data-act="ptoday" data-x="${t.id}">Bugüne al</button><button class="mini" data-act="pdel" data-x="${t.id}" aria-label="Sil">🗑</button></div>`).join('')}</div></section>`:''}`;
 };
 PTABS.mufredat=()=>{
   const w=weekInfo(),n=w.no;
@@ -919,8 +1081,8 @@ PTABS.ipucu=()=>{
 
 VIEWS.setup=()=>{
   const st=V.setup;
-  if(!booted)return `<p class="on-bg" style="text-align:center;padding-top:30vh;font-family:var(--display);font-size:28px">Ödev Kahramanı yükleniyor…</p>`;
-  if(st.step===0)return `<div class="setup"><h1>Ödev Kahramanı</h1><p class="lead">Merhaba! Bu ilk kısmı <b>veli</b> doldurur.</p>
+  if(!booted)return `<div class="splash"><img src="assets/icon-180.png" alt="" width="120" height="120"><p>Ödev Kahramanı yükleniyor…</p></div>`;
+  if(st.step===0)return `<div class="setup"><img class="slogo" src="assets/icon-180.png" alt="" width="96" height="96"><h1>Ödev Kahramanı</h1><p class="lead">Merhaba! Bu ilk kısmı <b>veli</b> doldurur.</p>
     <div class="card"><ul class="how">
       <li><span>📝</span>Siz günün ödevlerini girer, kısa parçalara bölersiniz.</li>
       <li><span>⏱️</span>Çocuğunuz her parçayı görsel sayaçla yapar (varsayılan 10 dk).</li>
@@ -975,9 +1137,11 @@ function showLevelUp(L){
   openModal(`<div class="big">${L===2?pet().e:u.e}</div><h3>${L===2?'Yumurta çatladı! 🐣':'Seviye atladın!'}</h3><p>${esc(txt)}</p><button class="btn big wide" data-act="mclose">Yaşasın! 🎉</button>`);
   say(txt);
 }
-function approveModal(tid,fromChk){
+function approveModal(tid,fromChk,part){
   const t=S.tasks.find(x=>x.id===tid);if(!t)return;
-  openModal(`<div class="big">${SUBS[t.sub].i}</div><h3>Ödevi kontrol ettiniz mi?</h3><p>${SUBS[t.sub].n}: ${esc(t.txt)}</p>
+  const kk=t.kk||[],ks=part&&kk[part-1]?[kk[part-1]]:kk;
+  openModal(`<div class="big">${SUBS[t.sub].i}</div><h3>Ödevi kontrol ettiniz mi?</h3><p>${SUBS[t.sub].n}: ${esc(t.txt)}${t.book?`<br><small>${esc(t.book)}</small>`:''}</p>
+    ${ks.length?`<details class="akey" open><summary>Cevap anahtarı (veli için)</summary>${ks.map(k=>`<p>${esc(k)}</p>`).join('')}</details>`:''}
     <div class="stack"><button class="btn ok" data-act="apv" data-x="${tid}:1:${fromChk?1:0}">⭐ Tamam (+1)</button>
     <button class="btn ok" data-act="apv" data-x="${tid}:2:${fromChk?1:0}">⭐⭐ Çok özenli (+2)</button>
     <button class="btn ghost" data-act="apv" data-x="${tid}:0:${fromChk?1:0}">✏️ Düzeltmesi gerek</button></div>
@@ -1022,8 +1186,24 @@ ACT.pause=()=>{
 };
 ACT.more=()=>{sess.over=false;sess.paused=false;sess.end=now()+3*60000;sess.left=3*60000;sess.total=Math.max(sess.total,3*60000);sess.seg=now();sess.half=true;saveSess();render();say('Üç dakika daha. Sen yaparsın!')};
 ACT.fin=()=>finishFocus();
+ACT.lnext=()=>{const G=GUIDES[sess.gid];if(sess.i>=G.sl.length-1){finishLearn();return}sess.i++;saveSess();render();scrollTo(0,0);const sl=G.sl[sess.i];say(sl.h+'. '+sl.s)};
+ACT.lprev=()=>{if(sess.i>0){sess.i--;saveSess();render();const sl=GUIDES[sess.gid].sl[sess.i];say(sl.h+'. '+sl.s)}};
+ACT.lsay=()=>{const sl=GUIDES[sess.gid].sl[sess.i];say(sl.h+'. '+sl.s)};
+ACT.lback=()=>finishLearn();
+ACT.gtry=(x,b)=>{const T=GUIDES[sess.gid].sl[sess.i].t,o=T.o[+x],ok=o===T.a,f=$('#gfb');
+  b.classList.add(ok?'ok':'no');if(ok){sfx.good();$$('.gtry .lopt').forEach(c=>c.disabled=true)}else sfx.bad();
+  if(f){f.hidden=false;f.className='gfb '+(ok?'ok':'no');f.textContent=ok?T.ok:T.no}say(ok?T.ok:T.no)};
+ACT.hint=()=>{
+  const t=S.tasks.find(x=>x.id===sess.tid);if(!t)return;const G=GUIDES[guideOf(t,sess.part)];
+  openModal(`<div class="big">💡</div><h3>İpucu</h3>${G?`<p class="htip">${G.tip}</p>`:''}${t.hh?`<p class="htip">${esc(t.hh)}</p>`:''}${!G&&!t.hh?'<p class="htip">Soruyu yavaşça bir kez daha oku. Ne istediğini kendi cümlelerinle söyle. Sonra adım adım çöz.</p>':''}
+    <div class="stack">${G?'<button class="btn" data-act="relearn">📖 Konuyu baştan dinle</button>':''}<button class="btn ok" data-act="mclose">Tamam, devam</button></div>`);
+  say([G?G.tip:'',t.hh||''].join(' ').trim()||'Soruyu yavaşça bir kez daha oku.');
+};
+ACT.relearn=()=>{closeModal();const t=S.tasks.find(x=>x.id===sess.tid),gid=guideOf(t,sess.part);if(!GUIDES[gid])return;
+  const back={...sess};if(back.view==='focus'&&!back.paused&&!back.over){back.left=back.end-now();back.used+=now()-back.seg}
+  startLearn(back.tid,back.part,gid,back)};
 ACT.mskip=()=>nextMove();
-ACT.check=()=>gate(()=>approveModal(sess.tid,true));
+ACT.check=()=>gate(()=>approveModal(sess.tid,true,sess.part));
 ACT.later=()=>{const t=S.tasks.find(x=>x.id===sess.tid);if(t){t.pend=Math.min(t.pend+1,t.parts-t.done);save()}afterPart()};
 ACT.apv=x=>{
   const [tid,n,fc]=x.split(':'),t=S.tasks.find(y=>y.id===tid),stars=+n,fromChk=fc==='1';
@@ -1082,6 +1262,7 @@ ACT.padd=()=>{const i=$('#tTxt'),txt=(i.value||'').trim().slice(0,70)||SUBS[V.ps
 ACT.pquick=x=>{const p=PRESETS[+x];addTask(p.s,p.x,p.p)};
 ACT.pdel=x=>{S.tasks=S.tasks.filter(t=>t.id!==x);save();render()};
 ACT.pup=x=>{const ts=S.tasks,i=ts.findIndex(t=>t.id===x);if(i<0)return;let j=i-1;while(j>=0&&ts[j].d!==ts[i].d)j--;if(j<0)return;[ts[i],ts[j]]=[ts[j],ts[i]];save();render()};
+ACT.ptoday=x=>{const t=S.tasks.find(y=>y.id===x);if(t){t.d=dkey();save();render();sfx.good()}};
 ACT.pmove=()=>{S.tasks.forEach(t=>{if(t.d<dkey()&&t.done+t.pend<t.parts)t.d=dkey()});save();render()};
 ACT.rwic=x=>{const r=S.rewards.find(y=>y.id===x);if(!r)return;r.ic=RW_ICONS[(RW_ICONS.indexOf(r.ic)+1)%RW_ICONS.length];save();render()};
 ACT.rwm=x=>{const r=S.rewards.find(y=>y.id===x);if(r&&r.cost>1){r.cost--;save();render()}};
@@ -1109,13 +1290,13 @@ ACT.s_pet=(x,b)=>{V.setup.pet=x;$$('.pets button').forEach(c=>c.classList.toggle
 ACT.s_done=()=>{
   if(S.kid.name){V.view='home';render();return}
   const i=$('#sPet'),pn=(i.value||'').trim()||i.placeholder.replace('Örn. ','');
-  S.kid={name:V.setup.name,pet:V.setup.pet,petName:pn.slice(0,16)};save();V.view='home';render();scrollTo(0,0);sfx.win();
+  S.kid={name:V.setup.name,pet:V.setup.pet,petName:pn.slice(0,16)};save();importInbox();V.view='home';render();scrollTo(0,0);sfx.win();
   say(`Bu senin yumurtan! Ödevlerini bitirip yıldız kazandıkça yumurtadan ${pn} çıkacak!`);
 };
 
 /* ================= başlat ================= */
 if(sess&&sess.view==='focus'&&!sess.paused&&!sess.over&&sess.end<=now()){sess.over=true;sess.left=0}
-if(sess&&!['focus','moves','chk','end'].includes(sess.view))sess=null;
+if(sess&&!['focus','moves','chk','end','learn'].includes(sess.view))sess=null;
 if(sess&&sess.view==='end')sess=null;
 render();
 initSync();
