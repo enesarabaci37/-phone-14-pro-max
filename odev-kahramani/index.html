@@ -1177,9 +1177,12 @@ VIEWS.home=()=>{
         ${n?`<button class="btn big wide" data-act="go">${startLbl}</button>`:`<button class="btn big wide ok" data-act="yuva">🐼 ${esc(ekle(petName(),'acc'))} ziyaret et</button>`}`
       :`<div class="empty"><span>📝</span><p>Bugünün ödevlerini veli ekleyecek. Ödevler kısa parçalara bölünür, her parça bitince yıldız kazanırsın!<br><button class="btn" style="margin-top:10px" data-act="parent">👪 Veli: ödev ekle</button></p></div>`}
     </section>
+    ${(()=>{const up=S.tasks.filter(t=>t.d>dkey()&&t.done+t.pend<t.parts).sort((x,y)=>x.d<y.d?-1:1);if(!up.length)return '';
+      return `<section class="card"><h2>Sıradaki ödevler</h2><div class="tl" style="margin-top:8px">${up.map(t=>`<div class="tr"><span>${SUBS[t.sub].i}</span><div><b>${SUBS[t.sub].n}</b> ${esc(t.txt)}<small>${fmtDay(t.d)}${t.book?' · '+esc(t.book):''}</small></div></div>`).join('')}</div>
+      ${n?'':`<button class="btn big wide" style="margin-top:12px" data-act="pullnext">Şimdi yapalım ▶</button>`}</section>`})()}
     ${pend?`<div class="banner"><span style="font-size:30px">⏳</span><p><b>${pend} parça veli kontrolü bekliyor.</b> Kontrol edilince yıldızlar gelir.</p><button class="btn" data-act="approveAll">👪 Kontrol et</button></div>`:''}
     <div class="duo">
-      <button class="card tile" data-act="yuva"><span>${miniPanda()}</span><div><b>${esc(ekle(petName(),'gen'))} günlüğü</b><small>${(Object.keys(S.msd||{}).length||1)} beceri öğrendi${(S.fr||[]).length?` · ${(S.fr||[]).length} arkadaş`:''}</small></div></button>
+      <button class="card tile" data-act="yuva"><span>${miniPanda()}</span><div><b>${esc(ekle(petName(),'gen'))} günlüğü</b><small>${MS.filter(m=>(S.gp||0)>=m[0]).length} beceri öğrendi${(S.fr||[]).length?` · ${(S.fr||[]).length} arkadaş`:''}</small></div></button>
       <button class="card tile" data-act="odul"><span>${goal?esc(goal.ic):'🎁'}</span><div><b>${goal?esc(goal.name):'Ödüllerim'}</b>
         ${goal?`<small>Hedefim: ${Math.min(S.wallet,goal.cost)} / ${goal.cost} ⭐</small><div class="bar"><i style="width:${Math.min(100,Math.round(S.wallet/goal.cost*100))}%"></i></div>`:'<small>Bir hedef seç, yıldız biriktir!</small>'}</div></button>
     </div>
@@ -1534,6 +1537,7 @@ ACT.padd=()=>{const i=$('#tTxt'),txt=(i.value||'').trim().slice(0,70)||SUBS[V.ps
 ACT.pquick=x=>{const p=PRESETS[+x];addTask(p.s,p.x,p.p)};
 ACT.pdel=x=>{S.tasks=S.tasks.filter(t=>t.id!==x);save();render()};
 ACT.pup=x=>{const ts=S.tasks,i=ts.findIndex(t=>t.id===x);if(i<0)return;let j=i-1;while(j>=0&&ts[j].d!==ts[i].d)j--;if(j<0)return;[ts[i],ts[j]]=[ts[j],ts[i]];save();render()};
+ACT.pullnext=()=>{const up=S.tasks.filter(t=>t.d>dkey()&&t.done+t.pend<t.parts).sort((x,y)=>x.d<y.d?-1:1);if(!up.length)return;const d0=up[0].d;S.tasks.forEach(t=>{if(t.d===d0&&t.done+t.pend<t.parts)t.d=dkey()});day().bonus=false;save();render();sfx.good()};
 ACT.ptoday=x=>{const t=S.tasks.find(y=>y.id===x);if(t){t.d=dkey();save();render();sfx.good()}};
 ACT.pmove=()=>{S.tasks.forEach(t=>{if(t.d<dkey()&&t.done+t.pend<t.parts)t.d=dkey()});save();render()};
 ACT.rwic=x=>{const r=S.rewards.find(y=>y.id===x);if(!r)return;r.ic=RW_ICONS[(RW_ICONS.indexOf(r.ic)+1)%RW_ICONS.length];save();render()};
