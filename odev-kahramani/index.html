@@ -253,6 +253,7 @@ main.home{display:grid;gap:16px}
 details.akey{margin:8px 0;text-align:left;background:light-dark(#EEF7F1,#16302A);border-radius:12px;padding:6px 12px}
 details.akey summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-size:15px;color:var(--ok)}
 details.akey p{margin:6px 0;font-size:15px;color:var(--ink)}
+#toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:40;width:min(92vw,520px);background:#14233D;color:#fff;border-radius:16px;padding:12px 16px;font-size:16px;box-shadow:0 6px 20px rgba(0,0,0,.3)}
 .danger{background:light-dark(#FBD9D8,#4A1C20);color:light-dark(#9B2C2F,#FFC9C9);border-radius:14px;padding:12px 18px;min-height:48px}
 
 /* kurulum */
@@ -498,47 +499,47 @@ function topicNow(k){const w=weekInfo();if(!w.inWeek)return '';return segsAt(k,w
    sl: slaytlar {h: başlık, s: ekranda yazan ve sesli okunan metin, v: görsel, t: mini deneme} */
 const GUIDES={
 yuvarlama:{n:'En yakın onluğa yuvarlama',tip:'Birler basamağına bak. 0, 1, 2, 3 ya da 4 ise aşağıdaki onluğa in. 5, 6, 7, 8 ya da 9 ise yukarıdaki onluğa çık.',sl:[
- {h:'Onluklar kimdir?',s:'Onluklar sonu sıfırla biten sayılardır: on, yirmi, otuz, kırk, elli gibi. Bir sayıyı en yakın onluğa yuvarlamak, o sayıya en yakın onluğu bulmak demektir. Sayı doğrusuna bak: otuz yedi, kırka daha yakın.',v:{line:[30,40,37]}},
- {h:'Sihirli kural: birler basamağı',s:'Sayının birler basamağına bakarız. Birler basamağı sıfır, bir, iki, üç ya da dört ise aşağıdaki onluğa ineriz. Beş, altı, yedi, sekiz ya da dokuz ise yukarıdaki onluğa çıkarız. Kısaca: dört ve altı aşağı, beş ve üstü yukarı!',v:{rule:1}},
- {h:'Birlikte deneyelim',s:'Kırk üçe bakalım. Birler basamağında üç var. Üç küçük, aşağı ineriz: kırk. Şimdi otuz sekiz. Birler basamağında sekiz var. Sekiz büyük, yukarı çıkarız: kırk. Doksan sekizde de birler basamağı sekiz, yukarı çıkarız. Doksandan sonraki onluk yüzdür!',v:{ex:[['43','birler 3, aşağı','40'],['38','birler 8, yukarı','40'],['98','birler 8, yukarı','100']]}},
- {h:'Sıra sende!',s:'Otuz altı hangi onluğa yuvarlanır? Otuz mu, kırk mı?',t:{o:['30','40'],a:'40',ok:'Süper! Birler basamağı altı, yukarı çıktık.',no:'Birler basamağına bak: altı. Altı, beşten büyük mü küçük mü?'}},
- {h:'Şimdi kâğıda!',s:'Şimdi kitabını aç. Her sayının birler basamağını parmağınla göster, sonra kutuya en yakın onluğu yaz. Takılırsan ipucu düğmesine bas.',v:{paper:1}}]},
+ {h:'Onluklar kimdir?',s:'Merhaba {ad}! Bugün seninle çok işe yarayan bir şey öğreneceğiz: sayıları en yakın onluğa yuvarlamak. Önce onlukları tanıyalım. Onluklar sonu sıfırla biten sayılardır: on, yirmi, otuz, kırk, elli… Şimdi aşağıdaki sayı doğrusuna bak. Otuz yedi, turuncu noktada duruyor. Sence otuza mı daha yakın, kırka mı? Evet, kırka daha yakın! Yuvarlamak tam olarak bu demek.',v:{line:[30,40,37]}},
+ {h:'Sihirli kural',s:'Şimdi sana küçük bir sır vereceğim. Bir sayıyı yuvarlarken sadece birler basamağına, yani en sağdaki rakama bakarız. Bu rakam sıfır, bir, iki, üç ya da dörtse aşağıdaki onluğa ineriz. Beş, altı, yedi, sekiz ya da dokuzsa yukarıdaki onluğa çıkarız. Aklında kolayca kalsın diye şöyle diyelim: Dört ve altı aşağı, beş ve üstü yukarı!',v:{rule:1}},
+ {h:'Birlikte deneyelim',s:'Hadi birlikte deneyelim. Kırk üçün birler basamağında üç var. Üç küçük bir sayı, o yüzden aşağı iniyoruz ve kırk buluyoruz. Şimdi otuz sekize bakalım. Birler basamağında sekiz var. Sekiz büyük, yukarı çıkıyoruz: yine kırk! Bir de doksan sekiz var. Birler basamağı sekiz, yukarı çıkıyoruz. Peki doksandan sonra hangi onluk gelir? Yüz! Yani doksan sekiz, yüze yuvarlanır.',v:{ex:[['43','birler 3, aşağı','40'],['38','birler 8, yukarı','40'],['98','birler 8, yukarı','100']]}},
+ {h:'Sıra sende!',s:'Şimdi sıra sende, {ad}. Otuz altı hangi onluğa yuvarlanır? Otuz mu, kırk mı? Doğru cevaba dokun.',t:{o:['30','40'],a:'40',ok:'Harikasın {ad}! Birler basamağı altıydı. Altı, beşten büyük olduğu için yukarı çıktık ve kırk bulduk.',no:'Hımm, bir daha düşünelim. Birler basamağında altı var. Altı, beşten büyük mü, küçük mü? Büyükse yukarı çıkarız.'}},
+ {h:'Şimdi kâğıda!',s:'Çok güzel öğrendin! Şimdi kitabını aç. Her sayının birler basamağını parmağınla göster, kuralı hatırla ve kutuya en yakın onluğu yaz. Takılırsan ipucu düğmesine dokunman yeterli. Ben buradayım!',v:{paper:1}}]},
 testcoz:{n:'Test sorusu nasıl çözülür?',tip:'Soruyu yavaşça oku. Altı çizili kelimeye dikkat et. Şıkları tek tek oku, olmayanların üstünü hafifçe çiz. Cevabı bulunca optik formda o sorunun numarasındaki harfi boya.',sl:[
- {h:'Önce soruyu yavaşça oku',s:'Test sorusunu çözerken acele etmeyiz. Soruyu yavaşça, gerekirse iki kez okuruz. Altı çizili bir kelime varsa ona çok dikkat ederiz. Soruda yanlış kelimesinin altı çiziliyse, yanlış olanı arıyoruz demektir.',v:{text:'Hangisi <u>yanlıştır</u>?'}},
- {h:'Şıkları tek tek oku ve ele',s:'Sonra A, B ve C şıklarını tek tek okuruz. Olamayacağını bildiğimiz şıkkın üstünü kurşun kalemle hafifçe çizeriz. Buna eleme denir. Geriye kalan şık çoğu zaman doğru cevaptır.',v:{elim:[['A) Balıklar ağaçta yaşar.',1],['B) Kuşların kanadı vardır.',0],['C) Kediler havlar.',1]]}},
- {h:'Optik formu boya',s:'Cevabı bulunca sayfadaki küçük dairelere bakarız. Buna optik form denir. Sorunun numarasını buluruz ve yanındaki doğru harfi boyarız. Mesela birinci sorunun cevabı B ise, bir numaranın yanındaki B dairesini boyarız.',v:{optic:1}},
- {h:'Sıra sende!',s:'Diyelim ki üçüncü sorunun cevabı A. Optik formda hangi daireyi boyarsın?',t:{o:['3 numaradaki A','1 numaradaki C'],a:'3 numaradaki A',ok:'Aferin! Önce soru numarası, sonra harf.',no:'Önce sorunun numarasını bul: üç. Sonra harfi: A.'}},
- {h:'Şimdi kâğıda!',s:'Şimdi kitabını aç. Her soruyu yavaşça oku, şıkları ele, cevabı işaretle ve optik formu boya. Takılırsan ipucu düğmesine bas.',v:{paper:1}}]},
+ {h:'Acele etme, yavaşça oku',s:'Merhaba {ad}! Test sorularını çözmenin bir sırrı var: acele etmemek. Önce soruyu yavaşça okuruz, gerekirse bir kez daha. Altı çizili bir kelime gördüğünde dur ve ona çok dikkat et. Mesela soruda yanlış kelimesinin altı çiziliyse, biz yanlış olanı arıyoruz demektir. Bu küçük kelime her şeyi değiştirir!',v:{text:'Hangisi <u>yanlıştır</u>?'}},
+ {h:'Şıkları oku ve ele',s:'Sonra şıkları tek tek okuruz: A, B ve C. Okurken kendine sor: Bu olabilir mi? Olamayacağını bildiğin şıkkın üstünü kurşun kalemle hafifçe çiz. Buna eleme diyoruz. Aşağıdaki örneğe bak: Balıklar ağaçta yaşamaz, kediler de havlamaz. İkisini eledik ve doğru cevap kendiliğinden ortaya çıktı!',v:{elim:[['A) Balıklar ağaçta yaşar.',1],['B) Kuşların kanadı vardır.',0],['C) Kediler havlar.',1]]}},
+ {h:'Optik formu boya',s:'Cevabı bulduğunda sayfadaki küçük dairelere bakacağız. Bunun adı optik form. Önce sorunun numarasını bul, sonra o satırdaki doğru harfi güzelce boya. Mesela birinci sorunun cevabı B ise, bir numaralı satırdaki B dairesini boyarız. Taşırmadan boyamaya çalış!',v:{optic:1}},
+ {h:'Sıra sende!',s:'Hadi bir deneme yapalım. Diyelim ki üçüncü sorunun cevabı A. Optik formda hangi daireyi boyarsın?',t:{o:['3 numaradaki A','1 numaradaki C'],a:'3 numaradaki A',ok:'Aferin sana {ad}! Önce soru numarası, sonra harf. İşte bu kadar kolay.',no:'Az kaldı! Önce sorunun numarasını bul: üç. Sonra o satırdaki harfi: A.'}},
+ {h:'Şimdi kâğıda!',s:'Artık hazırsın! Kitabını aç. Her soruyu yavaşça oku, olmayan şıkları ele, cevabını işaretle ve optik formu boya. Takılırsan ipucu düğmesine dokun.',v:{paper:1}}]},
 benzetme:{n:'Benzetme cümleleri',tip:'Benzetmede bir şeyi başka bir şeye benzetiriz ve gibi kelimesini kullanırız. Cümlenin sonundaki ipucuna bak: sert mi, düz mü, parlıyor mu, sallanıyor mu? Sonra kutudan buna uyan kelimeyi seç ve üstünü çiz.',sl:[
- {h:'Benzetme nedir?',s:'Benzetmede bir şeyi, ona benzeyen başka bir şeye benzetiriz. Arada çoğunlukla gibi kelimesini kullanırız. Mesela: Kar, yorgan gibi her yeri örttü. Burada karı yorgana benzettik, çünkü ikisi de her yeri kaplar.',v:{text:'Kar, <b>yorgan gibi</b> her yeri örttü.'}},
- {h:'İpucu kelimeyi bul',s:'Boşluğu doldururken cümlenin sonuna bakarız. Orada bir ipucu vardır: sert, düz, parlak ya da sallanıyor gibi. Sonra kendimize sorarız: Çok sert olan ne? Sallanan ne? Kutudaki kelimelerden buna uyanı seçeriz.',v:{text:'Ekmek ______ gibi <u>sert</u> olmuş.<br><small>Sert olan ne olabilir?</small>'}},
- {h:'Kullandığın kelimenin üstünü çiz',s:'Bir kelimeyi kullanınca kutudaki üstünü hafifçe çiz. Böylece kalan kelimeler azalır ve son boşluklar kolaylaşır.',v:{words:['elma','yorgan','buz','kuş']}},
- {h:'Sıra sende!',s:'Bebek, şeker gibi tatlıydı mı, taş gibi tatlıydı mı? Boşluğa hangisi gelir?',t:{o:['şeker','taş'],a:'şeker',ok:'Evet! Şeker tatlıdır, bebeği şekere benzettik.',no:'Taş tatlı mı? Tatlı olan hangisi?'}},
- {h:'Şimdi kâğıda!',s:'Şimdi kitabını aç. Her cümleyi sesli oku, ipucu kelimeyi bul ve uygun kelimeyi boşluğa yaz.',v:{paper:1}}]},
+ {h:'Kelimelerle resim yapmak',s:'Merhaba {ad}! Bugün kelimelerle resim yapmayı öğreneceğiz. Buna benzetme diyoruz. Bir şeyi, ona benzeyen başka bir şeye benzetiriz ve arada çoğunlukla gibi kelimesini kullanırız. Mesela: Kar, yorgan gibi her yeri örttü. Gözünün önüne getir: Karı kocaman beyaz bir yorgana benzettik, çünkü ikisi de her yeri kaplıyor. Ne güzel, değil mi?',v:{text:'Kar, <b>yorgan gibi</b> her yeri örttü.'}},
+ {h:'İpucu kelimeyi bul',s:'Boşluğu doldurmanın bir sırrı var: Cümlenin sonundaki ipucu kelimeyi bul. Sert, düz, parlak ya da sallanıyor gibi. Sonra kendine sor: Çok sert olan ne olabilir? Sallanan ne olabilir? Aşağıdaki cümlede ekmek çok sert olmuş. Sence ekmeği neye benzetebiliriz? Kutudaki kelimelerden bu ipucuna en çok uyanı seçeriz.',v:{text:'Ekmek ______ gibi <u>sert</u> olmuş.<br><small>Sert olan ne olabilir?</small>'}},
+ {h:'Küçük bir hile',s:'Bir de sana küçük bir hile öğreteyim. Bir kelimeyi kullandığında, kutudaki üstünü hafifçe çiz. Böylece geriye kalan kelimeler azalır ve son boşluklar çok kolaylaşır. Bak, aşağıda iki kelimeyi kullandık ve üstlerini çizdik.',v:{words:['elma','yorgan','buz','kuş']}},
+ {h:'Sıra sende!',s:'Şimdi sıra sende, {ad}. Bebek, boşluk gibi tatlıydı. Bu boşluğa şeker mi gelir, taş mı?',t:{o:['şeker','taş'],a:'şeker',ok:'Bravo {ad}! Şeker tatlıdır, bebeği de şekere benzettik. Çok güzel bir benzetme oldu.',no:'Hımm, taş tatlı olur mu? Tadına bakmasak iyi olur! Tatlı olan hangisi, bir daha düşün.'}},
+ {h:'Şimdi kâğıda!',s:'Çok güzel öğrendin! Şimdi kitabını aç. Her cümleyi sesli oku, ipucu kelimeyi bul ve uygun kelimeyi boşluğa yaz. Kullandığın kelimenin üstünü çizmeyi unutma!',v:{paper:1}}]},
 soruunlem:{n:'Soru ve ünlem cümleleri',tip:'Soru cümlesi bir şey sorar: içinde mi, mı, mu, mü, kim, ne, kaçta, niçin olabilir. Ünlem cümlesi bir duygu anlatır: Oh, Eyvah, Aa, Tüh, Yaşasın gibi kelimelerle başlayabilir.',sl:[
- {h:'Soru cümlesi',s:'Soru cümlesi bir şey sorar ve cevap bekler. Sonuna soru işareti koyarız. İçinde çoğunlukla mi, mı, mu, mü ya da kim, ne, nerede, kaçta, niçin gibi soru kelimeleri olur. Mesela: Yarın parka gidecek miyiz?',v:{text:'Yarın parka gidecek <b>miyiz</b>?'}},
- {h:'Ünlem cümlesi',s:'Ünlem cümlesi bir duyguyu anlatır: sevinç, şaşkınlık, korku ya da üzüntü. Sonuna ünlem işareti koyarız. Çoğu zaman Oh, Eyvah, Aa, Tüh, Yaşasın gibi kelimelerle başlar. Mesela: Yaşasın, kar yağıyor!',v:{text:'<b>Yaşasın</b>, kar yağıyor!'}},
- {h:'Sesli okuma hilesi',s:'Emin olamazsan cümleyi sesli oku. Bir şey soruyorsan sesin sonda yükselir. Bir duyguyu söylüyorsan heyecanla söylersin. Cümlenin ilk kelimesi de sana ipucu verir.'},
- {h:'Sıra sende!',s:'Eyvah, şemsiyemi unuttum. Bu hangi cümle? Soru cümlesi mi, ünlem cümlesi mi?',t:{o:['Soru','Ünlem'],a:'Ünlem',ok:'Doğru! Eyvah bir duyguyu anlatıyor.',no:'Bu cümle bir şey soruyor mu? Eyvah hangi duyguyu anlatır?'}},
- {h:'Şimdi kâğıda!',s:'Şimdi tabloya geç. Her cümleyi oku, soru mu ünlem mi karar ver ve doğru sütuna işaret koy.',v:{paper:1}}]},
+ {h:'Soru soran cümleler',s:'Merhaba {ad}! Biliyor musun, cümlelerin de görevleri ve duyguları vardır. Bazı cümleler bir şey sorar ve cevap bekler. Bunlara soru cümlesi diyoruz ve sonuna soru işareti koyuyoruz. İçlerinde çoğunlukla mi, mı, mu, mü ya da kim, ne, nerede, kaçta, niçin gibi soru kelimeleri olur. Mesela: Yarın parka gidecek miyiz?',v:{text:'Yarın parka gidecek <b>miyiz</b>?'}},
+ {h:'Duygu anlatan cümleler',s:'Bazı cümleler ise bir duyguyu anlatır: sevinç, şaşkınlık, korku ya da üzüntü. Bunlara ünlem cümlesi diyoruz ve sonuna ünlem işareti koyuyoruz. Çoğu zaman Oh, Eyvah, Aa, Tüh ya da Yaşasın gibi kelimelerle başlarlar. Mesela: Yaşasın, kar yağıyor! Bunu söylerken ne kadar sevindiğini duyabiliyor musun?',v:{text:'<b>Yaşasın</b>, kar yağıyor!'}},
+ {h:'Sesli okuma hilesi',s:'Kararsız kalırsan sana bir hile: Cümleyi sesli oku! Bir şey soruyorsan sesin sonda yükselir, tıpkı bir şeyi merak ettiğinde olduğu gibi. Bir duygu anlatıyorsan heyecanla söylersin. Cümlenin ilk kelimesi de sana çoğu zaman ipucu verir.'},
+ {h:'Sıra sende!',s:'Hadi deneyelim. Eyvah, şemsiyemi unuttum! Bu hangi cümle? Soru cümlesi mi, ünlem cümlesi mi?',t:{o:['Soru','Ünlem'],a:'Ünlem',ok:'Doğru bildin {ad}! Eyvah kelimesi bir telaşı, bir duyguyu anlatıyor. Bu bir ünlem cümlesi.',no:'Bir daha düşünelim. Bu cümle bir şey soruyor mu? Yoksa eyvah deyip bir duyguyu mu anlatıyor?'}},
+ {h:'Şimdi kâğıda!',s:'Harika! Şimdi tabloya geç. Her cümleyi sesli oku, soru mu ünlem mi karar ver ve doğru sütuna işaret koy.',v:{paper:1}}]},
 karma12:{n:'Haftanın karışık soruları',tip:'Tersten yuvarlama: Elliye kırk beşten elli dörde kadar olan sayılar yuvarlanır. Her gibi benzetme değildir: girdiği gibi, girer girmez demektir. Soru cümlesinde niçin, kim, ne gibi bir soru kelimesi vardır.',sl:[
- {h:'Bu sayfada neler var?',s:'Bu sayfada bu haftanın konuları karışık: yuvarlama, benzetme, soru cümlesi ve acil durumlar. Her soruda doğru olan seçeneğin yanındaki daireye tik işareti koyacaksın.'},
- {h:'Tersten yuvarlama',s:'Bazen soru tersten sorulur: Hangi sayılar elliye yuvarlanır? Kırk beşten elli dörde kadar olan sayılar! Kırk beşin birler basamağı beş, yukarı çıkar ve elli olur. Elli dördün birler basamağı dört, aşağı iner ve yine elli olur. Yani elliye yuvarlanan en küçük sayı kırk beş, en büyük sayı elli dörttür.',v:{range:[45,50,54]}},
- {h:'Her "gibi" benzetme değildir!',s:'Dikkat! Gibi kelimesi her zaman benzetme yapmaz. Eve girdiği gibi uyudu cümlesinde gibi, girer girmez demektir. Benzetmede bir şey gerçekten başka bir şeye benzetilir: Bulutlar pamuk gibi.',v:{text:'Eve girdiği gibi uyudu. <small>(benzetme değil)</small><br>Bulutlar <b>pamuk gibi</b>. <small>(benzetme)</small>'}},
- {h:'Sıra sende!',s:'Hangisi kırka yuvarlanır? Otuz dört mü, kırk dört mü?',t:{o:['34','44'],a:'44',ok:'Harika! Kırk dördün birleri dört, aşağı iner ve kırk olur.',no:'Otuz dört aşağı inince kaç olur? Otuz! Diğerine bak.'}},
- {h:'Şimdi kâğıda!',s:'Şimdi kitabını aç. Her soruyu yavaşça oku ve doğru seçeneğe tik işareti koy. Takılırsan ipucu düğmesine bas.',v:{paper:1}}]},
+ {h:'Karışık bir bulmaca',s:'Merhaba {ad}! Bu sayfa küçük, karışık bir bulmaca gibi. İçinde bu haftanın bütün konuları var: yuvarlama, benzetme, soru cümlesi ve acil durumlar. Her soruda doğru seçeneğin yanındaki daireye tik işareti koyacaksın. Ama önce iki önemli şeyi birlikte hatırlayalım.'},
+ {h:'Tersten yuvarlama',s:'Bazen yuvarlama sorusu tersten sorulur: Hangi sayılar elliye yuvarlanır? Birlikte düşünelim. Kırk beşin birler basamağı beş, yukarı çıkar ve elli olur. Elli dördün birler basamağı dört, aşağı iner ve yine elli olur. Yani kırk beşten elli dörde kadar bütün sayılar elliye yuvarlanır. Bunların en küçüğü kırk beş, en büyüğü elli dört. Aşağıdaki sayılara bak, hepsi elliye gidiyor!',v:{range:[45,50,54]}},
+ {h:'Küçük bir tuzak',s:'Şimdi küçük bir tuzağı öğrenelim. Gibi kelimesi her zaman benzetme yapmaz! Eve girdiği gibi uyudu cümlesinde gibi, girer girmez demek. Kimse kimseye benzetilmiyor. Ama bulutlar pamuk gibi dediğimizde, bulutları gerçekten pamuğa benzetiyoruz. İşte benzetme bu!',v:{text:'Eve girdiği gibi uyudu. <small>(benzetme değil)</small><br>Bulutlar <b>pamuk gibi</b>. <small>(benzetme)</small>'}},
+ {h:'Sıra sende!',s:'Hadi deneyelim, {ad}. Hangisi kırka yuvarlanır? Otuz dört mü, kırk dört mü?',t:{o:['34','44'],a:'44',ok:'Süpersin {ad}! Kırk dördün birler basamağı dört, aşağı iner ve kırk olur.',no:'Bir bakalım: Otuz dört aşağı inince kaç olur? Otuz! O zaman diğerine bak.'}},
+ {h:'Şimdi kâğıda!',s:'Artık hazırsın! Kitabını aç, her soruyu yavaşça oku ve doğru seçeneğe tik işareti koy. Takılırsan ipucu düğmesine dokun.',v:{paper:1}}]},
 konuana:{n:'Konu ve ana düşünce',tip:'Konu için sor: Bu metinde ne anlatılıyor? Ana düşünce için sor: Bu metinden nasıl bir ders çıkardım? Cevabını tam cümleyle yaz, büyük harfle başla, sonuna nokta koy.',sl:[
- {h:'Konu nedir?',s:'Bir metnin konusu, metinde en çok anlatılan şeydir. Konuyu bulmak için kendimize sorarız: Bu metinde ne anlatılıyor? Kim, ne yaptı?',v:{text:'❓ Bu metinde <b>ne anlatılıyor</b>?'}},
- {h:'Ana düşünce nedir?',s:'Ana düşünce, yazarın bize vermek istediği mesajdır. Bulmak için sorarız: Bu metinden nasıl bir ders çıkardım? Ana düşünce çoğunlukla herkese verilen bir öğüt gibidir.',v:{text:'💡 Bu metinden <b>nasıl bir ders</b> çıkardım?'}},
- {h:'Birlikte deneyelim',s:'Bu küçük hikâyeyi dinle. Ali her akşam saksıdaki çiçeğini suladı. Bir gün çiçek kocaman açtı ve Ali çok sevindi. Konusu: Ali\'nin çiçeğini sulaması ve çiçeğin açması. Ana düşüncesi: Emek verirsek güzel sonuçlar alırız.',v:{story:['Ali her akşam saksıdaki çiçeğini suladı. Bir gün çiçek kocaman açtı ve Ali çok sevindi.','Konu: Ali\'nin çiçeğini sulaması ve çiçeğin açması.','Ana düşünce: Emek verirsek güzel sonuçlar alırız.']}},
- {h:'Sıra sende!',s:'Hangisi bir ders veriyor, yani ana düşünce?',t:{o:['Ali\'nin bir çiçeği vardı.','Emek verirsek güzel sonuçlar alırız.'],a:'Emek verirsek güzel sonuçlar alırız.',ok:'Evet! Bu bir ders, yani ana düşünce.',no:'Bu sadece olanı anlatıyor. Ders veren hangisi?'}},
- {h:'Şimdi kâğıda!',s:'Şimdi metni yavaşça ve sesli oku. Önce konusunu, sonra ana düşüncesini tam cümleyle yaz. Cümleye büyük harfle başla, sonuna nokta koy.',v:{paper:1}}]},
+ {h:'Metnin konusu',s:'Merhaba {ad}! Bugün okuduğumuz metinlerin sırrını çözeceğiz. Her metnin bir konusu vardır. Konu, metinde en çok anlatılan şeydir. Konuyu bulmak için kendimize şunu sorarız: Bu metinde ne anlatılıyor? Kim, ne yaptı?',v:{text:'❓ Bu metinde <b>ne anlatılıyor</b>?'}},
+ {h:'Metnin ana düşüncesi',s:'Her metnin bir de ana düşüncesi vardır. Ana düşünce, yazarın bize vermek istediği mesajdır, yani metnin bize öğrettiği derstir. Bulmak için şunu sorarız: Bu metinden nasıl bir ders çıkardım? Ana düşünce çoğu zaman herkese verilen bir öğüt gibidir.',v:{text:'💡 Bu metinden <b>nasıl bir ders</b> çıkardım?'}},
+ {h:'Birlikte deneyelim',s:'Hadi birlikte deneyelim. Sana kısa bir hikâye okuyacağım, iyi dinle. Ali her akşam saksıdaki çiçeğini suladı. Bir gün çiçek kocaman açtı ve Ali çok sevindi. Bu hikâyede ne anlatılıyor? Ali\'nin çiçeğini sulaması ve çiçeğin açması. İşte bu konusu! Peki bu hikâyeden ne öğrendik? Emek verirsek güzel sonuçlar alırız. İşte bu da ana düşüncesi!',v:{story:['Ali her akşam saksıdaki çiçeğini suladı. Bir gün çiçek kocaman açtı ve Ali çok sevindi.','Konu: Ali\'nin çiçeğini sulaması ve çiçeğin açması.','Ana düşünce: Emek verirsek güzel sonuçlar alırız.']}},
+ {h:'Sıra sende!',s:'Sıra sende, {ad}. Aşağıdakilerden hangisi bize bir ders veriyor? Yani ana düşünce hangisi?',t:{o:['Ali\'nin bir çiçeği vardı.','Emek verirsek güzel sonuçlar alırız.'],a:'Emek verirsek güzel sonuçlar alırız.',ok:'Harika {ad}! Bu cümle hepimize bir ders veriyor. İşte ana düşünce bu.',no:'Bu cümle sadece olanı anlatıyor, bize bir ders vermiyor. Ders veren cümleyi bul.'}},
+ {h:'Şimdi kâğıda!',s:'Çok güzel öğrendin! Şimdi metni yavaşça ve sesli oku. Önce konusunu, sonra ana düşüncesini yaz. Cümlene büyük harfle başla, sonuna da nokta koymayı unutma.',v:{paper:1}}]},
 sayilar100:{n:'Sayılar: okunuş, bloklar, örüntü',tip:'Okunuşta önce onlar, sonra birler söylenir. Uzun çubuk on, küp birdir. Örüntüde sayılar arasındaki farka bak. Geriye doğru sayarken başladığın sayıyı da kâğıda yaz. Basamak değeri: otuz sekizde üç, otuz eder.',sl:[
- {h:'Sayıların okunuşu',s:'İki basamaklı bir sayıyı okurken önce onlar basamağını, sonra birler basamağını söyleriz: otuz beş gibi. Onlukları hatırlayalım: on, yirmi, otuz, kırk, elli, altmış, yetmiş, seksen, doksan.',v:{tens:1}},
- {h:'Onluk bloklar',s:'Uzun çubuk on küpten oluşur, yani on eder. Tek küp ise birdir. Önce çubukları onar onar sayarız: on, yirmi. Sonra küpleri ekleriz: yirmi bir, yirmi iki, yirmi üç.',v:{blocks:[2,3]}},
- {h:'Örüntü ve ritmik sayma',s:'Örüntüde sayılar hep aynı miktarda artar ya da azalır. Üç, altı, dokuz, on iki: hep üç artıyor. Geriye doğru sayarken başladığın sayıyı da kâğıda yaz, sonra her seferinde aynı miktarı çıkar. Kâğıda yazarak saymak hatayı önler.',v:{seq:[3,6,9,12]}},
- {h:'Basamak değeri',s:'Bir rakamın değeri, bulunduğu basamağa göre değişir. Elli ikide beş onlar basamağında, değeri elli. İki birler basamağında, değeri iki. Elli iki sayısında beşin basamak değeri kaçtır?',t:{o:['5','50'],a:'50',ok:'Süper! Beş onlar basamağında, değeri elli.',no:'Beş hangi basamakta? Onlar basamağındaysa değeri kaç olur?'}},
- {h:'Şimdi kâğıda!',s:'Şimdi kitabını aç. Her soruyu yavaşça oku. Yanlış kelimesinin altı çiziliyse dikkat et. Şıkları ele ve cevabını optik formda boya.',v:{paper:1}}]}
+ {h:'Sayıların okunuşu',s:'Merhaba {ad}! Bugün sayılarla küçük bir maceraya çıkıyoruz. İki basamaklı bir sayıyı okurken önce onlar basamağını, sonra birler basamağını söyleriz. Mesela otuz beş. Önce onlukları bir şarkı gibi hatırlayalım: on, yirmi, otuz, kırk, elli, altmış, yetmiş, seksen, doksan.',v:{tens:1}},
+ {h:'Onluk bloklar',s:'Şimdi bloklara bakalım. Uzun çubuk, on tane küpün üst üste gelmesiyle oluşur, yani on eder. Tek küp ise birdir. Önce çubukları onar onar sayarız: on, yirmi. Sonra küpleri tek tek ekleriz: yirmi bir, yirmi iki, yirmi üç. İşte bu kadar!',v:{blocks:[2,3]}},
+ {h:'Örüntü ve ritmik sayma',s:'Örüntüde sayılar hep aynı miktarda artar ya da azalır. Üç, altı, dokuz, on iki. Fark ettin mi? Hep üç artıyor. Geriye doğru sayarken de bir sırrım var: Başladığın sayıyı kâğıda yaz, sonra her seferinde aynı miktarı çıkarıp yanına yaz. Kâğıda yazarak saymak hata yapmanı önler.',v:{seq:[3,6,9,12]}},
+ {h:'Basamak değeri',s:'Son olarak basamak değeri. Bir rakamın değeri, oturduğu basamağa göre değişir. Elli iki sayısında beş, onlar basamağında oturuyor, o yüzden değeri elli. İki ise birler basamağında, değeri sadece iki. Şimdi sana soruyorum: Elli iki sayısında beşin basamak değeri kaçtır?',t:{o:['5','50'],a:'50',ok:'Mükemmel {ad}! Beş onlar basamağında oturuyor, değeri elli.',no:'Bir daha bakalım. Beş hangi basamakta oturuyor? Onlar basamağındaysa değeri beş değil, elli olur.'}},
+ {h:'Şimdi kâğıda!',s:'Artık hazırsın! Kitabını aç. Her soruyu yavaşça oku. Yanlış kelimesinin altı çiziliyse dikkat et. Olmayan şıkları ele ve cevabını optik formda boya.',v:{paper:1}}]}
 };
 function gLine(a,b,m){
   const X=v=>36+(v-a)/(b-a)*528,near=Math.round(m/10)*10;
@@ -569,7 +570,7 @@ const guideOf=(t,part)=>(t&&((t.gp&&t.gp[part-1])||t.g))||'';
 
 /* ================= durum ================= */
 const KEY='odev-kahramani-v1',SKEY='odev-kahramani-sess';
-const DEF=()=>({v:1,t:0,kid:{name:'',pet:'kedi',petName:''},pin:'',cfg:{focus:10,brk:2,warm:true,voice:true},
+const DEF=()=>({v:1,t:0,kid:{name:'',pet:'kedi',petName:''},pin:'',cfg:{focus:10,brk:2,warm:true,voice:true,vc:'',rate:.95},
   tasks:[],rewards:DEF_RW.map(r=>({...r,id:uid()})),goal:null,xp:0,wallet:0,log:{},imp:[]});
 function norm(r){
   const d=DEF();if(!r||typeof r!=='object')return d;
@@ -671,25 +672,45 @@ const sfx={tap:()=>tone(540,.07,'triangle',.07),good:()=>{tone(660,.12,'sine',.1
   chime:()=>[784,988,1175,988,1175].forEach((f,i)=>tone(f,.3,'sine',.12,i*.22)),beep:()=>tone(880,.08,'square',.05),bad:()=>tone(200,.2,'sawtooth',.05)};
 
 /* sesli okuma: önce Claude sesi, yoksa tarayıcının Türkçe sesi */
-let ttsP=null,ttsOff=false,trVoice=null;
+/* Ses: Claude anlatıcı sesi baştan hazırlanır; dokunma anında beklemeden konuşulur (iPhone dokunuş dışında sesi engeller).
+   Claude sesi yoksa cihazın Türkçe sesi, o da yoksa ekranda uyarı. */
+let TTSo=null,ttsOff=false,trVoice=null,lastErr='',ssUnlocked=false;
 const hasSS='speechSynthesis' in window&&'SpeechSynthesisUtterance' in window;
 function pickVoice(){try{const vs=speechSynthesis.getVoices()||[];const c=vs.filter(v=>/^tr/i.test(v.lang||''));trVoice=c.find(v=>/enhanced|premium|geliştirilmiş/i.test(v.name))||c.find(v=>v.localService)||c[0]||null}catch(e){}}
 if(hasSS){pickVoice();try{speechSynthesis.addEventListener('voiceschanged',pickVoice)}catch(e){}}
-function ssSpeak(t){if(!hasSS)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='tr-TR';if(trVoice)u.voice=trVoice;u.rate=.95;u.pitch=1.05;speechSynthesis.speak(u)}catch(e){}}
-function getTTS(){
-  if(ttsOff)return Promise.resolve(null);
-  if(!ttsP){const C=window.claude;ttsP=C&&C.use?C.use('tts').catch(()=>null):Promise.resolve(null)}
-  return Promise.race([ttsP,new Promise(r=>setTimeout(()=>r('wait'),1200))]);
+try{const C=window.claude;if(C&&C.use)C.use('tts').then(t=>{TTSo=t||null},()=>{TTSo=null})}catch(e){}
+document.addEventListener('pointerdown',()=>{
+  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){}
+  if(ssUnlocked||!hasSS||(TTSo&&!ttsOff))return;ssUnlocked=true;
+  try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}
+},{capture:true});
+function note(msg){let n=$('#toast');if(!n){n=document.createElement('div');n.id='toast';n.setAttribute('role','status');document.body.append(n)}n.textContent=msg;n.hidden=false;clearTimeout(note.t);note.t=setTimeout(()=>n.hidden=true,7000)}
+const cleanTxt=t=>String(t).replace(/<[^>]+>/g,' ').replace(/&[a-z]+;/g,' ').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu,' ').replace(/\s+/g,' ').trim();
+const sentences=t=>(t.match(/[^.!?…]+[.!?…]*/g)||[t]).map(x=>x.trim()).filter(Boolean);
+function ssSpeak(t){
+  if(!hasSS){note('🔇 Bu cihazda sesli okuma bulunamadı. Yazıları birlikte okuyabilirsiniz.');return}
+  try{speechSynthesis.cancel();
+    sentences(t).forEach(x=>{const u=new SpeechSynthesisUtterance(x);u.lang='tr-TR';if(trVoice)u.voice=trVoice;u.rate=Math.min(1,(S.cfg.rate||.95));u.pitch=1.05;
+      u.onerror=e=>{if(e&&e.error&&!/interrupted|canceled/.test(e.error)){lastErr='cihaz: '+e.error;note('🔇 Ses çalınamadı. Telefonun sessiz modunu kapatıp sesi açın.')}};speechSynthesis.speak(u)});
+  }catch(e){lastErr='cihaz: '+e.message}
 }
-function say(text){
-  if(!S.cfg.voice||!text)return;
-  const clean=String(text).replace(/<[^>]+>/g,' ').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}⭐]/gu,' ').replace(/\s+/g,' ').trim();
-  getTTS().then(t=>{
-    if(t&&t!=='wait'){t.speak(clean,{language:'tr',rate:1}).catch(e=>{if(e&&(e.code==='not_granted'||e.code==='unavailable')){ttsOff=true;ssSpeak(clean)}});return}
-    ssSpeak(clean);
-  });
+function say(text,force){
+  if((!S.cfg.voice&&!force)||!text)return;
+  const clean=cleanTxt(text);if(!clean)return;
+  if(TTSo&&!ttsOff){
+    const o={language:'tr',rate:S.cfg.rate||.95};if(S.cfg.vc)o.voice=S.cfg.vc;
+    const lines=sentences(clean).map(x=>Object.assign({text:x},o));
+    try{TTSo.speak(lines,o).catch(e=>{
+      const c=(e&&e.code)||'';if(/stopped|replaced|interrupted|viewer_stopped|cancel/.test(c))return;
+      lastErr='claude: '+(c||String(e));
+      if(c==='busy'||c==='rate_limited'){ssSpeak(clean);return}
+      ttsOff=true;note('🔇 Claude sesi açılamadı, cihazın sesine geçtim. Bir daha 🔊 düğmesine dokunun. Yine sessizse sağ alttaki hoparlör simgesine dokunun ve sessiz modu kapatın.');
+    })}catch(e){lastErr='claude: '+e.message;ttsOff=true;ssSpeak(clean)}
+    return;
+  }
+  ssSpeak(clean);
 }
-function hush(){try{if(hasSS)speechSynthesis.cancel()}catch(e){}ttsP&&ttsP.then(t=>{try{t&&t.stop&&t.stop()}catch(e){}})}
+function hush(){try{if(hasSS)speechSynthesis.cancel()}catch(e){}try{TTSo&&TTSo.stop&&TTSo.stop()}catch(e){}}
 
 /* ekran açık kalsın (destekleniyorsa) */
 let wake=null;
@@ -758,7 +779,8 @@ function go(){
   if(gid&&GUIDES[gid]&&!(n.t.seen||[]).includes(gid)){startLearn(n.t.id,n.p,gid,null);return}
   startFocus(n.t.id,n.p,S.cfg.focus);
 }
-function startLearn(tid,part,gid,back){sess={view:'learn',tid,part,gid,i:0,back};saveSess();keepAwake(true);render();scrollTo(0,0);say(GUIDES[gid].sl[0].h+'. '+GUIDES[gid].sl[0].s)}
+const gtext=t=>String(t).replace(/\{ad\}/g,S.kid.name||'kahraman');
+function startLearn(tid,part,gid,back){sess={view:'learn',tid,part,gid,i:0,back};saveSess();keepAwake(true);render();scrollTo(0,0);say(gtext(GUIDES[gid].sl[0].s))}
 function finishLearn(){
   const t=S.tasks.find(x=>x.id===sess.tid),gid=sess.gid,back=sess.back,part=sess.part;
   if(t){t.seen=t.seen||[];if(!t.seen.includes(gid))t.seen.push(gid);save()}
@@ -905,7 +927,7 @@ VIEWS.learn=()=>{
   const G=GUIDES[sess.gid];if(!G){sess=null;return VIEWS.home()}
   const sl=G.sl[sess.i],last=sess.i===G.sl.length-1,t=S.tasks.find(x=>x.id===sess.tid);
   return `<div class="fbar"><button class="ib" data-act="${sess.back?'lback':'quit'}" aria-label="Kapat">✕</button><div class="ft"><b>📖 ${G.n}</b><small>${t?SUBS[t.sub].n+' · ':''}Nasıl çözülür? ${sess.i+1} / ${G.sl.length}</small></div>${voiceBtn()}</div>
-  <div class="card lcard"><div class="lteach"><span class="owl">${level(S.xp)<=1?'🦉':pet().e}</span><div class="lbub"><h2>${sl.h}</h2><p>${sl.s}</p></div></div>${gvis(sl.v)}
+  <div class="card lcard"><div class="lteach"><span class="owl">${level(S.xp)<=1?'🦉':pet().e}</span><div class="lbub"><h2>${sl.h}</h2><p>${sl.s.replace(/\{ad\}/g,esc(S.kid.name||'kahraman'))}</p></div></div>${gvis(sl.v)}
     ${sl.t?`<div class="gtry"><div class="row">${sl.t.o.map((o,i)=>`<button class="lopt" data-act="gtry" data-x="${i}">${o}</button>`).join('')}</div><p class="gfb" id="gfb" hidden></p></div>`:''}</div>
   <div class="lfoot"><button class="btn ghost" data-act="lprev" aria-label="Geri" ${sess.i?'':'disabled'}>◀</button><button class="btn ghost" data-act="lsay" aria-label="Tekrar dinle">🔊</button><button class="btn big ${last?'ok':''}" data-act="lnext">${last?(sess.back?'Ödeve dön ✏️':'Kâğıda geçiyorum ✏️'):'İleri ▶'}</button></div>`;
 };
@@ -1055,6 +1077,10 @@ PTABS.ayar=()=>`<section class="card"><h2>Süreler</h2>
   <span class="lbl">Hareket molası (dakika)</span><div class="seg">${[1,2,3].map(n=>`<button class="${S.cfg.brk===n?'on':''}" data-act="cfg" data-x="brk:${n}">${n}</button>`).join('')}</div>
   <span class="lbl">Başlamadan önce 2 dk ısınma</span><div class="seg"><button class="${S.cfg.warm?'on':''}" data-act="cfg" data-x="warm:1">Açık</button><button class="${S.cfg.warm?'':'on'}" data-act="cfg" data-x="warm:0">Kapalı</button></div>
   <span class="lbl">Sesli okuma</span><div class="seg"><button class="${S.cfg.voice?'on':''}" data-act="cfg" data-x="voice:1">Açık</button><button class="${S.cfg.voice?'':'on'}" data-act="cfg" data-x="voice:0">Kapalı</button></div>
+  <span class="lbl">Anlatıcı sesi (seçince örnek okur)</span><div class="seg">${[['','Varsayılan'],['buttery','Ses 1'],['airy','Ses 2'],['glassy','Ses 3'],['rounded','Ses 4']].map(([v,n])=>`<button class="${(S.cfg.vc||'')===v?'on':''}" data-act="cfg" data-x="vc:${v}">${n}</button>`).join('')}</div>
+  <span class="lbl">Konuşma hızı</span><div class="seg">${[[.85,'Yavaş'],[.95,'Normal'],[1.05,'Biraz hızlı']].map(([v,n])=>`<button class="${(S.cfg.rate||.95)===v?'on':''}" data-act="cfg" data-x="rate:${v}">${n}</button>`).join('')}</div>
+  <div class="row" style="justify-content:flex-start;margin-top:12px"><button class="btn ghost" data-act="vtest">▶ Sesi dene</button></div>
+  <p class="small">Ses: ${TTSo&&!ttsOff?'Claude anlatıcı sesi':hasSS?'cihazın Türkçe sesi':'bu cihazda sesli okuma yok'}${lastErr?` · son hata: ${esc(lastErr)}`:''}. iPhone'da ses gelmezse sessiz modu kapatın ve ses düzeyini açın.</p>
   <p class="small">Odaklanmakta çok zorlanıyorsa 5-8 dakikayla başlayıp yavaşça artırın.</p></section>
   <section class="card"><h2>Çocuk ve hayvan</h2>
   <label class="lbl" for="kName">Çocuğun adı</label><input id="kName" value="${esc(S.kid.name)}" maxlength="20">
@@ -1185,13 +1211,13 @@ ACT.pause=()=>{
 };
 ACT.more=()=>{sess.over=false;sess.paused=false;sess.end=now()+3*60000;sess.left=3*60000;sess.total=Math.max(sess.total,3*60000);sess.seg=now();sess.half=true;saveSess();render();say('Üç dakika daha. Sen yaparsın!')};
 ACT.fin=()=>finishFocus();
-ACT.lnext=()=>{const G=GUIDES[sess.gid];if(sess.i>=G.sl.length-1){finishLearn();return}sess.i++;saveSess();render();scrollTo(0,0);const sl=G.sl[sess.i];say(sl.h+'. '+sl.s)};
-ACT.lprev=()=>{if(sess.i>0){sess.i--;saveSess();render();const sl=GUIDES[sess.gid].sl[sess.i];say(sl.h+'. '+sl.s)}};
-ACT.lsay=()=>{const sl=GUIDES[sess.gid].sl[sess.i];say(sl.h+'. '+sl.s)};
+ACT.lnext=()=>{const G=GUIDES[sess.gid];if(sess.i>=G.sl.length-1){finishLearn();return}sess.i++;saveSess();render();scrollTo(0,0);const sl=G.sl[sess.i];say(gtext(sl.s))};
+ACT.lprev=()=>{if(sess.i>0){sess.i--;saveSess();render();const sl=GUIDES[sess.gid].sl[sess.i];say(gtext(sl.s))}};
+ACT.lsay=()=>{const sl=GUIDES[sess.gid].sl[sess.i];say(gtext(sl.s),true)};
 ACT.lback=()=>finishLearn();
 ACT.gtry=(x,b)=>{const T=GUIDES[sess.gid].sl[sess.i].t,o=T.o[+x],ok=o===T.a,f=$('#gfb');
   b.classList.add(ok?'ok':'no');if(ok){sfx.good();$$('.gtry .lopt').forEach(c=>c.disabled=true)}else sfx.bad();
-  if(f){f.hidden=false;f.className='gfb '+(ok?'ok':'no');f.textContent=ok?T.ok:T.no}say(ok?T.ok:T.no)};
+  const m=gtext(ok?T.ok:T.no);if(f){f.hidden=false;f.className='gfb '+(ok?'ok':'no');f.textContent=m}say(m,true)};
 ACT.hint=()=>{
   const t=S.tasks.find(x=>x.id===sess.tid);if(!t)return;const G=GUIDES[guideOf(t,sess.part)];
   openModal(`<div class="big">💡</div><h3>İpucu</h3>${G?`<p class="htip">${G.tip}</p>`:''}${t.hh?`<p class="htip">${esc(t.hh)}</p>`:''}${!G&&!t.hh?'<p class="htip">Soruyu yavaşça bir kez daha oku. Ne istediğini kendi cümlelerinle söyle. Sonra adım adım çöz.</p>':''}
@@ -1268,7 +1294,8 @@ ACT.rwm=x=>{const r=S.rewards.find(y=>y.id===x);if(r&&r.cost>1){r.cost--;save();
 ACT.rwp=x=>{const r=S.rewards.find(y=>y.id===x);if(r&&r.cost<99){r.cost++;save();render()}};
 ACT.rwdel=x=>{S.rewards=S.rewards.filter(r=>r.id!==x);if(S.goal===x)S.goal=null;save();render()};
 ACT.rwadd=()=>{S.rewards.push({id:uid(),ic:'🎁',name:'Yeni ödül',cost:5});save();render();const r=S.rewards[S.rewards.length-1],i=$('#rw-'+r.id);i&&i.select()};
-ACT.cfg=x=>{const [k,v]=x.split(':');S.cfg[k]=k==='warm'||k==='voice'?v==='1':+v;save();render()};
+ACT.cfg=x=>{const [k,v]=x.split(':');S.cfg[k]=k==='warm'||k==='voice'?v==='1':k==='vc'?v:+v;save();render();if(k==='vc'||k==='rate')ACT.vtest()};
+ACT.vtest=()=>say(`Merhaba ${S.kid.name||'kahraman'}! Ben senin anlatıcınım. Ödevlerini birlikte, adım adım yapacağız. Hazır mısın?`,true);
 ACT.cpet=(x,b)=>{S.kid.pet=x;$$('.pets button').forEach(c=>c.classList.toggle('on',c===b))};
 ACT.savekid=()=>{const n=($('#kName').value||'').trim(),p=($('#pName').value||'').trim();if(n)S.kid.name=n.slice(0,20);S.kid.petName=p.slice(0,16);save();render();sfx.good()};
 ACT.newpin=()=>setPin(()=>render());
