@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" href="assets/icon-180.png">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
 <meta name="apple-mobile-web-app-title" content="Ödev Kahramanı">
-<meta name="claude:search" content="Ödev Kahramanı, ilkokul çocuğunun ev ödevine başlayıp bitirmesine yardım eden bir odak uygulaması. Veli ödevleri kısa parçalara böler; çocuk görsel sayaçla kısa odak turları yapar, aralarda hareket molası verir ve kazandığı yıldızlarla sanal hayvanını büyütüp ödül alır. Okul Muhabiri bölümünde derste öğrendiklerini anlatır; veli bölümünde 2. sınıf yıllık planı hafta hafta görünür. Her ödevden önce konuyu örnekle anlatan "Nasıl çözülür?" sayfaları, ipucu düğmesi ve veli için cevap anahtarı vardır. Pomodoro sayacı, yıldız tablosu ve sanal evcil hayvan oyununa benzer.">
+<meta name="claude:search" content="Ödev Kahramanı, ilkokul çocuğunun ev ödevine başlayıp bitirmesine yardım eden bir odak uygulaması. Çocuk görsel sayaçla kısa odak turları yapar, aralarda hareket molası verir, bitince sayfanın fotoğrafını çeker ve Claude cevapları kontrol eder. Her biten ödevle yavru panda büyür, yeni beceriler öğrenir ve arkadaş edinir. Veli bölümünde yıllık plan, cevap anahtarı ve raporlar vardır. Pomodoro sayacı ve sanal evcil hayvan oyununa benzer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap">
@@ -254,6 +254,34 @@ details.akey{margin:8px 0;text-align:left;background:light-dark(#EEF7F1,#16302A)
 details.akey summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-size:15px;color:var(--ok)}
 details.akey p{margin:6px 0;font-size:15px;color:var(--ink)}
 #toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:40;width:min(92vw,520px);background:#14233D;color:#fff;border-radius:16px;padding:12px 16px;font-size:16px;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.hab[data-act]{cursor:pointer}
+.mini{width:1em;height:1em;display:inline-block;vertical-align:middle}
+.st .me .mini{width:30px;height:30px}.tile>span .mini{width:52px;height:52px}.timer .buddy .mini{width:1.2em;height:1.2em}.lteach .owl .mini{width:58px;height:58px}
+.fig{transform-box:fill-box;transform-origin:50% 100%}
+.breathe{animation:br 3.2s ease-in-out infinite}@keyframes br{50%{transform:scale(1.012,1.03)}}
+.crawl{animation:crawl 9s linear infinite}.walk{animation:crawl 7s linear infinite}.run{animation:crawl 3.4s linear infinite}
+@keyframes crawl{0%{transform:translateX(-34px)}46%{transform:translateX(34px)}50%{transform:translateX(34px) scaleX(-1)}96%{transform:translateX(-34px) scaleX(-1)}100%{transform:translateX(-34px)}}
+.legA,.legB{transform-box:fill-box;transform-origin:50% 0;animation:legs .5s ease-in-out infinite alternate}.legB{animation-delay:-.25s}
+@keyframes legs{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+.roll{transform-origin:50% 62%;animation:roll 4.5s ease-in-out infinite}@keyframes roll{0%,100%{transform:translateX(-36px) rotate(0)}50%{transform:translateX(36px) rotate(360deg)}}
+.climb{animation:climb 4.5s ease-in-out infinite}@keyframes climb{50%{transform:translateY(-46px)}}
+.dance{animation:dance 1s ease-in-out infinite}@keyframes dance{25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
+.hop{animation:hop2 1.1s ease-in-out infinite}@keyframes hop2{50%{transform:translateY(-16px)}}
+.peek{animation:peek 3s ease-in-out infinite}@keyframes peek{0%,40%,100%{transform:translateX(0)}60%,80%{transform:translateX(-22px)}}
+.chew{transform-box:fill-box;transform-origin:50% 0;animation:chew .5s ease-in-out infinite alternate}@keyframes chew{to{transform:scaleY(.9)}}
+.blink{transform-box:fill-box;transform-origin:center;animation:blink 5s infinite}@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.12)}}
+.zzz{animation:zzz 3s ease-in-out infinite;opacity:.9}@keyframes zzz{0%{transform:translateY(8px);opacity:0}30%{opacity:.9}100%{transform:translateY(-14px);opacity:0}}
+.ball{animation:ball 1.8s ease-in-out infinite}@keyframes ball{0%,100%{transform:translate(0,0)}25%{transform:translate(45px,-38px)}50%{transform:translate(90px,0)}75%{transform:translate(45px,-38px)}}
+.mt1{fill:light-dark(#BFDCD6,#1E3B50)}.bst{fill:light-dark(#6FAE45,#2F6A3A)}.bst2{fill:light-dark(#A5CF86,#2A5440);opacity:.85}.bnode{fill:#3F7526;opacity:.55}.bleaf{fill:light-dark(#5EA236,#2E6A34)}.tuft{fill:#3E8E3A}
+.gscene{border-radius:20px;overflow:hidden;aspect-ratio:400/230;margin:0 0 12px}.gscene svg{width:100%;height:100%;display:block}
+.msl{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:10px}
+.msl button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border-radius:16px;padding:10px 12px;background:var(--well);color:var(--ink);min-height:76px}
+.msl button.got{background:light-dark(#E5F7EC,#16403A)}.msl button.lock{opacity:.6;cursor:default}.msl span{font-size:18px}.msl b{font-size:15px;line-height:1.2}.msl small{font-size:13px;color:var(--muted)}
+.frl{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin-top:10px}.frl div{background:var(--well);border-radius:16px;padding:8px;text-align:center}.frl svg{width:90px;height:90px}.frl b{display:block}.frl small{color:var(--muted);font-size:13px}
+.fpick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.fpick button{background:var(--well);border-radius:18px;padding:6px;display:flex;flex-direction:column;align-items:center}.fpick svg{width:100%;height:auto;max-width:110px}.fpick b{font-size:14px}
+.fbig svg{width:150px;height:150px}
+.fixl{text-align:left;display:grid;gap:8px}.fixl div{background:var(--pend);border-radius:12px;padding:10px 12px}.fixl b{display:block}.fixl span{font-size:16px}
+label.btn{cursor:pointer}
 .danger{background:light-dark(#FBD9D8,#4A1C20);color:light-dark(#9B2C2F,#FFC9C9);border-radius:14px;padding:12px 18px;min-height:48px}
 
 /* kurulum */
@@ -570,13 +598,13 @@ const guideOf=(t,part)=>(t&&((t.gp&&t.gp[part-1])||t.g))||'';
 
 /* ================= durum ================= */
 const KEY='odev-kahramani-v1',SKEY='odev-kahramani-sess';
-const DEF=()=>({v:1,t:0,kid:{name:'',pet:'kedi',petName:''},pin:'',cfg:{focus:10,brk:2,warm:true,voice:true,vc:'',rate:.95},
-  tasks:[],rewards:DEF_RW.map(r=>({...r,id:uid()})),goal:null,xp:0,wallet:0,log:{},imp:[]});
+const DEF=()=>({v:1,t:0,kid:{name:'',pet:'kedi',petName:''},pin:'',cfg:{focus:10,brk:2,warm:true,voice:true,vc:'',rate:.95,chk:'auto'},
+  tasks:[],rewards:DEF_RW.map(r=>({...r,id:uid()})),goal:null,xp:0,wallet:0,log:{},imp:[],gp:0,fr:[],pose:'',play:'',msd:{},checks:[]});
 function norm(r){
   const d=DEF();if(!r||typeof r!=='object')return d;
   const o=Object.assign(d,r);
   o.kid=Object.assign(DEF().kid,r.kid||{});o.cfg=Object.assign(DEF().cfg,r.cfg||{});
-  o.tasks=Array.isArray(r.tasks)?r.tasks:[];o.imp=Array.isArray(r.imp)?r.imp.slice(-300):[];o.rewards=Array.isArray(r.rewards)?r.rewards:d.rewards;o.log=r.log&&typeof r.log==='object'?r.log:{};
+  o.tasks=Array.isArray(r.tasks)?r.tasks:[];o.imp=Array.isArray(r.imp)?r.imp.slice(-300):[];o.fr=Array.isArray(r.fr)?r.fr:[];o.checks=Array.isArray(r.checks)?r.checks:[];o.gp=r.gp!=null?(+r.gp||0):(Array.isArray(r.tasks)?r.tasks.reduce((x,t)=>x+(+t.done||0),0):0);o.msd=r.msd&&typeof r.msd==='object'?r.msd:{};o.rewards=Array.isArray(r.rewards)?r.rewards:d.rewards;o.log=r.log&&typeof r.log==='object'?r.log:{};
   return o;
 }
 let S=DEF();
@@ -584,7 +612,7 @@ try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.v)S=norm(s)}ca
 let sess=null;
 try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');if(s&&s.d===dkey())sess=s}catch(e){}
 let booted=!!S.kid.name;setTimeout(()=>{if(!booted){booted=true;render()}},2500);
-const V={view:'home',ptab:'odev',psub:'mat',pparts:1,setup:{step:0,pin1:null,pet:'kedi'},news:null,unlock:0,lvlup:0,celebrate:false};
+const V={gev:null,view:'home',ptab:'odev',psub:'mat',pparts:1,setup:{step:0,pin1:null,pet:'kedi'},news:null,unlock:0,lvlup:0,celebrate:false};
 
 function prune(){
   const cut=new Date();cut.setDate(cut.getDate()-60);const ck=dkey(cut);
@@ -656,7 +684,7 @@ function softRender(){
   if(a&&a.tagName==='INPUT')return;
   if(!$('#modal').hidden)return;
   const v=curView();
-  if(['home','yuva','parent','setup'].includes(v))render();
+  if(['home','yuva','odul','parent','setup'].includes(v))render();
 }
 
 /* ================= ses ================= */
@@ -736,34 +764,265 @@ let wake=null;
 async function keepAwake(on){try{if(on&&!wake&&navigator.wakeLock)wake=await navigator.wakeLock.request('screen');if(!on&&wake){await wake.release();wake=null}}catch(e){wake=null}}
 
 /* ================= çizimler ================= */
-function habitat(L,mood){
-  const P=pet(),has=l=>L>=l,fs=Math.min(44+L*6,104),egg=L<=1;
-  const acc=has(10)?'👑':has(5)?'🎀':'';
-  const accEl=!egg&&acc?`<text x="${200+fs*.22}" y="${214-fs*.8}" font-size="${Math.round(fs*.34)}" text-anchor="middle">${acc}</text>`:'';
-  const rb=has(7)?`<g fill="none" stroke-width="8" opacity=".75">${['#FF5A5A','#FF9F1C','#FFD43B','#4CC764','#3AA0F0','#8A5CD6'].map((c,i)=>`<path d="M${60+i*8} 196 A${140-i*8} ${140-i*8} 0 0 1 ${340-i*8} 196" stroke="${c}"/>`).join('')}</g>`:'';
-  const fl=has(3)?[[44,224,'🌼'],[96,228,'🌷'],[146,222,'🌼'],[262,226,'🌷'],[318,224,'🌼'],[362,228,'🌷']].map(([x,y,e])=>`<text x="${x}" y="${y}" font-size="15" text-anchor="middle">${e}</text>`).join(''):'';
-  return `<svg viewBox="0 0 400 230" preserveAspectRatio="xMidYMax slice" class="habsvg" role="img" aria-label="${esc(petName())}, seviye ${L}">
-  <defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky1)"/><stop offset="1" style="stop-color:var(--sky2)"/></linearGradient></defs>
-  <rect width="400" height="230" fill="url(#sk)"/>
-  ${[[40,30],[120,18],[180,56],[270,22],[370,60],[24,90]].map(([x,y])=>`<circle class="nst" cx="${x}" cy="${y}" r="1.6"/>`).join('')}
-  <circle cx="330" cy="50" r="26" class="orb"/>
-  <g class="cloud"><ellipse cx="86" cy="56" rx="36" ry="12"/><ellipse cx="106" cy="47" rx="22" ry="14"/></g>
-  <g class="cloud"><ellipse cx="226" cy="32" rx="28" ry="9"/><ellipse cx="242" cy="26" rx="16" ry="10"/></g>
-  ${rb}
-  <path d="M-10 168 Q 90 112 196 150 T 410 132 V230 H-10Z" class="h1"/>
-  ${has(11)?'<text x="318" y="150" font-size="40" text-anchor="middle">🏰</text>':''}
-  <path d="M-10 190 Q 120 150 232 180 T 410 168 V230 H-10Z" class="h2"/>
-  ${has(6)?'<text x="76" y="188" font-size="40" text-anchor="middle">🏠</text>':''}
-  ${has(4)?'<text x="318" y="204" font-size="58" text-anchor="middle">🌳</text>':''}
-  <path d="M-10 206 Q 200 190 410 206 V230 H-10Z" class="h3"/>
-  ${fl}
-  ${has(8)?'<text class="fly" x="128" y="118" font-size="18">🦋</text><text class="fly f2" x="262" y="104" font-size="15">🦋</text>':''}
-  ${has(9)?'<text class="pet" x="262" y="160" font-size="26" text-anchor="middle">🎈</text>':''}
-  ${has(12)?'<text class="tw" x="150" y="92" font-size="16">✨</text><text class="tw t2" x="236" y="74" font-size="14">✨</text>':''}
-  <ellipse cx="200" cy="214" rx="${(egg?56:fs)*.4}" ry="6" class="shd"/>
-  <g class="pet ${egg?'egg':''} ${mood||''}"><text x="200" y="214" font-size="${egg?60:fs}" text-anchor="middle">${egg?'🥚':P.e}</text>${accEl}</g>
-  </svg>`;
+
+/* ================= Çizimler: panda ve arkadaşları (elle çizilmiş vektör) =================
+   Her figür 200x200 kutuda, zemin y=192. a = yaş (0 yeni doğan … 1 yetişkin). */
+const lerp=(x,y,t)=>x+(y-x)*t;
+const f1=n=>Math.round(n*10)/10;
+const DEFS=`<defs>
+<radialGradient id="pw" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".62" stop-color="#F3F0E8"/><stop offset="1" stop-color="#CFC9BC"/></radialGradient>
+<radialGradient id="pb" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#4A4A55"/><stop offset=".55" stop-color="#26262C"/><stop offset="1" stop-color="#121215"/></radialGradient>
+<linearGradient id="bam" x1="0" x2="1"><stop offset="0" stop-color="#5E9E3A"/><stop offset=".45" stop-color="#9BD167"/><stop offset="1" stop-color="#4C8A2E"/></linearGradient>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--sky1)"/><stop offset="1" stop-color="var(--sky2)"/></linearGradient>
+<linearGradient id="grd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--hill2)"/><stop offset="1" stop-color="var(--hill3)"/></linearGradient>
+<radialGradient id="fw" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+</defs>`;
+const shade=(cx,cy,rx,ry)=>`<ellipse cx="${f1(cx)}" cy="${f1(cy)}" rx="${f1(rx)}" ry="${f1(ry)}" fill="url(#fw)"/>`;
+function eye(x,y,r,closed){
+  if(closed)return `<path d="M${f1(x-r*1.3)} ${f1(y)} q${f1(r*1.3)} ${f1(r*1.2)} ${f1(r*2.6)} 0" fill="none" stroke="#F4F1EA" stroke-width="${f1(r*.45)}" stroke-linecap="round"/>`;
+  return `<g class="blink"><circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" fill="#2B1B12"/><circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r*.62)}" fill="#120B07"/><circle cx="${f1(x-r*.35)}" cy="${f1(y-r*.4)}" r="${f1(r*.34)}" fill="#fff"/><circle cx="${f1(x+r*.35)}" cy="${f1(y+r*.3)}" r="${f1(r*.14)}" fill="#fff" opacity=".8"/></g>`;
 }
+/* panda başı (önden) */
+function pandaHead(cx,cy,hr,a,closed){
+  const er=hr*lerp(.11,.075,a);
+  return `<circle cx="${f1(cx-hr*.76)}" cy="${f1(cy-hr*.74)}" r="${f1(hr*.34)}" fill="url(#pb)"/><circle cx="${f1(cx+hr*.76)}" cy="${f1(cy-hr*.74)}" r="${f1(hr*.34)}" fill="url(#pb)"/>
+  <circle cx="${f1(cx-hr*.74)}" cy="${f1(cy-hr*.7)}" r="${f1(hr*.16)}" fill="#3B3338"/><circle cx="${f1(cx+hr*.74)}" cy="${f1(cy-hr*.7)}" r="${f1(hr*.16)}" fill="#3B3338"/>
+  <ellipse cx="${f1(cx)}" cy="${f1(cy)}" rx="${f1(hr*1.06)}" ry="${f1(hr*.96)}" fill="url(#pw)"/>
+  <ellipse cx="${f1(cx-hr*.38)}" cy="${f1(cy+hr*.02)}" rx="${f1(hr*.23)}" ry="${f1(hr*.31)}" transform="rotate(38 ${f1(cx-hr*.38)} ${f1(cy+hr*.02)})" fill="#1C1C20"/>
+  <ellipse cx="${f1(cx+hr*.38)}" cy="${f1(cy+hr*.02)}" rx="${f1(hr*.23)}" ry="${f1(hr*.31)}" transform="rotate(-38 ${f1(cx+hr*.38)} ${f1(cy+hr*.02)})" fill="#1C1C20"/>
+  ${eye(cx-hr*.34,cy-hr*.04,er,closed)}${eye(cx+hr*.34,cy-hr*.04,er,closed)}
+  <g class="chew"><ellipse cx="${f1(cx)}" cy="${f1(cy+hr*.42)}" rx="${f1(hr*.36)}" ry="${f1(hr*.26)}" fill="#FFFFFF"/>
+  <path d="M${f1(cx-hr*.13)} ${f1(cy+hr*.25)} q${f1(hr*.13)} ${f1(-hr*.06)} ${f1(hr*.26)} 0 q${f1(-hr*.02)} ${f1(hr*.16)} ${f1(-hr*.13)} ${f1(hr*.17)} q${f1(-hr*.11)} ${f1(-hr*.01)} ${f1(-hr*.13)} ${f1(-hr*.17)}z" fill="#1E1A1C"/>
+  <ellipse cx="${f1(cx-hr*.04)}" cy="${f1(cy+hr*.27)}" rx="${f1(hr*.05)}" ry="${f1(hr*.025)}" fill="#fff" opacity=".55"/>
+  <path d="M${f1(cx)} ${f1(cy+hr*.42)} v${f1(hr*.06)} M${f1(cx)} ${f1(cy+hr*.48)} q${f1(-hr*.08)} ${f1(hr*.09)} ${f1(-hr*.16)} ${f1(hr*.02)} M${f1(cx)} ${f1(cy+hr*.48)} q${f1(hr*.08)} ${f1(hr*.09)} ${f1(hr*.16)} ${f1(hr*.02)}" fill="none" stroke="#3B3338" stroke-width="${f1(Math.max(1.4,hr*.045))}" stroke-linecap="round"/></g>
+  <ellipse cx="${f1(cx-hr*.62)}" cy="${f1(cy+hr*.34)}" rx="${f1(hr*.14)}" ry="${f1(hr*.08)}" fill="#F2A7A7" opacity=".35"/><ellipse cx="${f1(cx+hr*.62)}" cy="${f1(cy+hr*.34)}" rx="${f1(hr*.14)}" ry="${f1(hr*.08)}" fill="#F2A7A7" opacity=".35"/>
+  ${shade(cx-hr*.3,cy-hr*.4,hr*.5,hr*.3)}`;
+}
+function bambooStick(x,y,len,ang,w=7){
+  let s=`<g transform="rotate(${ang} ${x} ${y})"><rect x="${x-w/2}" y="${y-len}" width="${w}" height="${len}" rx="${w/2}" fill="url(#bam)"/>`;
+  for(let k=1;k<len/16;k++)s+=`<rect x="${x-w/2-.5}" y="${f1(y-k*16)}" width="${w+1}" height="2" rx="1" fill="#3F7526"/>`;
+  s+=`<path d="M${x} ${y-len+4} q14 -8 22 -2 q-12 6 -22 2z" fill="#6FB442"/><path d="M${x} ${y-len+10} q-14 -10 -22 -3 q12 7 22 3z" fill="#5EA236"/>`;
+  return s+'</g>';
+}
+/* oturan panda (önden). arms: 'down' | 'up' */
+function pandaSit(a,arms='down',closed=false,prop=''){
+  const hr=lerp(30,34,a),bw=lerp(32,52,a),bh=lerp(30,50,a),G=192,bcy=G-bh*.92,btop=bcy-bh,hcy=btop-hr*lerp(.38,.55,a);
+  const lx=bw*.52,legRx=bw*.36;
+  let s=`<ellipse cx="100" cy="${f1(btop+bh*.32)}" rx="${f1(bw*1.02)}" ry="${f1(bh*.4)}" fill="url(#pb)"/>
+  <ellipse cx="100" cy="${f1(bcy)}" rx="${f1(bw)}" ry="${f1(bh)}" fill="url(#pw)"/>${shade(100-bw*.3,bcy-bh*.3,bw*.5,bh*.4)}
+  <ellipse cx="${f1(100-lx)}" cy="${f1(G-13)}" rx="${f1(legRx)}" ry="${f1(lerp(11,16,a))}" fill="url(#pb)"/><ellipse cx="${f1(100+lx)}" cy="${f1(G-13)}" rx="${f1(legRx)}" ry="${f1(lerp(11,16,a))}" fill="url(#pb)"/>
+  <ellipse cx="${f1(100-lx)}" cy="${f1(G-12)}" rx="${f1(legRx*.5)}" ry="${f1(lerp(6,8,a))}" fill="#5E4F54"/><ellipse cx="${f1(100+lx)}" cy="${f1(G-12)}" rx="${f1(legRx*.5)}" ry="${f1(lerp(6,8,a))}" fill="#5E4F54"/>`;
+  for(const sx of [-1,1])for(const t of [-1,0,1])s+=`<circle cx="${f1(100+sx*lx+t*legRx*.38)}" cy="${f1(G-12-lerp(8,11,a))}" r="${f1(lerp(2.4,3.2,a))}" fill="#5E4F54"/>`;
+  if(arms==='down'){
+    for(const sx of [-1,1])s+=`<ellipse cx="${f1(100+sx*bw*.6)}" cy="${f1(bcy-bh*.18)}" rx="${f1(bw*.25)}" ry="${f1(bh*.6)}" transform="rotate(${-sx*16} ${f1(100+sx*bw*.6)} ${f1(bcy-bh*.18)})" fill="url(#pb)"/>`;
+  }else{
+    for(const sx of [-1,1])s+=`<ellipse cx="${f1(100+sx*bw*.42)}" cy="${f1(bcy-bh*.42)}" rx="${f1(bw*.24)}" ry="${f1(bh*.56)}" transform="rotate(${sx*34} ${f1(100+sx*bw*.42)} ${f1(bcy-bh*.42)})" fill="url(#pb)"/>`;
+  }
+  s+=`<g class="head">${pandaHead(100,hcy,hr,a,closed)}</g>`;
+  if(prop==='bamboo')s+=bambooStick(100+bw*.62,bcy-bh*.15,lerp(40,56,a),-20,lerp(6,8,a));
+  return s;
+}
+/* yandan, dört ayak (emekleme / yürüme), sağa bakar */
+function pandaSide(a){
+  const hr=lerp(26,30,a),bw=lerp(34,58,a),bh=lerp(22,34,a),G=192,legH=lerp(12,26,a),cy=G-legH-bh*.75,bx=100-hr*.35;
+  let s='';
+  const leg=(x,cls)=>`<g class="${cls}"><rect x="${f1(x-bw*.16)}" y="${f1(cy)}" width="${f1(bw*.32)}" height="${f1(G-cy)}" rx="${f1(bw*.15)}" fill="url(#pb)"/><ellipse cx="${f1(x+2)}" cy="${f1(G-3)}" rx="${f1(bw*.18)}" ry="4" fill="#2A262A"/></g>`;
+  s+=leg(bx-bw*.55,'legB')+leg(bx+bw*.55,'legA');
+  s+=`<ellipse cx="${f1(bx-bw*.95)}" cy="${f1(cy-bh*.35)}" rx="${f1(bw*.14)}" ry="${f1(bw*.11)}" fill="url(#pw)"/>
+  <ellipse cx="${f1(bx)}" cy="${f1(cy)}" rx="${f1(bw)}" ry="${f1(bh)}" fill="url(#pw)"/>${shade(bx-bw*.2,cy-bh*.35,bw*.6,bh*.4)}
+  <path d="M${f1(bx+bw*.28)} ${f1(cy-bh*.98)} q${f1(bw*.4)} ${f1(bh*.05)} ${f1(bw*.55)} ${f1(bh*.6)} q${f1(-bw*.05)} ${f1(bh*.6)} ${f1(-bw*.25)} ${f1(bh*1.1)} q${f1(-bw*.35)} ${f1(-bh*.6)} ${f1(-bw*.3)} ${f1(-bh*1.7)}z" fill="url(#pb)"/>`;
+  s+=leg(bx-bw*.7,'legA')+leg(bx+bw*.68,'legB');
+  const hx=bx+bw*.98,hy=cy-bh*.55;
+  s+=`<g class="head"><circle cx="${f1(hx-hr*.35)}" cy="${f1(hy-hr*.82)}" r="${f1(hr*.34)}" fill="url(#pb)"/>
+  <ellipse cx="${f1(hx)}" cy="${f1(hy)}" rx="${f1(hr*1.02)}" ry="${f1(hr*.95)}" fill="url(#pw)"/>
+  <ellipse cx="${f1(hx+hr*.72)}" cy="${f1(hy+hr*.28)}" rx="${f1(hr*.42)}" ry="${f1(hr*.3)}" fill="#FFFFFF"/>
+  <ellipse cx="${f1(hx+hr*.3)}" cy="${f1(hy-hr*.05)}" rx="${f1(hr*.2)}" ry="${f1(hr*.29)}" transform="rotate(-30 ${f1(hx+hr*.3)} ${f1(hy-hr*.05)})" fill="#1C1C20"/>
+  ${eye(hx+hr*.33,hy-hr*.08,hr*lerp(.11,.08,a))}
+  <ellipse cx="${f1(hx+hr*1.06)}" cy="${f1(hy+hr*.18)}" rx="${f1(hr*.13)}" ry="${f1(hr*.1)}" fill="#1E1A1C"/>
+  <path d="M${f1(hx+hr*.95)} ${f1(hy+hr*.42)} q${f1(-hr*.12)} ${f1(hr*.08)} ${f1(-hr*.24)} 0" fill="none" stroke="#3B3338" stroke-width="1.8" stroke-linecap="round"/>
+  <ellipse cx="${f1(hx+hr*.55)}" cy="${f1(hy+hr*.42)}" rx="${f1(hr*.13)}" ry="${f1(hr*.07)}" fill="#F2A7A7" opacity=".35"/></g>`;
+  return s;
+}
+/* kıvrılmış uyuyan yeni doğan */
+function pandaCurl(open){
+  return `<ellipse cx="50" cy="168" rx="8" ry="7" fill="url(#pw)"/><ellipse cx="90" cy="170" rx="44" ry="23" fill="url(#pw)"/>${shade(80,160,28,11)}
+  <ellipse cx="60" cy="184" rx="13" ry="8" fill="url(#pb)"/><ellipse cx="88" cy="187" rx="12" ry="7" fill="url(#pb)"/>
+  <ellipse cx="114" cy="166" rx="15" ry="22" fill="url(#pb)"/>
+  <g class="head">${pandaHead(134,160,26,0,!open)}</g>
+  <ellipse cx="124" cy="186" rx="13" ry="7" fill="url(#pb)"/>`;
+}
+/* ---- arkadaşlar ---- */
+const FRIENDS=[
+ {id:'tavsan',n:'Tavşan',nm:'Pamuk'},{id:'tilki',n:'Tilki',nm:'Kıvılcım'},{id:'kpanda',n:'Kırmızı panda',nm:'Fındık'},
+ {id:'maymun',n:'Maymun',nm:'Muzcuk'},{id:'kaplumbaga',n:'Kaplumbağa',nm:'Tosbi'},{id:'baykus',n:'Baykuş',nm:'Hu Hu'}];
+function friendArt(id,a){
+  const hs=lerp(1.22,1,a);/* yavrularda baş daha büyük */
+  const head=(cx,cy,inner)=>`<g class="head" transform="translate(${cx} ${cy}) scale(${f1(hs)}) translate(${-cx} ${-cy})">${inner}</g>`;
+  const E=(x,y,r)=>eye(x,y,r*lerp(1.25,1,a));
+  if(id==='tavsan')return `<ellipse cx="100" cy="160" rx="34" ry="32" fill="#F4F1EC"/>${shade(90,150,22,18)}<ellipse cx="80" cy="188" rx="14" ry="7" fill="#E6E1D8"/><ellipse cx="120" cy="188" rx="14" ry="7" fill="#E6E1D8"/>
+   <circle cx="132" cy="176" r="9" fill="#fff"/>`+head(100,118,`<ellipse cx="88" cy="78" rx="9" ry="30" transform="rotate(-10 88 78)" fill="#F4F1EC"/><ellipse cx="88" cy="80" rx="4.5" ry="22" transform="rotate(-10 88 80)" fill="#F2B8BE"/>
+   <ellipse cx="112" cy="78" rx="9" ry="30" transform="rotate(12 112 78)" fill="#F4F1EC"/><ellipse cx="112" cy="80" rx="4.5" ry="22" transform="rotate(12 112 80)" fill="#F2B8BE"/>
+   <ellipse cx="100" cy="118" rx="27" ry="24" fill="#FAF8F4"/>${E(90,114,3.6)}${E(110,114,3.6)}<path d="M96 124 h8 l-4 4z" fill="#E58C9A"/><path d="M100 128 v3 M100 131 q-4 4 -7 1 M100 131 q4 4 7 1" stroke="#9C7A80" stroke-width="1.4" fill="none"/>
+   <path d="M84 126 h-14 M84 129 l-13 3 M116 126 h14 M116 129 l13 3" stroke="#C9C2B8" stroke-width="1"/>`);
+  if(id==='tilki')return `<path d="M124 186 q40 -6 34 -40 q-4 -18 -16 -22 q10 26 -14 46z" fill="#E7782E"/><path d="M150 132 q8 4 8 16 q-6 -6 -14 -6z" fill="#FFF7EE"/>
+   <ellipse cx="100" cy="158" rx="28" ry="34" fill="#E7782E"/><ellipse cx="100" cy="164" rx="15" ry="24" fill="#FFF4E6"/><ellipse cx="86" cy="189" rx="9" ry="6" fill="#3A2A22"/><ellipse cx="114" cy="189" rx="9" ry="6" fill="#3A2A22"/>`+
+   head(100,112,`<path d="M74 104 l6 -34 l20 24z" fill="#E7782E"/><path d="M78 98 l3 -20 l11 14z" fill="#3A2A22"/><path d="M126 104 l-6 -34 l-20 24z" fill="#E7782E"/><path d="M122 98 l-3 -20 l-11 14z" fill="#3A2A22"/>
+   <path d="M72 108 q28 -26 56 0 q-6 20 -28 28 q-22 -8 -28 -28z" fill="#E7782E"/><path d="M78 116 q22 6 44 0 q-8 16 -22 20 q-14 -4 -22 -20z" fill="#FFF7EE"/>${E(89,110,3.4)}${E(111,110,3.4)}<ellipse cx="100" cy="129" rx="4" ry="3" fill="#2A1E1A"/>`);
+  if(id==='kpanda')return `<path d="M126 182 q34 4 36 -26 q0 -14 -8 -20 q-2 24 -28 32z" fill="#C3582E"/><path d="M140 176 l8 -6 M150 166 l7 -3 M155 152 l6 0" stroke="#7A2E14" stroke-width="5" stroke-linecap="round"/>
+   <ellipse cx="100" cy="160" rx="30" ry="32" fill="#B9532A"/><ellipse cx="100" cy="168" rx="18" ry="22" fill="#3A2218"/><ellipse cx="84" cy="188" rx="10" ry="7" fill="#2A1A14"/><ellipse cx="116" cy="188" rx="10" ry="7" fill="#2A1A14"/>`+
+   head(100,116,`<path d="M76 96 q-6 -18 10 -16 q6 6 4 14z" fill="#B9532A"/><path d="M79 93 q-1 -9 6 -9 q3 4 2 8z" fill="#fff"/><path d="M124 96 q6 -18 -10 -16 q-6 6 -4 14z" fill="#B9532A"/><path d="M121 93 q1 -9 -6 -9 q-3 4 -2 8z" fill="#fff"/>
+   <ellipse cx="100" cy="114" rx="28" ry="24" fill="#C3582E"/><ellipse cx="84" cy="122" rx="9" ry="7" fill="#FFF8F0"/><ellipse cx="116" cy="122" rx="9" ry="7" fill="#FFF8F0"/><ellipse cx="100" cy="126" rx="9" ry="7" fill="#FFF8F0"/>
+   <ellipse cx="89" cy="104" rx="4" ry="2.5" fill="#FFF8F0"/><ellipse cx="111" cy="104" rx="4" ry="2.5" fill="#FFF8F0"/>${E(90,112,3.4)}${E(110,112,3.4)}<ellipse cx="100" cy="124" rx="3.5" ry="2.6" fill="#2A1E1A"/>`);
+  if(id==='maymun')return `<path d="M128 180 q30 0 26 -26 q-3 -14 -14 -10 q8 4 4 12 q-6 10 -20 10" fill="none" stroke="#8A5A3C" stroke-width="7" stroke-linecap="round"/>
+   <ellipse cx="100" cy="160" rx="28" ry="32" fill="#8A5A3C"/><ellipse cx="100" cy="166" rx="16" ry="20" fill="#D9B48C"/><ellipse cx="84" cy="188" rx="10" ry="6" fill="#6E452D"/><ellipse cx="116" cy="188" rx="10" ry="6" fill="#6E452D"/>`+
+   head(100,116,`<circle cx="72" cy="114" r="10" fill="#8A5A3C"/><circle cx="72" cy="114" r="5.5" fill="#E8C7A0"/><circle cx="128" cy="114" r="10" fill="#8A5A3C"/><circle cx="128" cy="114" r="5.5" fill="#E8C7A0"/>
+   <circle cx="100" cy="112" r="27" fill="#8A5A3C"/><path d="M100 106 q-6 -10 -16 -6 q-8 4 -6 16 q2 14 22 18 q20 -4 22 -18 q2 -12 -6 -16 q-10 -4 -16 6z" fill="#E8C7A0"/>${E(91,110,3.4)}${E(109,110,3.4)}
+   <ellipse cx="97" cy="121" rx="1.4" ry="1" fill="#5A3A2A"/><ellipse cx="103" cy="121" rx="1.4" ry="1" fill="#5A3A2A"/><path d="M93 126 q7 5 14 0" stroke="#6E452D" stroke-width="1.6" fill="none" stroke-linecap="round"/>`);
+  if(id==='kaplumbaga')return `<ellipse cx="62" cy="182" rx="9" ry="7" fill="#9AA36A"/><ellipse cx="128" cy="184" rx="10" ry="7" fill="#9AA36A"/><ellipse cx="80" cy="186" rx="9" ry="6" fill="#8A935C"/>`+
+   `<path d="M52 178 q4 -50 52 -52 q46 2 52 52z" fill="#8C6A3A"/><path d="M52 178 h104" stroke="#5E4524" stroke-width="5" stroke-linecap="round"/>
+   <path d="M86 132 l18 -2 l12 12 l-6 16 l-18 2 l-12 -12z M66 156 l14 -6 l10 12 l-4 16 M140 156 l-12 -6 l-14 6 M110 160 l20 0 l8 16" fill="none" stroke="#5E4524" stroke-width="2.4" stroke-linejoin="round"/>${shade(90,140,34,14)}`+
+   head(166,162,`<path d="M150 170 q8 -26 26 -22 q14 4 10 20 q-6 12 -22 10z" fill="#9AA36A"/>${E(172,156,3)}<path d="M178 166 q4 2 8 -1" stroke="#5E6A3A" stroke-width="1.5" fill="none" stroke-linecap="round"/>`);
+  if(id==='baykus')return `<ellipse cx="100" cy="148" rx="36" ry="44" fill="#A88B6A"/><ellipse cx="100" cy="160" rx="22" ry="28" fill="#E9DCC6"/>
+   <path d="M90 150 l4 4 l4 -4 M102 150 l4 4 l4 -4 M96 164 l4 4 l4 -4 M88 172 l4 4 l4 -4 M106 172 l4 4 l4 -4" fill="none" stroke="#B49A7A" stroke-width="1.6"/>
+   <path d="M64 140 q-8 26 10 42 q6 -20 0 -40z M136 140 q8 26 -10 42 q-6 -20 0 -40z" fill="#8E7254"/>
+   <path d="M88 190 l-4 4 M92 190 v5 M96 190 l4 4 M106 190 l-4 4 M110 190 v5 M114 190 l4 4" stroke="#E39A3B" stroke-width="2.6" stroke-linecap="round"/>`+
+   head(100,108,`<path d="M72 92 l4 -16 l12 12z M128 92 l-4 -16 l-12 12z" fill="#8E7254"/><ellipse cx="100" cy="106" rx="32" ry="28" fill="#A88B6A"/>
+   <circle cx="87" cy="106" r="13" fill="#EFE3CF"/><circle cx="113" cy="106" r="13" fill="#EFE3CF"/>
+   <circle cx="87" cy="106" r="${f1(7.5*lerp(1.15,1,a))}" fill="#F2A93B"/><circle cx="113" cy="106" r="${f1(7.5*lerp(1.15,1,a))}" fill="#F2A93B"/>${E(87,106,3.8)}${E(113,106,3.8)}
+   <path d="M96 116 l4 9 l4 -9z" fill="#D88A2E"/>`);
+  return '';
+}
+/* sahne: bambu ormanı (400x230) */
+function forestBG(){
+  let s=`<rect width="400" height="230" fill="url(#sky)"/>
+  <circle cx="320" cy="46" r="24" class="orb"/>
+  ${[[30,30],[120,18],[180,52],[260,20],[370,58],[24,86]].map(([x,y])=>`<circle class="nst" cx="${x}" cy="${y}" r="1.5"/>`).join('')}
+  <path d="M-10 150 L40 96 L70 120 L118 70 L170 128 L210 98 L260 136 L300 92 L350 130 L410 104 V230 H-10Z" class="mt1"/>
+  <path d="M-10 168 Q60 128 130 152 T260 146 T410 140 V230 H-10Z" class="h1"/>`;
+  const stalk=(x,w,top,shadeCls)=>{let g=`<rect x="${x}" y="${top}" width="${w}" height="${236-top}" rx="${w/2}" class="${shadeCls}"/>`;for(let y=top+22;y<230;y+=24)g+=`<rect x="${x-.5}" y="${y}" width="${w+1}" height="2.2" rx="1" class="bnode"/>`;
+    g+=`<path d="M${x+w/2} ${top+30} q18 -10 30 -2 q-16 8 -30 2z M${x+w/2} ${top+58} q-18 -12 -30 -4 q16 9 30 4z M${x+w/2} ${top+12} q14 -14 26 -8 q-14 10 -26 8z" class="bleaf"/>`;return g};
+  s+=stalk(14,7,40,'bst2')+stalk(44,6,64,'bst2')+stalk(352,7,30,'bst2')+stalk(380,6,58,'bst2');
+  s+=`<path d="M-10 192 Q120 172 240 186 T410 184 V230 H-10Z" class="h2"/>`;
+  s+=stalk(-2,10,10,'bst')+stalk(30,9,22,'bst')+stalk(366,10,6,'bst')+stalk(392,9,30,'bst');
+  s+=`<path d="M-10 206 Q200 194 410 206 V230 H-10Z" fill="url(#grd)"/>`;
+  s+=[[60,214],[96,222],[150,212],[262,220],[312,212],[350,222]].map(([x,y],i)=>`<g transform="translate(${x} ${y})"><path d="M0 0 q-3 -8 0 -12 q3 4 0 12z" class="tuft"/><circle cx="${i%2?3:-3}" cy="-10" r="2.6" fill="${i%2?'#FFD54A':'#F7A6C8'}"/></g>`).join('');
+  return s;
+}
+/* figür yerleştirme: kutudaki figürü sahneye koy */
+const place=(inner,cx,ground,k,cls='')=>`<g transform="translate(${f1(cx-100*k)} ${f1(ground-192*k)}) scale(${f1(k)})"><g class="fig ${cls}">${inner}</g></g>`;
+const shadowAt=(cx,ground,w)=>`<ellipse cx="${f1(cx)}" cy="${f1(ground+1)}" rx="${f1(w)}" ry="${f1(w*.16)}" class="shd"/>`;
+
+/* ================= Büyüme: her onaylanan ödev parçası = 1 emek ================= */
+const MS=[ /* [emek, yaş, poz, başlık, anlatım] */
+ [0,0,'curl','Dünyaya geldi','{p} dünyaya geldi! Minicik, uykucu bir panda yavrusu.'],
+ [1,.04,'curlo','Gözlerini açtı','{p} gözlerini açtı! Seni görünce çok sevindi.'],
+ [2,.1,'crawl','Emeklemeyi öğrendi','{p} emeklemeyi öğrendi! Minik patileriyle ilk adımlarını atıyor.'],
+ [4,.18,'sit','Oturmayı öğrendi','{p} artık tek başına oturabiliyor! Ne kadar da büyümüş.'],
+ [6,.26,'eat','İlk bambusunu tattı','{p} ilk bambusunu tattı ve bayıldı!'],
+ [8,.34,'roll','Yuvarlanmayı öğrendi','{p} çimenlerde yuvarlanmayı öğrendi!'],
+ [10,.42,'walk','Yürümeye başladı','{p} artık dört ayağının üstünde yürüyor!'],
+ [12,.5,'climb','Bambuya tırmandı','{p} ilk kez bambuya tırmandı. Çok cesur!'],
+ [15,.6,'eat','Kendi bambusunu buldu','{p} ormanda kendi bambusunu buldu!'],
+ [18,.7,'roll','Takla attı','{p} takla atmayı öğrendi!'],
+ [21,.8,'walk','Ormanı keşfetti','{p} bambu ormanını keşfe çıktı!'],
+ [24,.9,'climb','En yükseğe tırmandı','{p} en yüksek bambuya tırmandı!'],
+ [28,1,'sit','Kocaman bir panda oldu','{p} kocaman bir panda oldu! Artık bir arkadaşa hazır.']];
+const FR_GROW=16; /* arkadaşın bebeklikten yetişkinliğe emek sayısı */
+const PLAYS=[ /* [anahtar, başlık, anlatım, panda pozu, arkadaş hareketi] */
+ ['ball','Top oynadılar','İki arkadaş birlikte top oynadı!','sit','hop'],
+ ['bamboo','Bambu topladılar','Birlikte bambu topladılar. Afiyet olsun!','eat','idle'],
+ ['dance','Dans ettiler','Müzik açtılar ve birlikte dans ettiler!','dance','dance'],
+ ['race','Yarıştılar','Çimenlerde yarıştılar. Kim kazandı dersin?','walk','run'],
+ ['hide','Saklambaç oynadılar','Saklambaç oynadılar. Önce kim saklandı dersin?','count','peek'],
+ ['climb','Birlikte tırmandılar','Birlikte bambuya tırmandılar!','climb','hop'],
+ ['picnic','Piknik yaptılar','Ormanda piknik yaptılar!','sit','idle'],
+ ['nap','Kestirdiler','Oyundan yorulunca birlikte kestirdiler.','nap','idle']];
+const AGE_LBL=a=>a<.08?'Yeni doğan':a<.3?'Bebek panda':a<.6?'Yavru panda':a<1?'Genç panda':'Yetişkin panda';
+function pandaAge(g){
+  let i=0;while(i<MS.length-1&&g>=MS[i+1][0])i++;
+  if(i>=MS.length-1)return 1;
+  const [g0,a0]=MS[i],[g1,a1]=MS[i+1];return a0+(a1-a0)*Math.min(1,(g-g0)/(g1-g0));
+}
+const msIdx=g=>{let i=0;while(i<MS.length-1&&g>=MS[i+1][0])i++;return i};
+const fAge=(f,g)=>Math.max(0,Math.min(1,(g-f.at)/FR_GROW));
+const curFriend=()=>(S.fr&&S.fr.length)?S.fr[S.fr.length-1]:null;
+function needFriend(){const g=S.gp||0,f=curFriend();if(g<MS[MS.length-1][0])return false;if(!f)return true;return fAge(f,g)>=1&&S.fr.length<FRIENDS.length}
+function ekle(w,t){w=String(w||'');const lw=w.toLocaleLowerCase('tr'),V='aeıioöuü',v=[...lw].reverse().find(c=>V.includes(c))||'e',vow=V.includes(lw.slice(-1)),h={a:'ı',ı:'ı',o:'u',u:'u',e:'i',i:'i',ö:'ü',ü:'ü'}[v];
+  return t==='gen'?w+"'"+(vow?'n':'')+h+'n':w+"'"+(vow?'y':'')+h}
+const ptxt=t=>String(t).replace(/\{p\}/g,petName());
+function grow(n){
+  const g0=S.gp||0;S.gp=g0+n;const g=S.gp;
+  const hit=MS.filter(m=>m[0]>g0&&m[0]<=g).pop();
+  let ev={k:'small'};
+  if(hit){S.pose=hit[2];S.play='';(S.msd=S.msd||{})[MS.indexOf(hit)]=dkey();ev={k:'ms',m:hit}}
+  else{const f=curFriend();
+    if(f){
+      if(fAge(f,g)>=1&&fAge(f,g0)<1)ev={k:'fgrown'};
+      else{const s0=Math.floor((g0-f.at)/2),s1=Math.floor((g-f.at)/2);if(s1>s0&&s1>0){const P=PLAYS[(s1-1)%PLAYS.length];S.play=P[0];ev={k:'play',p:P}}}
+    }
+  }
+  save();V.gev=ev;
+}
+/* sahne */
+function pandaFig(pose,a){
+  if(pose==='curl')return {svg:pandaCurl(false),cls:'breathe',zzz:1};
+  if(pose==='curlo')return {svg:pandaCurl(true),cls:'breathe'};
+  if(pose==='crawl'||pose==='walk')return {svg:pandaSide(a),cls:pose==='walk'?'walk':'crawl'};
+  if(pose==='eat')return {svg:pandaSit(a,'up',false,'bamboo'),cls:'breathe'};
+  if(pose==='roll')return {svg:pandaSit(a),cls:'roll'};
+  if(pose==='climb')return {svg:pandaSit(a,'up'),cls:'climb',stalk:1};
+  if(pose==='dance')return {svg:pandaSit(a,'up'),cls:'dance'};
+  if(pose==='count')return {svg:pandaSit(a,'up',true),cls:'breathe'};
+  if(pose==='nap')return {svg:pandaSit(a,'down',true),cls:'breathe',zzz:1};
+  return {svg:pandaSit(a),cls:'breathe'};
+}
+function scene(o={}){
+  const g=o.g!=null?o.g:(S.gp||0),a=pandaAge(g);
+  let pose=o.pose||S.pose||MS[msIdx(g)][2];
+  const fr=(S.fr||[]).filter(f=>f.at<=g),f=fr[fr.length-1],play=o.play!=null?o.play:(f?S.play:'');
+  const P=PLAYS.find(x=>x[0]===play);if(P&&!o.pose)pose=P[3];
+  const G=214,px=f?168:200;
+  let s=`<svg viewBox="0 0 400 230" preserveAspectRatio="xMidYMax slice" class="habsvg" role="img" aria-label="${esc(petName())}: ${AGE_LBL(a)}">${DEFS}${forestBG()}`;
+  fr.slice(0,-1).slice(-2).forEach((o2,i)=>{const x=i?352:58;s+=shadowAt(x,G-8,16)+place(friendArt(o2.id,1),x,G-8,.36,'breathe')});
+  if(play==='picnic')s+=`<ellipse cx="236" cy="${G}" rx="70" ry="9" fill="#E5484D" opacity=".85"/><ellipse cx="236" cy="${G}" rx="70" ry="9" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="6 6"/><circle cx="226" cy="${G-4}" r="5" fill="#E53935"/><circle cx="240" cy="${G-3}" r="4" fill="#FFB300"/>`;
+  const pf=pandaFig(pose,a),k=pose.startsWith('curl')?.92:lerp(.74,.8,a);
+  if(pf.stalk)s+=`<g>${bambooStick(px,G+2,200,0,12)}</g>`;
+  s+=shadowAt(px,G,pose.startsWith('curl')?40*k:lerp(26,52,a)*k)+place(pf.svg,px,pf.stalk?G-26:G,pf.stalk?k*.82:k,pf.cls);
+  if(pf.zzz)s+=`<text class="zzz" x="${px+30}" y="${G-70}" font-size="20" font-weight="800" fill="#fff">z z</text>`;
+  if(f){const fa=fAge(f,g),fk=lerp(.42,.66,fa),fx=300,fc={hop:'hop',dance:'dance',run:'run',peek:'peek',idle:'breathe'}[P?P[4]:'idle']||'breathe';
+    if(fc==='peek')s+=`<g>${bambooStick(fx-6,G+2,150,0,16)}</g>`;
+    s+=shadowAt(fx,G,26*fk)+place(friendArt(f.id,fa),fx,G,fk,fc);
+    if(play==='ball')s+=`<g class="ball"><circle cx="${px+40}" cy="${G-14}" r="10" fill="#FF7A1A"/><path d="M${px+30} ${G-14} h20 M${px+40} ${G-24} v20" stroke="#fff" stroke-width="2.4"/></g>`;
+  }
+  if(o.sparkle)s+=`<g class="tw"><text x="120" y="70" font-size="18">✨</text><text x="270" y="56" font-size="16">✨</text><text x="210" y="40" font-size="14">✨</text></g>`;
+  return s+'</svg>';
+}
+const miniPanda=(cls='')=>`<svg viewBox="52 46 96 96" class="mini ${cls}" aria-hidden="true">${DEFS}${pandaHead(100,100,40,.4)}</svg>`;
+function growInfo(){
+  const g=S.gp||0,i=msIdx(g),f=curFriend();
+  if(i<MS.length-1){const n=MS[i+1],need=n[0]-g,base=MS[i][0];return {pct:Math.round((g-base)/(n[0]-base)*100),txt:`${need} ödev daha → ${n[3].toLocaleLowerCase('tr')}`}}
+  if(needFriend())return {pct:100,txt:`${esc(petName())} bir arkadaş bekliyor!`};
+  if(f){const fa=fAge(f,g),step=2-((g-f.at)%2);return {pct:Math.round(fa*100),txt:`${esc(f.nm)} büyüyor · ${step} ödev sonra yeni oyun`}}
+  return {pct:100,txt:''};
+}
+function showGrow(ev){
+  if(!ev)return;
+  if(ev.k==='small'){note(`🌱 ${petName()} biraz daha büyüdü!`);return}
+  sfx.win();confetti();
+  if(ev.k==='ms'){const t=ptxt(ev.m[4]);
+    openModal(`<div class="gscene">${scene({sparkle:1})}</div><h3>${esc(ev.m[3])}! 🎉</h3><p>${esc(t)}</p><button class="btn big wide" data-act="${needFriend()?'fpick':'mclose'}">${needFriend()?'Arkadaş seçelim 🐾':'Yaşasın! 🎉'}</button>`);
+    say(t);return}
+  if(ev.k==='play'){openModal(`<div class="gscene">${scene()}</div><h3>${esc(ev.p[1])}! 🎈</h3><p>${esc(ev.p[2])}</p><button class="btn big wide" data-act="mclose">Çok eğlenceli! 🎉</button>`);say(ev.p[2]);return}
+  if(ev.k==='fgrown'){const t='Arkadaşımız da kocaman oldu! Ona yeni bir arkadaş daha bulalım mı?';
+    openModal(`<div class="gscene">${scene({sparkle:1})}</div><h3>Arkadaşımız büyüdü! 🎉</h3><p>${t}</p><button class="btn big wide" data-act="${needFriend()?'fpick':'mclose'}">${needFriend()?'Yeni arkadaş seç 🐾':'Yaşasın!'}</button>`);say(t)}
+}
+function friendPicker(){
+  const taken=new Set((S.fr||[]).map(f=>f.id)),list=FRIENDS.filter(f=>!taken.has(f.id));
+  openModal(`<h3>${esc(petName())} için bir arkadaş seç 🐾</h3><p>Seçtiğin arkadaş bebek olarak gelecek, ödevlerini yaptıkça o da büyüyecek.</p>
+    <div class="fpick">${list.map(f=>`<button data-act="fsel" data-x="${f.id}"><svg viewBox="0 0 200 200" aria-hidden="true">${DEFS}${friendArt(f.id,0)}</svg><b>${f.n}</b></button>`).join('')}</div>`,{sticky:1});
+  say('Şimdi bir arkadaş seçelim. Sence kim arkadaşı olsun?');
+}
+
 function wedge(f){
   if(f<=0)return '';
   if(f>=.9995)return 'M0 -100A100 100 0 1 1 0 100A100 100 0 1 1 0 -100Z';
@@ -836,7 +1095,7 @@ function finishFocus(){
   const d=day();d.mins+=Math.max(1,Math.round(Math.min(used,sess.total+30*60000)/60000));d.blocks++;save();
   sess={view:'chk',tid:sess.tid,part:sess.part};saveSess();keepAwake(false);render();
   sfx.win();confetti();
-  say(`Süper ${S.kid.name}! Şimdi defterini veline göster.`);
+  say(S.cfg.chk!=='veli'&&photoOK?'Süper! Şimdi sayfanın fotoğrafını çek, ben kontrol edeyim.':`Süper ${S.kid.name}! Şimdi defterini veline göster.`);
   void t;
 }
 function afterPart(){
@@ -853,8 +1112,7 @@ function endDay(){
 }
 function award(n){
   if(n<=0)return;
-  const L0=level(S.xp);S.xp+=n;S.wallet+=n;day().stars+=n;save();
-  const L1=level(S.xp);if(L1>L0)V.lvlup=L1;
+  S.xp+=n;S.wallet+=n;day().stars+=n;save();
 }
 function leave(){sess=null;saveSess();keepAwake(false);hush();V.view='home';render()}
 
@@ -885,13 +1143,14 @@ function render(){
   app.innerHTML=(VIEWS[v]||VIEWS.home)();
   if(v==='focus')tick();
   if(v==='moves')tick();
-  if(V.lvlup&&$('#modal').hidden){const L=V.lvlup;V.lvlup=0;setTimeout(()=>showLevelUp(L),350)}
+  if(V.gev&&$('#modal').hidden&&v!=='chk'&&v!=='setup'){const ev=V.gev;V.gev=null;setTimeout(()=>showGrow(ev),350)}
+  else if(!V.gev&&$('#modal').hidden&&v==='home'&&needFriend()&&!V.fasked){V.fasked=1;setTimeout(friendPicker,600)}
 }
 function voiceBtn(){return `<button class="ib" data-act="voice" aria-label="Sesli okumayı aç/kapat">${S.cfg.voice?'🔊':'🔇'}</button>`}
 
 const VIEWS={};
 VIEWS.home=()=>{
-  const L=level(S.xp),nx=LV[L],base=LV[L-1],pct=nx==null?100:Math.round((S.xp-base)/(nx-base)*100);
+  const gi=growInfo(),a=pandaAge(S.gp||0);
   const ts=today(),st=steps(),n=nextStep(),pend=pendTotal(),done=allDone();
   const greet=!ts.length?'Bugün henüz ödev eklenmedi.':done?'Bugünkü ödevler bitti! Harikasın 🎉':'Hadi birlikte bitirelim! 💪';
   const goal=S.rewards.find(r=>r.id===S.goal);
@@ -902,25 +1161,26 @@ VIEWS.home=()=>{
       const cls=s.st==='done'?'done':s.st==='pend'?'pend':i===cur?'now':'';
       const ic=s.st==='done'?'✓':s.st==='pend'?'⏳':s.k==='warm'?'🤸':SUBS[s.t.sub].i;
       const sh=SHORT[s.t?s.t.sub:'dig'],lb=s.k==='warm'?'Isınma':(s.t.parts>1?`${sh} ${s.p}/${s.t.parts}`:sh);
-      return `<div class="st ${cls}">${i===cur?`<span class="me">${L<=1?'🥚':pet().e}</span>`:''}<b>${ic}</b><small>${esc(lb)}</small></div>`;
+      return `<div class="st ${cls}">${i===cur?`<span class="me">${miniPanda()}</span>`:''}<b>${ic}</b><small>${esc(lb)}</small></div>`;
     }).join('<span class="dots">··</span>')+`<span class="dots">··</span><div class="st ${done?'done':''}"><b>🎁</b><small>Bitiş</small></div>`;
   }
   const startLbl=n?(n.k==='warm'?'Başla: Isınma 🤸':`Başla: ${SUBS[n.t.sub].n}${n.t.parts>1?' '+n.p+'/'+n.t.parts:''} ▶`):'';
   return `
   <header class="top"><img class="hlogo" src="assets/icon-180.png" alt="" width="56" height="56"><div style="flex:1"><h1>Merhaba, ${esc(S.kid.name)}!</h1><p>${greet}</p></div>
     <div class="tools"><span class="pill" aria-label="Harcanabilir yıldız">⭐ <b>${S.wallet}</b></span>${voiceBtn()}</div></header>
-  <div class="hab">${habitat(L)}<div class="tag">${esc(petName())} · Seviye ${L}</div></div>
-  <div class="xp"><div class="bar"><i style="width:${pct}%"></i></div><small>${nx==null?'En yüksek seviye! 🏆':`${nx-S.xp} ⭐ daha → ${UNL[L+1].e} ${UNL[L+1].n}`}</small></div>
+  <div class="hab" data-act="yuva" role="button" aria-label="${esc(ekle(petName(),'gen'))} günlüğü">${scene()}<div class="tag">${esc(petName())} · ${AGE_LBL(a)}</div></div>
+  <div class="xp"><div class="bar"><i style="width:${gi.pct}%"></i></div><small>${gi.txt}</small></div>
+  ${needFriend()?`<button class="btn big wide" style="margin:-6px 0 16px" data-act="fpick">🐾 ${esc(petName())} için bir arkadaş seç</button>`:''}
   <main class="home">
     <section class="card plan"><h2>Bugünkü yolum</h2>
       ${ts.length?`<div class="path">${path}</div>
-        ${n?`<button class="btn big wide" data-act="go">${startLbl}</button>`:`<button class="btn big wide ok" data-act="news">🎤 Şimdi Okul Muhabiri!</button>`}`
+        ${n?`<button class="btn big wide" data-act="go">${startLbl}</button>`:`<button class="btn big wide ok" data-act="yuva">🐼 ${esc(ekle(petName(),'acc'))} ziyaret et</button>`}`
       :`<div class="empty"><span>📝</span><p>Bugünün ödevlerini veli ekleyecek. Ödevler kısa parçalara bölünür, her parça bitince yıldız kazanırsın!<br><button class="btn" style="margin-top:10px" data-act="parent">👪 Veli: ödev ekle</button></p></div>`}
     </section>
     ${pend?`<div class="banner"><span style="font-size:30px">⏳</span><p><b>${pend} parça veli kontrolü bekliyor.</b> Kontrol edilince yıldızlar gelir.</p><button class="btn" data-act="approveAll">👪 Kontrol et</button></div>`:''}
     <div class="duo">
-      <button class="card tile" data-act="news"><span>🎤</span><div><b>Okul Muhabiri</b><small>Bugün derste ne öğrendin? Anlat, ⭐ kazan!</small></div></button>
-      <button class="card tile" data-act="yuva"><span>${goal?esc(goal.ic):'🎁'}</span><div><b>${goal?esc(goal.name):'Ödüllerim'}</b>
+      <button class="card tile" data-act="yuva"><span>${miniPanda()}</span><div><b>${esc(ekle(petName(),'gen'))} günlüğü</b><small>${(Object.keys(S.msd||{}).length||1)} beceri öğrendi${(S.fr||[]).length?` · ${(S.fr||[]).length} arkadaş`:''}</small></div></button>
+      <button class="card tile" data-act="odul"><span>${goal?esc(goal.ic):'🎁'}</span><div><b>${goal?esc(goal.name):'Ödüllerim'}</b>
         ${goal?`<small>Hedefim: ${Math.min(S.wallet,goal.cost)} / ${goal.cost} ⭐</small><div class="bar"><i style="width:${Math.min(100,Math.round(S.wallet/goal.cost*100))}%"></i></div>`:'<small>Bir hedef seç, yıldız biriktir!</small>'}</div></button>
     </div>
     <div class="foot"><button class="linkbtn" data-act="parent">👪 Veli bölümü</button></div>
@@ -929,14 +1189,13 @@ VIEWS.home=()=>{
 
 VIEWS.focus=()=>{
   const t=S.tasks.find(x=>x.id===sess.tid)||{sub:'dig',txt:'',parts:1};
-  const L=level(S.xp);
   return `
   <div class="fbar"><button class="ib" data-act="quit" aria-label="Çık">✕</button>
     <div class="ft"><b>${SUBS[t.sub].i} ${SUBS[t.sub].n}</b><small>${esc(t.book||t.txt)}${t.parts>1?` · Parça ${sess.part}/${t.parts}`:''}</small></div>${voiceBtn()}</div>
   ${t.pp&&t.pp[sess.part-1]&&!sess.over?`<p class="pinst">✏️ ${esc(t.pp[sess.part-1])}</p>`:''}
   ${sess.over?`<div class="over card"><div style="font-size:64px">⏰</div><h2>Süre doldu! Bitirdin mi?</h2>
       <div class="stack"><button class="btn big ok" data-act="fin">Bitirdim ✓</button><button class="btn ghost" data-act="more">3 dakika daha</button></div></div>`
-   :`<div class="timer">${timerSVG()}<div class="buddy">${L<=1?'🥚':pet().e}<i>✏️</i></div></div>
+   :`<div class="timer">${timerSVG()}<div class="buddy">${miniPanda()}<i>✏️</i></div></div>
     <div class="tdig" id="tdig">${mmss(sess.left)}</div>
     <p class="say">${sess.paused?'⏸ Durduruldu. Hazır olunca devam et.':'Kalem kâğıt zamanı! Tablet masada beklesin, sen kitabına odaklan.'}</p>
     <div class="row"><button class="btn ghost" data-act="pause">${sess.paused?'▶ Devam':'⏸ Dur'}</button><button class="btn ghost" data-act="hint">💡 İpucu</button><button class="btn big ok" data-act="fin">Bitirdim ✓</button></div>`}`;
@@ -946,7 +1205,7 @@ VIEWS.learn=()=>{
   const G=GUIDES[sess.gid];if(!G){sess=null;return VIEWS.home()}
   const sl=G.sl[sess.i],last=sess.i===G.sl.length-1,t=S.tasks.find(x=>x.id===sess.tid);
   return `<div class="fbar"><button class="ib" data-act="${sess.back?'lback':'quit'}" aria-label="Kapat">✕</button><div class="ft"><b>📖 ${G.n}</b><small>${t?SUBS[t.sub].n+' · ':''}Nasıl çözülür? ${sess.i+1} / ${G.sl.length}</small></div>${voiceBtn()}</div>
-  <div class="card lcard"><div class="lteach"><span class="owl">${level(S.xp)<=1?'🦉':pet().e}</span><div class="lbub"><h2>${sl.h}</h2><p>${sl.s.replace(/\{ad\}/g,esc(S.kid.name||'kahraman'))}</p></div></div>${gvis(sl.v)}
+  <div class="card lcard"><div class="lteach"><span class="owl">${miniPanda()}</span><div class="lbub"><h2>${sl.h}</h2><p>${sl.s.replace(/\{ad\}/g,esc(S.kid.name||'kahraman'))}</p></div></div>${gvis(sl.v)}
     ${sl.t?`<div class="gtry"><div class="row">${sl.t.o.map((o,i)=>`<button class="lopt" data-act="gtry" data-x="${i}">${o}</button>`).join('')}</div><p class="gfb" id="gfb" hidden></p></div>`:''}</div>
   <div class="lfoot"><button class="btn ghost" data-act="lprev" aria-label="Geri" ${sess.i?'':'disabled'}>◀</button><button class="btn ghost" data-act="lsay" aria-label="Tekrar dinle">🔊</button><button class="btn big ${last?'ok':''}" data-act="lnext">${last?(sess.back?'Ödeve dön ✏️':'Kâğıda geçiyorum ✏️'):'İleri ▶'}</button></div>`;
 };
@@ -969,57 +1228,49 @@ VIEWS.moves=()=>{
 };
 
 VIEWS.chk=()=>{
-  const L=level(S.xp);
-  return `<div class="cv"><h1>Süper, ${esc(S.kid.name)}! 🎉</h1><p>Şimdi defterini veline göster 👀<br>Kontrol edilince yıldızın gelecek.</p>
-  <div class="hab">${habitat(L,'happy')}</div>
-  <div class="stack"><button class="btn big" data-act="check">👪 Veli kontrol etsin</button><button class="btn ghost" data-act="later">⏳ Sonra kontrol edilecek</button></div></div>`;
+  const c=sess.ck||{st:'idle',tries:0},t=S.tasks.find(x=>x.id===sess.tid)||{};
+  const auto=S.cfg.chk!=='veli'&&photoOK&&SMP;
+  const cam=(lbl,cls='btn big')=>`<label class="${cls}" for="ph">${lbl}</label><input id="ph" type="file" accept="image/*" capture="environment" hidden>`;
+  const parentBtns=`<button class="btn ghost" data-act="check">👪 Veli kontrol etsin</button><button class="btn ghost" data-act="later">⏳ Sonra kontrol edilecek</button>`;
+  if(c.st==='busy')return `<div class="cv"><h1>Kontrol ediyorum… 🔍</h1><p>Biraz bekle, sayfana bakıyorum.</p><div class="hab">${scene({pose:'count'})}</div></div>`;
+  if(c.st==='ok')return `<div class="cv"><h1>Hepsi doğru! 🎉</h1><p>${c.tp?`${c.dg} / ${c.tp} doğru. `:''}${esc(c.ov||'')}<br><b>+${c.stars} ⭐</b> · ${esc(petName())} biraz daha büyüdü!</p>
+    <div class="hab">${scene({sparkle:1})}</div><div class="stack"><button class="btn big ok" data-act="cknext">Devam ▶</button></div></div>`;
+  if(c.st==='fix')return `<div class="cv"><h1>Az kaldı! 💪</h1><p>${c.tp?`${c.dg} / ${c.tp} doğru. `:''}Şu sorulara bir daha bak:</p>
+    <div class="card fixl">${(c.errs||[]).map(h=>`<div><b>${esc(h.s)}</b><span>${esc(h.i)}</span></div>`).join('')||'<div>Sayfayı bir daha kontrol et.</div>'}</div>
+    <div class="stack" style="margin-top:16px">${cam('📷 Düzelttim, tekrar çek')}${c.tries>=3?parentBtns:'<button class="btn ghost" data-act="check">👪 Veli baksın</button>'}</div></div>`;
+  if(c.st==='blur')return `<div class="cv"><h1>Fotoğraf net değil 📷</h1><p>Sayfayı aydınlık bir yerde, düz tutarak bir daha çeker misin?</p><div class="stack">${cam('📷 Tekrar çek')}${parentBtns}</div></div>`;
+  if(c.st==='err')return `<div class="cv"><h1>Şu an kontrol edemedim</h1><p>Annen ya da baban baksın, ya da biraz sonra tekrar dene.</p><div class="stack">${auto?cam('📷 Tekrar dene','btn ghost'):''}${parentBtns}</div></div>`;
+  return `<div class="cv"><h1>Süper, ${esc(S.kid.name)}! 🎉</h1>
+  <p>${auto?'Şimdi kitabındaki sayfanın fotoğrafını çek, ben kontrol edeyim 📷':'Şimdi defterini veline göster 👀<br>Kontrol edilince yıldızın gelecek.'}</p>
+  <div class="hab">${scene()}</div>
+  <div class="stack">${auto?cam('📷 Fotoğrafını çek'):''}${parentBtns}</div></div>`;
 };
-
 VIEWS.end=()=>{
-  const L=level(S.xp),d=day(),done=allDone();
+  const d=day(),done=allDone();
   return `<div class="cv"><h1>${done?'Bugünkü ödevler bitti!':'Bugünlük bu kadar!'}</h1>
   <p>${sess.bonus?'Günü tamamladığın için <b>+2 ⭐ bonus!</b><br>':''}Bugün ${d.stars} ⭐ kazandın, ${d.mins} dakika odaklandın.${pendTotal()?'<br>Birkaç parça veli kontrolü bekliyor ⏳':''}</p>
-  <div class="hab">${habitat(L,'happy')}</div>
-  <div class="stack"><button class="btn big ok" data-act="news">🎤 Okul Muhabiri</button><button class="btn ghost" data-act="yuva">🎁 Ödüllerim</button><button class="btn ghost" data-act="home">🏠 Ana sayfa</button></div></div>`;
+  <div class="hab">${scene({sparkle:1})}</div>
+  <div class="stack"><button class="btn big ok" data-act="yuva">🐼 ${esc(ekle(petName(),'acc'))} ziyaret et</button><button class="btn ghost" data-act="odul">🎁 Ödüllerim</button><button class="btn ghost" data-act="home">🏠 Ana sayfa</button></div></div>`;
 };
 
 VIEWS.yuva=()=>{
-  const L=level(S.xp);
-  return `<div class="fbar"><button class="ib" data-act="home" aria-label="Ana sayfa">‹</button><div class="ft"><b>${esc(petName())}'in yuvası</b><small>Toplam ${S.xp} ⭐ · Seviye ${L}</small></div><span class="pill">⭐ ${S.wallet}</span></div>
-  <div class="hab">${habitat(L)}</div>
-  <div class="pgrid" style="margin-top:16px">
-    <section class="card sec"><h2>Ödüllerim</h2><p class="sub">Bir hedef seç ve yıldız biriktir. Yıldız harcasan da ${esc(petName())} küçülmez, o toplam yıldızla büyür.</p>
-      <div class="rws">${S.rewards.map(r=>`<div class="rw ${S.goal===r.id?'goal':''}"><span>${esc(r.ic)}</span><div><b>${esc(r.name)}</b><small>${r.cost} ⭐${S.goal===r.id?' · 🎯 Hedefim':''}</small></div>
-        ${S.goal===r.id?'':`<button class="sbtn" data-act="setgoal" data-x="${r.id}">🎯 Hedefim olsun</button>`}
-        <button class="btn ${S.wallet>=r.cost?'ok':''}" data-act="buy" data-x="${r.id}" ${S.wallet>=r.cost?'':'disabled'}>${S.wallet>=r.cost?'Al!':`${r.cost-S.wallet} ⭐ kaldı`}</button></div>`).join('')||'<p class="sub">Veli henüz ödül eklemedi.</p>'}</div>
-    </section>
-    <section class="card sec"><h2>Koleksiyonum</h2><p class="sub">Her seviyede yuvana yeni bir şey gelir.</p>
-      <div class="unl">${UNL.slice(2).map((u,i)=>{const l=i+2;return `<div class="${L>=l?'got':'lock'}"><span>${u.e}</span>${L>=l?u.n:`Seviye ${l}`}</div>`}).join('')}</div>
-    </section>
+  const g=S.gp||0,a=pandaAge(g),gi=growInfo(),fr=S.fr||[];
+  return `<div class="fbar"><button class="ib" data-act="home" aria-label="Ana sayfa">‹</button><div class="ft"><b>${esc(ekle(petName(),'gen'))} günlüğü</b><small>${AGE_LBL(a)} · ${g} ödev emeği</small></div>${voiceBtn()}</div>
+  <div class="hab">${scene()}</div>
+  <div class="xp"><div class="bar"><i style="width:${gi.pct}%"></i></div><small>${gi.txt}</small></div>
+  ${needFriend()?`<button class="btn big wide" style="margin:-6px 0 16px" data-act="fpick">🐾 Arkadaş seç</button>`:''}
+  <div class="pgrid">
+    <section class="card sec"><h2>Öğrendikleri</h2><p class="sub">Her biten ödevle ${esc(petName())} büyür ve yeni bir şey öğrenir.</p>
+      <div class="msl">${MS.map((m,i)=>{const got=g>=m[0];return `<button class="${got?'got':'lock'}" ${got?`data-act="mshow" data-x="${i}"`:'disabled'}><span>${got?'✓':'🔒'}</span><b>${got?esc(m[3]):'?'}</b><small>${got?(S.msd&&S.msd[i]?fmtDay(S.msd[i]):'Başlangıç'):`${m[0]-g} ödev sonra`}</small></button>`}).join('')}</div></section>
+    ${fr.length?`<section class="card sec"><h2>Arkadaşları</h2><div class="frl">${fr.map(f=>`<div><svg viewBox="0 0 200 200" aria-hidden="true">${DEFS}${friendArt(f.id,fAge(f,g))}</svg><b>${esc(f.nm)}</b><small>${(FRIENDS.find(x=>x.id===f.id)||{}).n||''} · ${fAge(f,g)>=1?'Yetişkin':'%'+Math.round(fAge(f,g)*100)+' büyüdü'}</small></div>`).join('')}</div></section>`:''}
   </div>`;
 };
-
-VIEWS.news=()=>{
-  const N=V.news,d=day();
-  const told=new Set(d.news.filter(x=>x.ok).map(x=>x.sub));
-  if(N.step==='pick')return `<div class="fbar"><button class="ib" data-act="home" aria-label="Ana sayfa">‹</button><div class="ft"><b>🎤 Okul Muhabiri</b><small>Okulda neler oldu?</small></div>${voiceBtn()}</div>
-    <div class="card"><div class="qcard"><span>${level(S.xp)<=1?'🥚':pet().e}</span><div><h2>Bugün hangi dersler vardı?</h2><p>Seç, sonra her biri için bana bir şey anlat. Her anlattığın ders ⭐ (günde en fazla 3).</p></div></div>
-      <div class="chips" style="margin:16px 0">${NEWS_SUBS.map(k=>`<button class="chip ${told.has(k)?'got':N.subs.includes(k)?'on':''}" data-act="nsub" data-x="${k}" ${told.has(k)?'disabled':''}>${SUBS[k].i} ${SUBS[k].n}${told.has(k)?' ✓':''}</button>`).join('')}</div>
-      <button class="btn big wide" data-act="nstart" ${N.subs.length?'':'disabled'}>Başla 🎤</button></div>`;
-  if(N.step==='ask'){
-    const k=N.subs[N.i],p=k==='dig'?'Bugün okulda':`${SUBS[k].n} dersinde`;
-    return `<div class="fbar"><button class="ib" data-act="home" aria-label="Ana sayfa">‹</button><div class="ft"><b>🎤 Okul Muhabiri</b><small>${N.i+1} / ${N.subs.length}</small></div>${voiceBtn()}</div>
-    <div class="card"><div class="qcard"><span>${SUBS[k].i}</span><div><h2>${esc(N.q)}</h2><p>Annene ya da babana anlat. Sen öğretmen ol, onlar öğrenci!</p>${N.topic?`<p class="small">📅 Bu hafta sınıfta: ${esc(N.topic)}</p>`:''}</div></div>
-      ${N.forgot?`<div class="note"><b>Sorun değil!</b> Yarın ${k==='dig'?'derslerde':esc(SUBS[k].n)+' dersinde'} kulaklarını kocaman aç 👂 Akşam sana yine soracağım.
-        ${['mat','tur','hay','ing'].includes(k)?`<br><a href="${DB_LINK}" target="_blank" rel="noopener">🌱 Ders Bahçesi'nde ${esc(SUBS[k].n)} çalış</a>`:''}</div>
-        <div class="row" style="margin-top:14px"><button class="btn" data-act="nnext">Devam ▶</button></div>`
-      :`<div class="stack" style="margin-top:18px;max-width:none"><button class="btn big ok" data-act="ntold">✅ Anlattım! (veli onayı)</button><button class="btn ghost" data-act="nforgot">🤔 Hatırlamıyorum</button></div>`}
-    </div>`;
-  }
-  return `<div class="cv"><h1>Harika muhabirlik! 🎤</h1><p>Bugün anlattığın ${told.size} ders için teşekkürler. Yarın da derste iyi dinle, sana yine soracağım!</p>
-    <div class="hab">${habitat(level(S.xp),'happy')}</div><div class="stack"><button class="btn big" data-act="home">🏠 Ana sayfa</button></div></div>`;
-};
-
+VIEWS.odul=()=>`<div class="fbar"><button class="ib" data-act="home" aria-label="Ana sayfa">‹</button><div class="ft"><b>🎁 Ödüllerim</b><small>Yıldız biriktir, ödülünü al</small></div><span class="pill">⭐ ${S.wallet}</span></div>
+  <section class="card sec"><p class="sub">Bir hedef seç ve yıldız biriktir. Yıldız harcasan da ${esc(petName())} küçülmez; o, bitirdiğin ödevlerle büyür.</p>
+    <div class="rws">${S.rewards.map(r=>`<div class="rw ${S.goal===r.id?'goal':''}"><span>${esc(r.ic)}</span><div><b>${esc(r.name)}</b><small>${r.cost} ⭐${S.goal===r.id?' · 🎯 Hedefim':''}</small></div>
+      ${S.goal===r.id?'':`<button class="sbtn" data-act="setgoal" data-x="${r.id}">🎯 Hedefim olsun</button>`}
+      <button class="btn ${S.wallet>=r.cost?'ok':''}" data-act="buy" data-x="${r.id}" ${S.wallet>=r.cost?'':'disabled'}>${S.wallet>=r.cost?'Al!':`${r.cost-S.wallet} ⭐ kaldı`}</button></div>`).join('')||'<p class="sub">Veli henüz ödül eklemedi.</p>'}</div>
+  </section>`;
 VIEWS.parent=()=>{
   const T=[['odev','📝 Ödevler'],['mufredat','📅 Müfredat'],['odul','🎁 Ödüller'],['rapor','📊 Rapor'],['ayar','⚙️ Ayarlar'],['ipucu','💡 Araştırma ne diyor?']];
   return `<div class="fbar"><button class="ib" data-act="home" aria-label="Ana sayfa">‹</button><div class="ft"><b>👪 Veli bölümü</b><small>Kilitlemek için ana sayfaya dönün</small></div><button class="ib" data-act="lock" aria-label="Kilitle">🔒</button></div>
@@ -1081,19 +1332,17 @@ function fmtDay(k){const [y,m,d]=k.split('-').map(Number);const dt=new Date(y,m-
 PTABS.rapor=()=>{
   const rows=[];for(let i=6;i>=0;i--){const dt=new Date();dt.setDate(dt.getDate()-i);const k=dkey(dt);rows.push([k,S.log[k]||{stars:0,blocks:0,mins:0,news:[]}])}
   const mx=Math.max(8,...rows.map(r=>r[1].stars)),active=rows.filter(r=>r[1].blocks>0).length,mins=rows.reduce((a,r)=>a+r[1].mins,0);
-  const news=Object.keys(S.log).sort().reverse().slice(0,14).flatMap(k=>(S.log[k].news||[]).map(n=>({...n,k})));
-  const miss={};news.filter(n=>!n.ok).forEach(n=>miss[n.sub]=(miss[n.sub]||0)+1);
-  const flag=Object.entries(miss).filter(([,c])=>c>=2);
   return `<section class="card"><h2>Son 7 gün</h2><p class="sub">${active} gün ödev yapıldı · toplam ${mins} dk odak · ${S.xp} ⭐ (tüm zamanlar)</p>
     <div class="days" style="margin-top:12px">${rows.map(([k,d])=>`<div class="dr"><span>${fmtDay(k)}</span><div class="bar"><i style="width:${Math.round(d.stars/mx*100)}%"></i></div><small>${d.stars} ⭐ · ${d.blocks} parça · ${d.mins} dk</small></div>`).join('')}</div></section>
-  <section class="card"><h2>Okul Muhabiri notları</h2>
-    ${flag.length?flag.map(([s,c])=>`<div class="warn">${SUBS[s].i} <b>${SUBS[s].n}</b> için son iki haftada ${c} kez "hatırlamıyorum" dedi. Öğretmeniyle bu dersi konuşmak ve sınıfta ön sıralarda oturmasını istemek iyi olabilir.</div>`).join(''):''}
-    ${news.length?`<div class="tl">${news.slice(0,20).map(n=>`<div class="tr"><span>${n.ok?'✅':'🤔'}</span><div><b>${SUBS[n.sub].n}</b> · ${fmtDay(n.k)}${n.topic?`<small>📅 ${esc(n.topic)}</small>`:''}<small>${n.ok?(n.note?esc(n.note):'Anlattı'):'Hatırlamadı'}</small></div></div>`).join('')}</div>`:'<p class="sub">Henüz kayıt yok. Okuldan dönünce "Okul Muhabiri"ni birlikte açın.</p>'}
+  <section class="card"><h2>📷 Fotoğraf kontrolleri</h2><p class="sub">Gülce fotoğraf çekince Claude sayfayı cevap anahtarıyla karşılaştırır; hepsi doğruysa kendisi onaylar. Siz yine de kitaba göz atabilirsiniz.</p>
+    ${(S.checks||[]).length?`<div class="tl">${S.checks.slice(0,25).map(c=>{const t=S.tasks.find(x=>x.id===c.tid);const d=new Date(c.at);return `<div class="tr"><span>${c.ok?'✅':'✏️'}</span><div><b>${t?SUBS[t.sub].n+': '+esc(t.txt):'Ödev'}</b>${t&&t.parts>1?` · ${c.part}. parça`:''}<small>${fmtDay(dkey(d))} ${pad(d.getHours())}:${pad(d.getMinutes())} · ${c.ok?`hepsi doğru${c.tp?` (${c.dg}/${c.tp})`:''}`:`${c.errs.length} düzeltme: ${c.errs.map(e=>esc(e.s)).join(', ')}`}${c.tries>1?` · ${c.tries}. deneme`:''}</small></div></div>`}).join('')}</div>`:'<p class="sub">Henüz fotoğraf kontrolü yok.</p>'}
   </section>`;
 };
 PTABS.ayar=()=>`<section class="card"><h2>Süreler</h2>
   <span class="lbl">Odak parçası (dakika)</span><div class="seg">${[5,8,10,12,15].map(n=>`<button class="${S.cfg.focus===n?'on':''}" data-act="cfg" data-x="focus:${n}">${n}</button>`).join('')}</div>
   <span class="lbl">Hareket molası (dakika)</span><div class="seg">${[1,2,3].map(n=>`<button class="${S.cfg.brk===n?'on':''}" data-act="cfg" data-x="brk:${n}">${n}</button>`).join('')}</div>
+  <span class="lbl">Ödev kontrolü</span><div class="seg"><button class="${S.cfg.chk!=='veli'?'on':''}" data-act="cfg" data-x="chk:auto">📷 Fotoğrafla (Claude)</button><button class="${S.cfg.chk==='veli'?'on':''}" data-act="cfg" data-x="chk:veli">👪 Veli</button></div>
+  <p class="small">Fotoğrafla kontrolde hepsi doğruysa ödev kendiliğinden onaylanır, yanlış varsa ipucu verilir. İlk seferde cihaz izin isteyebilir.</p>
   <span class="lbl">Başlamadan önce 2 dk ısınma</span><div class="seg"><button class="${S.cfg.warm?'on':''}" data-act="cfg" data-x="warm:1">Açık</button><button class="${S.cfg.warm?'':'on'}" data-act="cfg" data-x="warm:0">Kapalı</button></div>
   <span class="lbl">Sesli okuma</span><div class="seg"><button class="${S.cfg.voice?'on':''}" data-act="cfg" data-x="voice:1">Açık</button><button class="${S.cfg.voice?'':'on'}" data-act="cfg" data-x="voice:0">Kapalı</button></div>
   <span class="lbl">Yedek ses (kaydı olmayan cümleler için)</span><div class="seg">${[['','Varsayılan'],['buttery','Ses 1'],['airy','Ses 2'],['glassy','Ses 3'],['rounded','Ses 4']].map(([v,n])=>`<button class="${(S.cfg.vc||'')===v?'on':''}" data-act="cfg" data-x="vc:${v}">${n}</button>`).join('')}</div>
@@ -1103,8 +1352,7 @@ PTABS.ayar=()=>`<section class="card"><h2>Süreler</h2>
   <p class="small">Odaklanmakta çok zorlanıyorsa 5-8 dakikayla başlayıp yavaşça artırın.</p></section>
   <section class="card"><h2>Çocuk ve hayvan</h2>
   <label class="lbl" for="kName">Çocuğun adı</label><input id="kName" value="${esc(S.kid.name)}" maxlength="20">
-  <label class="lbl" for="pName">Hayvanın adı</label><input id="pName" value="${esc(S.kid.petName)}" maxlength="16">
-  <span class="lbl">Hayvan</span><div class="pets">${PETS.map(p=>`<button class="${S.kid.pet===p.id?'on':''}" data-act="cpet" data-x="${p.id}">${p.e}<small>${p.n}</small></button>`).join('')}</div>
+  <label class="lbl" for="pName">Pandanın adı</label><input id="pName" value="${esc(S.kid.petName)}" maxlength="16">
   <div class="row" style="justify-content:flex-start;margin-top:14px"><button class="btn" data-act="savekid">Kaydet</button></div></section>
   <section class="card"><h2>Güvenlik</h2><p class="sub">Veli şifresi; yıldız onayı, ödül verme ve bu bölüm için kullanılır. Doğru girildiğinde 5 dakika açık kalır.</p>
   <div class="row" style="justify-content:flex-start;margin-top:10px"><button class="btn ghost" data-act="newpin">Şifreyi değiştir</button><button class="danger" data-act="reset">Her şeyi sıfırla</button></div>
@@ -1116,7 +1364,7 @@ PTABS.ipucu=()=>{
     ['🤸 Önce hareket','Bir çalışmada 20 dakikalık orta tempolu egzersizden sonra hem DEHB tanılı hem de tanısız çocukların dikkat ve dürtü kontrolü testlerinde daha iyi sonuç aldığı görüldü (küçük, laboratuvar çalışması). Okuldan gelince önce dışarıda oynasın, aralarda kısa hareket molaları versin.',[['Pontifex ve ark. 2013','https://hbcl.msu.edu/_files/Pontifex_2013_ExerciseImprovesBehavioralNeurocognitive.pdf']]],
     ['⭐ Yıldız ve ödül sistemi','Anında, tutarlı ve belirgin geri bildirim en iyi sonucu veriyor. Ödülü çocuk önceden seçsin, kuralları her gün kısaca hatırlatın, yıldızı geciktirmeyin.',[['AAP ödev ipuçları','https://aap.org/globalassets/publications/adhd2/homework-tips.f0907.pdf'],['Araştırma derlemesi','https://pmc.ncbi.nlm.nih.gov/articles/PMC2998237']]],
     ['🐣 Sanal hayvan','Bakım verilen sanal hayvanların çocuklarda motivasyonu ve katılımı artırdığını gösteren küçük çalışmalar var. Hayvanı çocuğun kendisinin seçip adlandırması sahiplenmeyi güçlendirir.',[['UGA araştırması','https://grady.uga.edu/research/using-virtual-pets-promote-physical-activity-children/']]],
-    ['🎤 Okul Muhabiri neden?','Öğrendiğini hatırlayıp anlatmak (geri çağırma) ilkokul çocuklarında kalıcı öğrenmeyi destekliyor. Ebeveynin ayrıntı isteyen sorular sorduğu çocukların dersi günler sonra daha iyi hatırladığı gözlemlendi. Akşam sorulacağını bilen çocuk derste daha çok dinlemeye çalışır.',[['Retrieval çalışması','https://pmc.ncbi.nlm.nih.gov/articles/PMC4786565/'],['BPS özeti','https://www.bps.org.uk/research-digest/could-way-we-talk-children-help-them-remember-their-science-lessons']]],
+    ['💬 Okuldan sonra sohbet','Öğrendiğini hatırlayıp anlatmak (geri çağırma) ilkokul çocuklarında kalıcı öğrenmeyi destekliyor. Akşam "Bugün derste ne öğrendin?" diye ayrıntı isteyen sorular sormak dersi daha iyi hatırlamasına yardım eder.',[['Retrieval çalışması','https://pmc.ncbi.nlm.nih.gov/articles/PMC4786565/'],['BPS özeti','https://www.bps.org.uk/research-digest/could-way-we-talk-children-help-them-remember-their-science-lessons']]],
     ['👏 Sonucu değil çabayı övün','Her parçadan sonra kısa bir "göz at ve öv" anı yaşayın. "Pes etmedin", "çok güzel odaklandın" gibi çabaya yönelik sözler işe yarar.',[]],
     ['🏫 Öğretmenle iş birliği','Ödev arkadaşlarından çok daha uzun sürüyorsa öğretmenden kısaltma isteyin. Ön sıralarda oturmasını konuşun. Zorluklar hem evde hem okulda sürüyorsa bir çocuk ve ergen psikiyatristine danışmak içinizi rahatlatır.',[['AAP','https://aap.org/globalassets/publications/adhd2/homework-tips.f0907.pdf']]]];
   return `<section class="card"><h2>Bu uygulama neye dayanıyor?</h2><p class="sub">Kısa özet. Çalışmaların çoğu küçük ölçekli; bunlar kesin kurallar değil, denenmiş öneriler.</p>
@@ -1131,23 +1379,23 @@ VIEWS.setup=()=>{
       <li><span>📝</span>Siz günün ödevlerini girer, kısa parçalara bölersiniz.</li>
       <li><span>⏱️</span>Çocuğunuz her parçayı görsel sayaçla yapar (varsayılan 10 dk).</li>
       <li><span>🤸</span>Parçalar arasında 2 dakikalık hareket molası var.</li>
-      <li><span>⭐</span>Siz kontrol edince yıldız kazanır; yıldızlar sanal hayvanını büyütür ve ödüle dönüşür.</li>
-      <li><span>🎤</span>"Okul Muhabiri" derste öğrendiklerini size anlatmasını teşvik eder.</li></ul>
-    <p class="sub" style="margin:14px 0">Önce 4 haneli bir veli şifresi belirleyin. Yıldızları sadece siz onaylayabileceksiniz.</p>
+      <li><span>📷</span>Bitirince sayfanın fotoğrafını çeker; Claude kontrol eder, doğruysa onaylar.</li>
+      <li><span>🐼</span>Her biten ödevle yavru pandası büyür, yeni şeyler öğrenir, sonra arkadaş edinir.</li></ul>
+    <p class="sub" style="margin:14px 0">Önce 4 haneli bir veli şifresi belirleyin. Ödül vermek ve ayarlar için kullanılacak.</p>
     <button class="btn big wide" data-act="s_pin">🔒 Şifre belirle</button></div></div>`;
   if(st.step===1)return `<div class="setup"><h1>Şimdi tableti çocuğa verin 👧</h1><p class="lead">Merhaba kahraman!</p>
     <div class="card"><label class="lbl" for="sName" style="font-size:20px;color:var(--ink)">Adın ne?</label><input id="sName" maxlength="20" autocomplete="off" placeholder="Adını yaz">
     <div class="row" style="margin-top:16px"><button class="btn big wide" data-act="s_name">Devam ▶</button></div></div></div>`;
-  return `<div class="setup"><h1>Bir arkadaş seç!</h1><p class="lead">Ödevlerini bitirdikçe o da büyüyecek.</p>
-    <div class="card"><div class="pets">${PETS.map(p=>`<button class="${st.pet===p.id?'on':''}" data-act="s_pet" data-x="${p.id}">${p.e}<small>${p.n}</small></button>`).join('')}</div>
-    <label class="lbl" for="sPet" style="font-size:20px;color:var(--ink)">Adını sen koy</label><input id="sPet" maxlength="16" autocomplete="off" placeholder="Örn. ${pick(PETNAMES)}">
-    <div class="row" style="margin-top:16px"><button class="btn big wide" data-act="s_done">Yumurtamı al! 🥚</button></div></div></div>`;
+  return `<div class="setup"><h1>Senin pandan 🐼</h1><p class="lead">Ödevlerini bitirdikçe büyüyecek, yeni şeyler öğrenecek.</p>
+    <div class="card"><div class="gscene">${scene({g:0})}</div>
+    <label class="lbl" for="sPet" style="font-size:20px;color:var(--ink)">Pandana bir isim koy</label><input id="sPet" maxlength="16" autocomplete="off" placeholder="Örn. ${pick(PETNAMES)}">
+    <div class="row" style="margin-top:16px"><button class="btn big wide" data-act="s_done">Pandamı al! 🐼</button></div></div></div>`;
 };
 
 /* ================= modal, şifre ================= */
 let mActs={};
 function openModal(html,acts={}){$('#mbox').innerHTML=html;mActs=acts;$('#modal').hidden=false;const m=$('#mbox .btn');m&&m.focus({preventScroll:true})}
-function closeModal(){$('#modal').hidden=true;mActs={};if(V.lvlup){const L=V.lvlup;V.lvlup=0;setTimeout(()=>showLevelUp(L),250)}}
+function closeModal(){$('#modal').hidden=true;mActs={};if(V.gev&&curView()!=='chk'){const ev=V.gev;V.gev=null;setTimeout(()=>showGrow(ev),250)}}
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal'&&!mActs.sticky)closeModal()});
 function pinPad(title,sub,cb,extra=''){
   let code='';
@@ -1174,13 +1422,6 @@ function setPin(after){
       if(c1===c2){S.pin=c1;V.unlock=now()+5*60000;save();closeModal();after&&after()}else{api.fail();setTimeout(()=>setPin(after),500)}
     });
   });
-}
-const lvlText=L=>L===2?`${petName()} yumurtadan çıktı!`:`Seviye ${L}! Yuvana ${UNL[L].n.toLocaleLowerCase('tr')} geldi!`;
-function showLevelUp(L){
-  const u=UNL[L];sfx.win();confetti();
-  const txt=lvlText(L);
-  openModal(`<div class="big">${L===2?pet().e:u.e}</div><h3>${L===2?'Yumurta çatladı! 🐣':'Seviye atladın!'}</h3><p>${esc(txt)}</p><button class="btn big wide" data-act="mclose">Yaşasın! 🎉</button>`);
-  say(txt);
 }
 function approveModal(tid,fromChk,part){
   const t=S.tasks.find(x=>x.id===tid);if(!t)return;
@@ -1258,14 +1499,20 @@ ACT.apv=x=>{
     t.pend=Math.max(0,t.pend-1);save();render();return;
   }
   if(fromChk)t.done=Math.min(t.parts,t.done+1);else{t.pend=Math.max(0,t.pend-1);t.done=Math.min(t.parts,t.done+1)}
-  award(stars);sfx.good();
+  award(stars);grow(1);sfx.good();
   if(fromChk){V.pre=[stars===2?'Çok özenli! İki yıldız kazandın!':'Bir yıldız kazandın!'];afterPart()}
   else{render();say(stars===2?'Çok özenli! İki yıldız kazandın!':'Bir yıldız kazandın!')}
-  if(V.lvlup&&$('#modal').hidden){const L=V.lvlup;V.lvlup=0;setTimeout(()=>showLevelUp(L),400)}
 };
 ACT.approveAll=()=>gate(()=>{const t=today().find(x=>x.pend>0);if(t)approveModal(t.id,false)});
 ACT.ap1=x=>approveModal(x,false);
 
+ACT.odul=()=>{sess=null;saveSess();V.view='odul';render();scrollTo(0,0)};
+ACT.fpick=()=>{closeModal();setTimeout(friendPicker,120)};
+ACT.fsel=x=>{const F=FRIENDS.find(f=>f.id===x);if(!F)return;
+  openModal(`<div class="fbig"><svg viewBox="0 0 200 200" aria-hidden="true">${DEFS}${friendArt(F.id,0)}</svg></div><h3>${F.n} geliyor! 🐾</h3><p>Ona bir isim koy:</p><input id="fName" maxlength="14" value="${esc(F.nm)}" autocomplete="off" aria-label="Arkadaşın adı"><div class="stack"><button class="btn big ok" data-act="fok" data-x="${F.id}">Tamam 🎉</button><button class="btn ghost" data-act="fpick">Başkasını seç</button></div>`,{sticky:1})};
+ACT.fok=x=>{const F=FRIENDS.find(f=>f.id===x);if(!F)return;const nm=((($('#fName')||{}).value)||'').trim().slice(0,14)||F.nm;S.fr=S.fr||[];if(!S.fr.some(f=>f.id===x))S.fr.push({id:x,nm,at:S.gp||0});S.play='ball';save();closeModal();V.fasked=0;render();sfx.win();confetti();say('Yeni arkadaşımız geldi! Birlikte büyüyecekler.')};
+ACT.mshow=x=>{const m=MS[+x];if(!m)return;openModal(`<div class="gscene">${scene({g:m[0],pose:m[2],play:''})}</div><h3>${esc(m[3])}</h3><p>${esc(ptxt(m[4]))}</p><button class="btn big wide" data-act="mclose">Tamam</button>`);say(ptxt(m[4]))};
+ACT.cknext=()=>{afterPart()};
 ACT.yuva=()=>{sess=null;saveSess();V.view='yuva';render();scrollTo(0,0)};
 ACT.setgoal=x=>{S.goal=x;save();render();sfx.good();say('Harika bir hedef seçtin! Yıldızlarını biriktirmeye devam et.')};
 ACT.buy=x=>{
@@ -1274,26 +1521,6 @@ ACT.buy=x=>{
     <div class="stack"><button class="btn ok" data-act="buyok" data-x="${r.id}">Evet, ödül verildi 🎉</button><button class="btn ghost" data-act="mclose">Vazgeç</button></div>`));
 };
 ACT.buyok=x=>{const r=S.rewards.find(y=>y.id===x);closeModal();if(!r||S.wallet<r.cost)return;S.wallet-=r.cost;day().spent.push(r.ic+' '+r.name);if(S.goal===r.id)S.goal=null;save();render();sfx.win();confetti();say('Tebrikler! Ödülünü hak ettin, tadını çıkar!')};
-
-ACT.news=()=>{sess=null;saveSess();keepAwake(false);V.news={step:'pick',subs:[],i:0,q:'',forgot:false};V.view='news';render();scrollTo(0,0);say('Okul muhabiri! Bugün hangi dersler vardı?')};
-ACT.nsub=x=>{const s=V.news.subs,i=s.indexOf(x);i<0?s.push(x):s.splice(i,1);render()};
-function askNews(){const N=V.news,k=N.subs[N.i],p=k==='dig'?'Bugün okulda':`${SUBS[k].n} dersinde`,w=weekInfo(),sg=w.inWeek?segsAt(k,w.no):[],tq=sg.filter(x=>x[4]);N.topic=sg.map(x=>x[2]).join(' · ');N.q=tq.length&&Math.random()<.7?pick(tq)[4]:pick(NEWS_Q)(p);N.forgot=false;render();say(N.q)}
-ACT.nstart=()=>{V.news.step='ask';V.news.i=0;askNews()};
-ACT.nnext=()=>{const N=V.news;N.i++;if(N.i>=N.subs.length){N.step='end';render();sfx.win();say('Harika muhabirlik!')}else askNews()};
-ACT.nforgot=()=>{const N=V.news,k=N.subs[N.i];day().news.push({sub:k,ok:false,at:now(),topic:N.topic||''});save();N.forgot=true;render();say('Sorun değil! Yarın derste kulaklarını kocaman aç. Akşam sana yine soracağım.')};
-ACT.ntold=()=>gate(()=>{
-  const N=V.news,k=N.subs[N.i],got=day().news.filter(x=>x.ok).length;
-  openModal(`<div class="big">🎤</div><h3>Ne anlattı?</h3><p>İsterseniz kısaca not alın (rapor bölümünde görünür).</p>
-    <input id="nNote" maxlength="80" placeholder="Örn. İkişer ritmik saymayı anlattı" autocomplete="off">
-    <div class="stack"><button class="btn ok" data-act="nsave">${got<3?'Kaydet, ⭐ ver':'Kaydet'}</button></div>`,{sticky:1});
-  void k;
-});
-ACT.nsave=()=>{
-  const N=V.news,k=N.subs[N.i],note=(($('#nNote')||{}).value||'').trim().slice(0,80),got=day().news.filter(x=>x.ok).length;
-  day().news.push({sub:k,ok:true,note,at:now(),topic:N.topic||''});closeModal();
-  if(got<3){award(1);sfx.good();say('Bir yıldız kazandın!')}else save();
-  ACT.nnext();
-};
 
 /* veli */
 ACT.parent=()=>gate(()=>{sess=null;saveSess();keepAwake(false);V.view='parent';render();scrollTo(0,0)});
@@ -1314,7 +1541,7 @@ ACT.rwm=x=>{const r=S.rewards.find(y=>y.id===x);if(r&&r.cost>1){r.cost--;save();
 ACT.rwp=x=>{const r=S.rewards.find(y=>y.id===x);if(r&&r.cost<99){r.cost++;save();render()}};
 ACT.rwdel=x=>{S.rewards=S.rewards.filter(r=>r.id!==x);if(S.goal===x)S.goal=null;save();render()};
 ACT.rwadd=()=>{S.rewards.push({id:uid(),ic:'🎁',name:'Yeni ödül',cost:5});save();render();const r=S.rewards[S.rewards.length-1],i=$('#rw-'+r.id);i&&i.select()};
-ACT.cfg=x=>{const [k,v]=x.split(':');S.cfg[k]=k==='warm'||k==='voice'?v==='1':k==='vc'?v:+v;save();render();if(k==='vc'||k==='rate')ACT.vtest()};
+ACT.cfg=x=>{const [k,v]=x.split(':');S.cfg[k]=k==='warm'||k==='voice'?v==='1':(k==='vc'||k==='chk')?v:+v;save();render();if(k==='vc'||k==='rate')ACT.vtest()};
 ACT.vtest=()=>say(`Merhaba ${S.kid.name||'kahraman'}! Ben senin anlatıcınım. Ödevlerini birlikte, adım adım yapacağız. Hazır mısın?`,true);
 ACT.cpet=(x,b)=>{S.kid.pet=x;$$('.pets button').forEach(c=>c.classList.toggle('on',c===b))};
 ACT.savekid=()=>{const n=($('#kName').value||'').trim(),p=($('#pName').value||'').trim();if(n)S.kid.name=n.slice(0,20);S.kid.petName=p.slice(0,16);save();render();sfx.good()};
@@ -1331,14 +1558,58 @@ ACT.reset2=()=>{closeModal();S=DEF();S.t=now();saveLocal();flush();sess=null;sav
 
 /* kurulum */
 ACT.s_pin=()=>setPin(()=>{V.setup.step=1;render();setTimeout(()=>{const i=$('#sName');i&&i.focus()},100)});
-ACT.s_name=()=>{const n=($('#sName').value||'').trim();if(!n){sfx.bad();$('#sName').focus();return}V.setup.name=n.slice(0,20);V.setup.step=2;render();say(`Merhaba ${V.setup.name}! Bir arkadaş seç.`)};
+ACT.s_name=()=>{const n=($('#sName').value||'').trim();if(!n){sfx.bad();$('#sName').focus();return}V.setup.name=n.slice(0,20);V.setup.step=2;render()};
 ACT.s_pet=(x,b)=>{V.setup.pet=x;$$('.pets button').forEach(c=>c.classList.toggle('on',c===b));const p=PETS.find(y=>y.id===x);p&&say(p.n)};
 ACT.s_done=()=>{
   if(S.kid.name){V.view='home';render();return}
   const i=$('#sPet'),pn=(i.value||'').trim()||i.placeholder.replace('Örn. ','');
-  S.kid={name:V.setup.name,pet:V.setup.pet,petName:pn.slice(0,16)};save();importInbox();V.view='home';render();scrollTo(0,0);sfx.win();
-  say(`Bu senin yumurtan! Ödevlerini bitirip yıldız kazandıkça yumurtadan ${pn} çıkacak!`);
+  S.kid={name:V.setup.name,pet:'panda',petName:pn.slice(0,16)};S.msd={0:dkey()};save();importInbox();V.view='home';render();scrollTo(0,0);sfx.win();
 };
+
+/* (fotoğraf kontrolü) */
+/* ================= Fotoğrafla kontrol: Claude ödev sayfasını cevap anahtarıyla karşılaştırır ================= */
+let SMP=null,photoOK=false;
+try{const C=window.claude;if(C&&C.use)C.use('sample').then(async s=>{SMP=s||null;try{const l=s&&await s.limits();photoOK=!!(l&&l.images)}catch(e){photoOK=false}if(curView()==='chk')render()},()=>{})}catch(e){}
+function shrinkPhoto(file){return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);
+  img.onload=()=>{const m=1600,k=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(new Error('blob')),'image/jpeg',.85)};
+  img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('img'))};img.src=u})}
+async function runCheck(file){
+  if(!sess||sess.view!=='chk')return;
+  const t=S.tasks.find(x=>x.id===sess.tid);if(!t)return;
+  sess.ck={st:'busy',tries:((sess.ck&&sess.ck.tries)||0)+1};saveSess();render();say('Kontrol ediyorum, biraz bekle.');
+  let res=null;
+  try{
+    const blob=await shrinkPhoto(file);
+    const part=sess.part,pp=(t.pp&&t.pp[part-1])||'',key=(t.kk&&t.kk[part-1])||'';
+    const prompt=`Sen 2. sınıf öğrencisinin ödevini kontrol eden şefkatli bir öğretmensin. Fotoğrafta çocuğun kitabından bir sayfa var.
+Kitap ve sayfa: ${t.book||t.txt}
+Bu parçada yapılması gereken: ${pp||t.txt}
+Cevap anahtarı (sadece senin için, çocuğa söyleme): ${key||'(yok: soruları kendin çöz ve öyle kontrol et)'}
+Görevin: Fotoğraftaki çocuğun yazdığı ya da işaretlediği cevapları cevap anahtarıyla karşılaştır. Yalnızca bu parçanın sorularına bak, sayfadaki diğer soruları sayma.
+Çocuk yazısıdır: anlamı doğruysa doğru say. Boş bırakılan soru yanlış sayılır. Konu ve ana düşünce gibi açık uçlu sorularda anlam uygunsa doğru say.
+Fotoğraf okunamıyorsa ya da yanlış sayfaysa "okunabilir": false ver.
+İpuçlarında doğru cevabı ASLA yazma; çocuğa nereye bakması gerektiğini söyle.
+Yalnızca şu JSON ile cevap ver:
+{"okunabilir":true,"dogru":0,"toplam":0,"hepsi_dogru":false,"hatalar":[{"soru":"kısa etiket, örn. 3. soru","ipucu":"cevabı söylemeden kısa yol gösterme"}],"ovgu":"çocuğa kısa, sıcak bir övgü"}`;
+    const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),90000);
+    res=await SMP.json(prompt,{images:[blob],modelTier:'default',signal:ctl.signal});clearTimeout(tm);
+  }catch(e){res={err:(e&&(e.code||e.message))||'hata'}}
+  if(!sess||sess.view!=='chk')return;
+  const tries=sess.ck.tries;
+  if(!res||res.err||typeof res!=='object'){sess.ck={st:'err',tries,msg:String((res&&res.err)||'')};saveSess();render();say('Şu an kontrol edemedim. Annen ya da baban baksın.');return}
+  if(res.okunabilir===false){sess.ck={st:'blur',tries};saveSess();render();say('Fotoğraf biraz bulanık çıktı. Bir daha çeker misin?');return}
+  const dg=Math.max(0,parseInt(res.dogru)||0),tp=Math.max(dg,parseInt(res.toplam)||0),errs=Array.isArray(res.hatalar)?res.hatalar.slice(0,8).map(h=>({s:String((h&&h.soru)||'').slice(0,60),i:String((h&&h.ipucu)||'').slice(0,160)})):[];
+  const ok=res.hepsi_dogru===true&&!errs.length;
+  S.checks=(S.checks||[]);S.checks.unshift({tid:t.id,part:sess.part,at:now(),ok,dg,tp,errs,tries});S.checks=S.checks.slice(0,60);
+  t.ck=(t.ck||{});t.ck[sess.part]=ok?`${dg}/${tp} doğru`:`${errs.length} düzeltme`;
+  if(ok){
+    t.done=Math.min(t.parts,t.done+1);award(tries===1?2:1);grow(1);
+    sess.ck={st:'ok',tries,dg,tp,ov:String(res.ovgu||'').slice(0,140),stars:tries===1?2:1};saveSess();render();sfx.win();confetti();
+    say(tries===1?['Hepsi doğru! Harikasın!','İki yıldız kazandın!']:['Hepsi doğru! Harikasın!','Bir yıldız kazandın!']);
+  }else{sess.ck={st:'fix',tries,dg,tp,errs};save();saveSess();render();say('Birkaç soruya bir daha bakalım. Ekrandaki ipuçlarını oku.')}
+}
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='ph'&&e.target.files&&e.target.files[0]){const f=e.target.files[0];e.target.value='';runCheck(f)}});
 
 /* Seslendirilecek bütün cümlelerin listesi (anlatıcı kayıtlarını üretmek için kullanılır) */
 function voLines(){
@@ -1354,9 +1625,10 @@ function voLines(){
     'Üç dakika daha. Sen yaparsın!','Harika bir hedef seçtin! Yıldızlarını biriktirmeye devam et.','Tebrikler! Ödülünü hak ettin, tadını çıkar!',
     'Okul muhabiri! Bugün hangi dersler vardı?','Sorun değil! Yarın derste kulaklarını kocaman aç. Akşam sana yine soracağım.','Harika muhabirlik!',
     'Sesli okuma açık.','Hadi devam!','Soruyu yavaşça bir kez daha oku.',`Merhaba ${S.kid.name||'kahraman'}! Ben senin anlatıcınım. Ödevlerini birlikte, adım adım yapacağız. Hazır mısın?`]);
-  for(let l=2;l<UNL.length;l++)add(lvlText(l));
-  NEWS_SUBS.forEach(k=>{const p=k==='dig'?'Bugün okulda':`${SUBS[k].n} dersinde`;NEWS_Q.forEach(f=>add(f(p)))});
-  Object.values(PLAN).forEach(a=>a.forEach(x=>{if(x[4])add(x[4])}));
+  MS.forEach(m=>add(ptxt(m[4])));PLAYS.forEach(p=>add(p[2]));
+  add(['Arkadaşımız da kocaman oldu! Ona yeni bir arkadaş daha bulalım mı?','Şimdi bir arkadaş seçelim. Sence kim arkadaşı olsun?','Yeni arkadaşımız geldi! Birlikte büyüyecekler.',
+    'Süper! Şimdi sayfanın fotoğrafını çek, ben kontrol edeyim.','Kontrol ediyorum, biraz bekle.','Hepsi doğru! Harikasın!','İki yıldız kazandın!','Birkaç soruya bir daha bakalım. Ekrandaki ipuçlarını oku.',
+    'Fotoğraf biraz bulanık çıktı. Bir daha çeker misin?','Şu an kontrol edemedim. Annen ya da baban baksın.']);
   return L.map(t=>({k:vkey(t),t}));
 }
 window.odevVoLines=voLines;
