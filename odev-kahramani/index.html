@@ -325,7 +325,7 @@ details.pmanual summary{cursor:pointer;min-height:44px;display:flex;align-items:
 .mbox{background:var(--card);color:var(--ink);border-radius:28px;padding:22px 20px;width:100%;max-width:440px;text-align:center;animation:pop .3s}
 .mbox h3{font-size:30px;margin:2px 0 6px}
 .mbox p{color:var(--muted);margin:0 0 14px}
-.mbox .big{font-size:64px;line-height:1.1}
+.mbox .big:not(.btn){font-size:64px;line-height:1.1}
 .mbox input{margin-bottom:12px}
 .pdots{display:flex;justify-content:center;gap:14px;margin:6px 0 16px}
 .pdots i{width:20px;height:20px;border-radius:50%;background:var(--well);box-shadow:inset 0 0 0 2px var(--muted)}
@@ -1323,7 +1323,7 @@ PTABS.odev=()=>{
     <span class="lbl">Ne zamana kadar bitmeli?</span>
     <div class="seg">${(()=>{const n0=new Date(),tm=new Date(n0);tm.setDate(n0.getDate()+1);const su=new Date(n0);su.setDate(n0.getDate()+((7-n0.getDay())%7));return [[dkey(n0),'Bugün'],[dkey(tm),'Yarın'],[dkey(su),'Pazar']].map(([k,l])=>`<button class="${np.dd===k?'on':''}" data-act="npdue" data-x="${k}">${l}</button>`).join('')})()}</div>
     <div class="duein"><input type="date" id="dueD" value="${esc(np.dd)}" aria-label="Son gün"><input type="time" id="dueT" value="${esc(np.dt)}" aria-label="Son saat"></div>
-    <p class="small">Bayram ya da tatil varsa istediğiniz günü ve saati seçebilirsiniz.</p>
+    <p class="small">Bayram ya da tatil varsa istediğiniz günü ve saati seçebilirsiniz. 00:00 seçerseniz o günün gece yarısına kadar demektir.</p>
     ${AST?'':'<p class="warn">Fotoğraf yükleme bu cihazda açılamadı. Uygulamayı sahibi olan hesapla açtığınızdan emin olun.</p>'}
     <div class="row" style="justify-content:flex-start;margin-top:12px"><button class="btn ok" id="pgsave" data-act="pgsave" disabled>✓ Ödevi kaydet</button></div>
     <p class="small">Kaydedince Claude sayfaları okur; "Karışık" seçiliyse her sayfanın dersini bulup ayrı ödevler yapar ve cevap anahtarını çıkarır. Gülce fotoğraf çekince bununla karşılaştırır.</p>
@@ -1645,10 +1645,11 @@ try{const C=window.claude;if(C&&C.use)C.use('assets').then(a=>{AST=a||null;if(cu
 const pgUrl=p=>p&&(p.u||('/_blob/'+p.a));
 const pageOf=(t,part)=>t&&t.pages&&t.pages[part-1]||null;
 function defDue(){const d=new Date(),wd=d.getDay(),t=new Date(d);if(wd===5)t.setDate(d.getDate()+2);else if(wd===6)t.setDate(d.getDate()+1);return {d:dkey(t),t:'20:00'}}
-const dueDate=t=>{if(!t||!t.due)return null;const [a,b]=t.due.split('T'),[y,m,d]=a.split('-').map(Number),[hh,mm]=(b||'20:00').split(':').map(Number);return new Date(y,m-1,d,hh||0,mm||0)};
+/* 00:00 = o günün gece yarısı (gün sonu) */
+const dueDate=t=>{if(!t||!t.due)return null;const [a,b]=t.due.split('T'),[y,m,d]=a.split('-').map(Number),[hh,mm]=(b||'20:00').split(':').map(Number);if(!hh&&!mm)return new Date(y,m-1,d,23,59,59);return new Date(y,m-1,d,hh||0,mm||0)};
 function dueTxt(t){
   const D=dueDate(t);if(!D)return '';
-  const n=new Date(),hm=pad(D.getHours())+':'+pad(D.getMinutes()),k=dkey(D),td=dkey(n),tm=new Date(n);tm.setDate(n.getDate()+1);
+  const n=new Date(),hm=D.getHours()===23&&D.getMinutes()===59&&D.getSeconds()===59?'gece 24:00':pad(D.getHours())+':'+pad(D.getMinutes()),k=dkey(D),td=dkey(n),tm=new Date(n);tm.setDate(n.getDate()+1);
   if(D<n&&t.done<t.parts)return `<span class="due late">⏰ Süresi geçti (${k===td?'bugün':fmtDay(k)} ${hm})</span>`;
   const day=k===td?'Bugün':k===dkey(tm)?'Yarın':fmtDay(k);
   return `<span class="due">⏰ Son: ${day} ${hm}</span>`;
