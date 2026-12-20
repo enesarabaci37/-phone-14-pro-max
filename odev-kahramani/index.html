@@ -282,6 +282,30 @@ details.akey p{margin:6px 0;font-size:15px;color:var(--ink)}
 .fbig svg{width:150px;height:150px}
 .fixl{text-align:left;display:grid;gap:8px}.fixl div{background:var(--pend);border-radius:12px;padding:10px 12px}.fixl b{display:block}.fixl span{font-size:16px}
 label.btn{cursor:pointer}
+.fwrap.haspg{display:grid;gap:14px;align-items:start}
+@media(min-width:760px){.fwrap.haspg{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}.fwrap.haspg .timer{width:min(36vw,46vh,360px)}}
+.fpage{margin:0;background:var(--card);border-radius:18px;padding:8px;box-shadow:0 4px 0 rgba(0,0,0,.14);text-align:center}
+.fpage img{display:block;width:100%;max-height:62vh;object-fit:contain;border-radius:12px;cursor:zoom-in}
+@media(max-width:759px){.fpage img{max-height:30vh}.fwrap.haspg .timer{width:min(46vw,26vh)}.fwrap.haspg .tdig{font-size:38px}.fwrap.haspg .say{margin:6px auto 10px;font-size:16px}}
+.fpage figcaption{font-size:13px;color:var(--muted);margin-top:4px}
+.chkpg{display:block;max-width:100%;max-height:42vh;margin:0 auto 16px;border-radius:16px;box-shadow:0 4px 0 rgba(0,0,0,.15);background:#fff;cursor:zoom-in}
+.pgstrip{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 12px}
+.pgs{flex:none;width:78px;background:var(--well);border-radius:12px;padding:4px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.pgs img{width:70px;height:92px;object-fit:cover;border-radius:8px;background:#fff}.pgs span{font-size:13px}
+.pgs.done{background:light-dark(#DDF5E7,#16403A)}.pgs.done img{opacity:.6}.pgs.pend{background:var(--pend)}
+.pgth{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.pgt{position:relative;width:96px;background:var(--well);border-radius:12px;padding:4px;text-align:center}
+.pgt img{width:88px;height:116px;object-fit:cover;border-radius:8px;display:block}
+.pgt b{position:absolute;left:8px;top:6px;background:var(--ink);color:var(--card);border-radius:999px;font-size:12px;padding:0 7px}
+.pgt i{font-style:normal;font-size:12px;color:var(--muted)}.pgt.err{outline:2px solid var(--no)}
+.pgx{position:absolute;right:2px;top:2px;width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:14px}
+.duein{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.duein input{width:auto;flex:1;min-width:140px}
+.due{display:inline-block;font-weight:800;color:var(--ink)}.due.late{color:var(--no)}
+.rowpg{display:flex;gap:6px;margin:6px 0}.rowpg img{width:46px;height:60px;object-fit:cover;border-radius:6px;cursor:zoom-in;background:#fff}
+.ckph{width:52px;height:68px;object-fit:cover;border-radius:8px;flex:none;cursor:zoom-in;background:#fff}
+.zoomw{max-height:72vh;overflow:auto;border-radius:12px;background:#fff;margin-bottom:10px}.zoomw img{width:100%;display:block}
+.mbox:has(.zoomw){max-width:760px}
+details.pmanual summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
 .danger{background:light-dark(#FBD9D8,#4A1C20);color:light-dark(#9B2C2F,#FFC9C9);border-radius:14px;padding:12px 18px;min-height:48px}
 
 /* kurulum */
@@ -598,7 +622,7 @@ const guideOf=(t,part)=>(t&&((t.gp&&t.gp[part-1])||t.g))||'';
 
 /* ================= durum ================= */
 const KEY='odev-kahramani-v1',SKEY='odev-kahramani-sess';
-const DEF=()=>({v:1,t:0,kid:{name:'',pet:'kedi',petName:''},pin:'',cfg:{focus:10,brk:2,warm:true,voice:true,vc:'',rate:.95,chk:'auto'},
+const DEF=()=>({v:1,t:0,kid:{name:'',pet:'kedi',petName:''},pin:'',cfg:{focus:10,brk:2,warm:true,voice:true,vc:'',rate:.95,chk:'auto',learn:false},
   tasks:[],rewards:DEF_RW.map(r=>({...r,id:uid()})),goal:null,xp:0,wallet:0,log:{},imp:[],gp:0,fr:[],pose:'',play:'',msd:{},checks:[]});
 function norm(r){
   const d=DEF();if(!r||typeof r!=='object')return d;
@@ -625,7 +649,7 @@ function save(){S.t=now();prune();saveLocal();queueWrite()}
 function saveSess(){try{if(sess){sess.d=dkey();localStorage.setItem(SKEY,JSON.stringify(sess))}else localStorage.removeItem(SKEY)}catch(e){}}
 function day(k=dkey()){return S.log[k]=S.log[k]||{stars:0,blocks:0,mins:0,news:[],spent:[],warm:false,bonus:false}}
 /* bugünün listesi: bugüne yazılanlar + önceki günlerden kalan, henüz onaylanmamış ödevler (bitene kadar her gün görünür) */
-const today=()=>{const k=dkey();return S.tasks.filter(t=>t.d===k||(t.d<k&&t.done<t.parts))};
+const today=()=>{const k=dkey();return S.tasks.filter(t=>t.d===k||(t.d<k&&t.done<t.parts)).sort((a,b)=>{const x=a.due?1:0,y=b.due?1:0;return x&&y?dueSort(a,b):0})};
 const pet=()=>PETS.find(p=>p.id===S.kid.pet)||PETS[0];
 const petName=()=>S.kid.petName||pet().n;
 
@@ -1055,7 +1079,7 @@ function go(){
   if(!n){endDay();return}
   if(n.k==='warm'){startMoves('warm');return}
   const gid=guideOf(n.t,n.p);
-  if(gid&&GUIDES[gid]&&!(n.t.seen||[]).includes(gid)){startLearn(n.t.id,n.p,gid,null);return}
+  if(S.cfg.learn&&gid&&GUIDES[gid]&&!(n.t.seen||[]).includes(gid)){startLearn(n.t.id,n.p,gid,null);return}
   startFocus(n.t.id,n.p,S.cfg.focus);
 }
 const gtext=t=>String(t).replace(/\{ad\}/g,S.kid.name||'kahraman');
@@ -1144,6 +1168,7 @@ function render(){
   app.innerHTML=(VIEWS[v]||VIEWS.home)();
   if(v==='focus')tick();
   if(v==='moves')tick();
+  if(v==='parent'&&V.ptab==='odev')drawNP();
   if(V.gev&&$('#modal').hidden&&v!=='chk'&&v!=='setup'){const ev=V.gev;V.gev=null;setTimeout(()=>showGrow(ev),350)}
   else if(!V.gev&&$('#modal').hidden&&v==='home'&&needFriend()&&!V.fasked){V.fasked=1;setTimeout(friendPicker,600)}
 }
@@ -1175,6 +1200,9 @@ VIEWS.home=()=>{
   <main class="home">
     <section class="card plan"><h2>Bugünkü yolum</h2>
       ${ts.length?`<div class="path">${path}</div>
+        ${(()=>{const pgs=ts.flatMap(t=>(t.pages||[]).map((p,i)=>({t,p,i})));if(!pgs.length)return '';
+          return `<div class="pgstrip">${pgs.map(({t,p,i})=>{const st=i<t.done?'done':i<t.done+t.pend?'pend':'';return `<button class="pgs ${st}" data-act="zoom" data-x="${t.id}:${i}"><img src="${esc(pgUrl(p))}" alt="${SUBS[t.sub].n} ${i+1}. sayfa" loading="lazy"><span>${SUBS[t.sub].i}${st==='done'?' ✓':st==='pend'?' ⏳':''}</span></button>`}).join('')}</div>`})()}
+        ${n&&n.t&&n.t.due?`<p class="small" style="margin:0 0 8px">${dueTxt(n.t)}</p>`:''}
         ${n?`<button class="btn big wide" data-act="go">${startLbl}</button>`:`<button class="btn big wide ok" data-act="yuva">🐼 ${esc(ekle(petName(),'acc'))} ziyaret et</button>`}`
       :`<div class="empty"><span>📝</span><p>Bugünün ödevlerini veli ekleyecek. Ödevler kısa parçalara bölünür, her parça bitince yıldız kazanırsın!<br><button class="btn" style="margin-top:10px" data-act="parent">👪 Veli: ödev ekle</button></p></div>`}
     </section>
@@ -1199,10 +1227,10 @@ VIEWS.focus=()=>{
   ${t.pp&&t.pp[sess.part-1]&&!sess.over?`<p class="pinst">✏️ ${esc(t.pp[sess.part-1])}</p>`:''}
   ${sess.over?`<div class="over card"><div style="font-size:64px">⏰</div><h2>Süre doldu! Bitirdin mi?</h2>
       <div class="stack"><button class="btn big ok" data-act="fin">Bitirdim ✓</button><button class="btn ghost" data-act="more">3 dakika daha</button></div></div>`
-   :`<div class="timer">${timerSVG()}<div class="buddy">${miniPanda()}<i>✏️</i></div></div>
+   :`<div class="fwrap ${pageOf(t,sess.part)?'haspg':''}">${pageOf(t,sess.part)?`<figure class="fpage"><img src="${esc(pgUrl(pageOf(t,sess.part)))}" alt="Yaptığın sayfa" data-act="zoom" data-x="${t.id}:${sess.part-1}"><figcaption>🔍 Büyütmek için dokun</figcaption></figure>`:''}<div class="fcol"><div class="timer">${timerSVG()}<div class="buddy">${miniPanda()}<i>✏️</i></div></div>
     <div class="tdig" id="tdig">${mmss(sess.left)}</div>
     <p class="say">${sess.paused?'⏸ Durduruldu. Hazır olunca devam et.':'Kalem kâğıt zamanı! Tablet masada beklesin, sen kitabına odaklan.'}</p>
-    <div class="row"><button class="btn ghost" data-act="pause">${sess.paused?'▶ Devam':'⏸ Dur'}</button><button class="btn ghost" data-act="hint">💡 İpucu</button><button class="btn big ok" data-act="fin">Bitirdim ✓</button></div>`}`;
+    <div class="row"><button class="btn ghost" data-act="pause">${sess.paused?'▶ Devam':'⏸ Dur'}</button><button class="btn ghost" data-act="hint">💡 İpucu</button><button class="btn big ok" data-act="fin">Bitirdim ✓</button></div></div></div>`}`;
 };
 
 VIEWS.learn=()=>{
@@ -1242,11 +1270,12 @@ VIEWS.chk=()=>{
   if(c.st==='fix')return `<div class="cv"><h1>Az kaldı! 💪</h1><p>${c.tp?`${c.dg} / ${c.tp} doğru. `:''}Şu sorulara bir daha bak:</p>
     <div class="card fixl">${(c.errs||[]).map(h=>`<div><b>${esc(h.s)}</b><span>${esc(h.i)}</span></div>`).join('')||'<div>Sayfayı bir daha kontrol et.</div>'}</div>
     <div class="stack" style="margin-top:16px">${cam('📷 Düzelttim, tekrar çek')}${c.tries>=3?parentBtns:'<button class="btn ghost" data-act="check">👪 Veli baksın</button>'}</div></div>`;
+  if(c.st==='wrong')return `<div class="cv"><h1>Bu başka bir sayfa gibi 🤔</h1><p>Şu sayfanın fotoğrafını çekmelisin:</p>${pageOf(t,sess.part)?`<img class="chkpg" src="${esc(pgUrl(pageOf(t,sess.part)))}" alt="Ödev sayfası" data-act="zoom" data-x="${t.id}:${sess.part-1}">`:''}<div class="stack">${cam('📷 Tekrar çek')}${parentBtns}</div></div>`;
   if(c.st==='blur')return `<div class="cv"><h1>Fotoğraf net değil 📷</h1><p>Sayfayı aydınlık bir yerde, düz tutarak bir daha çeker misin?</p><div class="stack">${cam('📷 Tekrar çek')}${parentBtns}</div></div>`;
   if(c.st==='err')return `<div class="cv"><h1>Şu an kontrol edemedim</h1><p>Annen ya da baban baksın, ya da biraz sonra tekrar dene.</p><div class="stack">${auto?cam('📷 Tekrar dene','btn ghost'):''}${parentBtns}</div></div>`;
   return `<div class="cv"><h1>Süper, ${esc(S.kid.name)}! 🎉</h1>
   <p>${auto?'Şimdi kitabındaki sayfanın fotoğrafını çek, ben kontrol edeyim 📷':'Şimdi defterini veline göster 👀<br>Kontrol edilince yıldızın gelecek.'}</p>
-  <div class="hab">${scene()}</div>
+  ${pageOf(t,sess.part)?`<img class="chkpg" src="${esc(pgUrl(pageOf(t,sess.part)))}" alt="Ödev sayfası" data-act="zoom" data-x="${t.id}:${sess.part-1}">`:`<div class="hab">${scene()}</div>`}
   <div class="stack">${auto?cam('📷 Fotoğrafını çek'):''}${parentBtns}</div></div>`;
 };
 VIEWS.end=()=>{
@@ -1285,16 +1314,30 @@ const PTABS={};
 PTABS.odev=()=>{
   const ts=today(),f=S.cfg.focus,parts=ts.reduce((a,t)=>a+t.parts,0),brks=Math.max(0,parts-1);
   const est=parts*f,old=S.tasks.filter(t=>t.d<dkey()&&t.done+t.pend<t.parts),up=S.tasks.filter(t=>t.d>dkey()).sort((a,b)=>a.d<b.d?-1:1);
-  return `<section class="card"><h2>Ödev ekle</h2>
+  const np=npInit();
+  return `<section class="card"><h2>📷 Ödev ekle (fotoğrafla)</h2>
+    <span class="lbl">Ders</span><div class="chips" id="npsub">${['tur','mat','hay','ing','dig'].map(k=>`<button class="chip ${np.sub===k?'on':''}" data-act="npsub" data-x="${k}">${SUBS[k].i} ${SUBS[k].n}</button>`).join('')}</div>
+    <span class="lbl">Sayfalar (her sayfa bir parça olur)</span>
+    <div class="row" style="justify-content:flex-start"><label class="btn" for="pgin">📷 Sayfa fotoğrafı çek / seç</label><input id="pgin" type="file" accept="image/*" multiple hidden></div>
+    <div class="pgth" id="pgth"></div>
+    <span class="lbl">Ne zamana kadar bitmeli?</span>
+    <div class="seg">${(()=>{const n0=new Date(),tm=new Date(n0);tm.setDate(n0.getDate()+1);const su=new Date(n0);su.setDate(n0.getDate()+((7-n0.getDay())%7));return [[dkey(n0),'Bugün'],[dkey(tm),'Yarın'],[dkey(su),'Pazar']].map(([k,l])=>`<button class="${np.dd===k?'on':''}" data-act="npdue" data-x="${k}">${l}</button>`).join('')})()}</div>
+    <div class="duein"><input type="date" id="dueD" value="${esc(np.dd)}" aria-label="Son gün"><input type="time" id="dueT" value="${esc(np.dt)}" aria-label="Son saat"></div>
+    <p class="small">Bayram ya da tatil varsa istediğiniz günü ve saati seçebilirsiniz.</p>
+    ${AST?'':'<p class="warn">Fotoğraf yükleme bu cihazda açılamadı. Uygulamayı sahibi olan hesapla açtığınızdan emin olun.</p>'}
+    <div class="row" style="justify-content:flex-start;margin-top:12px"><button class="btn ok" id="pgsave" data-act="pgsave" disabled>✓ Ödevi kaydet</button></div>
+    <p class="small">Kaydedince Claude sayfaları okuyup cevap anahtarını çıkarır; Gülce fotoğraf çekince bununla karşılaştırır.</p>
+  </section>
+  <details class="card pmanual"><summary><b>✏️ Fotoğrafsız ödev ekle</b></summary>
     <span class="lbl">Ders</span><div class="chips" id="psub">${TASK_SUBS.map(k=>`<button class="chip ${V.psub===k?'on':''}" data-act="psub" data-x="${k}">${SUBS[k].i} ${SUBS[k].n}</button>`).join('')}</div>
     <p class="small" id="psubHint" style="margin:8px 0 0">${psubHint(V.psub)}</p>
     <label class="lbl" for="tTxt">Ödev ne?</label><input id="tTxt" maxlength="70" placeholder="Örn. Etkinlik kitabı sayfa 45-46" autocomplete="off">
     <span class="lbl">Kaç parçaya bölünsün? (her parça ≈ ${f} dk)</span><div class="seg" id="pparts">${[1,2,3,4].map(n=>`<button class="${V.pparts===n?'on':''}" data-act="pparts" data-x="${n}">${n}</button>`).join('')}</div>
     <div class="row" style="justify-content:flex-start;margin-top:14px"><button class="btn" data-act="padd">+ Ekle</button></div>
     <span class="lbl">Hızlı ekle</span><div class="chips">${PRESETS.map((p,i)=>`<button class="chip" data-act="pquick" data-x="${i}">${SUBS[p.s].i} ${esc(p.x)}</button>`).join('')}</div>
-  </section>
+  </details>
   <section class="card"><h2>Bugünün listesi</h2>
-    ${ts.length?`<div class="tl">${ts.map((t,i)=>`<div class="tr"><span>${SUBS[t.sub].i}</span><div><b>${SUBS[t.sub].n}</b> ${esc(t.txt)}${t.book?`<small>📘 ${esc(t.book)}</small>`:''}${t.topic?`<small>📅 ${esc(t.topic)}</small>`:''}${t.kk&&t.kk.length?`<details class="akey"><summary>Cevap anahtarı</summary>${t.kk.map((k,j)=>`<p>${t.kk.length>1?`<b>${j+1}. parça:</b> `:''}${esc(k)}</p>`).join('')}</details>`:''}<small>${t.done}/${t.parts} parça onaylı${t.pend?` · ${t.pend} kontrol bekliyor`:''}</small></div>
+    ${ts.length?`<div class="tl">${ts.map((t,i)=>`<div class="tr"><span>${SUBS[t.sub].i}</span><div><b>${SUBS[t.sub].n}</b> ${esc(t.txt)}${t.pages&&t.pages.length?`<span class="rowpg">${t.pages.map((p,j)=>`<img src="${esc(pgUrl(p))}" alt="${j+1}. sayfa" data-act="zoom" data-x="${t.id}:${j}" loading="lazy">`).join('')}</span>`:''}${t.due?`<small>${dueTxt(t)} <button class="lnk" style="min-height:0;margin:0" data-act="pdue" data-x="${t.id}">değiştir</button></small>`:`<small><button class="lnk" style="min-height:0;margin:0" data-act="pdue" data-x="${t.id}">⏰ Son tarih ekle</button></small>`}${t.read==='wait'?'<small>🔍 Claude sayfayı okuyor…</small>':t.read==='err'?'<small>Sayfa okunamadı; kontrolde Claude soruları kendisi çözecek.</small>':''}${t.book?`<small>📘 ${esc(t.book)}</small>`:''}${t.topic?`<small>📅 ${esc(t.topic)}</small>`:''}${t.kk&&t.kk.length?`<details class="akey"><summary>Cevap anahtarı</summary>${t.kk.map((k,j)=>`<p>${t.kk.length>1?`<b>${j+1}. parça:</b> `:''}${esc(k)}</p>`).join('')}</details>`:''}<small>${t.done}/${t.parts} parça onaylı${t.pend?` · ${t.pend} kontrol bekliyor`:''}</small></div>
       ${t.pend?`<button class="btn ok" data-act="ap1" data-x="${t.id}">Onayla ⭐</button>`:''}
       <button class="mini" data-act="pup" data-x="${t.id}" ${i?'':'disabled'} aria-label="Yukarı">▲</button><button class="mini" data-act="pdel" data-x="${t.id}" aria-label="Sil">🗑</button></div>`).join('')}</div>
       <p class="small" style="margin:10px 0 0">Toplam ≈ ${est} dk odak + ${brks*S.cfg.brk} dk hareket molası${S.cfg.warm?' + 2 dk ısınma':''}.</p>
@@ -1339,7 +1382,7 @@ PTABS.rapor=()=>{
   return `<section class="card"><h2>Son 7 gün</h2><p class="sub">${active} gün ödev yapıldı · toplam ${mins} dk odak · ${S.xp} ⭐ (tüm zamanlar)</p>
     <div class="days" style="margin-top:12px">${rows.map(([k,d])=>`<div class="dr"><span>${fmtDay(k)}</span><div class="bar"><i style="width:${Math.round(d.stars/mx*100)}%"></i></div><small>${d.stars} ⭐ · ${d.blocks} parça · ${d.mins} dk</small></div>`).join('')}</div></section>
   <section class="card"><h2>📷 Fotoğraf kontrolleri</h2><p class="sub">Gülce fotoğraf çekince Claude sayfayı cevap anahtarıyla karşılaştırır; hepsi doğruysa kendisi onaylar. Siz yine de kitaba göz atabilirsiniz.</p>
-    ${(S.checks||[]).length?`<div class="tl">${S.checks.slice(0,25).map(c=>{const t=S.tasks.find(x=>x.id===c.tid);const d=new Date(c.at);return `<div class="tr"><span>${c.ok?'✅':'✏️'}</span><div><b>${t?SUBS[t.sub].n+': '+esc(t.txt):'Ödev'}</b>${t&&t.parts>1?` · ${c.part}. parça`:''}<small>${fmtDay(dkey(d))} ${pad(d.getHours())}:${pad(d.getMinutes())} · ${c.ok?`hepsi doğru${c.tp?` (${c.dg}/${c.tp})`:''}`:`${c.errs.length} düzeltme: ${c.errs.map(e=>esc(e.s)).join(', ')}`}${c.tries>1?` · ${c.tries}. deneme`:''}</small></div></div>`}).join('')}</div>`:'<p class="sub">Henüz fotoğraf kontrolü yok.</p>'}
+    ${(S.checks||[]).length?`<div class="tl">${S.checks.slice(0,25).map(c=>{const t=S.tasks.find(x=>x.id===c.tid);const d=new Date(c.at);return `<div class="tr">${c.ph?`<img class="ckph" src="${esc(pgUrl(c.ph))}" alt="Çekilen fotoğraf" data-act="zoomc" data-x="${S.checks.indexOf(c)}">`:`<span>${c.ok?'✅':'✏️'}</span>`}<div><b>${t?SUBS[t.sub].n+': '+esc(t.txt):'Ödev'}</b>${t&&t.parts>1?` · ${c.part}. parça`:''}<small>${fmtDay(dkey(d))} ${pad(d.getHours())}:${pad(d.getMinutes())} · ${c.ok?`hepsi doğru${c.tp?` (${c.dg}/${c.tp})`:''}`:`${c.errs.length} düzeltme: ${c.errs.map(e=>esc(e.s)).join(', ')}`}${c.tries>1?` · ${c.tries}. deneme`:''}</small></div></div>`}).join('')}</div>`:'<p class="sub">Henüz fotoğraf kontrolü yok.</p>'}
   </section>`;
 };
 PTABS.ayar=()=>`<section class="card"><h2>Süreler</h2>
@@ -1347,6 +1390,8 @@ PTABS.ayar=()=>`<section class="card"><h2>Süreler</h2>
   <span class="lbl">Hareket molası (dakika)</span><div class="seg">${[1,2,3].map(n=>`<button class="${S.cfg.brk===n?'on':''}" data-act="cfg" data-x="brk:${n}">${n}</button>`).join('')}</div>
   <span class="lbl">Ödev kontrolü</span><div class="seg"><button class="${S.cfg.chk!=='veli'?'on':''}" data-act="cfg" data-x="chk:auto">📷 Fotoğrafla (Claude)</button><button class="${S.cfg.chk==='veli'?'on':''}" data-act="cfg" data-x="chk:veli">👪 Veli</button></div>
   <p class="small">Fotoğrafla kontrolde hepsi doğruysa ödev kendiliğinden onaylanır, yanlış varsa ipucu verilir. İlk seferde cihaz izin isteyebilir.</p>
+  <span class="lbl">Ödevden önce konu anlatımı</span><div class="seg"><button class="${S.cfg.learn?'on':''}" data-act="cfg" data-x="learn:1">Açık</button><button class="${S.cfg.learn?'':'on'}" data-act="cfg" data-x="learn:0">Kapalı</button></div>
+  <p class="small">Kapalıyken anlatım kendiliğinden açılmaz; çocuk 💡 İpucu düğmesinden isterse dinleyebilir.</p>
   <span class="lbl">Başlamadan önce 2 dk ısınma</span><div class="seg"><button class="${S.cfg.warm?'on':''}" data-act="cfg" data-x="warm:1">Açık</button><button class="${S.cfg.warm?'':'on'}" data-act="cfg" data-x="warm:0">Kapalı</button></div>
   <span class="lbl">Sesli okuma</span><div class="seg"><button class="${S.cfg.voice?'on':''}" data-act="cfg" data-x="voice:1">Açık</button><button class="${S.cfg.voice?'':'on'}" data-act="cfg" data-x="voice:0">Kapalı</button></div>
   <span class="lbl">Yedek ses (kaydı olmayan cümleler için)</span><div class="seg">${[['','Varsayılan'],['buttery','Ses 1'],['airy','Ses 2'],['glassy','Ses 3'],['rounded','Ses 4']].map(([v,n])=>`<button class="${(S.cfg.vc||'')===v?'on':''}" data-act="cfg" data-x="vc:${v}">${n}</button>`).join('')}</div>
@@ -1538,6 +1583,22 @@ ACT.padd=()=>{const i=$('#tTxt'),txt=(i.value||'').trim().slice(0,70)||SUBS[V.ps
 ACT.pquick=x=>{const p=PRESETS[+x];addTask(p.s,p.x,p.p)};
 ACT.pdel=x=>{S.tasks=S.tasks.filter(t=>t.id!==x);save();render()};
 ACT.pup=x=>{const ts=S.tasks,i=ts.findIndex(t=>t.id===x);if(i<0)return;let j=i-1;while(j>=0&&ts[j].d!==ts[i].d)j--;if(j<0)return;[ts[i],ts[j]]=[ts[j],ts[i]];save();render()};
+ACT.npsub=(x,b)=>{npInit().sub=x;$$('#npsub .chip').forEach(c=>c.classList.toggle('on',c===b))};
+ACT.npdue=(x,b)=>{npInit().dd=x;const i=$('#dueD');if(i)i.value=x;b.parentNode.querySelectorAll('button').forEach(c=>c.classList.toggle('on',c===b))};
+ACT.pgdel=x=>{const np=npInit();np.pages.splice(+x,1);drawNP()};
+ACT.pgsave=()=>{
+  const np=npInit(),pages=np.pages.filter(p=>p.st==='ok'&&p.a).map(p=>({a:p.a,u:p.u}));if(!pages.length)return;
+  const dd=($('#dueD')||{}).value||np.dd,dt=($('#dueT')||{}).value||np.dt||'20:00';
+  const t={id:uid(),d:dkey(),due:`${dd}T${dt}`,sub:np.sub,txt:`${SUBS[np.sub].n} ödevi`,parts:pages.length,done:0,pend:0,pages,pp:[],kk:[],tt:[],seen:[],read:'wait',topic:topicNow(np.sub)};
+  S.tasks.push(t);V.np=null;save();render();sfx.good();note(`✓ ${SUBS[t.sub].n} ödevi eklendi (${pages.length} sayfa)`);readPages(t.id);
+};
+ACT.zoom=x=>{const [id,i]=String(x).split(':'),t=S.tasks.find(y=>y.id===id),p=t&&t.pages&&t.pages[+i];if(!p)return;
+  openModal(`<div class="zoomw"><img src="${esc(pgUrl(p))}" alt="Ödev sayfası"></div><p>${SUBS[t.sub].i} ${SUBS[t.sub].n} · ${+i+1}. sayfa${t.tt&&t.tt[+i]?' · '+esc(t.tt[+i]):''}</p><button class="btn wide" data-act="mclose">Kapat</button>`)};
+ACT.zoomc=x=>{const c=(S.checks||[])[+x];if(!c||!c.ph)return;openModal(`<div class="zoomw"><img src="${esc(pgUrl(c.ph))}" alt="Çekilen fotoğraf"></div><button class="btn wide" data-act="mclose">Kapat</button>`)};
+ACT.pdue=x=>{const t=S.tasks.find(y=>y.id===x);if(!t)return;const dd=t.due?t.due.split('T'):[defDue().d,'20:00'];
+  openModal(`<h3>⏰ Son tarih</h3><p>${SUBS[t.sub].n}: ${esc(t.txt)}</p><div class="duein"><input type="date" id="eDueD" value="${esc(dd[0])}" aria-label="Son gün"><input type="time" id="eDueT" value="${esc(dd[1]||'20:00')}" aria-label="Son saat"></div>
+    <div class="stack" style="margin-top:12px"><button class="btn ok" data-act="pduesave" data-x="${t.id}">Kaydet</button><button class="btn ghost" data-act="mclose">Vazgeç</button></div>`,{sticky:1})};
+ACT.pduesave=x=>{const t=S.tasks.find(y=>y.id===x),d=($('#eDueD')||{}).value,h=($('#eDueT')||{}).value||'20:00';if(t&&d){t.due=`${d}T${h}`;save()}closeModal();render()};
 ACT.pullnext=()=>{const up=S.tasks.filter(t=>t.d>dkey()&&t.done+t.pend<t.parts).sort((x,y)=>x.d<y.d?-1:1);if(!up.length)return;const d0=up[0].d;S.tasks.forEach(t=>{if(t.d===d0&&t.done+t.pend<t.parts)t.d=dkey()});day().bonus=false;save();render();sfx.good()};
 ACT.ptoday=x=>{const t=S.tasks.find(y=>y.id===x);if(t){t.d=dkey();save();render();sfx.good()}};
 ACT.pmove=()=>{S.tasks.forEach(t=>{if(t.d<dkey()&&t.done+t.pend<t.parts)t.d=dkey()});save();render()};
@@ -1546,7 +1607,7 @@ ACT.rwm=x=>{const r=S.rewards.find(y=>y.id===x);if(r&&r.cost>1){r.cost--;save();
 ACT.rwp=x=>{const r=S.rewards.find(y=>y.id===x);if(r&&r.cost<99){r.cost++;save();render()}};
 ACT.rwdel=x=>{S.rewards=S.rewards.filter(r=>r.id!==x);if(S.goal===x)S.goal=null;save();render()};
 ACT.rwadd=()=>{S.rewards.push({id:uid(),ic:'🎁',name:'Yeni ödül',cost:5});save();render();const r=S.rewards[S.rewards.length-1],i=$('#rw-'+r.id);i&&i.select()};
-ACT.cfg=x=>{const [k,v]=x.split(':');S.cfg[k]=k==='warm'||k==='voice'?v==='1':(k==='vc'||k==='chk')?v:+v;save();render();if(k==='vc'||k==='rate')ACT.vtest()};
+ACT.cfg=x=>{const [k,v]=x.split(':');S.cfg[k]=k==='warm'||k==='voice'||k==='learn'?v==='1':(k==='vc'||k==='chk')?v:+v;save();render();if(k==='vc'||k==='rate')ACT.vtest()};
 ACT.vtest=()=>say(`Merhaba ${S.kid.name||'kahraman'}! Ben senin anlatıcınım. Ödevlerini birlikte, adım adım yapacağız. Hazır mısın?`,true);
 ACT.cpet=(x,b)=>{S.kid.pet=x;$$('.pets button').forEach(c=>c.classList.toggle('on',c===b))};
 ACT.savekid=()=>{const n=($('#kName').value||'').trim(),p=($('#pName').value||'').trim();if(n)S.kid.name=n.slice(0,20);S.kid.petName=p.slice(0,16);save();render();sfx.good()};
@@ -1571,13 +1632,68 @@ ACT.s_done=()=>{
   S.kid={name:V.setup.name,pet:'panda',petName:pn.slice(0,16)};S.msd={0:dkey()};save();importInbox();V.view='home';render();scrollTo(0,0);sfx.win();
 };
 
+/* (ödev sayfaları) */
+/* ================= Ödev sayfaları: veli fotoğrafla ekler, Claude okur, çocuk yaparken kenarda görür ================= */
+let AST=null;
+try{const C=window.claude;if(C&&C.use)C.use('assets').then(a=>{AST=a||null;if(curView()==='parent')render()},()=>{})}catch(e){}
+const pgUrl=p=>p&&(p.u||('/_blob/'+p.a));
+const pageOf=(t,part)=>t&&t.pages&&t.pages[part-1]||null;
+function defDue(){const d=new Date(),wd=d.getDay(),t=new Date(d);if(wd===5)t.setDate(d.getDate()+2);else if(wd===6)t.setDate(d.getDate()+1);return {d:dkey(t),t:'20:00'}}
+const dueDate=t=>{if(!t||!t.due)return null;const [a,b]=t.due.split('T'),[y,m,d]=a.split('-').map(Number),[hh,mm]=(b||'20:00').split(':').map(Number);return new Date(y,m-1,d,hh||0,mm||0)};
+function dueTxt(t){
+  const D=dueDate(t);if(!D)return '';
+  const n=new Date(),hm=pad(D.getHours())+':'+pad(D.getMinutes()),k=dkey(D),td=dkey(n),tm=new Date(n);tm.setDate(n.getDate()+1);
+  if(D<n&&t.done<t.parts)return `<span class="due late">⏰ Süresi geçti (${k===td?'bugün':fmtDay(k)} ${hm})</span>`;
+  const day=k===td?'Bugün':k===dkey(tm)?'Yarın':fmtDay(k);
+  return `<span class="due">⏰ Son: ${day} ${hm}</span>`;
+}
+const dueSort=(a,b)=>{const x=dueDate(a),y=dueDate(b);return (x?x.getTime():9e15)-(y?y.getTime():9e15)};
+async function readPages(id){
+  for(let i=0;;i++){
+    const t=S.tasks.find(x=>x.id===id);if(!t||!t.pages||i>=t.pages.length)break;
+    if(t.kk&&t.kk[i])continue;
+    if(!SMP){t.read='yok';save();break}
+    try{
+      const blob=await (await fetch(pgUrl(t.pages[i]))).blob();
+      const r=await SMP.json(`Bu fotoğraf 2. sınıf öğrencisine verilen bir ev ödevi sayfası (henüz doldurulmamış olabilir). Sayfayı dikkatle oku.
+Yalnızca şu JSON ile cevap ver:
+{"baslik":"sayfanın kısa başlığı ve sayfa numarası, örn. 'En yakın onluk (s. 2)'","yonerge":"çocuğun bu sayfada ne yapacağını 1-2 kısa cümleyle, çocuğa hitap ederek anlat","cevaplar":"sayfadaki bütün soruların doğru cevapları, soru numaralarıyla, kısa ve net","soru_sayisi":0}`,{images:[blob],modelTier:'default'});
+      const T=S.tasks.find(x=>x.id===id);if(!T)break;
+      T.pp=T.pp||[];T.kk=T.kk||[];T.tt=T.tt||[];
+      T.pp[i]=String((r&&r.yonerge)||'').slice(0,240);T.kk[i]=String((r&&r.cevaplar)||'').slice(0,1500);T.tt[i]=String((r&&r.baslik)||'').slice(0,80);
+      if(i===0&&T.tt[0]&&/ödevi$/.test(T.txt))T.txt=T.tt[0];
+      T.read='ok';save();if(curView()==='parent')softRender();
+    }catch(e){const T=S.tasks.find(x=>x.id===id);if(T){T.read='err';save()}break}
+  }
+}
+/* veli: yeni ödev taslağı */
+function npInit(){if(!V.np){const dd=defDue();V.np={sub:'tur',pages:[],dd:dd.d,dt:dd.t}}return V.np}
+function drawNP(){
+  const box=$('#pgth');if(!box)return;const np=npInit();
+  box.innerHTML=np.pages.map((p,i)=>`<div class="pgt ${p.st}"><img src="${esc(p.lu||pgUrl(p))}" alt="${i+1}. sayfa"><b>${i+1}</b>${p.st==='up'?'<i>Yükleniyor…</i>':p.st==='err'?'<i>Yüklenemedi</i>':''}<button class="pgx" data-act="pgdel" data-x="${i}" aria-label="Sayfayı çıkar">✕</button></div>`).join('')||'<p class="small">Henüz sayfa eklenmedi. Her sayfa bir parça olur.</p>';
+  const sv=$('#pgsave');if(sv)sv.disabled=!np.pages.length||np.pages.some(p=>p.st==='up');
+}
+async function addPages(files){
+  const np=npInit();
+  for(const f of files){
+    const p={k:uid(),lu:URL.createObjectURL(f),st:'up'};np.pages.push(p);drawNP();
+    try{if(!AST)throw new Error('yok');const blob=await shrinkPhoto(f,2000);const r=await AST.upload(blob);p.a=r.id;p.u=r.url;p.st='ok'}catch(e){p.st='err';lastErr='yükleme: '+((e&&(e.code||e.message))||e)}
+    drawNP();
+  }
+}
+document.addEventListener('change',e=>{
+  const el=e.target;if(!el)return;
+  if(el.id==='pgin'&&el.files&&el.files.length){const fs=[...el.files];el.value='';addPages(fs)}
+  if(el.id==='dueD'&&V.np)V.np.dd=el.value;if(el.id==='dueT'&&V.np)V.np.dt=el.value;
+});
+
 /* (fotoğraf kontrolü) */
 /* ================= Fotoğrafla kontrol: Claude ödev sayfasını cevap anahtarıyla karşılaştırır ================= */
 let SMP=null,photoOK=false;
 try{const C=window.claude;if(C&&C.use)C.use('sample').then(async s=>{SMP=s||null;try{const l=s&&await s.limits();photoOK=!!(l&&l.images)}catch(e){photoOK=false}if(curView()==='chk')render()},()=>{})}catch(e){}
-function shrinkPhoto(file){return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);
-  img.onload=()=>{const m=1600,k=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
-    c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(new Error('blob')),'image/jpeg',.85)};
+function shrinkPhoto(file,m=2000){return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);
+  img.onload=()=>{k=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(new Error('blob')),'image/jpeg',.88)};
   img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('img'))};img.src=u})}
 async function runCheck(file){
   if(!sess||sess.view!=='chk')return;
@@ -1586,27 +1702,36 @@ async function runCheck(file){
   let res=null;
   try{
     const blob=await shrinkPhoto(file);
-    const part=sess.part,pp=(t.pp&&t.pp[part-1])||'',key=(t.kk&&t.kk[part-1])||'';
-    const prompt=`Sen 2. sınıf öğrencisinin ödevini kontrol eden şefkatli bir öğretmensin. Fotoğrafta çocuğun kitabından bir sayfa var.
-Kitap ve sayfa: ${t.book||t.txt}
-Bu parçada yapılması gereken: ${pp||t.txt}
+    const part=sess.part,pp=(t.pp&&t.pp[part-1])||'',key=(t.kk&&t.kk[part-1])||'',pg=pageOf(t,part);
+    V.phP=AST?AST.upload(blob).catch(()=>null):null;
+    let ref=null;if(pg){try{ref=await (await fetch(pgUrl(pg))).blob()}catch(e){ref=null}}
+    const prompt=`Sen 2. sınıf öğrencisinin ödevini kontrol eden şefkatli bir öğretmensin.
+${ref?'BİRİNCİ görsel: öğretmenin verdiği ödev sayfası (velinin çektiği, boş hali). İKİNCİ görsel: çocuğun bu sayfayı doldurduktan sonra çekilmiş fotoğrafı. Yalnızca İKİNCİ görseldeki cevapları kontrol et.':'Görsel: çocuğun doldurduğu ödev sayfasının fotoğrafı.'}
+Ödev: ${t.book||t.txt}${pp?`\nYapılacak: ${pp}`:''}
 Cevap anahtarı (sadece senin için, çocuğa söyleme): ${key||'(yok: soruları kendin çöz ve öyle kontrol et)'}
-Görevin: Fotoğraftaki çocuğun yazdığı ya da işaretlediği cevapları cevap anahtarıyla karşılaştır. Yalnızca bu parçanın sorularına bak, sayfadaki diğer soruları sayma.
-Çocuk yazısıdır: anlamı doğruysa doğru say. Boş bırakılan soru yanlış sayılır. Konu ve ana düşünce gibi açık uçlu sorularda anlam uygunsa doğru say.
-Fotoğraf okunamıyorsa ya da yanlış sayfaysa "okunabilir": false ver.
-İpuçlarında doğru cevabı ASLA yazma; çocuğa nereye bakması gerektiğini söyle.
+Kurallar:
+- Fotoğraf eğik, gölgeli ya da biraz bulanık olabilir. Yazıların çoğunu seçebiliyorsan "okunabilir": true ver. Yalnızca neredeyse hiçbir şey okunamıyorsa false ver.
+- ${ref?'İkinci görsel birinci görseldeki sayfadan tamamen farklı bir sayfaysa "ayni_sayfa": false ver; aynı sayfaysa true.':'"ayni_sayfa": true ver.'}
+- Çocuk yazısıdır: anlamı doğruysa doğru say. Boş bırakılan soru yanlış sayılır. Açık uçlu sorularda anlam uygunsa doğru say.
+- İpuçlarında doğru cevabı ASLA yazma; çocuğa nereye bakması gerektiğini söyle.
 Yalnızca şu JSON ile cevap ver:
-{"okunabilir":true,"dogru":0,"toplam":0,"hepsi_dogru":false,"hatalar":[{"soru":"kısa etiket, örn. 3. soru","ipucu":"cevabı söylemeden kısa yol gösterme"}],"ovgu":"çocuğa kısa, sıcak bir övgü"}`;
-    const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),90000);
-    res=await SMP.json(prompt,{images:[blob],modelTier:'default',signal:ctl.signal});clearTimeout(tm);
+{"okunabilir":true,"ayni_sayfa":true,"dogru":0,"toplam":0,"hepsi_dogru":false,"hatalar":[{"soru":"kısa etiket, örn. 3. soru","ipucu":"cevabı söylemeden kısa yol gösterme"}],"ovgu":"çocuğa kısa, sıcak bir övgü"}`;
+    const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),120000);
+    res=await SMP.json(prompt,{images:ref?[ref,blob]:[blob],modelTier:'default',signal:ctl.signal});clearTimeout(tm);
   }catch(e){res={err:(e&&(e.code||e.message))||'hata'}}
   if(!sess||sess.view!=='chk')return;
   const tries=sess.ck.tries;
   if(!res||res.err||typeof res!=='object'){sess.ck={st:'err',tries,msg:String((res&&res.err)||'')};saveSess();render();say('Şu an kontrol edemedim. Annen ya da baban baksın.');return}
-  if(res.okunabilir===false){sess.ck={st:'blur',tries};saveSess();render();say('Fotoğraf biraz bulanık çıktı. Bir daha çeker misin?');return}
+  const bad=(sess.ck.bad||0);
+  if(res.okunabilir===false||res.ayni_sayfa===false){
+    const wrong=res.ayni_sayfa===false&&res.okunabilir!==false;
+    sess.ck={st:bad>=1?'err':(wrong?'wrong':'blur'),tries,bad:bad+1};saveSess();render();
+    say(bad>=1?'Şu an kontrol edemedim. Annen ya da baban baksın.':wrong?'Bu sayfa ödevdeki sayfaya benzemiyor. Doğru sayfanın fotoğrafını çeker misin?':'Fotoğraf biraz bulanık çıktı. Bir daha çeker misin?');return}
   const dg=Math.max(0,parseInt(res.dogru)||0),tp=Math.max(dg,parseInt(res.toplam)||0),errs=Array.isArray(res.hatalar)?res.hatalar.slice(0,8).map(h=>({s:String((h&&h.soru)||'').slice(0,60),i:String((h&&h.ipucu)||'').slice(0,160)})):[];
   const ok=res.hepsi_dogru===true&&!errs.length;
-  S.checks=(S.checks||[]);S.checks.unshift({tid:t.id,part:sess.part,at:now(),ok,dg,tp,errs,tries});S.checks=S.checks.slice(0,60);
+  let ph=null;try{const r=V.phP&&await V.phP;if(r&&r.id)ph={a:r.id,u:r.url}}catch(e){}V.phP=null;
+  if(!sess||sess.view!=='chk')return;
+  S.checks=(S.checks||[]);S.checks.unshift({tid:t.id,part:sess.part,at:now(),ok,dg,tp,errs,tries,ph});S.checks=S.checks.slice(0,60);
   t.ck=(t.ck||{});t.ck[sess.part]=ok?`${dg}/${tp} doğru`:`${errs.length} düzeltme`;
   if(ok){
     t.done=Math.min(t.parts,t.done+1);award(tries===1?2:1);grow(1);
@@ -1633,7 +1758,7 @@ function voLines(){
   MS.forEach(m=>add(ptxt(m[4])));PLAYS.forEach(p=>add(p[2]));
   add(['Arkadaşımız da kocaman oldu! Ona yeni bir arkadaş daha bulalım mı?','Şimdi bir arkadaş seçelim. Sence kim arkadaşı olsun?','Yeni arkadaşımız geldi! Birlikte büyüyecekler.',
     'Süper! Şimdi sayfanın fotoğrafını çek, ben kontrol edeyim.','Kontrol ediyorum, biraz bekle.','Hepsi doğru! Harikasın!','İki yıldız kazandın!','Birkaç soruya bir daha bakalım. Ekrandaki ipuçlarını oku.',
-    'Fotoğraf biraz bulanık çıktı. Bir daha çeker misin?','Şu an kontrol edemedim. Annen ya da baban baksın.']);
+    'Fotoğraf biraz bulanık çıktı. Bir daha çeker misin?','Bu sayfa ödevdeki sayfaya benzemiyor. Doğru sayfanın fotoğrafını çeker misin?','Şu an kontrol edemedim. Annen ya da baban baksın.']);
   return L.map(t=>({k:vkey(t),t}));
 }
 window.odevVoLines=voLines;
