@@ -624,7 +624,8 @@ function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function save(){S.t=now();prune();saveLocal();queueWrite()}
 function saveSess(){try{if(sess){sess.d=dkey();localStorage.setItem(SKEY,JSON.stringify(sess))}else localStorage.removeItem(SKEY)}catch(e){}}
 function day(k=dkey()){return S.log[k]=S.log[k]||{stars:0,blocks:0,mins:0,news:[],spent:[],warm:false,bonus:false}}
-const today=()=>S.tasks.filter(t=>t.d===dkey());
+/* bugünün listesi: bugüne yazılanlar + önceki günlerden kalan, henüz onaylanmamış ödevler (bitene kadar her gün görünür) */
+const today=()=>{const k=dkey();return S.tasks.filter(t=>t.d===k||(t.d<k&&t.done<t.parts))};
 const pet=()=>PETS.find(p=>p.id===S.kid.pet)||PETS[0];
 const petName=()=>S.kid.petName||pet().n;
 
@@ -1299,7 +1300,7 @@ PTABS.odev=()=>{
       <p class="small" style="margin:10px 0 0">Toplam ≈ ${est} dk odak + ${brks*S.cfg.brk} dk hareket molası${S.cfg.warm?' + 2 dk ısınma':''}.</p>
       ${est>25?`<div class="warn">2. sınıf için önerilen ev ödevi süresi günde <b>yaklaşık 20 dakika</b>. Ödevler düzenli olarak bundan çok uzun sürüyorsa öğretmenle konuşup kısaltma isteyebilirsiniz.</div>`:''}`
     :'<p class="sub">Bugün için ödev yok. Yukarıdan ekleyin.</p>'}
-    ${old.length?`<div class="warn">${old.length} eski ödev bitmemiş görünüyor. <button class="sbtn" data-act="pmove">Bugüne taşı</button></div>`:''}
+
   </section>
   ${up.length?`<section class="card"><h2>Yaklaşan ödevler</h2><p class="sub">Günü gelince çocuğun yolunda görünür. Erken başlamak isterse bugüne alabilirsiniz.</p><div class="tl">${up.map(t=>`<div class="tr"><span>${SUBS[t.sub].i}</span><div><b>${fmtDay(t.d)}</b> · ${SUBS[t.sub].n}: ${esc(t.txt)}<small>${esc(t.book||'')}${t.book?' · ':''}${t.parts} parça</small></div><button class="btn" data-act="ptoday" data-x="${t.id}">Bugüne al</button><button class="mini" data-act="pdel" data-x="${t.id}" aria-label="Sil">🗑</button></div>`).join('')}</div></section>`:''}`;
 };
