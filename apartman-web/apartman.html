@@ -796,7 +796,10 @@ function ac(html,bagla){
   const m=document.getElementById("modal");
   m.innerHTML=`<div class="sheet-bg" data-kapat-bg><div class="sheet" role="dialog" aria-modal="true">${html}</div></div>`;
   const sh=m.querySelector(".sheet");
-  m.querySelector("[data-kapat-bg]").addEventListener("click",e=>{if(e.target.hasAttribute("data-kapat-bg"))kapat()});
+  /* boşluğa tıklayınca kapanır; ama basış pencerenin içinde başladıysa (yazı seçerken fare dışarı kaydıysa) kapanmaz */
+  const bg=m.querySelector("[data-kapat-bg]");let disaridanBasildi=false;
+  bg.addEventListener("pointerdown",e=>{disaridanBasildi=e.target===bg});
+  bg.addEventListener("click",e=>{if(e.target===bg&&disaridanBasildi)kapat();disaridanBasildi=false});
   sh.querySelectorAll("[data-kapat]").forEach(b=>b.addEventListener("click",kapat));
   bagla&&bagla(sh);
   const ilk=sh.querySelector("input:not([type=radio]):not([type=checkbox]),select");ilk&&setTimeout(()=>ilk.focus({preventScroll:true}),50);
