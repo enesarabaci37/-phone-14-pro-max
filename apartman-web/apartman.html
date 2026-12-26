@@ -22,6 +22,7 @@
   --ok:#7ed6a0; --ok-bg:#16301f; --warn:#f0b866; --warn-bg:#33260f; --bad:#ff8f87; --bad-bg:#3f1a19;
   --idle:#8d97a4; --idle-bg:#1e2630; --part:#8db6f5; --part-bg:#1b2a40; --soft:#1c242e; color-scheme:dark}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -108,7 +109,9 @@ details.bolum>.ic{padding:0 16px 16px}
 .mini.click{cursor:pointer;font:inherit;color:inherit;background:transparent;border:0;border-top:1px solid var(--line);text-align:left;width:100%}
 .mini.click:hover{background:var(--soft)}
 .mini .num{text-align:right;font-variant-numeric:tabular-nums}
-.mini.kisa{grid-template-columns:84px minmax(0,1fr) auto} .mini.grupbas{padding-top:12px;padding-bottom:4px;border-top:0;font-size:13px;color:var(--muted)} .mini.grupbas b{font-weight:600}
+.mini.kisa{grid-template-columns:84px minmax(0,1fr) auto} .mini.grupbas{display:flex;justify-content:space-between;align-items:center;margin:10px 10px 4px;padding:11px 16px;border:0;border-radius:12px;background:var(--accent);color:var(--accent-fg);font-size:15px}
+.mini.grupbas>span:first-child{display:none} .mini.grupbas b{font-weight:600} .mini.grupbas .muted{color:inherit;opacity:.8}
+.mini.grupbas+.mini,.mini.grupbas+.empty{border-top:0}
 .mini.toplam{border-top:1px solid var(--line)}
 .list>.mini:first-child,.list>.r:first-child{border-top:0}
 .tag{display:inline-block;font-size:11px;font-weight:600;padding:1px 7px;border-radius:99px;background:var(--soft);color:var(--muted);vertical-align:1px}
@@ -184,11 +187,40 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-
   nav.tabs button{all:unset;flex:1;text-align:center;color:var(--muted);font-size:11px;padding:8px 2px 9px;cursor:pointer}
   nav.tabs button span{display:block;font-size:19px;line-height:1.2}
   nav.tabs button[aria-current="true"]{color:var(--accent);font-weight:600}
-  main{padding-top:14px;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+  main{padding-top:12px;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px));padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+  body{font-size:14px}
+  .wrap{gap:10px}
+  .head h1{font-size:20px}.head.ay .month b{font-size:19px}
+  .ozet{padding:15px 16px;border-radius:14px}.ozet .b{font-size:26px}.ozet .l,.ozet .s{font-size:12px}
+  .abtns{gap:8px}.abtns .btn{padding:11px 8px;font-size:14px;border-radius:11px}.abtns .btn.m{flex-basis:46px;font-size:18px}
+  .card,details.bolum{border-radius:14px}details.acc{border-radius:12px}
+  .card>h2{font-size:12px;padding:12px 14px 4px}
+  details.acc>summary{padding:11px 14px;font-size:13px}details.acc>.ic{padding:0 14px 12px;font-size:13px}
+  details.bolum>summary{padding:13px 14px}details.bolum>.ic{padding:0 14px 14px}
+  .r{gap:10px;padding:10px 14px}.r .n{font-size:14px}.r .a{font-size:12px}
+  .av{width:36px;height:36px;font-size:14px}.av.g{font-size:10.5px}
+  .pill{font-size:11px;padding:1px 7px}
+  .mini{padding:10px 14px;font-size:14px}.mini.grupbas{margin:8px 8px 4px;padding:9px 14px;font-size:14px}
+  .dhead .av{width:46px;height:46px;font-size:18px}.dhead .n{font-size:17px}
+  .buyuk{padding:16px 14px;border-radius:14px}.buyuk .b{font-size:27px}.buyuk .b.ok{font-size:19px}
+  .btn{padding:9px 14px}.btn.kucuk{padding:6px 11px;font-size:13px}
+  .rap{padding:11px 14px}
+  .uyari-bar{padding:9px 12px;font-size:13px}
+  .sheet{padding:18px 16px calc(16px + env(safe-area-inset-bottom,0px))}.sheet h2{font-size:18px}
+  .f label{font-size:12.5px}
+  select,input[type=text],input[type=number],input[type=date],input[type=tel],input:not([type]),textarea{font-size:16px}
+  .seg label{padding:8px 11px;font-size:13.5px}
+  nav.tabs button{font-size:10.5px}nav.tabs button span{font-size:18px}
+  .toast{font-size:13px}
   .bilgi{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} .bilgi div:last-child{grid-column:1/-1}
   .kalem{grid-template-columns:minmax(0,1fr) 116px}
   .mini{grid-template-columns:78px minmax(0,1fr) auto;padding:11px 14px}
-  .mini.kisa{grid-template-columns:70px minmax(0,1fr) auto}
+  /* telefonda gider satırı: solda ad ve ayrıntı, altında küçük tarih; sağda tutar */
+  .mini.kisa{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"a v" "t v";column-gap:12px;row-gap:2px}
+  .mini.kisa>:nth-child(1){grid-area:t;font-size:12px;color:var(--muted)}.mini.kisa>:nth-child(1):empty{display:none}
+  .mini.kisa>:nth-child(2){grid-area:a}.mini.kisa>:nth-child(3){grid-area:v;align-self:center}
+  .mini.grupbas{display:flex}
+  .r.har{flex-wrap:wrap;row-gap:2px}.r.har .tar{order:3;flex:1 0 100%;font-size:12px}
   .r .tar{flex-basis:60px;font-size:12px}
   .sheet-bg{align-items:flex-end;padding:0}
   .sheet{border-radius:18px 18px 0 0;max-height:92%}
@@ -661,10 +693,10 @@ function dairelerHTML(){
     <div class="abtns"><button class="btn pri" data-is="odeme" data-d="${esc(sec.id)}">＋ Ödeme al</button>
       ${tel?`<a class="btn" href="${esc(waLink(tel,hatirlatma(sec)))}" target="_blank" rel="noopener">WhatsApp</a>`:`<button class="btn" data-is="daire" data-d="${esc(sec.id)}">Telefon ekle</button>`}
       <button class="btn m" data-is="diger" data-d="${esc(sec.id)}" aria-label="Diğer işlemler">⋯</button></div>
-    ${belgeHTML(sec.id)}</div><div class="col">
+    ${GENIS()?belgeHTML(sec.id):""}</div><div class="col">
     <div class="card"><h2>Hareketler</h2><div class="list">${har.length?har.map(x=>{const tik=x.odeme?`data-odeme="${esc(x.odeme.id)}"`:x.kodeme?`data-kodeme="${esc(x.kodeme.id)}"`:"";const od=x.tutar>0,el=tik?"button":"div";
-      return `<${el} class="r" ${tik}><span class="tar">${x.ay?ayAdi(x.ay):tarihYaz(x.tarih)}</span><span class="t"><span class="n" style="display:block;font-weight:${od?600:500}">${od?(x.tutar<0?"İade":"Ödeme")+" · "+x.tur:esc(x.kisa||x.ad)}</span>${od?`<span class="a">${esc(x.ad.replace(/^Ödeme \((.+?)\)/,"$1"))}${x.kim?" · "+esc(x.kim):""}</span>`:x.detay||x.kim?`<span class="a">${x.kim?"<b>"+esc(x.kim)+"</b> · ":""}${esc(x.detay||"")}</span>`:""}</span><span class="v"><b class="${od?"cred":""}" style="${od?"":"font-weight:500"}">${od?"+":""}${para(Math.abs(x.tutar))}</b></span></${el}>`}).join(""):`<div class="empty">Henüz hareket yok.</div>`}</div></div>
-    </div></div>`;
+      return `<${el} class="r har" ${tik}><span class="tar">${x.ay?ayAdi(x.ay):tarihYaz(x.tarih)}</span><span class="t"><span class="n" style="display:block;font-weight:${od?600:500}">${od?(x.tutar<0?"İade":"Ödeme")+" · "+x.tur:esc(x.kisa||x.ad)}</span>${od?`<span class="a">${esc(x.ad.replace(/^Ödeme \((.+?)\)/,"$1"))}${x.kim?" · "+esc(x.kim):""}</span>`:x.detay||x.kim?`<span class="a">${x.kim?"<b>"+esc(x.kim)+"</b> · ":""}${esc(x.detay||"")}</span>`:""}</span><span class="v"><b class="${od?"cred":""}" style="${od?"":"font-weight:500"}">${od?"+":""}${para(Math.abs(x.tutar))}</b></span></${el}>`}).join(""):`<div class="empty">Henüz hareket yok.</div>`}</div></div>
+    ${GENIS()?"":belgeHTML(sec.id)}</div></div>`;
 }
 /* ================================================================ GİDERLER */
 function giderAyGrup(m){
