@@ -209,7 +209,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-
 "use strict";
 /* ================================================================ yardımcılar */
 const AYLAR=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
-const KOLEKSIYONLAR=["daireler","sakinler","odemeler","giderler","duzenliler","ekler","kiraodemeleri","birikimiadeleri"];
+const KOLEKSIYONLAR=["daireler","sakinler","odemeler","giderler","duzenliler","ekler","kiraodemeleri","birikimiadeleri","aktarimlar"];
 const VARSAYILAN_KAT=["Temizlikçi","Asansör bakımı","Asansör tamiri","Ortak elektrik","Ortak su","Temizlik malzemesi","Tamirat","Diğer"];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pad=n=>String(n).padStart(2,"0");
@@ -224,7 +224,13 @@ const kaydir=(m,n)=>{let[y,a]=m.split("-").map(Number);a=a-1+n;y+=Math.floor(a/1
 const aylar=(b,s)=>{const r=[];for(let m=b;m<=s;m=kaydir(m,1))r.push(m);return r};
 const ayAdi=m=>m?AYLAR[+m.slice(5,7)-1]+" "+m.slice(0,4):"";
 const tarihYaz=t=>t?t.slice(8,10)+"."+t.slice(5,7)+"."+t.slice(0,4):"";
-const sayiOku=s=>{s=String(s??"").trim().replace(/\s|TL/g,"");if(!s)return null;if(s.includes(",")&&s.includes("."))s=s.replace(/\./g,"").replace(",",".");else s=s.replace(",",".");const n=Number(s);return isFinite(n)?n:null};
+/* Türkçe sayı: "1.500" = bin beş yüz, "1.500,50" ve "937,50" kuruşlu; "12.5" gibi tek nokta + 3'ten az hane ondalıktır */
+const sayiOku=s=>{s=String(s??"").trim().replace(/\s|TL|₺/gi,"");if(!s)return null;
+  if(s.includes(",")&&s.includes("."))s=s.replace(/\./g,"").replace(",",".");
+  else if(s.includes(","))s=s.replace(/\./g,"").replace(",",".");
+  else if(/^-?\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,"");
+  else if((s.match(/\./g)||[]).length>1)return null;
+  if(!/^-?(\d+\.?\d*|\.\d+)$/.test(s))return null;const n=Number(s);return isFinite(n)?n:null};
 const yeniId=()=>Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-4);
 const norm=s=>String(s||"").trim().toLocaleLowerCase("tr");
 const telNo=t=>{let s=String(t||"").replace(/\D/g,"");if(!s)return"";if(s.startsWith("90")&&s.length===12)return s;if(s.startsWith("0"))s=s.slice(1);return s.length===10?"90"+s:s};
@@ -234,8 +240,8 @@ const durumKisa=b=>b<-0.004?"Kalan "+paraK(-b):b>0.004?"+"+paraK(b)+" peşin":"T
 const DURUM={odedi:"ÖDENDİ",eksik:"KISMEN",odemedi:"BEKLENİYOR",bos:"EV SAHİBİ",yok:"—"};
 
 /* ================================================================ durum (veritabanından gelen kayıtlar) */
-const S={ayar:null,ayarVar:null,daireler:{},sakinler:{},odemeler:{},giderler:{},duzenliler:{},ekler:{},kiraodemeleri:{},birikimiadeleri:{},yazabilir:true};
-const UI={sayfa:"buay",ay:buAy(),daire:null,isim:true,mod:"aidat",yuklendi:new Set()};
+const S={ayar:null,ayarVar:null,daireler:{},sakinler:{},odemeler:{},giderler:{},duzenliler:{},ekler:{},kiraodemeleri:{},birikimiadeleri:{},aktarimlar:{},yazabilir:true};
+const UI={sayfa:"buay",ay:buAy(),daire:null,isim:(()=>{try{return localStorage.getItem("apartman-isim")==="1"}catch(_){return false}})(),mod:"aidat",yuklendi:new Set()};
 const gunFarki=(a,b)=>Math.round((new Date(b+"T12:00")-new Date(a+"T12:00"))/864e5);
 const yilEkle=(t,n)=>{const d=new Date(t+"T12:00");d.setFullYear(d.getFullYear()+n);return d.toISOString().slice(0,10)};
 let db=null,downloads=null,assets=null,masaustu=null,kurulum="unavailable";
@@ -249,6 +255,16 @@ function hesapla(){
   const aktif=daireler.filter(d=>d.aktif!==false);
   const sakinListe=Object.values(S.sakinler);
   const sakinOAy=(did,m)=>{const l=sakinListe.filter(s=>s.daire_id===did&&(s.giris||"").slice(0,7)<=m&&(!s.cikis||s.cikis.slice(0,7)>=m)).sort((a,b)=>(a.giris||"").localeCompare(b.giris||""));return l[l.length-1]||null};
+  /* taşınma ayı gün hesabı: "kist" işaretli çıkışta o ayın payı kalınan güne göre bölünür */
+  const ayGunu=m=>new Date(+m.slice(0,4),+m.slice(5,7),0).getDate();
+  const paylasim=(did,m)=>{const cik=sakinListe.filter(x=>x.daire_id===did&&x.kist_cikis&&x.cikis&&x.cikis.slice(0,7)===m).sort((a,b)=>a.cikis.localeCompare(b.cikis))[0];
+    if(!cik)return[{sid:sakinOAy(did,m)?.id||"",oran:1}];
+    const g=ayGunu(m),gun=Math.min(g,Math.max(1,+cik.cikis.slice(8,10)))-1,o=gun/g;
+    const yeni=sakinListe.filter(x=>x.daire_id===did&&x.id!==cik.id&&(x.giris||"").slice(0,7)===m&&(x.giris||"")>=cik.cikis).sort((a,b)=>(a.giris||"").localeCompare(b.giris||""))[0];
+    const l=[];if(gun>0)l.push({sid:cik.id,oran:o,gun,g});if(gun<g)l.push({sid:yeni?.id||"",oran:1-o,gun:g-gun,g});return l};
+  /* bir tutarı paylaşıma göre böler; kuruş farkı son paya gider */
+  const bol=(t,l)=>{let k=t;return l.map((x,i)=>{const v=i===l.length-1?yuv(k):yuv(t*x.oran);k=yuv(k-v);return{...x,tutar:v}})};
+  const gunEki=x=>x.oran<1?` (${x.gun} gün)`:"";
   const aktifSakin=did=>{const l=sakinListe.filter(s=>s.daire_id===did&&!s.cikis).sort((a,b)=>(b.giris||"").localeCompare(a.giris||""));return l[0]||null};
   const son=buAy();
   /* giderler + tekrarlanan giderlerin bu aya kadarki ayları */
@@ -300,16 +316,18 @@ function hesapla(){
       for(const d of aktif){
         if((d.baslangic_donem||bas)>m)continue;
         const t=d.ozel_aidat!=null?d.ozel_aidat:p.tutar;if(!(t>0))continue;
-        borclar.push({id:"a:"+d.id+":"+m,daire_id:d.id,sakin_id:sakinOAy(d.id,m)?.id||"",donem:m,tur:"aidat",baslik:ayAdi(m)+" aidatı",tutar:t});
+        bol(t,paylasim(d.id,m)).forEach((x,i)=>{if(x.tutar>0.004)borclar.push({id:"a:"+d.id+":"+m+(i?":"+i:""),daire_id:d.id,sakin_id:x.sid,donem:m,tur:"aidat",baslik:ayAdi(m)+" aidatı"+gunEki(x),tutar:x.tutar})});
       }
     }else{
       const b=bolusum(m);if(!b||b.toplam<=0.004)continue;
       for(const d of aktif){const t=b.paylar[d.id];if(!(t>0.004))continue;
-        borclar.push({id:"g:"+d.id+":"+m,daire_id:d.id,sakin_id:sakinOAy(d.id,m)?.id||"",donem:m,tur:"gider",baslik:ayAdi(m)+" aidat payı",detay:Object.entries(b.detay[d.id]||{}).map(([k,x])=>k+" "+paraK(x)).join(" · ")+(b.fazla[d.id]>0.004?" (bunun "+paraK(b.fazla[d.id])+"'si birikim)":""),fazla:b.fazla[d.id]||0,tutar:t})}
+        const pl=bol(t,paylasim(d.id,m)),fz=b.fazla[d.id]||0;
+        pl.forEach((x,i)=>{if(!(x.tutar>0.004))return;const f=yuv(fz*x.oran);
+          borclar.push({id:"g:"+d.id+":"+m+(i?":"+i:""),daire_id:d.id,sakin_id:x.sid,donem:m,tur:"gider",baslik:ayAdi(m)+" aidat payı"+gunEki(x),detay:(x.oran<1?`Ayın ${x.gun}/${x.g} günü · tam ay ${paraK(t)}: `:"")+Object.entries(b.detay[d.id]||{}).map(([k,y])=>k+" "+paraK(y)).join(" · ")+(f>0.004?" (bunun "+paraK(f)+"'si birikim)":""),fazla:f,tutar:x.tutar})})}
     }
   }
   for(const e of Object.values(S.ekler))for(const[did,t]of Object.entries(e.paylar||{}))if(t>0&&S.daireler[did])
-    borclar.push({id:"e:"+e.id+":"+did,daire_id:did,sakin_id:sakinOAy(did,e.donem)?.id||"",donem:e.donem,tur:"ek",baslik:e.baslik,ek_id:e.id,tutar:t});
+    bol(t,paylasim(did,e.donem)).forEach((x,i)=>{if(x.tutar>0.004)borclar.push({id:"e:"+e.id+":"+did+(i?":"+i:""),daire_id:did,sakin_id:x.sid,donem:e.donem,tur:"ek",baslik:e.baslik+gunEki(x),ek_id:e.id,tutar:x.tutar})});
   const hc={};
   const hesap=did=>{
     if(hc[did])return hc[did];
@@ -329,20 +347,27 @@ function hesapla(){
     const tumAcik=Object.values(kisiler).flatMap(x=>x.acik).sort((a,b)=>a.donem.localeCompare(b.donem));
     return hc[did]={bakiye:ana.bakiye,acik:ana.acik,eskiler,toplam,aktif_sakin_id:aid,tumAcik,borclar:bl};
   };
+  /* bir dairenin o ayki durumu, ay sonunda orada oturan kişiye göre (taşınma ayında çıkanın payı onun kendi hesabında kalır) */
   const daireAy=(d,m)=>{
-    const bl=borclar.filter(b=>b.daire_id===d.id&&b.donem===m);
+    const sid=ayOturani(d.id,m),bl=borclar.filter(b=>b.daire_id===d.id&&b.donem===m&&(b.sakin_id||"")===sid);
     const istenen=yuv(bl.reduce((s,b)=>s+b.tutar,0));
     if(istenen<=0.004)return{istenen:0,odenen:0,kalan:0,durum:"yok"};
     const h=hesap(d.id);const ac={};for(const b of h.tumAcik)ac[b.id]=b.kalan;
     const kalan=yuv(bl.reduce((s,b)=>s+(ac[b.id]||0),0));const odenen=yuv(istenen-kalan);
     let durum=kalan<=0.004?"odedi":odenen>0.004?"eksik":"odemedi";
-    if(durum!=="odedi"&&!sakinOAy(d.id,m))durum="bos";
+    if(durum!=="odedi"&&!sid)durum="bos";
     return{istenen,odenen,kalan,durum};
   };
   /* seçilen aya kadarki bakiye: o aya kadarki paylar − bugüne kadarki ödemeler (sonraki ayların payları sayılmaz) */
   const bakiyeAy=(did,m)=>yuv(Object.values(S.odemeler).filter(o=>o.daire_id===did).reduce((a,o)=>a+o.tutar,0)-borclar.filter(b=>b.daire_id===did&&b.donem<=m).reduce((a,b)=>a+b.tutar,0));
-  const ayTablosu=m=>daireler.map(d=>{const a=daireAy(d,m);if(d.aktif===false&&a.durum==="yok")return null;const h=hesap(d.id);
-    return{...a,daire:d,oturan:oturanAdi(d),tel:oturanTel(d),bakiye:bakiyeAy(d.id,m),acik:h.tumAcik,bosDaire:!sakinOAy(d.id,m)}}).filter(Boolean);
+  /* ayın sonunda dairede oturan (taşınma ayında yeni gelen; boş kaldıysa "") ve o kişinin o aya kadarki bakiyesi */
+  const ayOturani=(did,m)=>{const l=paylasim(did,m);return l[l.length-1].sid};
+  const kisiBakiyeAy=(did,sid,m)=>yuv(Object.values(S.odemeler).filter(o=>o.daire_id===did&&(o.sakin_id||"")===sid).reduce((a,o)=>a+o.tutar,0)-borclar.filter(b=>b.daire_id===did&&(b.sakin_id||"")===sid&&b.donem<=m).reduce((a,b)=>a+b.tutar,0));
+  /* aynı dairedeki başka kişilerin (eski oturan / boş dönem) bugünkü bekleyen borcu */
+  const digerBorc=(did,sid)=>{const ids=new Set([...borclar.filter(b=>b.daire_id===did).map(b=>b.sakin_id||""),...Object.values(S.odemeler).filter(o=>o.daire_id===did).map(o=>o.sakin_id||"")]);ids.delete(sid);
+    let t=0;for(const i of ids){const b=kisiBakiyeAy(did,i,"9999-12");if(b<-0.004)t-=b}return yuv(t)};
+  const ayTablosu=m=>daireler.map(d=>{const a=daireAy(d,m);if(d.aktif===false&&a.durum==="yok")return null;const h=hesap(d.id),sid=ayOturani(d.id,m),k=sid?S.sakinler[sid]:null;
+    return{...a,daire:d,sid,oturan:k?k.ad:d.ev_sahibi_ad?d.ev_sahibi_ad+" (boş, ev sahibi)":"Boş",tel:k?k.tel||"":d.ev_sahibi_tel||"",bakiye:kisiBakiyeAy(d.id,sid,m),eskiBorc:digerBorc(d.id,sid),acik:h.tumAcik.filter(b=>(b.sakin_id||"")===sid),bosDaire:!sid}}).filter(Boolean);
   const oturanAdi=d=>{const s=aktifSakin(d.id);return s?s.ad:d.ev_sahibi_ad?d.ev_sahibi_ad+" (boş, ev sahibi)":"Boş"};
   const oturanTel=d=>{const s=aktifSakin(d.id);return s?s.tel||"":d.ev_sahibi_tel||""};
   /* birikim: yuvarlama farkının oturanın ödediği kısmı − geri verilen; sonTarih verilirse o tarihe kadarki iadeler */
@@ -356,12 +381,13 @@ function hesapla(){
     for(const o of Object.values(S.odemeler)){if(sonTarih&&o.tarih>sonTarih)continue;if(o.yontem==="Nakit")nakit+=o.tutar;else banka+=o.tutar}
     for(const g of giderler){if(g.sahip||(sonTarih&&g.tarih>sonTarih))continue;if(g.odeme==="Nakit")nakit-=g.tutar;else banka-=g.tutar}
     for(const x of Object.values(S.birikimiadeleri)){if(sonTarih&&x.tarih>sonTarih)continue;if(x.yontem==="Nakit")nakit-=x.tutar;else banka-=x.tutar}
+    for(const x of Object.values(S.aktarimlar)){if(sonTarih&&x.tarih>sonTarih)continue;if(x.yon==="banka"){nakit-=x.tutar;banka+=x.tutar}else{banka-=x.tutar;nakit+=x.tutar}}
     return{banka:yuv(banka),nakit:yuv(nakit),toplam:yuv(banka+nakit)}};
   const ayOzeti=m=>{const od=Object.values(S.odemeler).filter(o=>o.tarih.slice(0,7)===m),tum=(gAy[m]||[]),gl=tum.filter(g=>!g.sahip),sl=tum.filter(g=>g.sahip);
     return{odemeler:od,giderler:gl,sahipler:sl,tumGiderler:tum,toplanan:yuv(od.reduce((s,o)=>s+o.tutar,0)),harcanan:yuv(gl.reduce((s,g)=>s+g.tutar,0)),fazla:yuv(gl.reduce((s,g)=>s+gt(g)-g.tutar,0)),bolunen:yuv(gl.reduce((s,g)=>s+gt(g),0)),iadeler:Object.values(S.birikimiadeleri).filter(x=>x.tarih.slice(0,7)===m),iade:yuv(Object.values(S.birikimiadeleri).filter(x=>x.tarih.slice(0,7)===m).reduce((s,x)=>s+x.tutar,0)),sahipToplam:yuv(sl.reduce((s,g)=>s+g.tutar,0))}};
-  const hareketler=did=>{const h=hesap(did);const l=[];
-    for(const b of h.borclar)l.push({tarih:b.donem+"-01",ay:b.donem,kisa:b.tur==="ek"?b.baslik:b.tur==="aidat"?"Aidat":"Aidat payı",sira:0,ad:b.baslik,detay:b.detay||"",tutar:-b.tutar});
-    for(const o of Object.values(S.odemeler).filter(o=>o.daire_id===did))l.push({tarih:o.tarih,sira:1,ad:(o.tutar<0?"İade":"Ödeme ("+o.yontem+")")+(o.aciklama?" – "+o.aciklama:""),tutar:o.tutar,odeme:o});
+  const hareketler=did=>{const h=hesap(did);const l=[],kim=sid=>(sid||"")===(h.aktif_sakin_id||"")?"":S.sakinler[sid]?.ad||"Ev sahibi (boş dönem)";
+    for(const b of h.borclar)l.push({tarih:b.donem+"-01",ay:b.donem,kisa:b.tur==="ek"?b.baslik:(b.tur==="aidat"?"Aidat":"Aidat payı")+(b.baslik.match(/ \(\d+ gün\)$/)?.[0]||""),sira:0,ad:b.baslik,detay:b.detay||"",tutar:-b.tutar,kim:kim(b.sakin_id)});
+    for(const o of Object.values(S.odemeler).filter(o=>o.daire_id===did))l.push({tarih:o.tarih,sira:1,ad:(o.tutar<0?"İade":"Ödeme ("+o.yontem+")")+(o.aciklama?" – "+o.aciklama:""),tutar:o.tutar,odeme:o,kim:kim(o.sakin_id)});
     l.sort((a,b)=>a.tarih.localeCompare(b.tarih)||a.sira-b.sira);let bk=0;for(const x of l){bk=yuv(bk+x.tutar);x.bakiye=bk}return l};
   /* kira: aidattan ayrı, kasaya girmez */
   const kiraTutari=(s,m)=>{const l=(s.kiralar||[]).filter(k=>k.bas<=m).sort((a,b)=>a.bas.localeCompare(b.bas));return l.length?l[l.length-1].tutar:0};
@@ -369,7 +395,10 @@ function hesapla(){
   const kiraHesap=sid=>{
     if(kc[sid])return kc[sid];const s=S.sakinler[sid];
     const ayl=[];if(s&&(s.kiralar||[]).length){const b=(s.kiralar.map(k=>k.bas).sort()[0]),bit=s.cikis?s.cikis.slice(0,7):son;
-      for(const m of aylar(b,bit<son?bit:son)){const t=kiraTutari(s,m);if(t>0)ayl.push({donem:m,tutar:t,kalan:t})}}
+      for(const m of aylar(b,bit<son?bit:son)){let t=kiraTutari(s,m),gun=null;const g=ayGunu(m);
+        if(s.kist_cikis&&s.cikis&&s.cikis.slice(0,7)===m){gun=Math.min(g,Math.max(1,+s.cikis.slice(8,10)))-1;t=yuv(t*gun/g)}
+        else if(s.kist_giris&&(s.giris||"").slice(0,7)===m){gun=g-Math.min(g,Math.max(1,+(s.giris||"").slice(8,10)))+1;t=yuv(t*gun/g)}
+        if(t>0)ayl.push({donem:m,tutar:t,kalan:t,...(gun!=null&&gun<g?{gun,g}:{})})}}
     const od=Object.values(S.kiraodemeleri).filter(o=>o.sakin_id===sid);let kalan=od.reduce((a,o)=>a+o.tutar,0);
     for(const a of ayl){const p=Math.max(0,Math.min(a.kalan,kalan));a.kalan=yuv(a.kalan-p);kalan-=p}
     const borc=yuv(ayl.reduce((a,x)=>a+x.tutar,0)),odeme=yuv(od.reduce((a,o)=>a+o.tutar,0));
@@ -378,13 +407,13 @@ function hesapla(){
   const kiracilar=()=>aktif.map(d=>({d,s:aktifSakin(d.id)})).filter(x=>x.s&&(x.s.kiralar||[]).length);
   const kiraAy=(sid,m)=>{const h=kiraHesap(sid),a=h.aylar.find(x=>x.donem===m);if(!a)return{istenen:0,odenen:0,kalan:0,durum:"yok"};
     const odenen=yuv(a.tutar-a.kalan);return{istenen:a.tutar,odenen,kalan:a.kalan,durum:a.kalan<=0.004?"odedi":odenen>0.004?"eksik":"odemedi"}};
-  return{daireler,aktif,sakinOAy,aktifSakin,giderler,gAy,gt,birikim,birikimToplam,giderOzeti,donemAyari,bolusum,borclar,hesap,daireAy,ayTablosu,oturanAdi,oturanTel,kasa,ayOzeti,hareketler,son,kiraTutari,kiraHesap,kiracilar,kiraAy};
+  return{ayOturani,kisiBakiyeAy,daireler,aktif,sakinOAy,aktifSakin,giderler,gAy,gt,birikim,birikimToplam,giderOzeti,donemAyari,bolusum,borclar,hesap,daireAy,ayTablosu,oturanAdi,oturanTel,kasa,ayOzeti,hareketler,son,kiraTutari,kiraHesap,kiracilar,kiraAy};
 }
 function hatirlatma(d){
   const h=C.hesap(d.id),s=C.aktifSakin(d.id),A=S.ayar;const ad=s?s.ad:(d.ev_sahibi_ad||"");
   const kh=s?C.kiraHesap(s.id):null,kiraBorc=kh&&kh.bakiye<-0.004?-kh.bakiye:0,aidatBorc=h.bakiye<-0.004?-h.bakiye:0;
   let t=`Merhaba${ad?" "+ad:""}, umarız iyisinizdir.\n${A.apartman_adi} Daire ${d.no} için güncel ödeme bilgisini bilginize sunarız:\n\n`;
-  if(kiraBorc){t+="Kira:\n";for(const a of kh.acik)t+=`• ${ayAdi(a.donem)} kirası: ${paraK(a.kalan)}\n`;t+="\n"}
+  if(kiraBorc){t+="Kira:\n";for(const a of kh.acik)t+=`• ${ayAdi(a.donem)} kirası${a.gun?` (${a.gun} gün)`:""}: ${paraK(a.kalan)}\n`;t+="\n"}
   if(aidatBorc){t+="Aidat:\n";for(const b of h.acik)t+=`• ${b.baslik}${b.detay?" ("+b.detay+")":""}: ${paraK(b.kalan)}\n`;t+="\n"}
   if(kiraBorc||aidatBorc){
     if(kiraBorc&&aidatBorc)t+=`Kira ${para(kiraBorc)} + aidat ${para(aidatBorc)} = toplam ${para(kiraBorc+aidatBorc)}\n`;else t+=`Toplam: ${para(kiraBorc+aidatBorc)}\n`;
@@ -394,6 +423,7 @@ function hatirlatma(d){
   else t+="Bekleyen bir ödemeniz bulunmuyor, teşekkür ederiz.\n";
   return t+`\nAnlayışınız ve katkınız için teşekkür ederiz,\n${A.yonetici_ad||"Apartman Yönetimi"}`;
 }
+const GUN_EK=[,"'inde","'sinde","'ünde","'ünde","'inde","'sında","'sinde","'inde","'unda","'unda","'inde","'sinde","'ünde","'ünde","'inde","'sında","'sinde","'inde","'unda","'sinde","'inde","'sinde","'ünde","'ünde","'inde","'sında","'sinde","'inde","'unda","'unda","'inde"];
 function uyarilar(){
   const l=[],bg=bugun();
   for(const{d,s}of C.kiracilar()){
@@ -403,6 +433,16 @@ function uyarilar(){
       if(yd!==s.soz_bas&&!s.kiralar.some(k=>k.bas>=yd.slice(0,7)&&k.bas>ilk))l.push([`Daire ${d.no} (${s.ad}) için kira artış zamanı geldi (${tarihYaz(yd)}).`,"kira-artis",s.id,"Kira artışı yap"]);
       else if(g<=30)l.push([`Daire ${d.no} (${s.ad}) kira artışı ${g} gün sonra (${tarihYaz(sonraki)}).`,"kira-artis",s.id,"Kira artışı yap"])}
   }
+  /* kira günü geçti, ödeme gelmedi */
+  const m=buAy(),gunNo=+bg.slice(8,10);
+  for(const{d,s}of C.kiracilar()){const kg=Math.min(s.kira_gunu||(s.soz_bas?+s.soz_bas.slice(8,10):0)||1,new Date(+m.slice(0,4),+m.slice(5,7),0).getDate());
+    const a=C.kiraAy(s.id,m);if(a.durum!=="yok"&&a.durum!=="odedi"&&gunNo>kg)l.push([`Daire ${d.no} (${s.ad}) ${ayAdi(m)} kirası ayın ${kg}${GUN_EK[kg]} bekleniyordu; ${a.durum==="eksik"?"kalan "+paraK(a.kalan):paraK(a.istenen)} henüz gelmedi.`,"kira-odeme",s.id,"Ödeme al"])}
+  /* eski oturanlara iade edilecekler */
+  for(const x of Object.values(S.sakinler)){if(!x.cikis)continue;const dn=S.daireler[x.daire_id]?.no??"?";
+    if(x.depozito>0&&!x.depozito_iade)l.push([`Daire ${dn} eski oturanı ${x.ad}: ${paraK(x.depozito)} depozito iade edildi olarak kaydedilmedi.`,"depozito",x.id,"Depozito iadesi"]);
+    const bk=C.birikim(x.id).bakiye;if(bk>0.004)l.push([`Daire ${dn} eski oturanı ${x.ad}: ${paraK(bk)} biriken fark geri verilmedi.`,"birikim",x.id,"Geri ver"])}
+  /* elde nakit eksi olamaz: bir kayıt yanlış "Nakit" girilmiş olabilir */
+  const kb=C.kasa(bg);if(kb.nakit<-0.004)l.push([`Elde (nakit) ${paraK(kb.nakit)} görünüyor; elde eksi para olamaz. Bir gider “Nakit”, bir ödeme “Havale” yanlış girilmiş olabilir ya da bankaya yatırma kaydı eksik.`,"git-giderler","","Giderlere bak"]);
   const sy=S.ayar.son_yedek;if(!sy||gunFarki(sy,bg)>30)l.push([sy?`Son yedek ${gunFarki(sy,bg)} gün önce alındı.`:"Henüz yedek alınmadı.","yedek","","Yedek indir"]);
   return l;
 }
@@ -439,13 +479,19 @@ function ayBasi(baslik,ayGoster=true){
   return baslik?`<div class="head"><h1>${esc(baslik)}</h1>${ay}</div>`:`<div class="head ay">${ay}</div>`;
 }
 function toast(m){const t=document.getElementById("toast");t.textContent=m;t.className="toast";t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,3500)}
+/* silmeden sonra 10 saniye "Geri al" düğmesi; süre dolunca son (varsa) çalışır */
+function geriAlToast(m,geri,son){const t=document.getElementById("toast");clearTimeout(toast.t);if(toast.son){const f=toast.son;toast.son=null;f()}
+  t.innerHTML=`<span>${esc(m)}</span> <button type="button" style="margin-left:10px;background:none;border:0;color:inherit;text-decoration:underline;font-weight:700;cursor:pointer">Geri al</button>`;
+  t.className="toast";t.hidden=false;toast.son=son||null;
+  t.querySelector("button").addEventListener("click",async()=>{clearTimeout(toast.t);toast.son=null;t.hidden=true;try{await geri();toast("Geri alındı.")}catch(e){toast("Geri alınamadı.")}},{once:true});
+  toast.t=setTimeout(()=>{t.hidden=true;if(toast.son){const f=toast.son;toast.son=null;f()}},10000)}
 
 /* ================================================================ BU AY */
 function uyariHTML(){
   const l=uyarilar();if(!l.length)return"";
   if(!UI.uyariAcik)return `<button class="uyari-bar" data-is="uyari-ac"><span aria-hidden="true">🔔</span> ${l.length} hatırlatma var <span class="link" style="padding:0">göster</span></button>`;
   return `<div class="card" style="padding:10px 16px"><div style="display:flex;justify-content:space-between;align-items:center"><b>Hatırlatmalar</b><button class="link" data-is="uyari-ac">gizle</button></div>
-    ${l.map(([t,is,id,b])=>`<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--line);margin-top:8px"><span style="flex:1;min-width:200px">${esc(t)}</span><button class="btn" data-is="${is}" data-s="${esc(id)}">${esc(b)}</button></div>`).join("")}</div>`;
+    ${l.map(([t,is,id,b])=>`<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--line);margin-top:8px"><span style="flex:1;min-width:200px">${esc(t)}</span><button class="btn" data-is="${is}" data-s="${esc(id)}" data-d="${esc(id)}">${esc(b)}</button></div>`).join("")}</div>`;
 }
 function noListe(ks){return ks.map(d=>d.no).join(", ")}
 function yuvarlaYazi(m){const l=(C.gAy[m]||[]).filter(g=>!g.sahip&&C.gt(g)>g.tutar);if(!l.length)return"";
@@ -496,10 +542,10 @@ function buayHTML(){
   const m=UI.ay,sat=daireSatirlari(m);
   const say=sat.filter(s=>!s.bosDaire&&s.durumlar.length),tamam=say.filter(s=>s.durumlar.every(x=>x==="odedi")).length;
   const bos=sat.filter(s=>s.durum==="bos");
-  const bosKalan=bos.map(s=>[s.daire,yuv(C.hesap(s.daire.id).tumAcik.filter(b=>b.donem<=m).reduce((a,b)=>a+b.kalan,0))]).filter(x=>x[1]>0.004);
+  const bosKalan=sat.filter(s=>s.bosDaire).map(s=>[s.daire,yuv(C.hesap(s.daire.id).tumAcik.filter(b=>b.donem<=m&&!(b.sakin_id||"")).reduce((a,b)=>a+b.kalan,0))]).filter(x=>x[1]>0.004);
   UI.bosKalan=bosKalan;
   const o=C.ayOzeti(m),kod=Object.values(S.kiraodemeleri).filter(x=>x.tarih.slice(0,7)===m),kiraAlinan=yuv(kod.reduce((a,x)=>a+x.tutar,0));
-  const bek=yuv(say.reduce((a,s)=>a+(s.durum!=="bos"?s.kalan:0)+(s.kira?s.kira.kalan:0),0)),gecmis=m<buAy(),kasaT=gecmis?C.kasa(m+"-31").toplam:C.kasa().toplam;
+  const bek=yuv(say.reduce((a,s)=>a+(s.durum!=="bos"?s.kalan:0)+(s.kira?s.kira.kalan:0),0)),gecmis=m<buAy(),kasaT=gecmis?C.kasa(m+"-31").toplam:C.kasa(bugun()).toplam,planli=m>=buAy()?C.kasa(m+"-31").toplam:kasaT;
   const b=C.bolusum(m),p=C.donemAyari(m);
   let hesapYazi;
   if(b)hesapYazi=b.toplam>0.004?aidatAciklama(b,true):`Aidat bu ayın giderlerinden hesaplanır. ${ayAdi(m)} için henüz gider girilmedi.`;
@@ -511,20 +557,20 @@ function buayHTML(){
   const parca=(ad,a)=>!a||a.durum==="yok"?"":`${ad} ${sayiK(a.istenen)}${a.durum==="odedi"?" ✓":a.durum==="eksik"?" (kalan "+sayiK(a.kalan)+")":""}`;
   const satir=s=>{const d=s.daire,c=s.cls,borc=s.toplamBorc>0.004;
     return `<button class="r" data-daire="${esc(d.id)}"><span class="av${c==="odedi"?" ok":""}">${esc(d.no)}</span>
-      <span class="t"><span class="n" style="display:block">${esc(s.oturan)}</span><span class="a">${[parca("Kira",s.kira),parca("Aidat",s)].filter(Boolean).join(" · ")||"Bu ay ödeme yok"}</span></span>
+      <span class="t"><span class="n" style="display:block">${esc(s.oturan)}</span><span class="a">${[parca("Kira",s.kira),parca("Aidat",s)].filter(Boolean).join(" · ")||"Bu ay ödeme yok"}${s.eskiBorc>0.004?` · eski oturan borcu ${sayiK(s.eskiBorc)}`:""}</span></span>
       <span class="v"><b>${borc?paraK(s.toplamBorc):s.bakiye>0.004?"+"+paraK(s.bakiye):c==="odedi"?paraK((s.kira?.istenen||0)+(s.istenen||0)):"—"}</b>${DURUM_AD[c]&&!(c==="odedi"&&borc)?`<span class="pill p-${c}">${DURUM_AD[c]}</span>`:borc?`<span class="pill p-odemedi">Bekliyor</span>`:""}</span></button>`};
   let bosSatir="";
   if(bosl.length){const top=yuv(bosl.reduce((a,s)=>a+s.aidatBorc,0)),nolar=bosl.map(s=>s.daire.no);
-    const av=nolar.length<=4?nolar.map(esc).join("·").replace(/^(.+?·.+?)·/,"$1<br>"):nolar.length;
+    const av=nolar.length<=4?nolar.map(esc).join("·").replace(/^(.+?·.+?)·/,"$1<br>"):nolar.length+"<br>boş";
     bosSatir=`<button class="r" ${bosKalan.length?`data-is="bosode"`:`data-git="daireler"`}><span class="av g">${av}</span>
-      <span class="t"><span class="n" style="display:block">Boş daire${bosl.length>1?"ler":""} (${nolar.map(esc).join(", ")})</span><span class="a">${top>0.004?"Payı ev sahibinde · ödemek için dokunun":"Payı ev sahibinde"}</span></span>
+      <span class="t"><span class="n" style="display:block">Boş daire${bosl.length>1?"ler":""} (${nolar.map(esc).join(", ")})</span><span class="a">${top>0.004?"Payı ev sahibinde · ödemek için dokunun":"Payı ev sahibinde"}${(()=>{const e=yuv(bosl.reduce((a,s)=>a+s.eskiBorc,0));return e>0.004?` · eski oturan borcu ${sayiK(e)} ayrıca`:""})()}</span></span>
       <span class="v"><b>${top>0.004?paraK(top):"—"}</b><span class="pill ${top>0.004?"p-bos":"p-odedi"}">${top>0.004?"Ev sahibi":"Ödendi"}</span></span></button>`}
   const odemeler=[...o.odemeler.map(x=>({...x,tur:"Aidat"})),...kod.map(x=>({...x,tur:"Kira"}))].sort((a,b)=>b.tarih.localeCompare(a.tarih));
   const yuzde=say.length?Math.round(tamam/say.length*100):0;
   return ayBasi(null)+uyariHTML()+`
   <div class="ozet"><div class="l">${ayAdi(m)} · bekleyen</div><div class="b">${paraK(bek)}</div>
     <div class="bar"><i style="width:${yuzde}%"></i></div>
-    <div class="s"><span>${say.length} dairenin ${tamam}${tamam===1?"'i":"'ı"} ödedi${o.toplanan+kiraAlinan>0.004?" · alınan "+paraK(o.toplanan+kiraAlinan):""}</span><span>Kasa ${paraK(kasaT)}</span></div></div>
+    <div class="s"><span>${say.length} dairenin ${tamam}${tamam===1?"'i":"'ı"} ödedi${o.toplanan+kiraAlinan>0.004?" · alınan "+paraK(o.toplanan+kiraAlinan):""}</span><span title="${planli!==kasaT?"Ödeme günü gelmemiş giderler düşülünce ay sonunda: "+paraK(planli):""}">${gecmis?"Ay sonu kasa":"Kasa bugün"} ${paraK(kasaT)}${Math.abs(planli-kasaT)>0.004?` · ay sonu ${paraK(planli)}`:""}</span></div></div>
   <div class="abtns"><button class="btn pri" data-is="odeme">＋ Ödeme al</button><button class="btn" data-is="gider">− Gider ekle</button><button class="btn m" data-is="buay-menu" aria-label="Diğer işlemler">⋯</button></div>
   <details class="acc"><summary><span>${aidatOzet(m)}</span></summary><div class="ic">${hesapYazi}</div></details>
   <div class="card"><h2>Daireler</h2><div class="list">${sat.length?dolu.map(satir).join("")+bosSatir:`<div class="empty">Henüz daire yok. Daireler bölümünden ekleyin.</div>`}</div></div>
@@ -556,25 +602,27 @@ function dairelerHTML(){
       <div class="card"><div class="list">${liste||`<div class="empty">Henüz daire yok.</div>`}</div></div>`;
   }
   const h=C.hesap(sec.id),s=C.aktifSakin(sec.id),kiraVar=s&&(s.kiralar||[]).length,kh=kiraVar?C.kiraHesap(s.id):null,tel=C.oturanTel(sec);
-  const aidatBorc=h.toplam<-0.004?-h.toplam:0,kiraBorc=kh&&kh.bakiye<-0.004?-kh.bakiye:0;
+  const aidatBorc=h.bakiye<-0.004?-h.bakiye:0,kiraBorc=kh&&kh.bakiye<-0.004?-kh.bakiye:0;
   const har=[...C.hareketler(sec.id).map(x=>({...x,tur:"Aidat"}))];
-  if(kiraVar){for(const a of kh.aylar)har.push({tarih:a.donem+"-01",ay:a.donem,kisa:"Kira",sira:0,ad:ayAdi(a.donem)+" kirası",tutar:-a.tutar,tur:"Kira"});
+  if(kiraVar){for(const a of kh.aylar)har.push({tarih:a.donem+"-01",ay:a.donem,kisa:"Kira"+(a.gun?` (${a.gun} gün)`:""),sira:0,ad:ayAdi(a.donem)+" kirası",tutar:-a.tutar,tur:"Kira"});
     for(const o of kh.odemeler)har.push({tarih:o.tarih,sira:1,ad:"Ödeme ("+o.yontem+")"+(o.aciklama?" – "+o.aciklama:""),tutar:o.tutar,kodeme:o,tur:"Kira"})}
   har.sort((a,b)=>b.tarih.localeCompare(a.tarih)||b.sira-a.sira);
   const bilgi=kiraVar?[`Kira ${paraK(C.kiraTutari(s,buAy()))}/ay`,s.depozito?`Depozito ${paraK(s.depozito)}`:"",s.soz_bitis?`Sözleşme ${tarihYaz(s.soz_bitis)}'e kadar`:""].filter(Boolean).join(" · "):"";
-  const acikAylar=[kiraBorc?"Kira: "+kh.acik.map(a=>ayAdi(a.donem)+(Math.abs(a.kalan-a.tutar)>0.004?" (kalan "+paraK(a.kalan)+")":"")).join(", "):"",aidatBorc?"Aidat: "+h.tumAcik.map(b=>ayAdi(b.donem)+(b.tur==="ek"?" "+b.baslik:"")+(Math.abs(b.kalan-b.tutar)>0.004?" (kalan "+paraK(b.kalan)+")":"")).join(", "):""].filter(Boolean);
+  const acikAylar=[kiraBorc?"Kira: "+kh.acik.map(a=>ayAdi(a.donem)+(Math.abs(a.kalan-a.tutar)>0.004?" (kalan "+paraK(a.kalan)+")":"")).join(", "):"",aidatBorc?"Aidat: "+h.acik.map(b=>ayAdi(b.donem)+(b.tur==="ek"?" "+b.baslik:"")+(Math.abs(b.kalan-b.tutar)>0.004?" (kalan "+paraK(b.kalan)+")":"")).join(", "):""].filter(Boolean);
   return `<div class="head"><button class="iconbtn" data-is="daire-geri" aria-label="Daireler listesine dön">←</button><span style="flex:1"></span><button class="iconbtn" data-is="diger" data-d="${esc(sec.id)}" aria-label="Diğer işlemler">⋯</button></div>
     <div class="dhead"><span class="av${s?"":" g"}">${esc(sec.no)}</span><div style="min-width:0"><div class="n">${esc(C.oturanAdi(sec))}</div><div class="a">${s?esc(s.tip||"Kiracı")+" · ":""}${tel?esc(tel):"telefon kayıtlı değil"}</div>${bilgi?`<div class="a">${esc(bilgi)}</div>`:""}</div></div>
     <div class="buyuk">${aidatBorc||kiraBorc?`<div class="l">Bekleyen</div><div class="b w">${paraK(aidatBorc+kiraBorc)}</div>
       <div class="d">${kiraBorc?`<span>Kira ${sayiK(kiraBorc)}</span>`:""}${aidatBorc?`<span>Aidat ${sayiK(aidatBorc)}</span>`:""}</div><div class="small muted" style="margin-top:6px">${acikAylar.map(esc).join("<br>")}</div>`
-      :`<div class="b ok">Bekleyen ödeme yok ✓</div>${h.toplam>0.004||kh&&kh.bakiye>0.004?`<div class="d">${h.toplam>0.004?`<span>Aidat peşin +${sayiK(h.toplam)}</span>`:""}${kh&&kh.bakiye>0.004?`<span>Kira peşin +${sayiK(kh.bakiye)}</span>`:""}</div>`:""}`}</div>
+      :`<div class="b ok">Bekleyen ödeme yok ✓</div>${h.bakiye>0.004||kh&&kh.bakiye>0.004?`<div class="d">${h.bakiye>0.004?`<span>Aidat peşin +${sayiK(h.bakiye)}</span>`:""}${kh&&kh.bakiye>0.004?`<span>Kira peşin +${sayiK(kh.bakiye)}</span>`:""}</div>`:""}`}</div>
     ${h.eskiler.map(e=>`<div class="small muted" style="padding:0 4px">Eski oturan ${esc(e.ad)}: ${durumYazi(e.bakiye)}</div>`).join("")}
     ${birikimHTML(sec.id)}
+    ${Object.values(S.sakinler).filter(x=>x.daire_id===sec.id&&x.cikis&&x.depozito>0&&!x.depozito_iade).map(x=>`<div class="info" style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div>Eski oturan ${esc(x.ad)} · depozito <b>${para(x.depozito)}</b><div class="small" style="font-weight:500">Henüz iade edildi olarak kaydedilmedi.</div></div><button class="btn" data-is="depozito" data-d="${esc(x.id)}">Depozito iadesi</button></div>`).join("")}
     <div class="abtns"><button class="btn pri" data-is="odeme" data-d="${esc(sec.id)}">＋ Ödeme al</button>
       ${tel?`<a class="btn" href="${esc(waLink(tel,hatirlatma(sec)))}" target="_blank" rel="noopener">WhatsApp</a>`:`<button class="btn" data-is="daire" data-d="${esc(sec.id)}">Telefon ekle</button>`}
       <button class="btn m" data-is="diger" data-d="${esc(sec.id)}" aria-label="Diğer işlemler">⋯</button></div>
     <div class="card"><h2>Hareketler</h2><div class="list">${har.length?har.map(x=>{const tik=x.odeme?`data-odeme="${esc(x.odeme.id)}"`:x.kodeme?`data-kodeme="${esc(x.kodeme.id)}"`:"";const od=x.tutar>0,el=tik?"button":"div";
-      return `<${el} class="r" ${tik}><span class="tar">${x.ay?ayAdi(x.ay):tarihYaz(x.tarih)}</span><span class="t"><span class="n" style="display:block;font-weight:${od?600:500}">${od?(x.tutar<0?"İade":"Ödeme")+" · "+x.tur:esc(x.kisa||x.ad)}</span>${od?`<span class="a">${esc(x.ad.replace(/^Ödeme \((.+?)\)/,"$1"))}</span>`:x.detay?`<span class="a">${esc(x.detay)}</span>`:""}</span><span class="v"><b class="${od?"cred":""}" style="${od?"":"font-weight:500"}">${od?"+":""}${para(Math.abs(x.tutar))}</b></span></${el}>`}).join(""):`<div class="empty">Henüz hareket yok.</div>`}</div></div>`;
+      return `<${el} class="r" ${tik}><span class="tar">${x.ay?ayAdi(x.ay):tarihYaz(x.tarih)}</span><span class="t"><span class="n" style="display:block;font-weight:${od?600:500}">${od?(x.tutar<0?"İade":"Ödeme")+" · "+x.tur:esc(x.kisa||x.ad)}</span>${od?`<span class="a">${esc(x.ad.replace(/^Ödeme \((.+?)\)/,"$1"))}${x.kim?" · "+esc(x.kim):""}</span>`:x.detay||x.kim?`<span class="a">${x.kim?"<b>"+esc(x.kim)+"</b> · ":""}${esc(x.detay||"")}</span>`:""}</span><span class="v"><b class="${od?"cred":""}" style="${od?"":"font-weight:500"}">${od?"+":""}${para(Math.abs(x.tutar))}</b></span></${el}>`}).join(""):`<div class="empty">Henüz hareket yok.</div>`}</div></div>
+    ${belgeHTML(sec.id)}`;
 }
 /* ================================================================ GİDERLER */
 function giderAyGrup(m){
@@ -595,16 +643,16 @@ function bolYazi(g){
   const d=g.daireler||[];return d.includes("@dolu")?"dolu dairelere":d.length?d.length+" daireye":C.aktif.length+" daireye";
 }
 function giderlerHTML(){
-  const m=UI.ay,k=C.kasa(),{o,her,ozel}=giderAyGrup(m),gelecek=m>buAy();
+  const m=UI.ay,k=C.kasa(bugun()),{o,her,ozel}=giderAyGrup(m),gelecek=m>buAy(),bg=bugun();
   const satirHer=({z,g,te,atlandi})=>{
     const plan=te.tip==="daire_basi"?"dolu daire başı "+paraK(te.tutar):paraK(te.tutar);
     if(!g)return `<button class="mini click kisa" data-duzsatir="${esc(z.id)}|"><span class="muted">${atlandi?"bu ay yok":"ay başında"}</span><span class="muted">↻ ${esc(z.kategori)} <span class="small">· ${atlandi?"bu ay eklenmedi":"eklenecek ("+plan+")"}</span></span><span class="num muted">—</span></button>`;
-    return `<button class="mini click kisa" data-duzsatir="${esc(z.id)}|${esc(g.id)}"><span>${tarihYaz(g.tarih).slice(0,5)}</span><span>↻ ${esc(g.kategori)}${(g.fisler||[]).length?` <span title="Fiş var">📎</span>`:""} <span class="small muted">· ${esc(bolYazi(g))}</span></span><span class="num${g.sahip?" muted":""}">${para(g.tutar)}</span></button>`};
-  const satirOzel=g=>`<button class="mini click kisa" data-gider="${esc(g.id)}"><span>${tarihYaz(g.tarih).slice(0,5)}</span><span>${esc(g.kategori)}${(g.fisler||[]).length?` <span title="Fiş var">📎${g.fisler.length>1?g.fisler.length:""}</span>`:""}${g.aciklama?` <span class="small muted">${esc(g.aciklama)}</span>`:""} <span class="small muted">· ${esc(bolYazi(g))}${C.gt(g)>g.tutar?" · aidata "+paraK(C.gt(g))+" yansıtıldı":""}</span></span><span class="num${g.sahip?" muted":""}">${para(g.tutar)}</span></button>`;
+    return `<button class="mini click kisa" data-duzsatir="${esc(z.id)}|${esc(g.id)}"><span>${tarihYaz(g.tarih).slice(0,5)}</span><span>↻ ${esc(g.kategori)}${(g.fisler||[]).length?` <span title="Fiş var">📎</span>`:""} <span class="small muted">· ${esc(bolYazi(g))}${g.tarih>bg?" · ödeme günü gelmedi":""}</span></span><span class="num${g.sahip?" muted":""}">${para(g.tutar)}</span></button>`};
+  const satirOzel=g=>`<button class="mini click kisa" data-gider="${esc(g.id)}"><span>${tarihYaz(g.tarih).slice(0,5)}</span><span>${esc(g.kategori)}${(g.fisler||[]).length?` <span title="Fiş var">📎${g.fisler.length>1?g.fisler.length:""}</span>`:""}${g.aciklama?` <span class="small muted">${esc(g.aciklama)}</span>`:""} <span class="small muted">· ${esc(bolYazi(g))}${C.gt(g)>g.tutar?" · aidata "+paraK(C.gt(g))+" yansıtıldı":""}${g.tarih>bg?" · ödeme günü gelmedi":""}</span></span><span class="num${g.sahip?" muted":""}">${para(g.tutar)}</span></button>`;
   return ayBasi("Giderler")+`
   <div class="ozet"><div class="l">${ayAdi(m)} · aidata bölünen</div><div class="b">${paraK(o.bolunen)}</div>
-    <div class="s"><span>Kasa: bankada ${paraK(k.banka)} · elde ${paraK(k.nakit)}</span></div></div>
-  <div class="abtns"><button class="btn pri" data-is="gider-sec">＋ Gider ekle</button></div>
+    <div class="s"><span>Kasa bugün: bankada ${paraK(k.banka)} · elde ${paraK(k.nakit)}</span></div></div>
+  <div class="abtns"><button class="btn pri" data-is="gider-sec">＋ Gider ekle</button><button class="btn" data-is="aktarim" style="flex:0 0 auto;padding-inline:16px">⇄ Banka / elde</button></div>
   <div class="card">
     <div class="list">
       <div class="mini kisa grupbas"><span></span><b>Her ay olan giderler</b><span class="small muted num">${her.length?"":"yok"}</span></div>
@@ -614,6 +662,7 @@ function giderlerHTML(){
       ${o.fazla>0.004?`<div class="mini kisa"><span></span><span class="muted">Yuvarlama farkı (oturanlar adına birikir)</span><span class="num muted">+ ${para(o.fazla)}</span></div>`:""}
       <div class="mini kisa toplam"><span></span><b>Aidata bölünen toplam</b><b class="num">${para(o.bolunen)}</b></div>
       ${o.sahipler.length?`<div class="mini kisa"><span></span><span class="muted">Ev sahibinin ödediği (aidata eklenmedi)</span><span class="num muted">${para(o.sahipToplam)}</span></div>`:""}
+      ${(()=>{const al=Object.values(S.aktarimlar).filter(a=>a.tarih.slice(0,7)===m).sort((a,b)=>a.tarih.localeCompare(b.tarih));return al.length?`<div class="mini kisa grupbas"><span></span><b>Banka / elde aktarımları</b><span></span></div>`+al.map(a=>`<button class="mini click kisa" data-is="aktarim" data-d="${esc(a.id)}"><span>${tarihYaz(a.tarih).slice(0,5)}</span><span>⇄ ${a.yon==="banka"?"Elden bankaya yatırıldı":"Bankadan çekildi"}</span><span class="num muted">${para(a.tutar)}</span></button>`).join(""):""})()}
     </div>
     ${gelecek?`<div class="small muted" style="padding:10px 16px">Sabit aylık giderler o ayın başında listeye kendiliğinden eklenir.</div>`:""}</div>
   ${giderGrafik(m)}`;
@@ -656,10 +705,12 @@ function raporlarHTML(){
   <div class="card">
     <div class="rap"><span class="n">Aylık rapor</span><select id="r-ay" aria-label="Ay">${opt(ayl,ayAdi,UI.ay)}</select><button class="btn pri kucuk" data-is="pdf-aylik-sec">PDF</button></div>
     <div class="rap"><span class="n">Yıllık çizelge</span><select id="r-yil" aria-label="Yıl">${opt(yillar,x=>x,yillar[0])}</select><button class="btn pri kucuk" data-is="pdf-yillik">PDF</button></div>
+    <div class="rap"><span class="n">Kira geliri (yıllık)</span><select id="r-kyil" aria-label="Yıl">${opt([...new Set([buAy().slice(0,4),...Object.values(S.kiraodemeleri).map(o=>o.tarih.slice(0,4))])].sort().reverse(),x=>x,buAy().slice(0,4))}</select><button class="btn pri kucuk" data-is="pdf-kira">PDF</button></div>
     <div class="rap"><span class="n">Bekleyen ödemeler</span><button class="btn pri kucuk" data-is="pdf-borclu">PDF</button></div>
     <div class="rap"><span class="n">Daire hesap dökümü</span><select id="r-daire" aria-label="Daire">${C.daireler.map(d=>`<option value="${esc(d.id)}">Daire ${esc(d.no)} – ${esc(C.oturanAdi(d))}</option>`).join("")}</select><button class="btn pri kucuk" data-is="pdf-dokum-sec">PDF</button></div>
+    <div class="rap"><span class="n">Bütün kayıtlar (Excel)<span class="a" style="display:block;font-weight:400">Muhasebeci ya da kendi tablonuz için</span></span><button class="btn kucuk" data-is="excel">Excel</button></div>
   </div>
-  <div class="card"><label class="rap" style="cursor:pointer"><span class="n" style="font-weight:500">Raporlarda oturanların adı yazsın</span><input type="checkbox" id="isim" ${UI.isim?"checked":""} style="width:20px;height:20px;accent-color:var(--accent)"></label></div>
+  <div class="card"><label class="rap" style="cursor:pointer"><span class="n" style="font-weight:500">Raporlarda oturanların adı yazsın<span class="a" style="display:block;font-weight:400">${UI.isim?"Aylık rapor ve bekleyenler listesini herkese gönderecekseniz kapatın: komşuların adı ve borcu kişisel bilgidir.":"Kapalı: raporlarda sadece daire numaraları görünür."}</span></span><input type="checkbox" id="isim" ${UI.isim?"checked":""} style="width:20px;height:20px;accent-color:var(--accent)"></label></div>
   ${downloads?"":`<div class="small muted" style="padding:0 4px">Bu görünümde dosya kaydedilemiyor. PDF için sayfayı claude.ai'de ya da Claude uygulamasında açın.</div>`}`;
 }
 /* ================================================================ AYARLAR */
@@ -678,7 +729,7 @@ function ayarlarHTML(){
     <button class="btn" data-is="yontem" style="margin-top:8px">Değiştir</button></div></details>
   <details class="bolum"><summary>Yedek ve aktarma</summary><div class="ic">
     <p class="small muted" style="margin-top:0">Kayıtlar telefonda ve bilgisayarda ortaktır.${A.son_yedek?" Son yedek: "+tarihYaz(A.son_yedek)+".":""}</p>
-    <div class="actions"><button class="btn" data-is="yedek">Yedek indir</button><button class="btn" data-is="aktar">Eski programdan aktar</button></div></div></details>
+    <div class="actions"><button class="btn" data-is="yedek">Yedek indir</button><button class="btn" data-is="aktar">Yedekten geri yükle</button><button class="btn" data-is="excel">Excel'e aktar</button></div><p class="small muted" style="margin-bottom:0">Yedek; bütün kayıtları, fiş fotoğraflarını ve belgeleri tek bir .zip dosyasında saklar. Ayda bir alıp telefon dışında bir yere (Drive, bilgisayar) koymanız iyi olur.</p></div></details>
   ${kurulum==="available"?`<details class="bolum"><summary>Bilgisayara program olarak kur</summary><div class="ic"><button class="btn pri" data-is="kur">Program olarak yükle</button></div></details>`:""}`;
 }
 function giderSec(){
@@ -690,12 +741,11 @@ function giderSec(){
 /* ================================================================ karşılama / kurulum */
 function karsilamaHTML(){
   if(!S.yazabilir)return `<div class="card empty">Bu apartmanın kayıtları henüz oluşturulmamış.</div>`;
-  return `<div class="head"><h1>Apartman yönetimine hoş geldiniz</h1></div>
-  <div class="reports"><div class="card report"><h3>Bilgisayardaki programdan aktar</h3>
-    <p>Windows programındaki bütün daireler, ödemeler ve giderler buraya taşınır. Bunu bilgisayardan yapın.</p>
-    <div class="ctl"><button class="btn pri" data-is="aktar">Dosyayı seç ve aktar</button></div></div>
-  <div class="card report"><h3>Sıfırdan başla</h3><p>Apartman adı, daire sayısı ve aidat yöntemini yazın; birkaç saniye sürer.</p>
-    <div class="ctl"><button class="btn" data-is="kurulum">Başla</button></div></div></div>`;
+  return `<div class="head"><h1>Hoş geldiniz</h1></div>
+  <div class="card">
+    <div class="rap"><span class="n">Sıfırdan başla<span class="a" style="display:block;font-weight:400">Apartman adı, daire sayısı ve aidat yöntemi; birkaç saniye sürer.</span></span><button class="btn pri" data-is="kurulum">Başla</button></div>
+    <div class="rap"><span class="n">Yedekten geri yükle<span class="a" style="display:block;font-weight:400">Programın yedek dosyası (.zip) ya da eski Windows programının apartman.json dosyası</span></span><button class="btn" data-is="aktar">Dosya seç</button></div>
+  </div>`;
 }
 
 /* ================================================================ formlar (alt pencere) */
@@ -739,10 +789,10 @@ function odemeFormu(did,oid){
       const t=sayiOku(deger(sh,"o-t")),tr=deger(sh,"o-tr");if(!(t>0)||!tr)throw new Error("Tutarı ve tarihi yazın.");
       const d=deger(sh,"o-d"),iade=sh.querySelector("#o-iade")?.checked;
       const sid=o&&o.daire_id===d?o.sakin_id||"":C.hesap(d).aktif_sakin_id;
-      const id=o?o.id:yeniId();const kayit={daire_id:d,sakin_id:sid,tarih:tr,tutar:iade?-t:t,yontem:secili(sh,"o-y"),aciklama:deger(sh,"o-n").trim()};
+      const id=o?o.id:yeniId();const kayit={daire_id:d,sakin_id:sid,tarih:tr,tutar:iade?-t:t,yontem:secili(sh,"o-y"),aciklama:deger(sh,"o-n").trim()};if(o?.makbuz_no)kayit.makbuz_no=o.makbuz_no;else if(!o&&!iade)kayit.makbuz_no=makbuzNo(tr);
       await yaz("odemeler",id,kayit);S.odemeler[id]={...kayit,id};C=hesapla();
       if(o){kapat();toast("Ödeme düzeltildi.")}else odemeSonrasi(id)}));
-    o&&sh.querySelector("#o-s").addEventListener("click",()=>{const b=sh.querySelector("#o-s");if(b.dataset.e){islem(sh,async()=>{await sil("odemeler",o.id);kapat();toast("Ödeme silindi.")})}else{b.dataset.e=1;b.textContent="Silmek için tekrar dokunun"}});
+    o&&sh.querySelector("#o-s").addEventListener("click",()=>{const b=sh.querySelector("#o-s");if(b.dataset.e){islem(sh,async()=>{const x=temiz(o);await sil("odemeler",o.id);kapat();geriAlToast("Ödeme silindi.",()=>yaz("odemeler",o.id,x))})}else{b.dataset.e=1;b.textContent="Silmek için tekrar dokunun"}});
   });
 }
 function odemeSonrasi(id){
@@ -753,6 +803,126 @@ function odemeSonrasi(id){
     <div class="actions">${tel?`<a class="btn go" href="${esc(waLink(tel,metin))}" target="_blank" rel="noopener">WhatsApp teşekkür mesajı</a>`:""}<button class="btn" id="mk">Makbuz (PDF)</button><button class="btn" data-kapat>Tamam</button></div>
     ${tel?"":`<p class="small muted">Bu dairede kayıtlı telefon yok; Daireler bölümünden ekleyebilirsiniz.</p>`}`,sh=>{
     sh.querySelector("#mk").addEventListener("click",()=>pdfYap("makbuz",{id}))});
+}
+/* ================================================================ DEPOZİTO */
+function depozitoFormu(sid){
+  const x=S.sakinler[sid];if(!x)return;const d=S.daireler[x.daire_id],iade=x.depozito_iade;
+  const ab=kisiAidat(d.id,sid),kh=(x.kiralar||[]).length?C.kiraHesap(sid):null,kb=kh&&kh.bakiye<-0.004?-kh.bakiye:0,aB=ab<-0.004?-ab:0;
+  if(iade){ac(`<h2>Depozito – ${esc(x.ad)}</h2><div class="info ok">Alınan ${para(x.depozito||0)} · ${tarihYaz(iade.tarih)} tarihinde ${para(iade.tutar)} iade edildi${iade.kesinti>0.004?` · kesilen ${para(iade.kesinti)}${iade.aciklama?" ("+esc(iade.aciklama)+")":""}`:""}.</div>
+    <div class="actions"><button class="btn" id="dp-pdf">Makbuz (PDF)</button><button class="btn stop" id="dp-sil">İade kaydını sil</button><button class="btn" data-kapat>Kapat</button></div>`,sh=>{
+    sh.querySelector("#dp-pdf").addEventListener("click",()=>pdfYap("depozito",{id:sid}));
+    sh.querySelector("#dp-sil").addEventListener("click",()=>{const b=sh.querySelector("#dp-sil");if(!b.dataset.e){b.dataset.e=1;b.textContent="Silmek için tekrar dokunun";return}
+      islem(sh,async()=>{const y=temiz(x),z={...y};delete z.depozito_iade;await yaz("sakinler",sid,z);kapat();geriAlToast("Depozito iade kaydı silindi.",()=>yaz("sakinler",sid,y))})})});return}
+  ac(`<h2>Depozito iadesi – ${esc(x.ad)}</h2><p class="note">Daire ${esc(d.no)} · alınan depozito ${para(x.depozito||0)}</p>
+    ${kb||aB?`<div class="info bad">Bekleyen: ${[kb?"kira "+para(kb):"",aB?"aidat "+para(aB):""].filter(Boolean).join(" + ")}</div>
+    <label class="small" style="display:flex;gap:8px;margin:0 0 12px;font-weight:600"><input type="checkbox" id="dp-dus" checked> Bekleyen kira ve aidatı depozitodan düş</label>`:""}
+    <div class="f"><label for="dp-k">Başka kesinti (TL, isteğe bağlı)</label><input id="dp-k" inputmode="decimal" placeholder="Örn. boya, kırık cam"></div>
+    <div class="f"><label for="dp-a">Kesinti açıklaması</label><input id="dp-a"></div>
+    <div class="f"><label for="dp-tr">İade tarihi</label><input id="dp-tr" type="date" value="${bugun()}"></div>
+    <div class="f"><label>Nasıl verildi?</label>${seg("dp-y",["Nakit","Banka"],"Banka")}</div>
+    <div class="info n" id="dp-on"></div>
+    <div class="actions"><button class="btn pri" id="dp-s">İade edildi olarak kaydet</button><button class="btn" data-kapat>Vazgeç</button></div>`,sh=>{
+    /* depozito önce bekleyen kiraya, sonra aidata sayılır; borç depozitodan büyükse kalanı açık kalır */
+    const hes=()=>{const dep=x.depozito||0,dus=sh.querySelector("#dp-dus")?.checked,ek=sayiOku(deger(sh,"dp-k"))||0;
+      const kD=dus?yuv(Math.min(kb,dep)):0,aD=dus?yuv(Math.min(aB,dep-kD)):0,borc=yuv(kD+aD),kes=yuv(borc+ek);
+      return{dus,ek,kD,aD,borc,kes,iade:yuv(dep-kes),kalanBorc:dus?yuv(kb+aB-borc):0}};
+    const on=()=>{const r=hes();sh.querySelector("#dp-on").textContent=r.iade<-0.004?`Kesinti, depozitodan kalan ${paraK(Math.max(0,(x.depozito||0)-r.borc))} tutarı aşıyor.`
+      :`İade edilecek: ${para(r.iade)}${r.kes>0.004?` (depozito ${paraK(x.depozito||0)} − ${r.borc>0.004?"borca sayılan "+paraK(r.borc):""}${r.borc>0.004&&r.ek>0.004?" − ":""}${r.ek>0.004?"kesinti "+paraK(r.ek):""})`:""}${r.kalanBorc>0.004?`. Depozito yetmedi: ${paraK(r.kalanBorc)} borç açık kalır.`:""}`};
+    sh.querySelectorAll("input").forEach(i=>{i.addEventListener("input",on);i.addEventListener("change",on)});on();
+    sh.querySelector("#dp-s").addEventListener("click",()=>islem(sh,async()=>{const r=hes(),tr=deger(sh,"dp-tr");if(!tr)throw new Error("Tarihi seçin.");if(r.iade<-0.004)throw new Error("Kesinti, depozitodan kalan tutardan fazla olamaz.");
+      if(r.dus){const no=makbuzNo(tr);
+        if(r.kD>0.004)await yaz("kiraodemeleri",yeniId(),{sakin_id:sid,daire_id:d.id,tarih:tr,tutar:r.kD,yontem:"Nakit",aciklama:"Depozitodan düşüldü",makbuz_no:no});
+        if(r.aD>0.004)await yaz("odemeler",yeniId(),{daire_id:d.id,sakin_id:sid,tarih:tr,tutar:r.aD,yontem:"Nakit",aciklama:"Depozitodan düşüldü",makbuz_no:no})}
+      await yaz("sakinler",sid,{...temiz(x),depozito_iade:{tarih:tr,tutar:Math.max(0,r.iade),kesinti:r.kes,borc_dusulen:r.borc,aciklama:deger(sh,"dp-a").trim(),yontem:secili(sh,"dp-y")}});
+      S.sakinler[sid]={...x,depozito_iade:{tarih:tr,tutar:Math.max(0,r.iade),kesinti:r.kes,borc_dusulen:r.borc,aciklama:deger(sh,"dp-a").trim(),yontem:secili(sh,"dp-y")}};
+      kapat();toast(`Depozito iadesi kaydedildi: ${para(Math.max(0,r.iade))}.`);pdfYap("depozito",{id:sid})}));
+  });
+}
+function pdfDepozito(r,sid){
+  const x=S.sakinler[sid],d=S.daireler[x.daire_id],i=x.depozito_iade,A=S.ayar;
+  pBaslik(r,"Depozito İade Makbuzu",`Daire ${d.no}  ·  ${x.ad}  ·  ${tarihYaz(i.tarih)}`);
+  const sat=[["Alınan depozito",para(x.depozito||0)]];
+  if(i.borc_dusulen>0.004)sat.push(["Bekleyen kira / aidattan düşülen","− "+para(i.borc_dusulen)]);
+  if(i.kesinti-(i.borc_dusulen||0)>0.004)sat.push(["Diğer kesinti"+(i.aciklama?" ("+i.aciklama+")":""),"− "+para(i.kesinti-(i.borc_dusulen||0))]);
+  pTablo(r,["Depozito hesabı","Tutar"],sat,{kol:{1:sag},foot:["İade edilen ("+(i.yontem==="Nakit"?"elden":"banka ile")+")",para(i.tutar)]});
+  pKutu(r,`${x.ad} adına alınan depozitonun hesabı yukarıdadır. İade edilen tutar teslim edilmiştir.`);
+  r.y+=14;r.doc.setFont("DV","normal");r.doc.setFontSize(10);r.doc.setTextColor(23,32,44);r.doc.text("Teslim eden: "+(A.yonetici_ad||""),15,r.y);r.doc.text("Teslim alan: "+x.ad,r.W/2+5,r.y);r.doc.setTextColor(...P.gri);r.doc.text("İmza: ..............................",15,r.y+10);r.doc.text("İmza: ..............................",r.W/2+5,r.y+10);r.y+=16;
+}
+/* ================================================================ BELGELER */
+function belgeHTML(did){
+  const l=Object.values(S.sakinler).filter(x=>x.daire_id===did&&(x.belgeler||[]).length).sort((a,b)=>(a.cikis?1:0)-(b.cikis?1:0));
+  const s=C.aktifSakin(did);if(!l.length&&!s)return"";
+  return `<div class="card"><h2>Belgeler</h2><div class="list">${l.flatMap(x=>x.belgeler.map(b=>`<div class="r"><span class="tar" style="flex-basis:auto">${/pdf/.test(b.tur||"")?"📄":"🖼"}</span><a class="t" href="${esc(fisUrl(b.id))}" target="_blank" rel="noopener" style="text-decoration:none"><span class="n" style="display:block">${esc(b.ad)}</span><span class="a">${x.cikis?"Eski oturan "+esc(x.ad)+" · ":""}${tarihYaz(b.tarih)}</span></a><button class="btn kucuk" data-is="belge-sil" data-d="${esc(x.id)}|${esc(b.id)}" aria-label="Belgeyi sil">✕</button></div>`)).join("")||`<div class="empty" style="padding:10px 16px">Kira sözleşmesi, kimlik fotokopisi gibi belgeleri burada saklayabilirsiniz.</div>`}</div>
+    ${s?`<div class="chips" style="padding-top:8px"><button class="chip add" data-is="belge-ekle" data-d="${esc(s.id)}">＋ Belge ekle</button></div>`:""}</div>`;
+}
+function belgeEkle(sid){
+  const x=S.sakinler[sid];if(!x)return;if(!assets)return toast("Belge eklemek için sayfayı düzenleme yetkisi olan hesapla açın.");
+  ac(`<h2>Belge ekle – ${esc(x.ad)}</h2><div class="f"><label for="bl-a">Belgenin adı</label><input id="bl-a" placeholder="Örn. Kira sözleşmesi"></div>
+    <div class="f"><label for="bl-f">Dosya (fotoğraf ya da PDF)</label><input id="bl-f" type="file" accept="image/*,application/pdf"></div>
+    <div class="actions"><button class="btn pri" id="bl-s">Kaydet</button><button class="btn" data-kapat>Vazgeç</button></div>`,sh=>{
+    sh.querySelector("#bl-s").addEventListener("click",()=>islem(sh,async()=>{const f=sh.querySelector("#bl-f").files[0];if(!f)throw new Error("Bir dosya seçin.");
+      const ad=deger(sh,"bl-a").trim()||f.name.replace(/\.[^.]+$/,"");const pdf=/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name);
+      let u;try{const b=pdf?f:await kucult(f);u=await assets.upload(b,{type:pdf?"application/pdf":(b.type&&/^image\/(jpeg|png|webp|gif)$/.test(b.type)?b.type:"image/jpeg")})}
+      catch(e){throw new Error(e?.code==="too_large"?"Dosya çok büyük.":e?.code==="unsupported_type"?"Bu dosya türü desteklenmiyor; fotoğraf ya da PDF seçin.":"Dosya yüklenemedi.")}
+      await yaz("sakinler",sid,{...temiz(x),belgeler:[...(x.belgeler||[]),{id:u.id,ad,tur:pdf?"pdf":"resim",tarih:bugun()}]});kapat();toast("Belge kaydedildi.")}));
+  });
+}
+async function belgeSil(arg){
+  const[sid,bid]=arg.split("|"),x=S.sakinler[sid];if(!x)return;const b=(x.belgeler||[]).find(y=>y.id===bid);if(!b)return;
+  ac(`<h2>“${esc(b.ad)}” silinsin mi?</h2><div class="actions"><button class="btn stop" id="bs-e">Sil</button><button class="btn" data-kapat>Vazgeç</button></div>`,sh=>{
+    sh.querySelector("#bs-e").addEventListener("click",()=>islem(sh,async()=>{const y=temiz(x);await yaz("sakinler",sid,{...y,belgeler:y.belgeler.filter(z=>z.id!==bid)});kapat();
+      geriAlToast("Belge silindi.",()=>yaz("sakinler",sid,y),()=>assets?.delete(bid).catch(()=>{}))}))});
+}
+/* ================================================================ KASA AKTARIMI (banka ⇄ elde) */
+function aktarimFormu(aid){
+  const a=aid?S.aktarimlar[aid]:null,k=C.kasa(bugun());
+  ac(`<h2>${a?"Kasa aktarımını düzelt":"Kasa aktarımı"}</h2><p class="note">Elden aldığınız parayı bankaya yatırdığınızda ya da bankadan nakit çektiğinizde kaydedin. Kasanın toplamı değişmez; sadece banka ve elde ayrımı düzelir. Şu an: bankada ${paraK(k.banka)} · elde ${paraK(k.nakit)}.</p>
+    <div class="f"><label>Ne yaptınız?</label>${seg("ak-y",["Bankaya yatırdım","Bankadan çektim"],a?.yon==="nakit"?"Bankadan çektim":"Bankaya yatırdım")}</div>
+    <div class="f"><label for="ak-t">Tutar (TL)</label><input id="ak-t" inputmode="decimal" value="${a?NF2.format(a.tutar):""}"></div>
+    <div class="f"><label for="ak-tr">Tarih</label><input id="ak-tr" type="date" value="${a?a.tarih:bugun()}"></div>
+    <div class="actions"><button class="btn pri" id="ak-s">Kaydet</button>${a?`<button class="btn stop" id="ak-d">Sil</button>`:""}<button class="btn" data-kapat>Vazgeç</button></div>`,sh=>{
+    sh.querySelector("#ak-s").addEventListener("click",()=>islem(sh,async()=>{const t=sayiOku(deger(sh,"ak-t")),tr=deger(sh,"ak-tr");if(!(t>0)||!tr)throw new Error("Tutarı ve tarihi yazın.");
+      await yaz("aktarimlar",a?a.id:yeniId(),{tarih:tr,tutar:yuv(t),yon:secili(sh,"ak-y")==="Bankadan çektim"?"nakit":"banka"});kapat();toast("Kasa aktarımı kaydedildi.")}));
+    a&&sh.querySelector("#ak-d").addEventListener("click",()=>{const b=sh.querySelector("#ak-d");if(!b.dataset.e){b.dataset.e=1;b.textContent="Silmek için tekrar dokunun";return}
+      islem(sh,async()=>{const y=temiz(a);await sil("aktarimlar",a.id);kapat();geriAlToast("Aktarım silindi.",()=>yaz("aktarimlar",a.id,y))})});
+  });
+}
+/* ================================================================ YILLIK KİRA GELİRİ RAPORU */
+function pdfKira(r,yil){
+  const kl=Object.values(S.sakinler).filter(s=>(s.kiralar||[]).length).map(s=>{const h=C.kiraHesap(s.id),ay=h.aylar.filter(a=>a.donem.startsWith(yil)),od=h.odemeler.filter(o=>o.tarih.startsWith(yil));
+    return{s,d:S.daireler[s.daire_id],istenen:yuv(ay.reduce((a,x)=>a+x.tutar,0)),alinan:yuv(od.reduce((a,x)=>a+x.tutar,0)),kalan:yuv(ay.reduce((a,x)=>a+x.kalan,0)),ay,od}}).filter(x=>x.istenen>0.004||x.alinan>0.004)
+    .sort((a,b)=>(parseFloat(a.d?.no)||0)-(parseFloat(b.d?.no)||0));
+  const ti=yuv(kl.reduce((a,x)=>a+x.istenen,0)),ta=yuv(kl.reduce((a,x)=>a+x.alinan,0)),tk=yuv(kl.reduce((a,x)=>a+x.kalan,0));
+  pBaslik(r,`${yil} Yılı Kira Geliri`,"Kiracı kiracı, ay ay tahsil edilen kiralar");
+  pKartlar(r,[[paraK(ta),"yıl içinde tahsil edilen",P.okY],[paraK(ti),`${yil} için istenen kira`,P.laci],[paraK(tk),"bekleyen",tk>0.004?NOTR:P.laci]]);
+  if(!kl.length){pKutu(r,`${yil} yılı için kira kaydı yok.`);return}
+  pTablo(r,["Daire","Kiracı","Dönem","Aylık kira","İstenen","Tahsil edilen","Kalan"],kl.map(x=>[x.d?.no??"?",x.s.ad,[x.ay[0]?ayAdi(x.ay[0].donem).replace(" "+yil,""):"",x.ay.length?ayAdi(x.ay[x.ay.length-1].donem).replace(" "+yil,""):""].filter(Boolean).join(" – ")+(x.s.cikis&&x.s.cikis.startsWith(yil)?" (taşındı)":""),paraK(C.kiraTutari(x.s,x.ay.length?x.ay[x.ay.length-1].donem:yil+"-12")),para(x.istenen),para(x.alinan),x.kalan>0.004?para(x.kalan):"—"]),
+    {kucuk:true,kol:{0:{...orta,cellWidth:13},4:sag,5:{...sag,fontStyle:"bold"},6:sag},foot:["","Toplam","","",para(ti),para(ta),tk>0.004?para(tk):"—"]});
+  pH2(r,"Ay ay tahsil edilen kira");
+  const aylar12=Array.from({length:12},(_,i)=>yil+"-"+pad(i+1));
+  pTablo(r,["Ay",...kl.map(x=>"D"+(x.d?.no??"?")),"Toplam"],aylar12.map(m=>{const v=kl.map(x=>yuv(x.od.filter(o=>o.tarih.slice(0,7)===m).reduce((a,o)=>a+o.tutar,0)));return[AYLAR[+m.slice(5)-1],...v.map(t=>t>0.004?paraK(t):"—"),paraK(v.reduce((a,b)=>a+b,0))]}),
+    {kucuk:true,kol:Object.fromEntries([...kl.map((_,i)=>[i+1,sag]),[kl.length+1,{...sag,fontStyle:"bold"}]]),foot:["Toplam",...kl.map(x=>paraK(x.alinan)),paraK(ta)]});
+  pNot(r,"Bu rapor ödeme kayıtlarına göre hazırlanmıştır; depozitolar kira geliri sayılmaz ve burada yer almaz. Konut kira gelirinde beyannameye genelde yıl içinde tahsil edilen tutar yazılır; istisna ve gider yöntemi için mali müşavirinize danışmanızı öneririz.");
+}
+/* ================================================================ EXCEL */
+async function excelIndir(){
+  if(!downloads)return toast("Bu görünümde dosya kaydedilemiyor.");
+  toast("Excel hazırlanıyor…");
+  try{await scriptYukle("xlsx");
+    const D=id=>S.daireler[id]?.no??"",K=id=>S.sakinler[id]?.ad??(id?"":"Ev sahibi"),T=t=>t?tarihYaz(t):"";
+    const wb=XLSX.utils.book_new(),ekle=(ad,satir)=>{const ws=XLSX.utils.json_to_sheet(satir.length?satir:[{Bilgi:"Kayıt yok"}]);ws["!cols"]=Object.keys(satir[0]||{Bilgi:1}).map(k=>({wch:Math.max(10,Math.min(40,k.length+4))}));XLSX.utils.book_append_sheet(wb,ws,ad)};
+    const son=buAy(),bas=S.ayar.baslangic_donem||son;
+    ekle("Aylık özet",aylar(bas,son).map(m=>{const o=C.ayOzeti(m),k=C.kasa(m+"-31");return{"Ay":ayAdi(m),"Aidata bölünen":o.bolunen,"Harcanan":o.harcanan,"Toplanan aidat":o.toplanan,"Ay sonu kasa":k.toplam,"Bankada":k.banka,"Elde":k.nakit}}));
+    ekle("Daireler",C.daireler.map(d=>{const h=C.hesap(d.id),s=C.aktifSakin(d.id);return{"Daire":d.no,"Oturan":s?.ad||"Boş","Tür":s?.tip||"","Telefon":s?.tel||"","Aylık kira":s&&(s.kiralar||[]).length?C.kiraTutari(s,son):"","Depozito":s?.depozito||"","Aidat bakiyesi":h.toplam,"Kira bakiyesi":s&&(s.kiralar||[]).length?C.kiraHesap(s.id).bakiye:""}}));
+    ekle("Oturanlar",Object.values(S.sakinler).map(x=>({"Daire":D(x.daire_id),"Ad":x.ad,"Tür":x.tip||"","Telefon":x.tel||"","Giriş":T(x.giris),"Çıkış":T(x.cikis),"Sözleşme başı":T(x.soz_bas),"Sözleşme sonu":T(x.soz_bitis),"Depozito":x.depozito||"","Depozito iadesi":x.depozito_iade?x.depozito_iade.tutar:""})));
+    ekle("Aidat borçları",C.borclar.map(b=>({"Ay":ayAdi(b.donem),"Daire":D(b.daire_id),"Kimin":K(b.sakin_id),"Açıklama":b.baslik,"Ayrıntı":b.detay||"","Tutar":b.tutar})));
+    ekle("Aidat ödemeleri",Object.values(S.odemeler).sort((a,b)=>a.tarih.localeCompare(b.tarih)).map(o=>({"Tarih":T(o.tarih),"Daire":D(o.daire_id),"Ödeyen":K(o.sakin_id),"Tutar":o.tutar,"Yöntem":o.yontem,"Makbuz no":o.makbuz_no||"","Not":o.aciklama||""})));
+    ekle("Kira ödemeleri",Object.values(S.kiraodemeleri).sort((a,b)=>a.tarih.localeCompare(b.tarih)).map(o=>({"Tarih":T(o.tarih),"Daire":D(o.daire_id),"Kiracı":K(o.sakin_id),"Tutar":o.tutar,"Yöntem":o.yontem,"Makbuz no":o.makbuz_no||"","Not":o.aciklama||""})));
+    ekle("Giderler",C.giderler.slice().sort((a,b)=>a.tarih.localeCompare(b.tarih)).map(g=>({"Tarih":T(g.tarih),"Ne için":g.kategori,"Fatura":g.tutar,"Aidata yansıyan":g.sahip?0:C.gt(g),"Kim ödedi":g.sahip?"Ev sahibi":"Kasa","Nereden":g.odeme||"","Bölüşüm":g.sahip?"—":bolYazi(g),"Her ay":g.duzenli_id?"evet":"","Açıklama":g.aciklama||""})));
+    ekle("Kasa aktarımları",Object.values(S.aktarimlar).sort((a,b)=>a.tarih.localeCompare(b.tarih)).map(a=>({"Tarih":T(a.tarih),"İşlem":a.yon==="banka"?"Bankaya yatırıldı":"Bankadan çekildi","Tutar":a.tutar})));
+    const buf=XLSX.write(wb,{bookType:"xlsx",type:"array"});
+    await downloads.save({filename:`${(S.ayar.apartman_adi||"Apartman").replace(/[\\/:*?"<>|]/g,"_")} - Kayitlar ${bugun()}.xlsx`,data:new Blob([buf])});toast("Excel dosyası hazır.")}
+  catch(e){if(e?.code==="declined")return;console.error(e);toast(e.message||"Excel oluşturulamadı.")}
 }
 /* ================================================================ BİRİKİM (yuvarlama farkı) */
 function birikimHTML(did){
@@ -780,7 +950,7 @@ function birikimFormu(sid){
       await yaz("birikimiadeleri",id,k);S.birikimiadeleri[id]={...k,id};C=hesapla();const pdf=sh.querySelector("#bi-pdf")?.checked;kapat();toast("Geri verilen tutar kaydedildi.");
       if(pdf)pdfYap("biriade",{id})}));
     sh.querySelectorAll("[data-bisil]").forEach(bt=>bt.addEventListener("click",()=>{if(!bt.dataset.e){bt.dataset.e=1;bt.textContent="Emin misiniz?";return}
-      islem(sh,async()=>{await sil("birikimiadeleri",bt.dataset.bisil);delete S.birikimiadeleri[bt.dataset.bisil];C=hesapla();kapat();toast("İade kaydı silindi.")})}));
+      islem(sh,async()=>{const id=bt.dataset.bisil,x=temiz(S.birikimiadeleri[id]);await sil("birikimiadeleri",id);delete S.birikimiadeleri[id];C=hesapla();kapat();geriAlToast("İade kaydı silindi.",()=>yaz("birikimiadeleri",id,x))})}));
     sh.querySelectorAll("[data-bipdf]").forEach(bt=>bt.addEventListener("click",()=>pdfYap("biriade",{id:bt.dataset.bipdf})));
   });
 }
@@ -827,9 +997,10 @@ function giderFormu(gid){
       if(!(S.ayar.kategoriler||VARSAYILAN_KAT).includes(k))await ayarYaz({kategoriler:[...(S.ayar.kategoriler||VARSAYILAN_KAT),k]});
       UI.ay=tr.slice(0,7);kapat();toast("Gider kaydedildi.")}));
     g&&sh.querySelector("#g-d").addEventListener("click",()=>{const b=sh.querySelector("#g-d");if(!b.dataset.e){b.dataset.e=1;b.textContent="Silmek için tekrar dokunun";return}
-      islem(sh,async()=>{const m=g.tarih.slice(0,7);
-        if(g.duzenli_id&&S.duzenliler[g.duzenli_id]){const z=S.duzenliler[g.duzenli_id];await yaz("duzenliler",z.id,{...temiz(z),atla:[...new Set([...(z.atla||[]),m])]})}
-        if(!g.sanal){await sil("giderler",g.id);for(const f of g.fisler||[])assets?.delete(f).catch(()=>{})}kapat();toast("Gider silindi.")})});
+      islem(sh,async()=>{const m=g.tarih.slice(0,7),z=g.duzenli_id&&S.duzenliler[g.duzenli_id]?{...S.duzenliler[g.duzenli_id]}:null,x=g.sanal?null:temiz(g);
+        if(z)await yaz("duzenliler",z.id,{...temiz(z),atla:[...new Set([...(z.atla||[]),m])]});
+        if(!g.sanal)await sil("giderler",g.id);kapat();
+        geriAlToast("Gider silindi.",async()=>{if(x)await yaz("giderler",g.id,x);if(z)await yaz("duzenliler",z.id,temiz(z))},()=>{if(x)for(const f of x.fisler||[])assets?.delete(f).catch(()=>{})})})});
   });
 }
 const temiz=o=>{const x={...o};delete x.id;return x};
@@ -905,6 +1076,7 @@ function daireFormu(did){
     <div id="d-kira"><div class="grup">Kira</div>
       <div class="ikili"><div class="f"><label for="d-kt">Aylık kira (TL)</label><input id="d-kt" inputmode="decimal" value="${kira!==""?NF2.format(kira):""}" placeholder="Boş bırakılabilir"></div>
       <div class="f"><label for="d-dp">Depozito (TL)</label><input id="d-dp" inputmode="decimal" value="${s?.depozito?NF2.format(s.depozito):""}"></div></div>
+      <div class="f"><label for="d-kg">Kira her ayın kaçında ödenir?</label><input id="d-kg" inputmode="numeric" value="${s?.kira_gunu||(s?.soz_bas?+s.soz_bas.slice(8,10):"")}" placeholder="Örn. 15"></div>
       <div class="ikili"><div class="f"><label for="d-sb">Sözleşme başlangıcı</label><input id="d-sb" type="date" value="${sb}"></div>
       <div class="f"><label for="d-se">Sözleşme bitişi</label><input id="d-se" type="date" value="${s?.soz_bitis||yilEkle(sb,1)}"></div></div>
       ${kira!==""?`<p class="note">Zam için “Diğer › Kira artışı”nı kullanın; burada değiştirilen tutar şu anki kiranın düzeltmesidir.</p>`:""}</div>
@@ -928,13 +1100,13 @@ function daireFormu(did){
       const kayit={...(d?temiz(d):{aktif:true,baslangic_donem:buAy()}),no,ev_sahibi_ad:deger(sh,"d-es").trim(),ev_sahibi_tel:deger(sh,"d-est").trim(),ozel_aidat:oz};
       if(tip==="Ev sahibi"&&!kayit.ev_sahibi_ad){kayit.ev_sahibi_ad=ad;kayit.ev_sahibi_tel=tel}
       await yaz("daireler",id,kayit);
-      const kiraAlan=x=>{if(tip!=="Kiracı")return x;const sbv=deger(sh,"d-sb"),y={...x,depozito:sayiOku(deger(sh,"d-dp"))||0,soz_bas:sbv,soz_bitis:deger(sh,"d-se")};
+      const kiraAlan=x=>{if(tip!=="Kiracı")return x;const sbv=deger(sh,"d-sb"),kg=Math.round(sayiOku(deger(sh,"d-kg"))||0),y={...x,depozito:sayiOku(deger(sh,"d-dp"))||0,soz_bas:sbv,soz_bitis:deger(sh,"d-se")};if(kg>=1&&kg<=31)y.kira_gunu=kg;else delete y.kira_gunu;
         let kl=(x.kiralar||[]).slice().sort((a,b)=>a.bas.localeCompare(b.bas));
         if(kt>0){if(!kl.length){const b0=(sbv||x.giris||bugun()).slice(0,7),pb=S.ayar.baslangic_donem||b0;kl=[{bas:b0>pb?b0:pb,tutar:kt}]}
           else if(kt!==kira){const i=kl.map(k=>k.bas<=buAy()).lastIndexOf(true),j=i<0?0:i;kl[j]={...kl[j],tutar:kt}}}
         else kl=[];
         y.kiralar=kl;return y};
-      if(tip==="Boş"){if(s)await yaz("sakinler",s.id,{...temiz(s),cikis:bugun()})}
+      if(tip==="Boş"){if(s)await yaz("sakinler",s.id,{...temiz(s),cikis:bugun(),kist_cikis:true})}
       else if(s)await yaz("sakinler",s.id,kiraAlan({...temiz(s),ad,tel,tip}));
       else await yaz("sakinler",yeniId(),kiraAlan({daire_id:id,tip,ad,tel,giris:deger(sh,"d-gir")||bugun(),cikis:""}));
       UI.daire=id;kapat();toast("Kaydedildi.")}));
@@ -943,7 +1115,7 @@ function daireFormu(did){
 function kiraciFormu(did){
   const d=S.daireler[did],eski=C.aktifSakin(did),h=C.hesap(did);
   ac(`<h2>Daire ${esc(d.no)} – yeni oturan</h2>
-    ${eski?`<div class="info ${h.bakiye<-0.004?"bad":"ok"}">Çıkan: ${esc(eski.ad)} · aidat: ${durumYazi(h.bakiye)}${(eski.kiralar||[]).length?(()=>{const kh=C.kiraHesap(eski.id);return`<br>Kira: ${kh.bakiye<-0.004?"bekleyen "+para(-kh.bakiye):"bekleyen yok"}${eski.depozito?` · Depozito: ${para(eski.depozito)} (iade etmeyi unutmayın; bekleyen ödemesi varsa depozitodan düşebilirsiniz)`:""}`})():""}${(()=>{const bk=C.birikim(eski.id).bakiye;return bk>0.004?`<br>Biriken fark: ${para(bk)} – taşınırken geri verilmeli (Daireler → Ayrıntı / geri ver)`:""})()}</div><p class="note">Çıkanın bekleyen ya da peşin ödemesi kendi adına ayrı kalır; yeni gelen temiz başlar. Taşınma ayından itibaren aidat yeni oturana yazılır.</p>`:""}
+    ${eski?`<div class="info ${h.bakiye<-0.004?"bad":"ok"}">Çıkan: ${esc(eski.ad)} · aidat: ${durumYazi(h.bakiye)}${(eski.kiralar||[]).length?(()=>{const kh=C.kiraHesap(eski.id);return`<br>Kira: ${kh.bakiye<-0.004?"bekleyen "+para(-kh.bakiye):"bekleyen yok"}${eski.depozito?` · Depozito: ${para(eski.depozito)} (iade etmeyi unutmayın; bekleyen ödemesi varsa depozitodan düşebilirsiniz)`:""}`})():""}${(()=>{const bk=C.birikim(eski.id).bakiye;return bk>0.004?`<br>Biriken fark: ${para(bk)} – taşınırken geri verilmeli (Daireler → Ayrıntı / geri ver)`:""})()}</div><p class="note">Çıkanın bekleyen ya da peşin ödemesi kendi adına ayrı kalır; yeni gelen temiz başlar. Taşınma ayının kirası ve aidatı gün hesabıyla bölünür: çıkan, taşınma gününe kadar kaldığı günlerin payını; yeni gelen, kalan günlerin payını öder.</p>`:""}
     <div class="f"><label>Yeni oturan</label>${seg("k-tip",["Kiracı","Ev sahibi","Daire boş kaldı"],"Kiracı")}</div>
     <div id="k-kisi"><div class="f"><label for="k-ad">Adı soyadı</label><input id="k-ad"></div><div class="f"><label for="k-tel">Telefonu (WhatsApp)</label><input id="k-tel" type="tel"></div>
       <div id="k-kira"><div class="f"><label for="k-kt">Aylık kira (TL, isteğe bağlı)</label><input id="k-kt" inputmode="decimal"></div><div class="f"><label for="k-dp">Depozito (TL)</label><input id="k-dp" inputmode="decimal"></div><div class="f"><label for="k-sb">Sözleşme bitiş tarihi</label><input id="k-sb" type="date"></div></div></div>
@@ -953,8 +1125,8 @@ function kiraciFormu(did){
     sh.querySelector("#k-s").addEventListener("click",()=>islem(sh,async()=>{
       const tip=secili(sh,"k-tip"),ad=deger(sh,"k-ad").trim(),tr=deger(sh,"k-tr");if(!tr)throw new Error("Taşınma tarihini seçin.");
       if(tip!=="Daire boş kaldı"&&!ad)throw new Error("Yeni oturanın adını yazın.");
-      if(eski)await yaz("sakinler",eski.id,{...temiz(eski),cikis:tr});
-      if(tip!=="Daire boş kaldı"){const kayit={daire_id:did,tip,ad,tel:deger(sh,"k-tel").trim(),giris:tr,cikis:""};
+      if(eski)await yaz("sakinler",eski.id,{...temiz(eski),cikis:tr,kist_cikis:true});
+      if(tip!=="Daire boş kaldı"){const kayit={daire_id:did,tip,ad,tel:deger(sh,"k-tel").trim(),giris:tr,cikis:"",kist_giris:true};
         const kt=sayiOku(deger(sh,"k-kt"));if(tip==="Kiracı"&&kt>0){kayit.kiralar=[{bas:tr.slice(0,7),tutar:kt}];kayit.depozito=sayiOku(deger(sh,"k-dp"))||0;kayit.soz_bas=tr;kayit.soz_bitis=deger(sh,"k-sb")||"";kayit.kira_gunu=+tr.slice(8,10)}
         await yaz("sakinler",yeniId(),kayit)}
       const bk=eski?C.birikim(eski.id).bakiye:0;kapat();toast(bk>0.004?`Yeni oturan kaydedildi. ${eski.ad} adına ${paraK(bk)} biriken fark var; Daireler sayfasından geri verebilirsiniz.`:"Yeni oturan kaydedildi.")}));
@@ -974,7 +1146,7 @@ function ekFormu(eid){
     sh.querySelectorAll("#e-t,input[name=e-n]").forEach(x=>x.addEventListener("input",on));sh.querySelectorAll("input[name=e-n]").forEach(x=>x.addEventListener("change",on));on();
     sh.querySelector("#e-s").addEventListener("click",()=>islem(sh,async()=>{const r=hes(),b=deger(sh,"e-b").trim();if(!b)throw new Error("Ne için toplandığını yazın.");if(!r)throw new Error("Tutarı yazın.");
       await yaz("ekler",e?e.id:yeniId(),{baslik:b,donem:deger(sh,"e-a"),toplam:r.top,paylar:r.p,tarih:e?.tarih||bugun(),aciklama:e?.aciklama||""});UI.ay=deger(sh,"e-a");kapat();toast(`“${b}” dairelerin hesabına yazıldı.`)}));
-    e&&sh.querySelector("#e-d").addEventListener("click",()=>{const x=sh.querySelector("#e-d");if(!x.dataset.e){x.dataset.e=1;x.textContent="Silmek için tekrar dokunun";return}islem(sh,async()=>{await sil("ekler",e.id);kapat();toast("Ek toplama silindi.")})});
+    e&&sh.querySelector("#e-d").addEventListener("click",()=>{const x=sh.querySelector("#e-d");if(!x.dataset.e){x.dataset.e=1;x.textContent="Silmek için tekrar dokunun";return}islem(sh,async()=>{const y=temiz(e);await sil("ekler",e.id);kapat();geriAlToast("Ek toplama silindi.",()=>yaz("ekler",e.id,y))})});
   });
 }
 function bosOdeFormu(){
@@ -999,8 +1171,8 @@ function yontemFormu(){
     <div class="info n" id="y-on"></div>
     <div class="actions"><button class="btn pri" id="y-k">Kaydet</button><button class="btn" data-kapat>Vazgeç</button></div>`,sh=>{
     const on=()=>{const g=secili(sh,"y-y")!=="Sabit tutar";sh.querySelector("#y-g").hidden=!g;sh.querySelector("#y-s").hidden=g;const m=deger(sh,"y-a");
-      if(g){const top=(C.gAy[m]||[]).reduce((s,x)=>s+x.tutar,0),n=C.aktif.filter(d=>secili(sh,"y-b")==="Bütün dairelere"||C.sakinOAy(d.id,m)).length;
-        sh.querySelector("#y-on").textContent=`Örnek – ${ayAdi(m)}: giderler ${para(top)} ÷ ${n} daire = ${n?para(top/n):"-"} (her daire)`}
+      if(g){const gl=(C.gAy[m]||[]).filter(x=>!x.sahip),top=gl.reduce((s,x)=>s+C.gt(x),0),ozel=gl.some(x=>(x.daireler||[]).length),n=C.aktif.filter(d=>secili(sh,"y-b")==="Bütün dairelere"||C.sakinOAy(d.id,m)).length;
+        sh.querySelector("#y-on").textContent=`Örnek – ${ayAdi(m)}: aidata bölünecek giderler ${para(top)}`+(ozel?". Bazı giderler sadece seçilen dairelere bölündüğü için daire payları farklıdır.":` ÷ ${n} daire = ${n?para(top/n):"-"} (her daire)`)}
       else sh.querySelector("#y-on").textContent=`${ayAdi(m)} ayından itibaren her daire ayda ${deger(sh,"y-t")||"?"} TL öder.`};
     sh.querySelectorAll("input,select").forEach(x=>{x.addEventListener("change",on);x.addEventListener("input",on)});on();
     sh.querySelector("#y-k").addEventListener("click",()=>islem(sh,async()=>{const m=deger(sh,"y-a"),g=secili(sh,"y-y")!=="Sabit tutar";
@@ -1031,34 +1203,69 @@ function kurulumFormu(){
 }
 
 /* ================================================================ Windows programından aktarma */
+/* gerektiğinde yüklenen kütüphaneler (açılışı yavaşlatmasın) */
+const KUTUP={zip:"https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js",xlsx:"https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"};
+function scriptYukle(k){return scriptYukle[k]||(scriptYukle[k]=new Promise((ok,hata)=>{const s=document.createElement("script");s.src=KUTUP[k];s.onload=ok;s.onerror=()=>{scriptYukle[k]=null;hata(new Error("Gerekli araç yüklenemedi. İnternet bağlantınızı kontrol edin."))};document.head.appendChild(s)}))}
+/* yedekte saklanan dosyalar: fiş fotoğrafları ve belgeler */
+function dosyaIdleri(){const l=new Set();for(const g of Object.values(S.giderler))for(const f of g.fisler||[])l.add(f);
+  for(const x of Object.values(S.sakinler))for(const b of x.belgeler||[])l.add(b.id);return[...l]}
+async function yedekIndir(){
+  if(!downloads)return toast("Bu görünümde dosya kaydedilemiyor.");
+  toast("Yedek hazırlanıyor…");
+  const veri={yedek_surumu:2,tarih:bugun(),ayar:S.ayar,...Object.fromEntries(KOLEKSIYONLAR.map(k=>[k,S[k]])),dosyalar:{}};
+  let blob,ad,eksik=0;
+  try{await scriptYukle("zip");const zip=new JSZip();
+    for(const id of dosyaIdleri()){try{const r=await fetch(fisUrl(id));if(!r.ok)throw 0;const b=await r.blob();zip.file("dosyalar/"+id,b);veri.dosyalar[id]={type:(b.type||"image/jpeg").split(";")[0]}}catch(_){eksik++}}
+    zip.file("kayitlar.json",JSON.stringify(veri,null,1));
+    blob=await zip.generateAsync({type:"blob",compression:"DEFLATE"});ad=`apartman-yedek-${bugun()}.zip`}
+  catch(e){console.warn(e);blob=new Blob([JSON.stringify(veri,null,1)]);ad=`apartman-yedek-${bugun()}.json`;eksik=-1}
+  try{await downloads.save({filename:ad,data:blob});await ayarYaz({son_yedek:bugun()});
+    toast(eksik<0?"Yedek kaydedildi (fotoğraflar eklenemedi; internet bağlantısını kontrol edip tekrar deneyin).":eksik?`Yedek kaydedildi; ${eksik} fotoğraf okunamadı.`:"Yedek kaydedildi (kayıtlar ve fotoğraflar).")}
+  catch(e){if(e?.code!=="declined")toast("Yedek kaydedilemedi.")}
+}
+/* yedek dosyasını (zip ya da json) ya da eski Windows programının apartman.json'unu okur */
+async function paketOku(f){
+  let j,dosyalar={};
+  if(/\.zip$/i.test(f.name)||f.type.includes("zip")){await scriptYukle("zip");const z=await JSZip.loadAsync(f);const k=z.file("kayitlar.json");if(!k)throw new Error("Bu zip bir apartman yedeği değil.");
+    j=JSON.parse(await k.async("string"));for(const id of Object.keys(j.dosyalar||{})){const x=z.file("dosyalar/"+id);if(x)dosyalar[id]={blob:await x.async("blob"),type:j.dosyalar[id].type}}}
+  else j=JSON.parse(await f.text());
+  if(Array.isArray(j?.daireler))return{...donustur(j),dosyalar:{},tur:"eski program"};
+  if(!j||!j.ayar||typeof j.daireler!=="object")throw new Error("geçersiz");
+  const p={ayar:temiz(j.ayar||{})};for(const k of KOLEKSIYONLAR){p[k]={};for(const[id,v]of Object.entries(j[k]||{}))p[k][id]=temiz(v)}
+  return{...p,dosyalar,tur:"yedek "+(j.tarih?tarihYaz(j.tarih):""),sayilar:Object.fromEntries(KOLEKSIYONLAR.map(k=>[k,Object.keys(p[k]).length]))};
+}
 function aktarFormu(){
-  ac(`<h2>Bilgisayardaki programdan aktar</h2>
-    <p class="note">Bunu Windows programının kurulu olduğu bilgisayardan yapın.</p>
-    <ol class="small" style="padding-left:18px;margin:0 0 12px">
-      <li>Aşağıdaki <b>Dosya seç</b>'e basın.</li>
-      <li>Açılan pencerenin üstündeki adres çubuğuna <b style="user-select:all">%APPDATA%\\ApartmanYonetimi</b> yazıp Enter'a basın.</li>
-      <li><b>apartman.json</b> dosyasını seçin. (Verileri Google Drive klasöründe tutuyorsanız oradaki ApartmanYonetimi klasöründen seçin.)</li></ol>
-    <input type="file" id="j-f" accept=".json,application/json">
+  ac(`<h2>Yedekten geri yükle</h2>
+    <p class="note">Programdan indirdiğiniz yedek dosyasını (<b>apartman-yedek-….zip</b>) seçin. Eski Windows programının <b>apartman.json</b> dosyası da olur.</p>
+    <input type="file" id="j-f" accept=".zip,.json,application/zip,application/json">
     <div id="j-on" class="small" style="margin-top:10px"></div>
-    <div class="actions"><button class="btn pri" id="j-s" disabled>Aktar</button><button class="btn" data-kapat>Vazgeç</button></div>`,sh=>{
+    <div class="actions"><button class="btn pri" id="j-s" disabled>Geri yükle</button><button class="btn" data-kapat>Vazgeç</button></div>`,sh=>{
     let paket=null;
-    sh.querySelector("#j-f").addEventListener("change",async ev=>{const f=ev.target.files[0];if(!f)return;
-      try{paket=donustur(JSON.parse(await f.text()));const s=paket.sayilar;
-        sh.querySelector("#j-on").innerHTML=`<div class="info ok">${esc(paket.ayar.apartman_adi)}: ${s.daireler} daire, ${s.sakinler} oturan, ${s.odemeler} ödeme, ${s.giderler} gider, ${s.duzenliler} sabit aylık gider${s.ekler?", "+s.ekler+" ek toplama":""}.</div>${S.ayar?`<p class="warnline">Bu sayfada zaten kayıt var. Aktarırsanız mevcut kayıtların yerine bunlar geçer.</p>`:""}`;
+    sh.querySelector("#j-f").addEventListener("change",async ev=>{const f=ev.target.files[0];if(!f)return;const on=sh.querySelector("#j-on");on.textContent="Okunuyor…";
+      try{paket=await paketOku(f);const s=paket.sayilar,nd=Object.keys(paket.dosyalar).length;
+        on.innerHTML=`<div class="info ok">${esc(paket.ayar.apartman_adi||"")} (${esc(paket.tur)}): ${s.daireler} daire, ${s.sakinler} oturan, ${s.odemeler} aidat ödemesi, ${s.kiraodemeleri||0} kira ödemesi, ${s.giderler} gider${nd?", "+nd+" fotoğraf/belge":""}.</div>${S.ayar?`<p class="warnline">Dikkat: şu anki bütün kayıtların yerine bu dosyadakiler geçer. Emin değilseniz önce “Yedek indir” ile şimdiki hâlin yedeğini alın.</p>`:""}`;
         sh.querySelector("#j-s").disabled=false}
-      catch(e){paket=null;sh.querySelector("#j-on").innerHTML=`<p class="warnline">Bu dosya okunamadı. apartman.json dosyasını seçtiğinizden emin olun.</p>`}});
+      catch(e){paket=null;on.innerHTML=`<p class="warnline">Bu dosya okunamadı. ${esc(e.message&&e.message!=="geçersiz"?e.message:"Programın yedek dosyasını seçtiğinizden emin olun.")}</p>`}});
     sh.querySelector("#j-s").addEventListener("click",()=>islem(sh,async()=>{if(!paket)return;
       const on=sh.querySelector("#j-on");
+      /* önce dosyalar: zaten duruyorsa aynı kimlikle kalır, yoksa yeniden yüklenir */
+      const es={};let kayip=0,i=0;const ids=Object.keys(paket.dosyalar);
+      for(const id of ids){on.textContent=`Fotoğraflar yükleniyor… ${++i} / ${ids.length}`;
+        try{const r=await fetch(fisUrl(id),{method:"HEAD"});if(r.ok){es[id]=id;continue}}catch(_){}
+        try{const x=paket.dosyalar[id];const u=await assets.upload(x.blob,{type:x.type});es[id]=u.id}catch(_){kayip++}}
+      const cevir=id=>es[id]||(paket.dosyalar[id]?null:id);
+      for(const g of Object.values(paket.giderler))if(g.fisler)g.fisler=g.fisler.map(cevir).filter(Boolean);
+      for(const x of Object.values(paket.sakinler))if(x.belgeler)x.belgeler=x.belgeler.map(b=>({...b,id:cevir(b.id)})).filter(b=>b.id);
       for(const k of KOLEKSIYONLAR)for(const id of Object.keys(S[k]))if(!paket[k][id])await sil(k,id);
       let n=0;const top=KOLEKSIYONLAR.reduce((a,k)=>a+Object.keys(paket[k]).length,0);
-      for(const k of KOLEKSIYONLAR)for(const[id,v]of Object.entries(paket[k])){await yaz(k,id,v);if(++n%10===0)on.textContent=`Aktarılıyor… ${n} / ${top}`}
-      await db.doc("ayar/genel").set(paket.ayar);kapat();toast("Kayıtlar aktarıldı.")}));
+      for(const k of KOLEKSIYONLAR)for(const[id,v]of Object.entries(paket[k])){await yaz(k,id,v);if(++n%10===0)on.textContent=`Kayıtlar yazılıyor… ${n} / ${top}`}
+      await db.doc("ayar/genel").set(paket.ayar);kapat();toast(kayip?`Geri yüklendi; ${kayip} fotoğraf yüklenemedi.`:"Kayıtlar geri yüklendi.")}));
   });
 }
 function donustur(j){
   if(!j||!Array.isArray(j.daireler))throw new Error("geçersiz");
   const a=j.ayarlar||{},sil=j._silinen||{};
-  const p={daireler:{},sakinler:{},odemeler:{},giderler:{},duzenliler:{},ekler:{},kiraodemeleri:{},birikimiadeleri:{}};
+  const p={daireler:{},sakinler:{},odemeler:{},giderler:{},duzenliler:{},ekler:{},kiraodemeleri:{},birikimiadeleri:{},aktarimlar:{}};
   const at=(o,...k)=>{const x={};for(const n of k)if(o[n]!==undefined)x[n]=o[n];return x};
   for(const d of j.daireler)p.daireler[d.id]=at(d,"no","aktif","baslangic_donem","ozel_aidat","ev_sahibi_ad","ev_sahibi_tel","not","kat","pay_orani");
   for(const s of j.sakinler||[])p.sakinler[s.id]=at(s,"daire_id","tip","ad","tel","giris","cikis","not");
@@ -1082,13 +1289,6 @@ function donustur(j){
     acilis_banka:sayiOku(a.acilis_banka)||0,acilis_nakit:sayiOku(a.acilis_nakit)||0,baslangic_donem:bas,donemler,kategoriler:kat.length?kat:VARSAYILAN_KAT};
   return{...p,ayar,sayilar:Object.fromEntries(KOLEKSIYONLAR.map(k=>[k,Object.keys(p[k]).length]))};
 }
-async function yedekIndir(){
-  if(!downloads)return toast("Bu görünümde dosya kaydedilemiyor.");
-  const veri={ayar:S.ayar,...Object.fromEntries(KOLEKSIYONLAR.map(k=>[k,S[k]]))};
-  try{await downloads.save({filename:`apartman-yedek-${bugun()}.json`,data:JSON.stringify(veri,null,1)});await ayarYaz({son_yedek:bugun()});toast("Yedek kaydedildi.")}
-  catch(e){if(e?.code!=="declined")toast("Yedek kaydedilemedi.")}
-}
-
 /* ================================================================ PDF */
 let fontYuklu=null;
 let SIKI=0; // 0 normal, 1 sıkı, 2 çok sıkı: aylık raporu tek sayfaya sığdırmak için
@@ -1151,6 +1351,8 @@ async function pdfYap(tur,arg={}){
     else if(tur==="dokum"){r=pdfBasla();await fontlar(r.doc);pdfDokum(r,arg.id);ad=`Daire ${S.daireler[arg.id].no} Hesap Dokumu`}
     else if(tur==="makbuz2"){r=pdfBasla();await fontlar(r.doc);pdfMakbuz2(r,arg);const o=S.kiraodemeleri[arg.kiraId]||S.odemeler[arg.aidatId];ad=`Makbuz Daire ${S.daireler[arg.did].no} ${o.tarih}`}
     else if(tur==="makbuz"){r=pdfBasla();await fontlar(r.doc);pdfMakbuz(r,arg.id,arg.kira);const o=arg.kira?S.kiraodemeleri[arg.id]:S.odemeler[arg.id];const did=arg.kira?S.sakinler[o.sakin_id].daire_id:o.daire_id;ad=`${arg.kira?"Kira ":""}Makbuz Daire ${S.daireler[did].no} ${o.tarih}`}
+    else if(tur==="depozito"){r=pdfBasla();await fontlar(r.doc);pdfDepozito(r,arg.id);const x=S.sakinler[arg.id];ad=`Daire ${S.daireler[x.daire_id]?.no||""} Depozito Iadesi ${x.ad}`}
+    else if(tur==="kira"){r=pdfBasla();await fontlar(r.doc);pdfKira(r,arg.yil);ad=`${arg.yil} Kira Geliri`}
     else if(tur==="birikim"){r=pdfBasla();await fontlar(r.doc);pdfBirikim(r,arg.id,null);const x=S.sakinler[arg.id];ad=`Daire ${S.daireler[x.daire_id]?.no||""} Biriken Fark ${x.ad}`}
     else if(tur==="biriade"){r=pdfBasla();await fontlar(r.doc);const i=S.birikimiadeleri[arg.id];pdfBirikim(r,i.sakin_id,i);ad=`Daire ${S.daireler[i.daire_id]?.no||""} Iade Makbuzu ${i.tarih}`}
     pdfCerceve(r);SIKI=0;
@@ -1180,7 +1382,8 @@ function pdfAylik(r,m,isim){
        if(d.column.index===di-3&&onc(s)>0.004)d.cell.styles.textColor=P.wY;
        if(d.column.index===di+1){d.cell.styles.textColor=s.bakiye>-0.004?P.okY:NOTR;if(s.bakiye<-0.004)d.cell.styles.fontStyle="bold"}}});
   pAciklama(r,[[P.okB,P.okY,"ÖDENDİ"],[...DR.eksik,"KISMEN ÖDENDİ"],[P.wB,P.wY,"BEKLENİYOR"],...(bos.length?[[P.iB,P.iY,"EV SAHİBİ"]]:[])]);
-  pNot(r,"“Toplam bakiye” önceki aylar ile bu ayın toplamıdır; peşin ödeme + ile gösterilir.");
+  const tas=C.borclar.filter(x=>x.donem===m&&(x.sakin_id||"")!==C.ayOturani(x.daire_id,m)).map(x=>[S.daireler[x.daire_id]?.no,S.sakinler[x.sakin_id]?.ad||"önceki dönem",x.tutar]);
+  pNot(r,"“Toplam bakiye” önceki aylar ile bu ayın toplamıdır; peşin ödeme + ile gösterilir."+(tas.length?` Bu ay taşınma oldu: ${tas.map(([n,a,t])=>"Daire "+n+(isim?" ("+a+")":"")+": "+paraK(t)).join(", ")} payı (kaldığı günler) taşınan kişinin kendi hesabına yazıldı; toplamı ${paraK(tas.reduce((x,y)=>x+y[2],0))}.`:""));
   const gec={};for(const s of sat)for(const bb of s.acik)if(bb.donem<m){const k=bb.donem+"|"+bb.tur+"|"+bb.baslik;(gec[k]=gec[k]||[]).push([s.daire,bb.kalan,bb])}
   if(Object.keys(gec).length){pH2(r,`${++no-1}. Önceki aylardan bekleyen ödemeler`);
     const rows=Object.entries(gec).sort().map(([k,l])=>{const bb=l[0][2],ayni=new Set(l.map(x=>x[1].toFixed(2))).size===1;
@@ -1260,12 +1463,16 @@ function pdfYillik(r,yil,isim){
 }
 function pdfBorclu(r,isim){
   const l=[];let top=0,bosTop=0;
-  for(const d of C.daireler){const h=C.hesap(d.id);if(h.toplam>=-0.004)continue;if(!C.aktifSakin(d.id)){bosTop-=h.toplam;continue}top-=h.toplam;l.push([d,h])}
+  /* kişi kişi: aynı dairede eski oturanın borcu ayrı satırda; ev sahibinin boş dönem payı listede gösterilmez */
+  for(const d of C.daireler){const h=C.hesap(d.id),g={};for(const b of h.tumAcik)(g[b.sakin_id||""]=g[b.sakin_id||""]||[]).push(b);
+    for(const[sid,ac]of Object.entries(g)){const bk=C.kisiBakiyeAy(d.id,sid,"9999-12");if(bk>=-0.004)continue;
+      if(!sid){bosTop-=bk;continue}top-=bk;const x=S.sakinler[sid];l.push([d,{ad:(x?.ad||"")+(x?.cikis?" (taşındı)":""),eski:!!x?.cikis,acik:ac,borc:-bk}])}}
+  top=yuv(top);bosTop=yuv(bosTop);
   pBaslik(r,"Bekleyen Ödemeler",`${tarihYaz(bugun())} itibarıyla bekleyen aidat ve ek toplamalar`);
   if(!l.length){pKutu(r,"Bekleyen ödeme yok; bütün dairelerin ödemeleri tamamlandı. Katkılarınız için hepinize teşekkür ederiz!");return}
-  pKartlar(r,[[String(l.length),"ödemesi bekleyen daire",P.laci],[paraK(top),"toplam bekleyen tutar",P.laci]]);
+  pKartlar(r,[[String(new Set(l.map(x=>x[0].id)).size),"ödemesi bekleyen daire",P.laci],[paraK(top),"toplam bekleyen tutar",P.laci]]);
   if(bosTop>0.004)pNot(r,`Boş dairelerin payı (${para(bosTop)}) ev sahibine aittir, bu listede gösterilmez.`);
-  pTablo(r,["Daire",...(isim?["Oturan"]:[]),"Bekleyen dönemler","Tutar"],l.map(([d,h])=>[d.no,...(isim?[C.oturanAdi(d)]:[]),h.tumAcik.map(b=>b.baslik+": "+paraK(b.kalan)).join("\n"),para(-h.toplam)]),
+  pTablo(r,["Daire",...(isim?["Oturan"]:[]),"Bekleyen dönemler","Tutar"],l.map(([d,k])=>[d.no,...(isim?[k.ad]:[]),(!isim&&k.eski?"Taşınan oturan:\n":"")+k.acik.map(b=>b.baslik+": "+paraK(b.kalan)).join("\n"),para(k.borc)]),
     {kol:{0:{...orta,cellWidth:16},...(isim?{1:{cellWidth:48}}:{}),[isim?3:2]:{...sag,fontStyle:"bold",cellWidth:32}},foot:["",...(isim?[""]:[]),"Toplam",para(top)]});
   const A=S.ayar;if(A.iban)pKutu(r,`Ödemeler için IBAN: ${A.iban}${A.iban_ad?" ("+A.iban_ad+")":""}\nAçıklamaya daire numaranızı yazmanızı rica ederiz. Katkılarınız için teşekkür ederiz.`);
 }
@@ -1287,22 +1494,22 @@ function pdfDokum(r,did){
   for(const e of h.eskiler)pNot(r,`Eski oturan ${e.ad}: ${durumYazi(e.bakiye)}`);
   const sk=C.aktifSakin(did),bk=sk?C.birikim(sk.id):null;if(bk&&(bk.toplam>0.004||bk.iade>0.004))pNot(r,`Biriken fark (yuvarlamadan, taşınırken geri verilir): ${para(bk.bakiye)}. Aidat payındaki “birikim” yazan kısım bu tutara eklenir.`);
   pH2(r,"Bütün hareketler");const har=C.hareketler(did);
-  pTablo(r,["Ay / Tarih","Açıklama","Aidat payı","Ödenen","Bakiye"],har.map(x=>[x.ay?ayAdi(x.ay):tarihYaz(x.tarih),(x.kisa||x.ad)+(x.detay?"\n"+x.detay:""),x.tutar<0?para(-x.tutar):"—",x.tutar>0?para(x.tutar):"—",x.bakiye<-0.004?"Kalan "+para(-x.bakiye):x.bakiye>0.004?"+"+para(x.bakiye):"Tamamlandı"]),
+  pTablo(r,["Ay / Tarih","Açıklama","Aidat payı","Ödenen","Bakiye"],har.map(x=>[x.ay?ayAdi(x.ay):tarihYaz(x.tarih),(x.kisa||x.ad)+(x.kim?" · "+x.kim:"")+(x.detay?"\n"+x.detay:""),x.tutar<0?para(-x.tutar):"—",x.tutar>0?para(x.tutar):"—",x.bakiye<-0.004?"Kalan "+para(-x.bakiye):x.bakiye>0.004?"+"+para(x.bakiye):"Tamamlandı"]),
     {kucuk:true,cizgi:true,kol:{0:{cellWidth:26},2:{...sag,cellWidth:25},3:{...sag,cellWidth:25},4:{...sag,fontStyle:"bold",cellWidth:38}},hucre:d2=>{if(d2.column.index===4)d2.cell.styles.textColor=har[d2.row.index].bakiye<-0.004?NOTR:P.okY}});
   pNot(r,"Aidat payları ay olarak, ödemeler ödeme tarihiyle yazılmıştır. “Aidat payı”: o ayın ortak giderlerinden bu daireye düşen tutar; altındaki satırda hangi giderlerden oluştuğu yazar. “Bakiye”: o satıra kadarki toplam.");
 }
 function pdfMakbuz(r,oid,kira){
   if(kira){const o=S.kiraodemeleri[oid],s=S.sakinler[o.sakin_id],d=S.daireler[s.daire_id],kh=C.kiraHesap(s.id),A=S.ayar;
-    pBaslik(r,"Kira Tahsilat Makbuzu","Makbuz no: K-"+oid.toUpperCase());
+    pBaslik(r,"Kira Tahsilat Makbuzu","Makbuz no: "+(o.makbuz_no||"K-"+oid.toUpperCase()));
     const sat=[["Tarih",tarihYaz(o.tarih)],["Daire","Daire "+d.no],["Kiracı",s.ad],["Ödeme şekli",o.yontem]];if(o.aciklama)sat.push(["Açıklama",o.aciklama]);
     pTablo(r,["Makbuz bilgisi",""],sat,{kol:{1:sag},foot:["Alınan kira",para(o.tutar)]});
     pKutu(r,`Yukarıdaki tutar kira bedeli olarak teslim alınmıştır.\nGüncel kira durumu: ${kh.bakiye<-0.004?"kalan "+para(-kh.bakiye):kh.bakiye>0.004?"peşin +"+para(kh.bakiye):"bekleyen ödeme yok"}`);
     r.y+=14;r.doc.setFont("DV","normal");r.doc.setFontSize(10);r.doc.setTextColor(23,32,44);r.doc.text("Teslim alan: "+(A.yonetici_ad||""),15,r.y);r.doc.setTextColor(...P.gri);r.doc.text("İmza: ..............................",15,r.y+10);return}
   const o=S.odemeler[oid],d=S.daireler[o.daire_id],h=C.hesap(d.id),A=S.ayar;
-  pBaslik(r,"Tahsilat Makbuzu","Makbuz no: "+oid.toUpperCase());
+  pBaslik(r,"Tahsilat Makbuzu","Makbuz no: "+makbuzYaz(o,oid));
   const sat=[["Tarih",tarihYaz(o.tarih)],["Daire","Daire "+d.no],["Ödeyen",S.sakinler[o.sakin_id]?.ad||C.oturanAdi(d)],["Ödeme şekli",o.yontem]];if(o.aciklama)sat.push(["Açıklama",o.aciklama]);
   pTablo(r,["Makbuz bilgisi",""],sat,{kol:{1:sag},foot:["Alınan tutar",para(o.tutar)]});
-  pKutu(r,`Yukarıdaki tutar ${A.apartman_adi} aidat / ortak gider ödemesi olarak teslim alınmıştır.\nGüncel hesap durumu: ${durumYazi(h.bakiye)}`);
+  pKutu(r,`Yukarıdaki tutar ${A.apartman_adi} aidat / ortak gider ödemesi olarak teslim alınmıştır.\nGüncel hesap durumu: ${durumYazi(kisiAidat(d.id,o.sakin_id||""))}`);
   r.y+=14;r.doc.setFont("DV","normal");r.doc.setFontSize(10);r.doc.setTextColor(23,32,44);r.doc.text("Teslim alan: "+(A.yonetici_ad||""),15,r.y);r.doc.setTextColor(...P.gri);r.doc.text("İmza: ..............................",15,r.y+10);
 }
 
@@ -1324,7 +1531,7 @@ document.addEventListener("click",e=>{
   const d=t.dataset.d;
   switch(t.dataset.is){
     case"kur":return masaustu?.install.request().then(r=>{if(r==="installed"){kurulum="installed";toast("Program kuruluyor; birazdan masaüstünde açılır.");ciz()}else if(r!=="cancelled")toast("Kurulum şu an yapılamadı.")}).catch(()=>toast("Kurulum şu an yapılamadı."));
-    case"odeme":return tahsilatFormu(d);case"buay-menu":return buayMenu();case"gider-sec":return giderSec();case"daire-geri":UI.daire=null;ciz();window.scrollTo(0,0);return;case"diger":return digerMenu(d);case"uyari-ac":UI.uyariAcik=!UI.uyariAcik;return ciz();case"gider":return giderFormu();case"ek":return ekFormu();case"bosode":return bosOdeFormu();case"yontem":return yontemFormu();
+    case"odeme":return tahsilatFormu(d);case"buay-menu":return buayMenu();case"depozito":return depozitoFormu(d);case"belge-ekle":return belgeEkle(d);case"belge-sil":return belgeSil(d);case"aktarim":return aktarimFormu(d);case"pdf-kira":return pdfYap("kira",{yil:document.getElementById("r-kyil").value});case"excel":return excelIndir();case"git-giderler":kapat();UI.sayfa="giderler";ciz();return;case"gider-sec":return giderSec();case"daire-geri":UI.daire=null;ciz();window.scrollTo(0,0);return;case"diger":return digerMenu(d);case"uyari-ac":UI.uyariAcik=!UI.uyariAcik;return ciz();case"gider":return giderFormu();case"ek":return ekFormu();case"bosode":return bosOdeFormu();case"yontem":return yontemFormu();
     case"duz-yeni":return duzenliFormu();case"daire":return daireFormu(d);case"daire-yeni":return daireFormu(null);case"kiraci":return kiraciFormu(d);case"birikim":return birikimFormu(d);
     case"daire-cikar":return daireCikar(d);case"kurulum":return kurulumFormu();case"aktar":return aktarFormu();case"yedek":return yedekIndir();case"ayar-kaydet":return ayarKaydet();
     case"pdf-aylik":kapat();return pdfYap("aylik",{ay:UI.ay});case"pdf-aylik-sec":return pdfYap("aylik",{ay:document.getElementById("r-ay").value});
@@ -1333,7 +1540,7 @@ document.addEventListener("click",e=>{
     case"pdf-dokum":return pdfYap("dokum",{id:d});case"pdf-birikim":return pdfYap("birikim",{id:d});case"pdf-dokum-sec":return pdfYap("dokum",{id:document.getElementById("r-daire").value});
   }
 });
-document.addEventListener("change",e=>{if(e.target.id==="isim")UI.isim=e.target.checked});
+document.addEventListener("change",e=>{if(e.target.id==="isim"){UI.isim=e.target.checked;try{localStorage.setItem("apartman-isim",UI.isim?"1":"0")}catch(_){}ciz()}});
 function kiraOdemeFormu(sid,oid){
   const o=oid?S.kiraodemeleri[oid]:null;sid=o?o.sakin_id:sid;
   const l=C.kiracilar();if(!o&&!l.length)return toast("Önce bir kiracının kira bilgilerini girin (Daireler › kiracı › Kira bilgilerini gir).");
@@ -1352,10 +1559,10 @@ function kiraOdemeFormu(sid,oid){
       if(!o)sh.querySelector("#ko-t").value=NF2.format(h.bakiye<-0.004?-h.bakiye:kira)};
     sh.querySelector("#ko-s").addEventListener("change",g);g();
     sh.querySelector("#ko-k").addEventListener("click",()=>islem(sh,async()=>{const t=sayiOku(deger(sh,"ko-t")),tr=deger(sh,"ko-tr");if(!(t>0)||!tr)throw new Error("Tutarı ve tarihi yazın.");
-      const s=S.sakinler[deger(sh,"ko-s")],id=o?o.id:yeniId(),kayit={sakin_id:s.id,daire_id:s.daire_id,tarih:tr,tutar:t,yontem:secili(sh,"ko-y"),aciklama:deger(sh,"ko-n").trim()};
+      const s=S.sakinler[deger(sh,"ko-s")],id=o?o.id:yeniId(),kayit={sakin_id:s.id,daire_id:s.daire_id,tarih:tr,tutar:t,yontem:secili(sh,"ko-y"),aciklama:deger(sh,"ko-n").trim(),makbuz_no:o?.makbuz_no||makbuzNo(tr)};
       await yaz("kiraodemeleri",id,kayit);S.kiraodemeleri[id]={...kayit,id};C=hesapla();
       kapat();toast(o?"Kira ödemesi düzeltildi.":"Kira ödemesi kaydedildi.")}));
-    o&&sh.querySelector("#ko-d").addEventListener("click",()=>{const b=sh.querySelector("#ko-d");if(!b.dataset.e){b.dataset.e=1;b.textContent="Silmek için tekrar dokunun";return}islem(sh,async()=>{await sil("kiraodemeleri",o.id);kapat();toast("Kira ödemesi silindi.")})});
+    o&&sh.querySelector("#ko-d").addEventListener("click",()=>{const b=sh.querySelector("#ko-d");if(!b.dataset.e){b.dataset.e=1;b.textContent="Silmek için tekrar dokunun";return}islem(sh,async()=>{const y=temiz(o);await sil("kiraodemeleri",o.id);kapat();geriAlToast("Kira ödemesi silindi.",()=>yaz("kiraodemeleri",o.id,y))})});
   });
 }
 function kiraArtisFormu(sid){
@@ -1387,12 +1594,24 @@ function topluHatirlat(){
     <div class="actions"><button class="btn" data-kapat>Kapat</button></div>`,sh=>{
     sh.querySelectorAll("[data-gonder]").forEach(a=>a.addEventListener("click",()=>{a.textContent="Açıldı ✓";a.classList.remove("go")}))});
 }
+/* bir dairedeki belli bir kişinin aidat bakiyesi (eski oturanlar dahil) */
+function kisiAidat(did,sid){const h=C.hesap(did);if((sid||"")===(h.aktif_sakin_id||""))return h.bakiye;const e=h.eskiler.find(x=>x.sakin_id===(sid||""));return e?e.bakiye:0}
+/* bir dairede ödeme alınabilecek kişiler: şimdiki oturan + borcu kalan eski oturanlar */
+function odeyenler(did){const h=C.hesap(did),s=C.aktifSakin(did),l=[];
+  l.push({id:h.aktif_sakin_id||"",ad:s?s.ad:"Ev sahibi (boş daire)",eski:false});
+  for(const x of Object.values(S.sakinler).filter(x=>x.daire_id===did&&x.id!==(s?.id)).sort((a,b)=>(b.cikis||"").localeCompare(a.cikis||""))){
+    const ab=kisiAidat(did,x.id),kb=(x.kiralar||[]).length?C.kiraHesap(x.id).bakiye:0;if(ab<-0.004||kb<-0.004)l.push({id:x.id,ad:x.ad,eski:true})}
+  const bos=h.eskiler.find(e=>e.sakin_id===""&&e.bakiye<-0.004);if(bos&&h.aktif_sakin_id)l.push({id:"",ad:"Ev sahibi (boş kaldığı dönem)",eski:true});
+  return l}
+function makbuzNo(tarih){const y=tarih.slice(0,4);let mx=0;for(const o of[...Object.values(S.odemeler),...Object.values(S.kiraodemeleri)])if(o.makbuz_no&&o.makbuz_no.startsWith(y+"-"))mx=Math.max(mx,+o.makbuz_no.slice(5)||0);return y+"-"+String(mx+1).padStart(3,"0")}
+const makbuzYaz=(o,id)=>o?.makbuz_no||id.toUpperCase();
 function tahsilatFormu(did){
   const dl=C.daireler.filter(d=>d.aktif!==false||d.id===did);if(!dl.length)return toast("Önce daire ekleyin.");
   const borcu=d=>{const s=C.aktifSakin(d.id),h=C.hesap(d.id),kh=s&&(s.kiralar||[]).length?C.kiraHesap(s.id):null;return(h.bakiye<-0.004?-h.bakiye:0)+(kh&&kh.bakiye<-0.004?-kh.bakiye:0)};
   if(!did||!S.daireler[did])did=(dl.find(d=>C.aktifSakin(d.id)&&borcu(d)>0)||dl.find(d=>C.aktifSakin(d.id))||dl[0]).id;
   ac(`<h2>Ödeme al</h2>
     <div class="f"><label for="t-d">Hangi daire?</label><select id="t-d">${dl.map(d=>`<option value="${esc(d.id)}"${d.id===did?" selected":""}>Daire ${esc(d.no)} – ${esc(C.oturanAdi(d))}</option>`).join("")}</select></div>
+    <div class="f" id="t-kw" hidden><label for="t-kim">Kim ödüyor?</label><select id="t-kim"></select><span class="small muted">Taşınmış eski oturan borcunu ödüyorsa onu seçin; para onun hesabına yazılır.</span></div>
     <div id="t-kalem"></div>
     <div class="toplam-satir"><span>Toplam alınan</span><b id="t-top">0 TL</b></div>
     <div class="f"><label>Nasıl ödedi?</label>${seg("t-y",["Havale","Nakit"],"Havale")}</div>
@@ -1401,35 +1620,40 @@ function tahsilatFormu(did){
     <div class="actions"><button class="btn go" id="t-k">Kaydet</button><button class="btn" data-kapat>Vazgeç</button></div>`,sh=>{
     let durum=null;
     const top=()=>{let t=0;for(const k of["kira","aidat"]){const c=sh.querySelector("#t-c-"+k);if(c&&c.checked)t+=sayiOku(sh.querySelector("#t-t-"+k).value)||0}sh.querySelector("#t-top").textContent=para(t)};
+    const kisiKur=()=>{const d=S.daireler[deger(sh,"t-d")],l=odeyenler(d.id),w=sh.querySelector("#t-kw");
+      sh.querySelector("#t-kim").innerHTML=l.map((x,i)=>`<option value="${esc(x.id)}"${i===0?" selected":""}>${esc(x.ad)}${x.eski?" (eski)":""}</option>`).join("");w.hidden=l.length<2;kur()};
     const kur=()=>{
-      const d=S.daireler[deger(sh,"t-d")],s=C.aktifSakin(d.id),h=C.hesap(d.id),kiraVar=s&&(s.kiralar||[]).length,kh=kiraVar?C.kiraHesap(s.id):null;
-      const kb=kh&&kh.bakiye<-0.004?-kh.bakiye:0,ab=h.bakiye<-0.004?-h.bakiye:0;durum={d,s,h,kh,kiraVar};
+      const d=S.daireler[deger(sh,"t-d")],h=C.hesap(d.id),sid=deger(sh,"t-kim"),s=sid?S.sakinler[sid]:null,kiraVar=s&&(s.kiralar||[]).length,kh=kiraVar?C.kiraHesap(s.id):null;
+      const kb=kh&&kh.bakiye<-0.004?-kh.bakiye:0,abk=kisiAidat(d.id,sid),ab=abk<-0.004?-abk:0;durum={d,s,h,kh,kiraVar,sid};
+      const acikA=Object.values(h.borclar).filter(b=>(b.sakin_id||"")===sid&&b.kalan>0.004);
       const kalem=(k,ad,borc,detay,vars,isaret)=>`<div class="kalem"><label><input type="checkbox" id="t-c-${k}"${isaret?" checked":""}><span><b>${ad}</b><span class="small ${borc?"debt":"muted"}" style="display:block">${borc?"Bekleyen "+para(borc)+(detay?" · "+esc(detay):""):"Bekleyen yok"}</span></span></label><input id="t-t-${k}" inputmode="decimal" aria-label="${ad} tutarı" value="${vars?NF2.format(vars):""}"></div>`;
       sh.querySelector("#t-kalem").innerHTML=
         (kiraVar?kalem("kira","Kira",kb,kh.acik.map(a=>ayAdi(a.donem)).join(", "),kb||C.kiraTutari(s,buAy()),kb>0):"")+
-        kalem("aidat","Aidat",ab,h.acik.map(b=>b.baslik.replace(" aidat payı","")).join(", "),ab,ab>0||!kiraVar);
+        kalem("aidat","Aidat",ab,acikA.map(b=>b.baslik.replace(" aidat payı","")).join(", "),ab,ab>0||!kiraVar);
       sh.querySelectorAll("#t-kalem input").forEach(x=>{x.addEventListener("input",top);x.addEventListener("change",top)});top()};
-    sh.querySelector("#t-d").addEventListener("change",kur);kur();
+    sh.querySelector("#t-d").addEventListener("change",kisiKur);sh.querySelector("#t-kim").addEventListener("change",kur);kisiKur();
     sh.querySelector("#t-k").addEventListener("click",()=>islem(sh,async()=>{
       const tr=deger(sh,"t-tr");if(!tr)throw new Error("Tarihi seçin.");
       const al=k=>{const c=sh.querySelector("#t-c-"+k);return c&&c.checked?sayiOku(sh.querySelector("#t-t-"+k).value)||0:0};
       const kt=al("kira"),at=al("aidat");if(!(kt>0)&&!(at>0))throw new Error("En az bir tutar yazın ve işaretleyin.");
-      const{d,s,h}=durum,y=secili(sh,"t-y"),n=deger(sh,"t-n").trim(),sonuc={did:d.id};
-      if(kt>0){const id=yeniId(),k={sakin_id:s.id,daire_id:d.id,tarih:tr,tutar:kt,yontem:y,aciklama:n};await yaz("kiraodemeleri",id,k);S.kiraodemeleri[id]={...k,id};sonuc.kiraId=id}
-      if(at>0){const id=yeniId(),k={daire_id:d.id,sakin_id:h.aktif_sakin_id,tarih:tr,tutar:at,yontem:y,aciklama:n};await yaz("odemeler",id,k);S.odemeler[id]={...k,id};sonuc.aidatId=id}
+      const{d,s,sid}=durum,y=secili(sh,"t-y"),n=deger(sh,"t-n").trim(),sonuc={did:d.id,sid},no=makbuzNo(tr);
+      if(kt>0){const id=yeniId(),k={sakin_id:s.id,daire_id:d.id,tarih:tr,tutar:kt,yontem:y,aciklama:n,makbuz_no:no};await yaz("kiraodemeleri",id,k);S.kiraodemeleri[id]={...k,id};sonuc.kiraId=id}
+      if(at>0){const id=yeniId(),k={daire_id:d.id,sakin_id:sid||"",tarih:tr,tutar:at,yontem:y,aciklama:n,makbuz_no:no};await yaz("odemeler",id,k);S.odemeler[id]={...k,id};sonuc.aidatId=id}
       C=hesapla();tahsilatSonrasi(sonuc)}));
   });
 }
-function tahsilatSonrasi({did,kiraId,aidatId}){
-  const d=S.daireler[did],s=C.aktifSakin(did),A=S.ayar,h=C.hesap(did),kh=s&&(s.kiralar||[]).length?C.kiraHesap(s.id):null;
-  const ko=kiraId?S.kiraodemeleri[kiraId]:null,ao=aidatId?S.odemeler[aidatId]:null,top=(ko?.tutar||0)+(ao?.tutar||0),tarih=(ko||ao).tarih;
-  const kalan=(h.bakiye<-0.004?-h.bakiye:0)+(kh&&kh.bakiye<-0.004?-kh.bakiye:0);
+function odeyenDurum(did,sid){const s=sid?S.sakinler[sid]:null,ab=kisiAidat(did,sid||""),kh=s&&(s.kiralar||[]).length?C.kiraHesap(s.id):null;
+  return{s,kalan:yuv((ab<-0.004?-ab:0)+(kh&&kh.bakiye<-0.004?-kh.bakiye:0)),ab,kh}}
+function tahsilatSonrasi({did,kiraId,aidatId,sid}){
+  const ko=kiraId?S.kiraodemeleri[kiraId]:null,ao=aidatId?S.odemeler[aidatId]:null;if(sid===undefined)sid=(ko||ao).sakin_id||"";
+  const d=S.daireler[did],A=S.ayar,{s,kalan}=odeyenDurum(did,sid);
+  const top=(ko?.tutar||0)+(ao?.tutar||0),tarih=(ko||ao).tarih;
   const kalemler=[ko?"kira "+para(ko.tutar):"",ao?"aidat "+para(ao.tutar):""].filter(Boolean).join(" + ");
   const metin=`Merhaba${s?" "+s.ad:""},\n${A.apartman_adi} Daire ${d.no} için ${tarihYaz(tarih)} tarihli ${para(top)} ödemeniz (${kalemler}) alınmıştır. Teşekkür ederiz.\n${kalan>0.004?"Kalan tutar: "+para(kalan):"Bekleyen ödemeniz bulunmuyor."}\n\n${A.yonetici_ad||""}`;
-  const tel=C.oturanTel(d);
-  ac(`<h2>✅ ${para(top)} kaydedildi</h2><div class="info ${kalan>0.004?"bad":"ok"}">Daire ${esc(d.no)} · ${esc(s?.ad||C.oturanAdi(d))}<br><span style="font-weight:500">${esc(kalemler)}</span><br>${kalan>0.004?"Kalan: "+para(kalan):"Bekleyen ödeme kalmadı ✔"}</div>
+  const tel=s?.tel||C.oturanTel(d);
+  ac(`<h2>✅ ${para(top)} kaydedildi</h2><div class="info ${kalan>0.004?"bad":"ok"}">Daire ${esc(d.no)} · ${esc(s?.ad||(sid===""?"Ev sahibi":C.oturanAdi(d)))}<br><span style="font-weight:500">${esc(kalemler)}</span><br>${kalan>0.004?"Kalan: "+para(kalan):"Bekleyen ödeme kalmadı ✔"}</div>
     <div class="actions">${tel?`<a class="btn go" href="${esc(waLink(tel,metin))}" target="_blank" rel="noopener">WhatsApp teşekkür mesajı</a>`:""}<button class="btn" id="mk">Makbuz (PDF)</button><button class="btn" data-kapat>Tamam</button></div>`,sh=>{
-    sh.querySelector("#mk").addEventListener("click",()=>pdfYap("makbuz2",{did,kiraId,aidatId}))});
+    sh.querySelector("#mk").addEventListener("click",()=>pdfYap("makbuz2",{did,kiraId,aidatId,sid}))});
 }
 function digerMenu(did){
   const d=S.daireler[did],s=C.aktifSakin(did),kiraVar=s&&(s.kiralar||[]).length;
@@ -1437,17 +1661,18 @@ function digerMenu(did){
     <button class="btn" data-is="daire" data-d="${esc(did)}">✎ Bilgileri düzenle</button>
     <button class="btn" data-is="kiraci" data-d="${esc(did)}">Kiracı değişti / taşınma</button>
     ${kiraVar?`<button class="btn" data-is="kira-artis" data-s="${esc(s.id)}">Kira artışı</button>`:""}
+    ${s&&s.depozito>0?`<button class="btn" data-is="depozito" data-d="${esc(s.id)}">Depozito ${s.depozito_iade?"iadesi (kayıtlı)":"iadesi (taşınırken)"}</button>`:""}
+    ${s?`<button class="btn" data-is="belge-ekle" data-d="${esc(s.id)}">Belge ekle (sözleşme, kimlik…)</button>`:""}
     <button class="btn" data-is="pdf-dokum" data-d="${esc(did)}">Aidat hesap dökümü (PDF)</button>
     <button class="btn" data-is="daire-cikar" data-d="${esc(did)}">${d.aktif===false?"Daireyi geri al":"Daireyi listeden çıkar"}</button>
     </div><div class="actions"><button class="btn" data-kapat>Kapat</button></div>`);
 }
-function pdfMakbuz2(r,{did,kiraId,aidatId}){
-  const d=S.daireler[did],s=C.aktifSakin(did),A=S.ayar,h=C.hesap(did),kh=s&&(s.kiralar||[]).length?C.kiraHesap(s.id):null;
-  const ko=kiraId?S.kiraodemeleri[kiraId]:null,ao=aidatId?S.odemeler[aidatId]:null,o=ko||ao;
-  pBaslik(r,"Tahsilat Makbuzu","Makbuz no: "+(kiraId||aidatId).toUpperCase());
-  pTablo(r,["Makbuz bilgisi",""],[["Tarih",tarihYaz(o.tarih)],["Daire","Daire "+d.no],["Ödeyen",s?.ad||C.oturanAdi(d)],["Ödeme şekli",o.yontem],...(o.aciklama?[["Açıklama",o.aciklama]]:[])],{kol:{1:sag}});
+function pdfMakbuz2(r,{did,kiraId,aidatId,sid}){
+  const ko=kiraId?S.kiraodemeleri[kiraId]:null,ao=aidatId?S.odemeler[aidatId]:null,o=ko||ao;if(sid===undefined)sid=o.sakin_id||"";
+  const d=S.daireler[did],A=S.ayar,{s,kalan}=odeyenDurum(did,sid);
+  pBaslik(r,"Tahsilat Makbuzu","Makbuz no: "+makbuzYaz(o,kiraId||aidatId));
+  pTablo(r,["Makbuz bilgisi",""],[["Tarih",tarihYaz(o.tarih)],["Daire","Daire "+d.no],["Ödeyen",s?.ad||(sid===""?"Ev sahibi":C.oturanAdi(d))],["Ödeme şekli",o.yontem],...(o.aciklama?[["Açıklama",o.aciklama]]:[])],{kol:{1:sag}});
   pTablo(r,["Ne için","Tutar"],[...(ko?[["Kira",para(ko.tutar)]]:[]),...(ao?[["Aidat / ortak gider",para(ao.tutar)]]:[])],{kol:{1:sag},foot:["Toplam alınan",para((ko?.tutar||0)+(ao?.tutar||0))]});
-  const kalan=(h.bakiye<-0.004?-h.bakiye:0)+(kh&&kh.bakiye<-0.004?-kh.bakiye:0);
   pKutu(r,`Yukarıdaki tutar teslim alınmıştır.\nGüncel durum: ${kalan>0.004?"kalan "+para(kalan):"bekleyen ödeme yok"}`);
   r.y+=14;r.doc.setFont("DV","normal");r.doc.setFontSize(10);r.doc.setTextColor(23,32,44);r.doc.text("Teslim alan: "+(A.yonetici_ad||""),15,r.y);r.doc.setTextColor(...P.gri);r.doc.text("İmza: ..............................",15,r.y+10);
 }
