@@ -777,8 +777,8 @@ function ayarlarHTML(){
 }
 function giderSec(){
   ac(`<h2>Gider ekle</h2><div class="menu">
-    <button class="btn" data-is="gider"><b>Bu aya ait gider</b><br><span class="small muted">Fatura, malzeme, tamir gibi</span></button>
-    <button class="btn" data-is="duz-yeni"><b>Her ay olan gider</b><br><span class="small muted">Temizlikçi, asansör bakımı gibi; her ay kendiliğinden eklenir</span></button></div>
+    <button class="btn" data-is="gider"><b>Bu aya ait gider</b><br><span class="small muted">Elektrik, su faturası, malzeme, tamir gibi tutarı değişenler (yuvarlama burada)</span></button>
+    <button class="btn" data-is="duz-yeni"><b>Her ay aynı tutarda olan gider</b><br><span class="small muted">Temizlikçi, asansör bakımı gibi; her ay kendiliğinden eklenir</span></button></div>
     <div class="actions"><button class="btn" data-kapat>Vazgeç</button></div>`);
 }
 /* ================================================================ karşılama / kurulum */
@@ -1080,7 +1080,7 @@ function duzenliFormu(zid){
   const te=z?((z.tutarlar||[]).filter(t=>t.bas<=buAy()).sort((a,b)=>a.bas.localeCompare(b.bas)).pop()||z.tutarlar?.[0]||{}):{};const simdi=z?te.tutar:"",simdiTip=te.tip==="daire_basi"?"daire_basi":"toplam";
   const doluSay=C.aktif.filter(d=>C.sakinOAy(d.id,buAy())).length;
   const kat=S.ayar.kategoriler||VARSAYILAN_KAT;
-  ac(`<h2>Sabit aylık gider</h2><p class="note">Temizlikçi, asansör bakımı gibi her ay aynı olan giderler. Bir kere yazın, her ayın başında kendiliğinden giderlere eklenir.</p>
+  ac(`<h2>Sabit aylık gider</h2><p class="note">Temizlikçi, asansör bakımı gibi her ay <b>aynı tutarda</b> olan giderler. Bir kere yazın, her ayın başında kendiliğinden giderlere eklenir.<br>Elektrik, su gibi tutarı her ay değişen faturaları burada değil, <b>Gider ekle › Bu aya ait gider</b>'den girin; yuvarlama da oradadır.</p>
     <div class="f"><label for="z-k">Ne için?</label><input id="z-k" list="z-kl" value="${esc(z?.kategori||"")}"><datalist id="z-kl">${kat.map(k=>`<option value="${esc(k)}">`).join("")}</datalist></div>
     <div class="f"><label>Ücret nasıl?</label>${seg("z-u",["Aylık toplam tutar","Daire başı (sadece dolu daireler)"],simdiTip==="daire_basi"?"Daire başı (sadece dolu daireler)":"Aylık toplam tutar")}</div>
     <div class="f"><label for="z-t" id="z-tl">Aylık tutar (TL)</label><input id="z-t" inputmode="decimal" value="${simdi!==""&&simdi!=null?NF2.format(simdi):""}"><div class="small muted" id="z-ton"></div></div>
