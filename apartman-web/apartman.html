@@ -1457,9 +1457,14 @@ async function pdfKaydet(blob,dosya){
 function pdfOnizle(blob,dosya,baslik){
   ac(`<div class="pv-bas"><h2 style="margin:0">${esc(baslik.replace(/Dokumu/g,"Dökümü").replace(/Yillik/g,"Yıllık").replace(/Cizelgesi/g,"Çizelgesi").replace(/Borclu/g,"Borçlu").replace(/\bIadesi\b/g,"İadesi").replace(/\bIade\b/g,"İade").replace(/Kayitlar/g,"Kayıtlar"))}</h2><button class="iconbtn" data-kapat aria-label="Kapat">✕</button></div>
     <div id="pv" class="pv"><div class="loading">Önizleme hazırlanıyor…</div></div>
-    <div class="actions pv-alt"><button class="btn pri" id="pv-k">${downloads?"Kaydet / Paylaş":"Kaydetme bu görünümde yok"}</button><button class="btn" data-kapat>Kapat</button></div>`,async sh=>{
-    sh.classList.add("sheet-pv");const k=sh.querySelector("#pv-k");if(!downloads)k.disabled=true;
-    k.addEventListener("click",()=>pdfKaydet(blob,dosya));
+    <div class="actions pv-alt"><button class="btn pri" id="pv-k">${downloads||navigator.share?"Kaydet / Paylaş":"Kaydetme bu görünümde yok"}</button><button class="btn" data-kapat>Kapat</button></div>`,async sh=>{
+    sh.classList.add("sheet-pv");const k=sh.querySelector("#pv-k");if(!downloads&&!navigator.share)k.disabled=true;
+    /* önce telefonun kendi paylaşım ekranı (WhatsApp vb.); izin yoksa Claude'un kaydetme penceresi */
+    k.addEventListener("click",async()=>{
+      try{const f=new File([blob],dosya,{type:"application/pdf"});
+        if(navigator.canShare&&navigator.share&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}
+      catch(e){if(e&&e.name==="AbortError")return}
+      pdfKaydet(blob,dosya)});
     const pv=sh.querySelector("#pv");
     try{await scriptYukle("pdfjs");const lib=window.pdfjsLib;lib.GlobalWorkerOptions.workerSrc=KUTUP.pdfjs.replace("pdf.min.js","pdf.worker.min.js");
       const pdf=await lib.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise;pv.innerHTML="";
