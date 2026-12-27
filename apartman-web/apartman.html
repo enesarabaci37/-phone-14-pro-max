@@ -177,6 +177,11 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-
 .wrap>.info{margin:0;padding:14px 16px;border-radius:16px}
 .info.bad{background:var(--warn-bg);color:var(--warn)} .info.ok{background:var(--ok-bg);color:var(--ok)} .info.n{background:var(--soft)}
 .sheet .actions{margin-top:16px}
+.sheet.sheet-pv{max-width:900px;display:flex;flex-direction:column;height:calc(100% - 24px);padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+.pv-bas{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.pv{flex:1;min-height:0;overflow:auto;background:var(--soft);border-radius:12px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.pv canvas{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.18);border-radius:2px;max-width:100%}
+.pv-alt{margin-top:12px!important}
 .warnline{color:var(--bad);font-weight:600}
 .loading{padding:40px 16px;color:var(--muted);text-align:center}
 /* eski tablo satırı (karşılama ekranında kullanılabilir) */
@@ -224,6 +229,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-
   .r .tar{flex-basis:60px;font-size:12px}
   .sheet-bg{align-items:flex-end;padding:0}
   .sheet{border-radius:18px 18px 0 0;max-height:92%}
+  .sheet.sheet-pv{height:92%;padding-inline:12px}.pv{padding:8px}
 }
 /* geniş ekran: iki sütun ve fazladan sütunlar */
 .iki{display:flex;flex-direction:column;gap:12px}.col{display:flex;flex-direction:column;gap:12px;min-width:0}
@@ -1285,7 +1291,7 @@ function kurulumFormu(){
 
 /* ================================================================ Windows programından aktarma */
 /* gerektiğinde yüklenen kütüphaneler (açılışı yavaşlatmasın) */
-const KUTUP={zip:"https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js",xlsx:"https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"};
+const KUTUP={pdfjs:"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",zip:"https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js",xlsx:"https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"};
 function scriptYukle(k){return scriptYukle[k]||(scriptYukle[k]=new Promise((ok,hata)=>{const s=document.createElement("script");s.src=KUTUP[k];s.onload=ok;s.onerror=()=>{scriptYukle[k]=null;hata(new Error("Gerekli araç yüklenemedi. İnternet bağlantınızı kontrol edin."))};document.head.appendChild(s)}))}
 /* yedekte saklanan dosyalar: fiş fotoğrafları ve belgeler */
 function dosyaIdleri(){const l=new Set();for(const g of Object.values(S.giderler))for(const f of g.fisler||[])l.add(f);
@@ -1422,7 +1428,6 @@ function pAciklama(r,l){const{doc}=r,h=SIKI?4.6:6;let x=15;l.forEach(([b,y,t])=>
 
 async function pdfYap(tur,arg={}){
   if(!window.jspdf||!window.jspdf.jsPDF?.API?.autoTable)return toast("PDF aracı yüklenemedi. İnternet bağlantınızı kontrol edip sayfayı yenileyin.");
-  if(!downloads)return toast("Bu görünümde dosya kaydedilemiyor. Sayfayı claude.ai'de ya da Claude uygulamasında açın.");
   toast("PDF hazırlanıyor…");
   try{SIKI=0;
     let r,ad;const isim=UI.isim,A=S.ayar;
@@ -1439,9 +1444,32 @@ async function pdfYap(tur,arg={}){
     pdfCerceve(r);SIKI=0;
     const blob=r.doc.output("blob");
     const dosya=(A.apartman_adi+" - "+ad).replace(/[\\/:*?"<>|]/g,"_")+".pdf";
-    try{await downloads.save({filename:dosya,data:blob});toast("PDF hazır.")}
-    catch(e){if(e?.code==="declined")return;if(e?.code==="rate_limited")return toast("Az önceki kaydetme ekranı hâlâ açık.");if(e?.code==="host_unavailable")return toast("Bu uygulama dosya kaydedemiyor; sayfayı tarayıcıda açın.");toast("PDF kaydedilemedi.")}
+    document.getElementById("toast").hidden=true;
+    pdfOnizle(blob,dosya,ad);
   }catch(e){console.error(e);toast("PDF oluşturulamadı: "+(e.message||e))}
+}
+/* PDF önce program içinde gösterilir; kaydetmek ya da paylaşmak isteğe bağlı */
+async function pdfKaydet(blob,dosya){
+  if(!downloads)return toast("Bu görünümde dosya kaydedilemiyor. Sayfayı claude.ai'de ya da Claude uygulamasında açın.");
+  try{await downloads.save({filename:dosya,data:blob});toast("PDF kaydedildi.")}
+  catch(e){if(e?.code==="declined")return;if(e?.code==="rate_limited")return toast("Az önceki kaydetme ekranı hâlâ açık.");if(e?.code==="host_unavailable")return toast("Bu uygulama dosya kaydedemiyor; sayfayı tarayıcıda açın.");toast("PDF kaydedilemedi.")}
+}
+function pdfOnizle(blob,dosya,baslik){
+  ac(`<div class="pv-bas"><h2 style="margin:0">${esc(baslik.replace(/Dokumu/g,"Dökümü").replace(/Yillik/g,"Yıllık").replace(/Cizelgesi/g,"Çizelgesi").replace(/Borclu/g,"Borçlu").replace(/\bIadesi\b/g,"İadesi").replace(/\bIade\b/g,"İade").replace(/Kayitlar/g,"Kayıtlar"))}</h2><button class="iconbtn" data-kapat aria-label="Kapat">✕</button></div>
+    <div id="pv" class="pv"><div class="loading">Önizleme hazırlanıyor…</div></div>
+    <div class="actions pv-alt"><button class="btn pri" id="pv-k">${downloads?"Kaydet / Paylaş":"Kaydetme bu görünümde yok"}</button><button class="btn" data-kapat>Kapat</button></div>`,async sh=>{
+    sh.classList.add("sheet-pv");const k=sh.querySelector("#pv-k");if(!downloads)k.disabled=true;
+    k.addEventListener("click",()=>pdfKaydet(blob,dosya));
+    const pv=sh.querySelector("#pv");
+    try{await scriptYukle("pdfjs");const lib=window.pdfjsLib;lib.GlobalWorkerOptions.workerSrc=KUTUP.pdfjs.replace("pdf.min.js","pdf.worker.min.js");
+      const pdf=await lib.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise;pv.innerHTML="";
+      const gen=Math.max(280,pv.clientWidth-2),dpr=Math.min(2,window.devicePixelRatio||1);
+      for(let i=1;i<=pdf.numPages;i++){if(!sh.isConnected)return;const sayfa=await pdf.getPage(i),v1=sayfa.getViewport({scale:1}),olcek=gen/v1.width,v=sayfa.getViewport({scale:olcek*dpr});
+        const c=document.createElement("canvas");c.width=Math.floor(v.width);c.height=Math.floor(v.height);c.style.width=Math.floor(v.width/dpr)+"px";c.style.height=Math.floor(v.height/dpr)+"px";c.setAttribute("aria-label","Sayfa "+i);
+        pv.appendChild(c);await sayfa.render({canvasContext:c.getContext("2d"),viewport:v}).promise}
+      if(pdf.numPages>1)pv.insertAdjacentHTML("afterbegin",`<div class="small muted" style="text-align:center">${pdf.numPages} sayfa</div>`)}
+    catch(e){console.warn(e);pv.innerHTML=`<div class="empty">Önizleme gösterilemedi. “Kaydet / Paylaş” ile dosyayı açabilirsiniz.</div>`}
+  });
 }
 function pdfAylik(r,m,isim){
   const sat=C.ayTablosu(m),say=sat.filter(s=>s.durum!=="yok"&&s.durum!=="bos"&&!s.bosDaire),odeyen=say.filter(s=>s.durum==="odedi").length;
