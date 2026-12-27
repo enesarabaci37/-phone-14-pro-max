@@ -1457,7 +1457,8 @@ async function pdfKaydet(blob,dosya){
 function pdfOnizle(blob,dosya,baslik){
   ac(`<div class="pv-bas"><h2 style="margin:0">${esc(baslik.replace(/Dokumu/g,"Dökümü").replace(/Yillik/g,"Yıllık").replace(/Cizelgesi/g,"Çizelgesi").replace(/Borclu/g,"Borçlu").replace(/\bIadesi\b/g,"İadesi").replace(/\bIade\b/g,"İade").replace(/Kayitlar/g,"Kayıtlar"))}</h2><button class="iconbtn" data-kapat aria-label="Kapat">✕</button></div>
     <div id="pv" class="pv"><div class="loading">Önizleme hazırlanıyor…</div></div>
-    <div class="actions pv-alt"><button class="btn pri" id="pv-k">${downloads||navigator.share?"Kaydet / Paylaş":"Kaydetme bu görünümde yok"}</button><button class="btn" data-kapat>Kapat</button></div>`,async sh=>{
+    <div class="actions pv-alt"><button class="btn pri" id="pv-k">${downloads||navigator.share?"Kaydet / Paylaş":"Kaydetme bu görünümde yok"}</button><button class="btn" data-kapat>Kapat</button></div>
+    ${/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)?`<p class="small muted" style="margin:8px 2px 0">WhatsApp'a göndermek için: <b>Kaydet / Paylaş</b> → <b>Dosyayı kaydet</b> → açılan sayfada sol alttaki <b>paylaş (⬆)</b> simgesi → WhatsApp.</p>`:""}`,async sh=>{
     sh.classList.add("sheet-pv");const k=sh.querySelector("#pv-k");if(!downloads&&!navigator.share)k.disabled=true;
     /* önce telefonun kendi paylaşım ekranı (WhatsApp vb.); izin yoksa Claude'un kaydetme penceresi */
     k.addEventListener("click",async()=>{
