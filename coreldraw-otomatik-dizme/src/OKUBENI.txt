@@ -1,0 +1,35 @@
+ATÖLYE ARAÇLARI - OTOMATİK DİZME  /  KURULUM
+=============================================
+
+Kurulum CorelDRAW'un içinden yapılır (bir kez, 2 dakika).
+
+1. CorelDRAW'u KAPATIP YENİDEN AÇIN.
+   (Daha önce elle eklenen parçalar silindiyse bu şart.)
+
+2. Yeni BOŞ bir belge açın:  Dosya > Yeni  > Tamam
+
+3. Alt+F11 ile Betik Düzenleyicisini açın.
+
+4. Soldaki listede yeni belgenin projesine tıklayın:
+      VBAProject (İsimsiz-1)      <-- GlobalMacros DEĞİL
+
+5. File > Import File...  ile bu klasördeki  Kurulum.bas  dosyasını seçin.
+   Listede "Modules > AtolyeKurulum" belirir.
+
+6. AtolyeKurulum'a çift tıklayın, açılan kodda
+      Public Sub Kur()
+   satırının içine bir kere tıklayın ve F5'e basın.
+
+7. "Kurulum tamamlandı" mesajı gelir, üst bara logolu düğme eklenir.
+
+8. Düzenleyiciyi kapatın. Boş belgeyi KAYDETMEDEN kapatın.
+
+Bundan sonra CorelDRAW her açıldığında düğme kendiliğinden gelir.
+
+GÜNCELLEME: Yeni sürümün Kurulum.bas dosyasıyla aynı adımları tekrarlayın.
+Ön ayarlarınız korunur.
+
+DOSYALAR: Program simge ve logosunu D:\AtolyeAraclari klasörüne yazar
+(D: yoksa AppData\AtolyeAraclari). Kurulum ZIP'ini de D:\ altında tutabilirsiniz.
+
+SORUN OLURSA: Çıkan mesajın ekran görüntüsünü gönderin.

@@ -308,12 +308,42 @@ Private Function K_modAtolye_1() As String
     s = s & "           ""üst bardaki bir araç çubuğuna sürükleyip bırakın."", vbExclamation, ""Atölye Araçları""" & vbCrLf
     s = s & "End Sub" & vbCrLf
     s = s & "" & vbCrLf
-    s = s & "' Simge dosyasını %APPDATA%\AtolyeAraclari klasörüne yazar" & vbCrLf
+    s = s & "' Programın dosyaları (simge, logo) için klasör:" & vbCrLf
+    s = s & "' D:\AtolyeAraclari, D: yoksa veya yazılamazsa %APPDATA%\AtolyeAraclari" & vbCrLf
+    s = s & "Public Function DosyaKlasoru() As String" & vbCrLf
+    s = s & "    Dim adaylar As Variant, i As Long, k As String" & vbCrLf
+    s = s & "    adaylar = Array(""D:\AtolyeAraclari"", Environ$(""APPDATA"") & ""\AtolyeAraclari"")" & vbCrLf
+    s = s & "    For i = 0 To UBound(adaylar)" & vbCrLf
+    s = s & "        k = adaylar(i)" & vbCrLf
+    s = s & "        If KlasorHazir(k) Then" & vbCrLf
+    s = s & "            DosyaKlasoru = k" & vbCrLf
+    s = s & "            Exit Function" & vbCrLf
+    s = s & "        End If" & vbCrLf
+    s = s & "    Next i" & vbCrLf
+    s = s & "End Function" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "Private Function KlasorHazir(ByVal k As String) As Boolean" & vbCrLf
+    s = s & "    Dim f As Integer, deneme As String" & vbCrLf
+    s = s & "    On Error GoTo Yok" & vbCrLf
+    s = s & "    If Dir$(VBA.Left$(k, 3), vbDirectory) = """" Then Exit Function" & vbCrLf
+    s = s & "    If Dir$(k, vbDirectory) = """" Then MkDir k" & vbCrLf
+    s = s & "    deneme = k & ""\_yazma_denemesi.tmp""" & vbCrLf
+    s = s & "    f = FreeFile" & vbCrLf
+    s = s & "    Open deneme For Output As #f" & vbCrLf
+    s = s & "    Close #f" & vbCrLf
+    s = s & "    Kill deneme" & vbCrLf
+    s = s & "    KlasorHazir = True" & vbCrLf
+    s = s & "    Exit Function" & vbCrLf
+    s = s & "Yok:" & vbCrLf
+    s = s & "    KlasorHazir = False" & vbCrLf
+    s = s & "End Function" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "' Simge / logo dosyasını DosyaKlasoru() içine yazar" & vbCrLf
     s = s & "Private Function IkonYaz(ByVal dosyaAdi As String, ByVal hx As String) As String" & vbCrLf
     s = s & "    Dim klasor As String, yol As String, b() As Byte, i As Long, f As Integer" & vbCrLf
     s = s & "    On Error GoTo Hata" & vbCrLf
-    s = s & "    klasor = Environ$(""APPDATA"") & ""\AtolyeAraclari""" & vbCrLf
-    s = s & "    If Dir$(klasor, vbDirectory) = """" Then MkDir klasor" & vbCrLf
+    s = s & "    klasor = DosyaKlasoru()" & vbCrLf
+    s = s & "    If klasor = """" Then GoTo Hata" & vbCrLf
     s = s & "    yol = klasor & ""\"" & dosyaAdi" & vbCrLf
     s = s & "    If Dir$(yol) <> """" Then Kill yol" & vbCrLf
     s = s & "    ReDim b(0 To Len(hx) \ 2 - 1)" & vbCrLf
@@ -454,17 +484,17 @@ Private Function K_modAtolye_1() As String
     s = s & "    s = s & ""2ABEA32AC1A52BC2A62BC3A72BC2A72AC1A62ABFA429BCA128B79D2BB79C2AB69E29B59C28B69C28B69C28B69C28B69C29B69C28B79D2BB79EE2F5F1FFFFFFFDFEFEFFFFFFFEFEFFFEFEFF6363EA4647F24344E84546EBE0E0F9FEFEFEF7F8F0AAB21CA7B00BA3AC0CA4AD0BA4AD0BA4AD0BA5AE0DAAB30D""" & vbCrLf
     s = s & "    s = s & ""E8ECCAFFFFFFC9ECE42ABEA32AB79E2BB79C2AB79C29BA9F2AC1A62BC2A729B99E3ABBA350C3AF65C8B872CEBF7ACFC076CDBF6CCDBC5BC6B344BFA92CB89E2AC0A42BC3A729B99E28B59B28B69C28B69C28B69C2AB79D29BCA247BFAAFCFEFEFFFFFFFEFEFEFFFFFFFCFCFFFFFFFF8B8CF04849F9494AEA""" & vbCrLf
     s = s & "    s = s & ""4849FAA0A1F3FFFFFFFFFFFFC8CE6FB0B90CA4AD0FA4AD0BA4AD0BA4AD0BA4AE0EACB50CB6BD3FFDFEFEFFFFFF7CD0C12CC6AA2ABDA22AC0A53BBDA56FCFBEA8E2D7D4F0EBF3FCF9FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF8FCFCE2F4F2BCE9E086D7C837BCA329B89E29B59B28B69C28B69C""" & vbCrLf
+    K_modAtolye_1 = s
+End Function
+
+Private Function K_modAtolye_2() As String
+    Dim s As String
     s = s & "    s = s & ""2AB69E2BC2A673CFBDFFFFFFFDFFFEFFFFFFFFFFFFFCFCFFFFFFFFBABBF64748F84748E84546F15A5BE9FAFAFDFEFEFFEEF0D5A7B20EA6AF0DA4AD0BA4AD0BA4AD0BA4AD0BA3AD0EB0B90CD1D68BFFFFFFF4FAF754C6B163CCB9B7E7DEEFF9F7FFFFFFFFFFFFFFFFFFFFFFFFEDEDFDDFE1FBD9DBF9D8DAF8""" & vbCrLf
     s = s & "    s = s & ""DDE0FAE9EBFCF7F8FEFFFFFFFFFFFFFFFFFFFFFFFF55C4B02ABEA32BB79C28B69C28B69C2AB69E2BC2A6ACE2D8FFFFFFFCFEFDFFFFFFFFFFFFFDFDFFFFFFFFE8E8FC4647EA4344EA4445E74748F6C2C3F6FFFFFFFFFFFFBEC557AEB80CA5AD0FA4AD0BA4AD0BA4AD0BA4AD0CA6B00EABB40EE7E9C3FFFFFF""" & vbCrLf
     s = s & "    s = s & ""F8FBF8FFFFFFFFFFFFFFFFFFFCFEFEFAFCFEFCFEFE9A9BF24F50F74647E94445EC4445EC4344E94A4BEA585AEC7272F6CFD1F7FDFEFEEEF8F737BAA229BA9F29B59B28B69C28B69C28B79D2BB79FE2F5F1FFFFFFFDFEFEFFFFFFFFFFFFFFFFFFFDFDFFFFFFFF6C6CEB4647F44747EA4647F56E6EECFFFFFF""" & vbCrLf
     s = s & "    s = s & ""FFFFFFECEECEA8B10CA5AE0DA4AD0BA4AD0BA4AD0BA4AD0BA4AD0DA8B10CAFB81FF1F3DEFFFFFFFDFEFBFCFEFEFEFFFFFFFFFFFEFEFFFFFFFF7373EE4849F94445E84344E94344E94344E94445EB4445EE4849FBCFD1F8FFFFFFD6EFEC29B89D29B69C28B69C28B69C2BB79C2ABEA355C4B0FFFFFFFEFFFF""" & vbCrLf
     s = s & "    s = s & ""FFFFFFFFFFFFFFFFFFFFFFFFFCFCFFFFFFFFA5A6F34849FA4647E84344E84647F3CDCEF8FFFFFFFFFFFFC1C85FAFB90CA3AD0EA4AD0BA4AD0BA4AD0BA4AD0BA3AC0DABB50CB3BC2FF4F5E6FFFFFFFDFEFBFFFFFFFEFEFFFFFFFFFBFBFE5A5BE94647EF4344E84344E94344E94344E94445E84546ED5557E9""" & vbCrLf
     s = s & "    s = s & ""F6F8FDFFFFFFB0E3DA2BC1A62AB69E28B69C28B69C2AB69D2BC3A796DACEFFFFFFFCFEFEFFFFFFFFFFFFFFFFFFFFFFFFFEFEFFFFFFFFE2E2FB4748EC4445E94445E84648F56D6EEBFFFFFFFEFEFFF3F4E0A9B215A7B00DA3AC0CA4AD0BA4AD0BA4AD0BA4AD0BA3AD0EACB60CB4BD31F3F4E1FFFFFFFEFEFB""" & vbCrLf
-    K_modAtolye_1 = s
-End Function
-
-Private Function K_modAtolye_2() As String
-    Dim s As String
     s = s & "    s = s & ""FDFDFFFFFFFFE4E4FB4647EA4344EA4445E84344E94344E94344E94647E94849F88181F0FFFFFFFFFFFF80D3C42BC3A72AB69D28B69C28B69C29B69C2BBA9FDCF3EFFFFFFFFDFFFEFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFDFDFFFFFFFF6E70EC4849F54445E84445E84748F7C1C2F6FFFFFFFFFFFFD1D68A""" & vbCrLf
     s = s & "    s = s & ""B1BB0CA4AC0FA4AD0BA4AD0BA4AD0BA4AD0BA4AD0BA3AD0EACB50CB1B928ECEECEFFFFFFFCFCFEFEFEFEBCBDF64748F74445E84344E94344E94344E94344E94445E74748F8B8B8F5FFFFFFFCFDFD4CC1AB2ABDA22AB69D28B69C2BB79C2BBFA45AC5B1FFFFFFFDFEFEFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF""" & vbCrLf
     s = s & "    s = s & ""FFFFFFFCFCFFFFFFFFB8B8F54849F84445E74445E84647F05A5BECF8F8FEFDFDFEFDFDFBB5BC3AACB50CA4AE0EA4AD0BA4AD0BA4AD0BA4AD0BA4AD0BA3AD0EAAB30BACB416DDE0A6FEFEFFFFFFFF8A8AEF4849F94647E84344E94344E94344E94445E84445EC4C4DEBEBEDFBFFFFFFDCF2EF2BB99E29B69C""" & vbCrLf
@@ -524,7 +554,7 @@ Private Function K_frmDizme_1() As String
     s = s & "Private Const MAKS_ONIZLEME As Long = 1500" & vbCrLf
     s = s & "Private Const ARAMA_SAYISI As Long = 40" & vbCrLf
     s = s & "Private Const VARSAYILAN_AD As String = ""Varsayılan""" & vbCrLf
-    s = s & "Private Const VARSAYILAN_AYAR As String = ""birim=1;gen=1000;yuk=700;kenar=5;bosluk=3;adet=1;dondur=1;kalite=1;baslangic=0;kontur=1;sayfa=0;cerceve=1;etiket=1;grupla=0;sayfaboyut=0;plakayer=0;plakaara=50;canli=1""" & vbCrLf
+    s = s & "Private Const VARSAYILAN_AYAR As String = ""birim=1;gen=1000;yuk=700;kenar=5;bosluk=3;adet=1;dondur=1;kalite=1;baslangic=0;kontur=1;sayfa=0;cerceve=1;etiket=1;grupla=0;sayfaboyut=0;plakayer=0;plakaara=50;canli=1;rulo=1;kopya=0""" & vbCrLf
     s = s & "Private Const FONT_NORMAL As String = ""Segoe UI""" & vbCrLf
     s = s & "Private Const FONT_INCE As String = ""Segoe UI Semilight""" & vbCrLf
     s = s & "Private Const FONT_KALIN As String = ""Segoe UI Semibold""" & vbCrLf
@@ -546,6 +576,8 @@ Private Function K_frmDizme_1() As String
     s = s & "Private rS() As Long, rX() As Double, rY() As Double, rR() As Boolean" & vbCrLf
     s = s & "Private rSheets As Long" & vbCrLf
     s = s & "Private ortaKay() As Double" & vbCrLf
+    s = s & "Private ustY() As Double" & vbCrLf
+    s = s & "Private pRulo As Boolean" & vbCrLf
     s = s & "Private pMatW As Double, pMatH As Double, pKenar As Double, pGap As Double" & vbCrLf
     s = s & "Private pSW As Double, pSH As Double, pBasla As Long, pKontur As Boolean" & vbCrLf
     s = s & "Private gosterPlaka As Long" & vbCrLf
@@ -556,6 +588,8 @@ Private Function K_frmDizme_1() As String
     s = s & "Private yukleniyor As Boolean" & vbCrLf
     s = s & "Private birimCarpan As Double" & vbCrLf
     s = s & "Private birimIdx As Long" & vbCrLf
+    s = s & "Private konumTamam As Boolean" & vbCrLf
+    s = s & "Private kutuDeger(1 To 4) As MSForms.Label" & vbCrLf
     s = s & "" & vbCrLf
     s = s & "' --- Renkler" & vbCrLf
     s = s & "Private rAna As Long, rYazi As Long, rAciklama As Long, rCizgi As Long" & vbCrLf
@@ -575,15 +609,16 @@ Private Function K_frmDizme_1() As String
     s = s & "Private WithEvents cmbOnAyar As MSForms.ComboBox" & vbCrLf
     s = s & "Private WithEvents btnKaydet As MSForms.CommandButton" & vbCrLf
     s = s & "Private WithEvents btnSil As MSForms.CommandButton" & vbCrLf
-    s = s & "Private WithEvents tglMm As MSForms.ToggleButton" & vbCrLf
-    s = s & "Private WithEvents tglCm As MSForms.ToggleButton" & vbCrLf
-    s = s & "Private WithEvents tglM As MSForms.ToggleButton" & vbCrLf
+    s = s & "Private WithEvents btnMm As MSForms.CommandButton" & vbCrLf
+    s = s & "Private WithEvents btnCm As MSForms.CommandButton" & vbCrLf
+    s = s & "Private WithEvents btnM As MSForms.CommandButton" & vbCrLf
     s = s & "" & vbCrLf
     s = s & "Private txtGen As MSForms.TextBox, txtYuk As MSForms.TextBox, txtKenar As MSForms.TextBox" & vbCrLf
     s = s & "Private txtBosluk As MSForms.TextBox, txtAdet As MSForms.TextBox, txtPlakaAra As MSForms.TextBox" & vbCrLf
     s = s & "Private chkSayfa As MSForms.CheckBox, chkKontur As MSForms.CheckBox" & vbCrLf
     s = s & "Private chkCerceve As MSForms.CheckBox, chkEtiket As MSForms.CheckBox, chkGrupla As MSForms.CheckBox" & vbCrLf
     s = s & "Private chkSayfaBoyut As MSForms.CheckBox, chkCanli As MSForms.CheckBox" & vbCrLf
+    s = s & "Private chkRulo As MSForms.CheckBox, chkKopya As MSForms.CheckBox" & vbCrLf
     s = s & "Private cmbDondur As MSForms.ComboBox, cmbKalite As MSForms.ComboBox, cmbBasla As MSForms.ComboBox" & vbCrLf
     s = s & "Private cmbPlakaYer As MSForms.ComboBox" & vbCrLf
     s = s & "" & vbCrLf
@@ -605,7 +640,7 @@ Private Function K_frmDizme_1() As String
     s = s & "" & vbCrLf
     s = s & "    Me.Caption = ""Atölye Araçları""" & vbCrLf
     s = s & "    Me.Width = 768" & vbCrLf
-    s = s & "    Me.Height = 580" & vbCrLf
+    s = s & "    Me.Height = 600" & vbCrLf
     s = s & "    Me.BackColor = RGB(247, 247, 247)" & vbCrLf
     s = s & "    Me.Font.Name = FONT_NORMAL" & vbCrLf
     s = s & "    Me.Font.Size = 9" & vbCrLf
@@ -623,9 +658,9 @@ Private Function K_frmDizme_1() As String
     s = s & "    Set lb = Etiket(Me, ""Ölçü birimi"", 548, 22, 62, 14)" & vbCrLf
     s = s & "    YaziStili lb, FONT_INCE, 9, rAciklama" & vbCrLf
     s = s & "    lb.TextAlign = fmTextAlignRight" & vbCrLf
-    s = s & "    Set tglMm = BirimDugmesi(""mm"", 616)" & vbCrLf
-    s = s & "    Set tglCm = BirimDugmesi(""cm"", 660)" & vbCrLf
-    s = s & "    Set tglM = BirimDugmesi(""m"", 704)" & vbCrLf
+    s = s & "    Set btnMm = BirimDugmesi(""mm"", 616)" & vbCrLf
+    s = s & "    Set btnCm = BirimDugmesi(""cm"", 660)" & vbCrLf
+    s = s & "    Set btnM = BirimDugmesi(""m"", 704)" & vbCrLf
     s = s & "" & vbCrLf
     s = s & "    Set lb = Etiket(Me, """", 0, 58, 780, 2)" & vbCrLf
     s = s & "    lb.BackStyle = fmBackStyleOpaque" & vbCrLf
@@ -647,6 +682,8 @@ Private Function K_frmDizme_1() As String
     s = s & "    YaziStili lblPlaka, FONT_KALIN, 9, rYazi" & vbCrLf
     s = s & "    lblPlaka.TextAlign = fmTextAlignCenter" & vbCrLf
     s = s & "    Set btnSonraki = Dugme(Me, ChrW(&H203A), 146, 470, 26, 22, ""Sonraki plaka"")" & vbCrLf
+    s = s & "    btnOnceki.Font.Size = 13" & vbCrLf
+    s = s & "    btnSonraki.Font.Size = 13" & vbCrLf
     s = s & "" & vbCrLf
     s = s & "    RenkKutusu 190, RGB(178, 226, 220), RGB(20, 150, 135)" & vbCrLf
     s = s & "    Set lb = Etiket(Me, ""Normal"", 204, 473, 44, 14)" & vbCrLf
@@ -662,9 +699,12 @@ Private Function K_frmDizme_1() As String
     s = s & "    Set lb = Etiket(Me, """", 0, 500, 780, 1)" & vbCrLf
     s = s & "    lb.BackStyle = fmBackStyleOpaque" & vbCrLf
     s = s & "    lb.BackColor = rCizgi" & vbCrLf
-    s = s & "    Set lblBilgi = Etiket(Me, """", 12, 507, 404, 34)" & vbCrLf
-    s = s & "    YaziStili lblBilgi, FONT_NORMAL, 8.5, rYazi" & vbCrLf
-    s = s & "    lblBilgi.WordWrap = True" & vbCrLf
+    s = s & "    KutuEkle 1, ""Kullanılan boy"", 12" & vbCrLf
+    s = s & "    KutuEkle 2, ""Kullanım"", 114" & vbCrLf
+    s = s & "    KutuEkle 3, ""Fire"", 216" & vbCrLf
+    s = s & "    KutuEkle 4, ""Nesne / Plaka"", 318" & vbCrLf
+    s = s & "    Set lblBilgi = Etiket(Me, """", 12, 552, 736, 14)" & vbCrLf
+    s = s & "    YaziStili lblBilgi, FONT_INCE, 8.5, rAciklama" & vbCrLf
     s = s & "" & vbCrLf
     s = s & "    Set btnOnizle = Dugme(Me, ""Yenile"", 424, 510, 70, 28, _" & vbCrLf
     s = s & "        ""Seçimi yeniden okur ve önizlemeyi hesaplar (nesnelere dokunmaz)"")" & vbCrLf
@@ -675,7 +715,9 @@ Private Function K_frmDizme_1() As String
     s = s & "    btnTamam.BackColor = rAna" & vbCrLf
     s = s & "    btnTamam.ForeColor = RGB(255, 255, 255)" & vbCrLf
     s = s & "    btnTamam.Font.Name = FONT_KALIN" & vbCrLf
-    s = s & "    Set btnIptal = Dugme(Me, ""Kapat"", 678, 510, 70, 28, ""Hiçbir şey yapmadan kapatır"")" & vbCrLf
+    s = s & "    btnTamam.Default = True" & vbCrLf
+    s = s & "    btnTamam.ControlTipText = ""Nesneleri dizer ve pencereyi kapatır (Enter)""" & vbCrLf
+    s = s & "    Set btnIptal = Dugme(Me, ""Kapat"", 678, 510, 70, 28, ""Hiçbir şey yapmadan kapatır (Esc)"")" & vbCrLf
     s = s & "    btnIptal.Cancel = True" & vbCrLf
     s = s & "" & vbCrLf
     s = s & "    ' ---------- Ön ayar ----------" & vbCrLf
@@ -710,7 +752,7 @@ Private Function K_frmDizme_1() As String
     s = s & "    Set pg = mp.Pages(0)" & vbCrLf
     s = s & "    BolumBasligi pg, ""MALZEME"", 10, 6, 296" & vbCrLf
     s = s & "    Set txtGen = SayiSatiri(pg, ""Genişlik"", ""Plaka / rulo eni"", 22, True, False, 0)" & vbCrLf
-    s = s & "    Set txtYuk = SayiSatiri(pg, ""Yükseklik"", ""Plaka boyu"", 52, True, False, 0)" & vbCrLf
+    s = s & "    Set txtYuk = SayiSatiri(pg, ""Boy (en fazla)"", ""Rulo / plaka boyu sınırı"", 52, True, False, 0)" & vbCrLf
     s = s & "" & vbCrLf
     s = s & "    Set lb = Etiket(pg, ""Yön"", 10, 82, 150, 14)" & vbCrLf
     s = s & "    Set lb = Etiket(pg, ""En ile boyu yer değiştirir"", 10, 95, 156, 13)" & vbCrLf
@@ -719,7 +761,8 @@ Private Function K_frmDizme_1() As String
     s = s & "        ""Genişlik ile yüksekliği yer değiştirir (plakayı yatay / dikey yapar)"")" & vbCrLf
     s = s & "" & vbCrLf
     s = s & "    Set txtKenar = SayiSatiri(pg, ""Kenar payı"", ""Kenarda boş kalacak pay"", 112, True, False, 0)" & vbCrLf
-    s = s & "    Set chkSayfa = OnaySatiri(pg, ""Sayfa boyutunu malzeme olarak kullan"", """", 142)" & vbCrLf
+    s = s & "    Set chkRulo = OnaySatiri(pg, ""Boyu işe göre kısalt (rulo)"", """", 142, _" & vbCrLf
+    s = s & "        ""Açıksa boy sadece üst sınırdır: dizme nerede biterse plaka orada kesilir. Fire, kullanılan boya göre hesaplanır."")" & vbCrLf
     s = s & "" & vbCrLf
     s = s & "    BolumBasligi pg, ""DİZME"", 10, 166, 296" & vbCrLf
     s = s & "    Set txtBosluk = SayiSatiri(pg, ""Boşluk"", ""Nesneler arası mesafe (kesim payı)"", 182, True, False, 0)" & vbCrLf
@@ -737,20 +780,26 @@ Private Function K_frmDizme_1() As String
     s = s & "    ' ===== SEKME 2: ÇIKTI VE PLAKA =====" & vbCrLf
     s = s & "    Set pg = mp.Pages(1)" & vbCrLf
     s = s & "    BolumBasligi pg, ""PLAKA ÇIKTISI"", 10, 6, 296" & vbCrLf
-    s = s & "    Set chkCerceve = OnaySatiri(pg, ""Plaka çerçevesi çiz"", ""Plaka sınırı ince kırmızı çizgiyle çizilir"", 22)" & vbCrLf
-    s = s & "    Set chkEtiket = OnaySatiri(pg, ""Plaka bilgisini yaz"", ""Plaka no, ölçü ve kullanım oranı altına yazılır"", 54)" & vbCrLf
-    s = s & "    Set chkGrupla = OnaySatiri(pg, ""Plakaları grupla"", ""Her plakanın nesneleri tek grup olur"", 86)" & vbCrLf
-    s = s & "    Set chkSayfaBoyut = OnaySatiri(pg, ""Sayfayı plakaya eşitle"", ""CorelDRAW sayfa ölçüsü plaka ölçüsü olur"", 118)" & vbCrLf
-    s = s & "    Set chkKontur = OnaySatiri(pg, ""Konturu ölçüye kat"", ""Kalın dış çizgiler de hesaba girer"", 150)" & vbCrLf
+    s = s & "    Set chkCerceve = OnaySatiri(pg, ""Plaka çerçevesi çiz (ince kırmızı)"", """", 22, ""Plaka sınırı ince kırmızı çizgiyle çizilir"")" & vbCrLf
+    s = s & "    Set chkEtiket = OnaySatiri(pg, ""Plaka bilgisini altına yaz"", """", 42, ""Plaka no, ölçü, adet ve kullanım oranı plakanın altına yazılır"")" & vbCrLf
+    s = s & "    Set chkGrupla = OnaySatiri(pg, ""Her plakayı grupla"", """", 62, ""Her plakanın nesneleri, çerçeve ve yazıyla birlikte tek grup olur"")" & vbCrLf
+    s = s & "    Set chkKopya = OnaySatiri(pg, ""Orijinalleri yerinde bırak (kopyasını diz)"", """", 82, _" & vbCrLf
+    s = s & "        ""Seçtiğiniz nesneler yerinde kalır, dizilen kopyaları olur"")" & vbCrLf
+    s = s & "    Set chkKontur = OnaySatiri(pg, ""Konturu ölçüye kat"", """", 102, ""Kalın dış çizgiler de ölçüye dahil edilir"")" & vbCrLf
     s = s & "" & vbCrLf
-    s = s & "    BolumBasligi pg, ""BİRDEN FAZLA PLAKA"", 10, 186, 296" & vbCrLf
-    s = s & "    Set cmbPlakaYer = ListeSatiri(pg, ""Yerleşim"", ""Plakalar nereye konsun"", 202, _" & vbCrLf
+    s = s & "    BolumBasligi pg, ""SAYFA"", 10, 132, 296" & vbCrLf
+    s = s & "    Set chkSayfa = OnaySatiri(pg, ""Sayfa boyutunu malzeme olarak kullan"", """", 148, _" & vbCrLf
+    s = s & "        ""Malzeme ölçüsü olarak CorelDRAW sayfa boyutu kullanılır"")" & vbCrLf
+    s = s & "    Set chkSayfaBoyut = OnaySatiri(pg, ""Sayfayı plakaya eşitle"", """", 168, ""Dizmeden sonra CorelDRAW sayfa ölçüsü plaka ölçüsü olur"")" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "    BolumBasligi pg, ""BİRDEN FAZLA PLAKA"", 10, 198, 296" & vbCrLf
+    s = s & "    Set cmbPlakaYer = ListeSatiri(pg, ""Yerleşim"", ""Plakalar nereye konsun"", 214, _" & vbCrLf
     s = s & "        ""Yan yana (sağa)|Alt alta (aşağı)|Ayrı sayfalara"", True, _" & vbCrLf
     s = s & "        ""Tek plakaya sığmazsa yeni plakalar nereye açılsın?"")" & vbCrLf
-    s = s & "    Set txtPlakaAra = SayiSatiri(pg, ""Plaka arası"", ""Plakalar arasındaki boşluk"", 232, True, False, 0)" & vbCrLf
+    s = s & "    Set txtPlakaAra = SayiSatiri(pg, ""Plaka arası"", ""Plakalar arasındaki boşluk"", 244, True, False, 0)" & vbCrLf
     s = s & "" & vbCrLf
-    s = s & "    BolumBasligi pg, ""GÖRÜNÜM"", 10, 266, 296" & vbCrLf
-    s = s & "    Set chkCanli = OnaySatiri(pg, ""Canlı önizleme"", ""Ayar değişince önizleme hemen yenilenir"", 282)" & vbCrLf
+    s = s & "    BolumBasligi pg, ""GÖRÜNÜM"", 10, 280, 296" & vbCrLf
+    s = s & "    Set chkCanli = OnaySatiri(pg, ""Canlı önizleme"", """", 296, ""Ayar değişince önizleme hemen yenilenir. Çok nesnede kapatabilirsiniz."")" & vbCrLf
     s = s & "" & vbCrLf
     s = s & "    mp.Value = 0" & vbCrLf
     s = s & "" & vbCrLf
@@ -799,16 +848,31 @@ Private Function K_frmDizme_1() As String
     s = s & "    Set Dugme = b" & vbCrLf
     s = s & "End Function" & vbCrLf
     s = s & "" & vbCrLf
-    s = s & "Private Function BirimDugmesi(ByVal yazi As String, ByVal l As Single) As MSForms.ToggleButton" & vbCrLf
-    s = s & "    Dim b As MSForms.ToggleButton" & vbCrLf
-    s = s & "    Set b = Me.Controls.Add(""Forms.ToggleButton.1"")" & vbCrLf
+    s = s & "Private Function BirimDugmesi(ByVal yazi As String, ByVal l As Single) As MSForms.CommandButton" & vbCrLf
+    s = s & "    Dim b As MSForms.CommandButton" & vbCrLf
+    s = s & "    Set b = Me.Controls.Add(""Forms.CommandButton.1"")" & vbCrLf
     s = s & "    b.Caption = yazi" & vbCrLf
     s = s & "    b.Left = l: b.Top = 17: b.Width = 42: b.Height = 24" & vbCrLf
     s = s & "    b.Font.Name = FONT_NORMAL" & vbCrLf
     s = s & "    b.Font.Size = 9" & vbCrLf
+    s = s & "    b.TakeFocusOnClick = False" & vbCrLf
     s = s & "    b.ControlTipText = ""Tüm ölçüler bu birimle gösterilir. Değiştirince değerler otomatik çevrilir.""" & vbCrLf
     s = s & "    Set BirimDugmesi = b" & vbCrLf
     s = s & "End Function" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "Private Sub KutuEkle(ByVal i As Long, ByVal baslik As String, ByVal l As Single)" & vbCrLf
+    s = s & "    Dim lb As MSForms.Label" & vbCrLf
+    s = s & "    Set lb = Etiket(Me, """", l, 505, 98, 42)" & vbCrLf
+    s = s & "    lb.BackStyle = fmBackStyleOpaque" & vbCrLf
+    s = s & "    lb.BackColor = RGB(255, 255, 255)" & vbCrLf
+    s = s & "    lb.BorderStyle = fmBorderStyleSingle" & vbCrLf
+    s = s & "    lb.BorderColor = rCizgi" & vbCrLf
+    s = s & "    Set lb = Etiket(Me, ""—"", l + 8, 507, 86, 22)" & vbCrLf
+    s = s & "    YaziStili lb, FONT_KALIN, 13, rYazi" & vbCrLf
+    s = s & "    Set kutuDeger(i) = lb" & vbCrLf
+    s = s & "    Set lb = Etiket(Me, baslik, l + 8, 530, 86, 13)" & vbCrLf
+    s = s & "    YaziStili lb, FONT_INCE, 7.5, rAciklama" & vbCrLf
+    s = s & "End Sub" & vbCrLf
     s = s & "" & vbCrLf
     s = s & "Private Sub RenkKutusu(ByVal l As Single, ByVal ic As Long, ByVal kenar As Long)" & vbCrLf
     s = s & "    Dim lb As MSForms.Label" & vbCrLf
@@ -918,7 +982,7 @@ Private Function K_frmDizme_1() As String
     s = s & "End Function" & vbCrLf
     s = s & "" & vbCrLf
     s = s & "Private Function OnaySatiri(kap As Object, ByVal yazi As String, ByVal aciklama As String, _" & vbCrLf
-    s = s & "                            ByVal t As Single) As MSForms.CheckBox" & vbCrLf
+    s = s & "                            ByVal t As Single, Optional ByVal ipucu As String = """") As MSForms.CheckBox" & vbCrLf
     s = s & "    Dim ch As MSForms.CheckBox, o As clsOlay, lb As MSForms.Label" & vbCrLf
     s = s & "    Set ch = kap.Controls.Add(""Forms.CheckBox.1"")" & vbCrLf
     s = s & "    ch.Caption = yazi" & vbCrLf
@@ -926,7 +990,7 @@ Private Function K_frmDizme_1() As String
     s = s & "    ch.BackStyle = fmBackStyleTransparent" & vbCrLf
     s = s & "    ch.Font.Name = FONT_NORMAL: ch.Font.Size = 9" & vbCrLf
     s = s & "    ch.ForeColor = rYazi" & vbCrLf
-    s = s & "    ch.ControlTipText = IIf(aciklama = """", yazi, aciklama)" & vbCrLf
+    s = s & "    ch.ControlTipText = IIf(ipucu <> """", ipucu, IIf(aciklama = """", yazi, aciklama))" & vbCrLf
     s = s & "    If aciklama <> """" Then" & vbCrLf
     s = s & "        Set lb = Etiket(kap, aciklama, 26, t + 15, 276, 13)" & vbCrLf
     s = s & "        YaziStili lb, FONT_INCE, 7.5, rAciklama" & vbCrLf
@@ -1003,20 +1067,17 @@ Private Function K_frmDizme_1() As String
     s = s & "    End If" & vbCrLf
     s = s & "    birimIdx = idx" & vbCrLf
     s = s & "    birimCarpan = yeni" & vbCrLf
-    s = s & "    tglMm.Value = (idx = 0)" & vbCrLf
-    s = s & "    tglCm.Value = (idx = 1)" & vbCrLf
-    s = s & "    tglM.Value = (idx = 2)" & vbCrLf
-    s = s & "    BirimDugmeRengi tglMm" & vbCrLf
-    s = s & "    BirimDugmeRengi tglCm" & vbCrLf
-    s = s & "    BirimDugmeRengi tglM" & vbCrLf
+    s = s & "    BirimDugmeRengi btnMm, (idx = 0)" & vbCrLf
+    s = s & "    BirimDugmeRengi btnCm, (idx = 1)" & vbCrLf
+    s = s & "    BirimDugmeRengi btnM, (idx = 2)" & vbCrLf
     s = s & "    BirimEtiketleriniGuncelle" & vbCrLf
     s = s & "    yukleniyor = eski" & vbCrLf
     s = s & "    AyarDegisti" & vbCrLf
     s = s & "End Sub" & vbCrLf
     s = s & "" & vbCrLf
-    s = s & "Private Sub BirimDugmeRengi(b As MSForms.ToggleButton)" & vbCrLf
-    s = s & "    If b.Value Then" & vbCrLf
-    s = s & "        b.BackColor = rAna" & vbCrLf
+    s = s & "Private Sub BirimDugmeRengi(b As MSForms.CommandButton, ByVal secili As Boolean)" & vbCrLf
+    s = s & "    If secili Then" & vbCrLf
+    s = s & "        b.BackColor = RGB(14, 128, 117)" & vbCrLf
     s = s & "        b.ForeColor = RGB(255, 255, 255)" & vbCrLf
     s = s & "        b.Font.Name = FONT_KALIN" & vbCrLf
     s = s & "    Else" & vbCrLf
@@ -1030,15 +1091,15 @@ Private Function K_frmDizme_1() As String
     s = s & "    tb.Text = SayiYaz(SayiOku(tb.Text) * birimCarpan / yeni)" & vbCrLf
     s = s & "End Sub" & vbCrLf
     s = s & "" & vbCrLf
-    s = s & "Private Sub tglMm_Click()" & vbCrLf
+    s = s & "Private Sub btnMm_Click()" & vbCrLf
     s = s & "    If Not yukleniyor Then BirimSec 0" & vbCrLf
     s = s & "End Sub" & vbCrLf
     s = s & "" & vbCrLf
-    s = s & "Private Sub tglCm_Click()" & vbCrLf
+    s = s & "Private Sub btnCm_Click()" & vbCrLf
     s = s & "    If Not yukleniyor Then BirimSec 1" & vbCrLf
     s = s & "End Sub" & vbCrLf
     s = s & "" & vbCrLf
-    s = s & "Private Sub tglM_Click()" & vbCrLf
+    s = s & "Private Sub btnM_Click()" & vbCrLf
     s = s & "    If Not yukleniyor Then BirimSec 2" & vbCrLf
     s = s & "End Sub" & vbCrLf
     s = s & "" & vbCrLf
@@ -1125,6 +1186,11 @@ Private Function K_frmDizme_1() As String
     s = s & "    Uygula" & vbCrLf
     s = s & "End Sub" & vbCrLf
     s = s & "" & vbCrLf
+    K_frmDizme_1 = s
+End Function
+
+Private Function K_frmDizme_2() As String
+    Dim s As String
     s = s & "Private Sub btnTamam_Click()" & vbCrLf
     s = s & "    SonAyarlariKaydet" & vbCrLf
     s = s & "    If Uygula() Then Unload Me" & vbCrLf
@@ -1137,6 +1203,21 @@ Private Function K_frmDizme_1() As String
     s = s & "" & vbCrLf
     s = s & "Private Sub UserForm_QueryClose(Cancel As Integer, CloseMode As Integer)" & vbCrLf
     s = s & "    SonAyarlariKaydet" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "' Pencere en son nerede kapatıldıysa orada açılır" & vbCrLf
+    s = s & "Private Sub UserForm_Activate()" & vbCrLf
+    s = s & "    Dim x As String, y As String" & vbCrLf
+    s = s & "    If konumTamam Then Exit Sub" & vbCrLf
+    s = s & "    konumTamam = True" & vbCrLf
+    s = s & "    On Error Resume Next" & vbCrLf
+    s = s & "    x = GetSetting(UYG, ""Genel"", ""PencereX"", """")" & vbCrLf
+    s = s & "    y = GetSetting(UYG, ""Genel"", ""PencereY"", """")" & vbCrLf
+    s = s & "    If x <> """" And y <> """" Then" & vbCrLf
+    s = s & "        Me.StartUpPosition = 0" & vbCrLf
+    s = s & "        Me.Left = Val(x)" & vbCrLf
+    s = s & "        Me.Top = Val(y)" & vbCrLf
+    s = s & "    End If" & vbCrLf
     s = s & "End Sub" & vbCrLf
     s = s & "" & vbCrLf
     s = s & "'=====================================================================" & vbCrLf
@@ -1173,11 +1254,6 @@ Private Function K_frmDizme_1() As String
     s = s & "    Dim s As String" & vbCrLf
     s = s & "    If yukleniyor Then Exit Sub" & vbCrLf
     s = s & "    If cmbOnAyar.ListIndex < 0 Then Exit Sub" & vbCrLf
-    K_frmDizme_1 = s
-End Function
-
-Private Function K_frmDizme_2() As String
-    Dim s As String
     s = s & "    s = GetSetting(UYG, ""OnAyar"", cmbOnAyar.Text, """")" & vbCrLf
     s = s & "    If s = """" Then Exit Sub" & vbCrLf
     s = s & "    AyarYukle s" & vbCrLf
@@ -1225,6 +1301,8 @@ Private Function K_frmDizme_2() As String
     s = s & "Private Sub SonAyarlariKaydet()" & vbCrLf
     s = s & "    On Error Resume Next" & vbCrLf
     s = s & "    SaveSetting UYG, ""Genel"", ""Son"", AyarMetni()" & vbCrLf
+    s = s & "    SaveSetting UYG, ""Genel"", ""PencereX"", Trim$(Str$(Me.Left))" & vbCrLf
+    s = s & "    SaveSetting UYG, ""Genel"", ""PencereY"", Trim$(Str$(Me.Top))" & vbCrLf
     s = s & "End Sub" & vbCrLf
     s = s & "" & vbCrLf
     s = s & "' Ayarlar uzunluklar mm olarak, nokta ondalıkla saklanır" & vbCrLf
@@ -1248,6 +1326,8 @@ Private Function K_frmDizme_2() As String
     s = s & "    s = s & "";plakayer="" & cmbPlakaYer.ListIndex" & vbCrLf
     s = s & "    s = s & "";plakaara="" & MmMetin(txtPlakaAra.Text)" & vbCrLf
     s = s & "    s = s & "";canli="" & IIf(chkCanli.Value, 1, 0)" & vbCrLf
+    s = s & "    s = s & "";rulo="" & IIf(chkRulo.Value, 1, 0)" & vbCrLf
+    s = s & "    s = s & "";kopya="" & IIf(chkKopya.Value, 1, 0)" & vbCrLf
     s = s & "    AyarMetni = s" & vbCrLf
     s = s & "End Function" & vbCrLf
     s = s & "" & vbCrLf
@@ -1290,6 +1370,8 @@ Private Function K_frmDizme_2() As String
     s = s & "    ListeAyarla cmbPlakaYer, Deger(s, ""plakayer"", 0)" & vbCrLf
     s = s & "    txtPlakaAra.Text = OlcuYazi(Deger(s, ""plakaara"", 50))" & vbCrLf
     s = s & "    chkCanli.Value = (Deger(s, ""canli"", 1) = 1)" & vbCrLf
+    s = s & "    chkRulo.Value = (Deger(s, ""rulo"", 1) = 1)" & vbCrLf
+    s = s & "    chkKopya.Value = (Deger(s, ""kopya"", 0) = 1)" & vbCrLf
     s = s & "" & vbCrLf
     s = s & "    yukleniyor = eski" & vbCrLf
     s = s & "End Sub" & vbCrLf
@@ -1350,6 +1432,7 @@ Private Function K_frmDizme_2() As String
     s = s & "    kalite = cmbKalite.ListIndex" & vbCrLf
     s = s & "    pBasla = cmbBasla.ListIndex" & vbCrLf
     s = s & "    pKontur = CBool(chkKontur.Value)" & vbCrLf
+    s = s & "    pRulo = CBool(chkRulo.Value)" & vbCrLf
     s = s & "" & vbCrLf
     s = s & "    If matW <= 0 Or matH <= 0 Then hesapMesaj = ""Malzeme genişliği ve yüksekliği 0'dan büyük olmalı."": Exit Sub" & vbCrLf
     s = s & "    If pKenar < 0 Or pGap < 0 Then hesapMesaj = ""Boşluk ve kenar payı negatif olamaz."": Exit Sub" & vbCrLf
@@ -1409,13 +1492,16 @@ Private Function K_frmDizme_2() As String
     s = s & "        Exit Sub" & vbCrLf
     s = s & "    End If" & vbCrLf
     s = s & "" & vbCrLf
-    s = s & "    ' Zemin - orta için her plakadaki kaydırma" & vbCrLf
+    s = s & "    ' Zemin - orta için kaydırma ve her plakanın kullanılan boyu" & vbCrLf
     s = s & "    ReDim ortaKay(1 To rSheets)" & vbCrLf
+    s = s & "    ReDim ustY(1 To rSheets)" & vbCrLf
     s = s & "    For k = 1 To n" & vbCrLf
     s = s & "        If rR(k) Then" & vbCrLf
     s = s & "            sag = rX(k) + ah(k)" & vbCrLf
+    s = s & "            If rY(k) + aw(k) > ustY(rS(k)) Then ustY(rS(k)) = rY(k) + aw(k)" & vbCrLf
     s = s & "        Else" & vbCrLf
     s = s & "            sag = rX(k) + aw(k)" & vbCrLf
+    s = s & "            If rY(k) + ah(k) > ustY(rS(k)) Then ustY(rS(k)) = rY(k) + ah(k)" & vbCrLf
     s = s & "        End If" & vbCrLf
     s = s & "        If sag > ortaKay(rS(k)) Then ortaKay(rS(k)) = sag" & vbCrLf
     s = s & "    Next k" & vbCrLf
@@ -1439,7 +1525,7 @@ Private Function K_frmDizme_2() As String
     s = s & "    Dim PW As Double, PH As Double, sc As Double, sx As Double, sy As Double" & vbCrLf
     s = s & "    Dim k As Long, c As Long, adet As Long" & vbCrLf
     s = s & "    Dim x As Double, y As Double, w As Double, h As Double, dolu As Double, topDolu As Double" & vbCrLf
-    s = s & "    Dim lb As MSForms.Label" & vbCrLf
+    s = s & "    Dim lb As MSForms.Label, hs As Double" & vbCrLf
     s = s & "" & vbCrLf
     s = s & "    frOn.Controls.Clear" & vbCrLf
     s = s & "" & vbCrLf
@@ -1456,6 +1542,7 @@ Private Function K_frmDizme_2() As String
     s = s & "        End With" & vbCrLf
     s = s & "        lblPlaka.Caption = """"" & vbCrLf
     s = s & "        lblBilgi.Caption = """"" & vbCrLf
+    s = s & "        For k = 1 To 4: kutuDeger(k).Caption = ""—"": Next k" & vbCrLf
     s = s & "        btnOnceki.Enabled = False" & vbCrLf
     s = s & "        btnSonraki.Enabled = False" & vbCrLf
     s = s & "        Exit Sub" & vbCrLf
@@ -1464,22 +1551,23 @@ Private Function K_frmDizme_2() As String
     s = s & "    If gosterPlaka < 1 Then gosterPlaka = 1" & vbCrLf
     s = s & "    If gosterPlaka > rSheets Then gosterPlaka = rSheets" & vbCrLf
     s = s & "" & vbCrLf
+    s = s & "    hs = PlakaBoyu(gosterPlaka)" & vbCrLf
     s = s & "    PW = frOn.InsideWidth" & vbCrLf
     s = s & "    PH = frOn.InsideHeight" & vbCrLf
-    s = s & "    sc = Min2((PW - 30) / pMatW, (PH - 30) / pMatH)" & vbCrLf
+    s = s & "    sc = Min2((PW - 30) / pMatW, (PH - 30) / hs)" & vbCrLf
     s = s & "    sx = (PW - pMatW * sc) / 2" & vbCrLf
-    s = s & "    sy = (PH - pMatH * sc) / 2" & vbCrLf
+    s = s & "    sy = (PH - hs * sc) / 2" & vbCrLf
     s = s & "" & vbCrLf
     s = s & "    ' Gölge" & vbCrLf
     s = s & "    Set lb = frOn.Controls.Add(""Forms.Label.1"")" & vbCrLf
     s = s & "    With lb" & vbCrLf
-    s = s & "        .Left = sx + 3: .Top = sy + 3: .Width = Max2(pMatW * sc, 2): .Height = Max2(pMatH * sc, 2)" & vbCrLf
+    s = s & "        .Left = sx + 3: .Top = sy + 3: .Width = Max2(pMatW * sc, 2): .Height = Max2(hs * sc, 2)" & vbCrLf
     s = s & "        .BackColor = RGB(212, 215, 219)" & vbCrLf
     s = s & "    End With" & vbCrLf
     s = s & "    ' Plaka" & vbCrLf
     s = s & "    Set lb = frOn.Controls.Add(""Forms.Label.1"")" & vbCrLf
     s = s & "    With lb" & vbCrLf
-    s = s & "        .Left = sx: .Top = sy: .Width = Max2(pMatW * sc, 2): .Height = Max2(pMatH * sc, 2)" & vbCrLf
+    s = s & "        .Left = sx: .Top = sy: .Width = Max2(pMatW * sc, 2): .Height = Max2(hs * sc, 2)" & vbCrLf
     s = s & "        .BackColor = RGB(255, 255, 255)" & vbCrLf
     s = s & "        .BorderStyle = fmBorderStyleSingle" & vbCrLf
     s = s & "        .BorderColor = RGB(220, 40, 40)" & vbCrLf
@@ -1489,7 +1577,7 @@ Private Function K_frmDizme_2() As String
     s = s & "        Set lb = frOn.Controls.Add(""Forms.Label.1"")" & vbCrLf
     s = s & "        With lb" & vbCrLf
     s = s & "            .Left = sx + pKenar * sc: .Top = sy + pKenar * sc" & vbCrLf
-    s = s & "            .Width = Max2((pMatW - 2 * pKenar) * sc, 1): .Height = Max2((pMatH - 2 * pKenar) * sc, 1)" & vbCrLf
+    s = s & "            .Width = Max2((pMatW - 2 * pKenar) * sc, 1): .Height = Max2((hs - 2 * pKenar) * sc, 1)" & vbCrLf
     s = s & "            .BackStyle = fmBackStyleTransparent" & vbCrLf
     s = s & "            .BorderStyle = fmBorderStyleSingle" & vbCrLf
     s = s & "            .BorderColor = RGB(215, 215, 215)" & vbCrLf
@@ -1508,7 +1596,7 @@ Private Function K_frmDizme_2() As String
     s = s & "                Set lb = frOn.Controls.Add(""Forms.Label.1"")" & vbCrLf
     s = s & "                With lb" & vbCrLf
     s = s & "                    .Left = sx + (pKenar + x) * sc" & vbCrLf
-    s = s & "                    .Top = sy + (pMatH - pKenar - y - h) * sc" & vbCrLf
+    s = s & "                    .Top = sy + (hs - pKenar - y - h) * sc" & vbCrLf
     s = s & "                    .Width = Max2(w * sc, 1)" & vbCrLf
     s = s & "                    .Height = Max2(h * sc, 1)" & vbCrLf
     s = s & "                    .BorderStyle = fmBorderStyleSingle" & vbCrLf
@@ -1531,12 +1619,32 @@ Private Function K_frmDizme_2() As String
     s = s & "    btnOnceki.Enabled = (gosterPlaka > 1)" & vbCrLf
     s = s & "    btnSonraki.Enabled = (gosterPlaka < rSheets)" & vbCrLf
     s = s & "" & vbCrLf
-    s = s & "    lblBilgi.Caption = ""Bu plaka:  "" & adet & "" nesne   •   Kullanım %"" & Format(100 * dolu / (pMatW * pMatH), ""0.0"") & _" & vbCrLf
-    s = s & "                       ""   •   Fire %"" & Format(100 - 100 * dolu / (pMatW * pMatH), ""0.0"") & vbCrLf & _" & vbCrLf
-    s = s & "                       ""Toplam:  "" & nItem & "" nesne, "" & rSheets & "" plaka ("" & OlcuYazi(pMatW) & "" x "" & _" & vbCrLf
-    s = s & "                       OlcuYazi(pMatH) & "" "" & BirimAdi() & "")   •   Ortalama kullanım %"" & _" & vbCrLf
-    s = s & "                       Format(100 * topDolu / (rSheets * pMatW * pMatH), ""0.0"")" & vbCrLf
+    s = s & "    kutuDeger(1).Caption = OlcuYazi(hs) & "" "" & BirimAdi()" & vbCrLf
+    s = s & "    kutuDeger(2).Caption = ""%"" & Format(100 * dolu / (pMatW * hs), ""0.0"")" & vbCrLf
+    s = s & "    kutuDeger(3).Caption = ""%"" & Format(100 - 100 * dolu / (pMatW * hs), ""0.0"")" & vbCrLf
+    s = s & "    kutuDeger(4).Caption = nItem & "" / "" & rSheets" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "    lblBilgi.Caption = ""Bu plakada "" & adet & "" nesne var.  Malzeme: "" & OlcuYazi(pMatW) & "" "" & BirimAdi() & _" & vbCrLf
+    s = s & "                       IIf(pRulo, "" en, boyu en fazla "" & OlcuYazi(pMatH) & "" "" & BirimAdi() & _" & vbCrLf
+    s = s & "                                  "" (dizme bittiği yerde kesilir)."", _" & vbCrLf
+    s = s & "                                  "" x "" & OlcuYazi(pMatH) & "" "" & BirimAdi() & "" plaka."")" & vbCrLf
     s = s & "End Sub" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "' s. plakanın boyu (mm): rulo modunda kullanılan boy, değilse girilen boy" & vbCrLf
+    s = s & "Private Function PlakaBoyu(ByVal s As Long) As Double" & vbCrLf
+    s = s & "    PlakaBoyu = pMatH" & vbCrLf
+    s = s & "    If pRulo Then" & vbCrLf
+    s = s & "        If s >= 1 And s <= rSheets Then" & vbCrLf
+    s = s & "            PlakaBoyu = Min2(pMatH, ustY(s) - pGap + 2 * pKenar)" & vbCrLf
+    s = s & "        End If" & vbCrLf
+    s = s & "    End If" & vbCrLf
+    s = s & "End Function" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "' s. plakada başlangıç noktasına göre aynalamada kullanılan yükseklik (mm)" & vbCrLf
+    s = s & "Private Function EtkinSH(ByVal s As Long) As Double" & vbCrLf
+    s = s & "    EtkinSH = pSH" & vbCrLf
+    s = s & "    If pRulo Then EtkinSH = ustY(s)" & vbCrLf
+    s = s & "End Function" & vbCrLf
     s = s & "" & vbCrLf
     s = s & "' k. parçanın plaka içi konumu (kenar payı hariç, başlangıç noktasına göre) ve gerçek ölçüsü (mm)" & vbCrLf
     s = s & "Private Sub Konum(ByVal k As Long, ByRef x As Double, ByRef y As Double, ByRef w As Double, ByRef h As Double)" & vbCrLf
@@ -1553,10 +1661,10 @@ Private Function K_frmDizme_2() As String
     s = s & "        Case 2  ' Zemin - sağ" & vbCrLf
     s = s & "            x = pSW - x - (w + pGap)" & vbCrLf
     s = s & "        Case 3  ' Üst - sol" & vbCrLf
-    s = s & "            y = pSH - y - (h + pGap)" & vbCrLf
+    s = s & "            y = EtkinSH(rS(k)) - y - (h + pGap)" & vbCrLf
     s = s & "        Case 4  ' Üst - sağ" & vbCrLf
     s = s & "            x = pSW - x - (w + pGap)" & vbCrLf
-    s = s & "            y = pSH - y - (h + pGap)" & vbCrLf
+    s = s & "            y = EtkinSH(rS(k)) - y - (h + pGap)" & vbCrLf
     s = s & "    End Select" & vbCrLf
     s = s & "End Sub" & vbCrLf
     s = s & "" & vbCrLf
@@ -1598,7 +1706,7 @@ Private Function K_frmDizme_2() As String
     s = s & "    ' Sayfalar" & vbCrLf
     s = s & "    ReDim sayfalar(1 To rSheets)" & vbCrLf
     s = s & "    Set sayfalar(1) = doc.ActivePage" & vbCrLf
-    s = s & "    If chkSayfaBoyut.Value Then sayfalar(1).SetSize pMatW, pMatH" & vbCrLf
+    s = s & "    If chkSayfaBoyut.Value Then sayfalar(1).SetSize pMatW, PlakaBoyu(1)" & vbCrLf
     s = s & "    If yer = 2 Then" & vbCrLf
     s = s & "        For s = 2 To rSheets" & vbCrLf
     s = s & "            Set sayfalar(s) = doc.AddPages(1)" & vbCrLf
@@ -1610,7 +1718,7 @@ Private Function K_frmDizme_2() As String
     s = s & "    adim = ""kopyalar""" & vbCrLf
     s = s & "    ReDim shp(1 To nItem)" & vbCrLf
     s = s & "    For k = 1 To nItem" & vbCrLf
-    s = s & "        If iKop(k) = 1 Then" & vbCrLf
+    s = s & "        If iKop(k) = 1 And Not CBool(chkKopya.Value) Then" & vbCrLf
     s = s & "            Set shp(k) = secS(iSrc(k))" & vbCrLf
     s = s & "        Else" & vbCrLf
     s = s & "            Set shp(k) = secS(iSrc(k)).Duplicate" & vbCrLf
@@ -1649,14 +1757,14 @@ Private Function K_frmDizme_2() As String
     s = s & "            Set lyr = doc.ActiveLayer" & vbCrLf
     s = s & "        End If" & vbCrLf
     s = s & "        If chkCerceve.Value Then" & vbCrLf
-    s = s & "            Set frm = lyr.CreateRectangle2(ox, oy, pMatW, pMatH)" & vbCrLf
+    s = s & "            Set frm = lyr.CreateRectangle2(ox, oy, pMatW, PlakaBoyu(s))" & vbCrLf
     s = s & "            CerceveBicimle frm, s" & vbCrLf
     s = s & "            GrupEkle grp(s), frm" & vbCrLf
     s = s & "        End If" & vbCrLf
     s = s & "        If chkEtiket.Value Then" & vbCrLf
     s = s & "            EtiketYaz lyr, ox, oy - 8, ""Plaka "" & s & ""/"" & rSheets & ""  •  "" & OlcuYazi(pMatW) & "" x "" & _" & vbCrLf
-    s = s & "                      OlcuYazi(pMatH) & "" "" & BirimAdi() & ""  •  "" & adetPl(s) & "" adet  •  Kullanım %"" & _" & vbCrLf
-    s = s & "                      Format(100 * dolu(s) / (pMatW * pMatH), ""0.0""), grp(s)" & vbCrLf
+    s = s & "                      OlcuYazi(PlakaBoyu(s)) & "" "" & BirimAdi() & ""  •  "" & adetPl(s) & "" adet  •  Kullanım %"" & _" & vbCrLf
+    s = s & "                      Format(100 * dolu(s) / (pMatW * PlakaBoyu(s)), ""0.0""), grp(s)" & vbCrLf
     s = s & "        End If" & vbCrLf
     s = s & "        If chkGrupla.Value Then Grupla grp(s), s" & vbCrLf
     s = s & "    Next s" & vbCrLf
@@ -1667,7 +1775,7 @@ Private Function K_frmDizme_2() As String
     s = s & "    doc.Unit = eskiBirim" & vbCrLf
     s = s & "    Application.ActiveWindow.Refresh" & vbCrLf
     s = s & "" & vbCrLf
-    s = s & "    lblBilgi.Caption = ""Tamamlandı: "" & nItem & "" nesne "" & rSheets & "" plakaya dizildi."" & vbCrLf & _" & vbCrLf
+    s = s & "    lblBilgi.Caption = ""Tamamlandı: "" & nItem & "" nesne "" & rSheets & "" plakaya dizildi. "" & _" & vbCrLf
     s = s & "                       ""Beğenmezseniz CorelDRAW'da Ctrl+Z ile tek adımda geri alabilirsiniz.""" & vbCrLf
     s = s & "    Uygula = True" & vbCrLf
     s = s & "    Exit Function" & vbCrLf
@@ -1724,11 +1832,15 @@ Private Function K_frmDizme_2() As String
     s = s & "    Else" & vbCrLf
     s = s & "        Set pr = sayfalar(1).BoundingBox" & vbCrLf
     s = s & "    End If" & vbCrLf
+    s = s & "    Dim j As Long" & vbCrLf
     s = s & "    ox = pr.x" & vbCrLf
-    s = s & "    oy = pr.y + pr.Height - pMatH" & vbCrLf
+    s = s & "    oy = pr.y + pr.Height - PlakaBoyu(s)" & vbCrLf
     s = s & "    Select Case yer" & vbCrLf
     s = s & "        Case 0: ox = ox + (s - 1) * (pMatW + ara)" & vbCrLf
-    s = s & "        Case 1: oy = oy - (s - 1) * (pMatH + ara)" & vbCrLf
+    s = s & "        Case 1" & vbCrLf
+    s = s & "            For j = 1 To s - 1" & vbCrLf
+    s = s & "                oy = oy - PlakaBoyu(j) - ara" & vbCrLf
+    s = s & "            Next j" & vbCrLf
     s = s & "    End Select" & vbCrLf
     s = s & "End Sub" & vbCrLf
     s = s & "" & vbCrLf
@@ -1746,6 +1858,11 @@ Private Function K_frmDizme_2() As String
     s = s & "    On Error Resume Next" & vbCrLf
     s = s & "    Set t = lyr.CreateArtisticText(x, y, yazi)" & vbCrLf
     s = s & "    If t Is Nothing Then Exit Sub" & vbCrLf
+    K_frmDizme_2 = s
+End Function
+
+Private Function K_frmDizme_3() As String
+    Dim s As String
     s = s & "    t.Text.Story.Size = 12" & vbCrLf
     s = s & "    t.Fill.UniformColor.RGBAssign 200, 0, 0" & vbCrLf
     s = s & "    t.Name = ""Plaka bilgisi""" & vbCrLf
@@ -1812,6 +1929,7 @@ Private Function K_frmDizme_2() As String
     s = s & "                s = PackSeq(rule, n, aw, ah, ord, SW, SH, allowRot, pS, pX, pY, pR, ext)" & vbCrLf
     s = s & "                EnIyiyiTut s, ext, pS, pX, pY, pR, bestS, bestExt" & vbCrLf
     s = s & "            Next rule" & vbCrLf
+    s = s & "            lblBilgi.Caption = ""Hesaplanıyor... "" & d & "" / 5""" & vbCrLf
     s = s & "            DoEvents" & vbCrLf
     s = s & "        Next d" & vbCrLf
     s = s & "    End If" & vbCrLf
@@ -1829,7 +1947,7 @@ Private Function K_frmDizme_2() As String
     s = s & "                s = PackSeq(rule, n, aw, ah, ord, SW, SH, allowRot, pS, pX, pY, pR, ext)" & vbCrLf
     s = s & "                EnIyiyiTut s, ext, pS, pX, pY, pR, bestS, bestExt" & vbCrLf
     s = s & "            Next rule" & vbCrLf
-    s = s & "            lblBilgi.Caption = ""En iyi sonuç aranıyor... "" & d & "" / "" & arama" & vbCrLf
+    s = s & "            lblBilgi.Caption = ""En az fire aranıyor... "" & d & "" / "" & arama & ""  (beklemek istemezseniz Arama: Dengeli seçin)""" & vbCrLf
     s = s & "            DoEvents" & vbCrLf
     s = s & "            If Abs(Timer - t0) > 30 Then Exit For" & vbCrLf
     s = s & "        Next d" & vbCrLf
@@ -1839,11 +1957,6 @@ Private Function K_frmDizme_2() As String
     s = s & "End Function" & vbCrLf
     s = s & "" & vbCrLf
     s = s & "Private Sub EnIyiyiTut(ByVal s As Long, ByVal ext As Double, pS() As Long, pX() As Double, pY() As Double, pR() As Boolean, _" & vbCrLf
-    K_frmDizme_2 = s
-End Function
-
-Private Function K_frmDizme_3() As String
-    Dim s As String
     s = s & "                       ByRef bestS As Long, ByRef bestExt As Double)" & vbCrLf
     s = s & "    If s <= 0 Then Exit Sub" & vbCrLf
     s = s & "    If bestS = 0 Or s < bestS Or (s = bestS And ext < bestExt - EPS) Then" & vbCrLf
@@ -2021,7 +2134,11 @@ Private Function K_frmDizme_3() As String
     s = s & "            If pY(i) + h > my Then my = pY(i) + h" & vbCrLf
     s = s & "        End If" & vbCrLf
     s = s & "    Next i" & vbCrLf
-    s = s & "    SonPlakaAlani = mx * my" & vbCrLf
+    s = s & "    If pRulo Then" & vbCrLf
+    s = s & "        SonPlakaAlani = my" & vbCrLf
+    s = s & "    Else" & vbCrLf
+    s = s & "        SonPlakaAlani = mx * my" & vbCrLf
+    s = s & "    End If" & vbCrLf
     s = s & "End Function" & vbCrLf
     s = s & "" & vbCrLf
     s = s & "Private Sub FreeInit(ByVal W As Double, ByVal H As Double)" & vbCrLf

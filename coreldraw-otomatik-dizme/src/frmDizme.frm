@@ -25,7 +25,7 @@ Private Const UYG As String = "AtolyeAraclari"
 Private Const MAKS_ONIZLEME As Long = 1500
 Private Const ARAMA_SAYISI As Long = 40
 Private Const VARSAYILAN_AD As String = "Varsayılan"
-Private Const VARSAYILAN_AYAR As String = "birim=1;gen=1000;yuk=700;kenar=5;bosluk=3;adet=1;dondur=1;kalite=1;baslangic=0;kontur=1;sayfa=0;cerceve=1;etiket=1;grupla=0;sayfaboyut=0;plakayer=0;plakaara=50;canli=1"
+Private Const VARSAYILAN_AYAR As String = "birim=1;gen=1000;yuk=700;kenar=5;bosluk=3;adet=1;dondur=1;kalite=1;baslangic=0;kontur=1;sayfa=0;cerceve=1;etiket=1;grupla=0;sayfaboyut=0;plakayer=0;plakaara=50;canli=1;rulo=1;kopya=0"
 Private Const FONT_NORMAL As String = "Segoe UI"
 Private Const FONT_INCE As String = "Segoe UI Semilight"
 Private Const FONT_KALIN As String = "Segoe UI Semibold"
@@ -47,6 +47,8 @@ Private iW() As Double, iH() As Double
 Private rS() As Long, rX() As Double, rY() As Double, rR() As Boolean
 Private rSheets As Long
 Private ortaKay() As Double
+Private ustY() As Double
+Private pRulo As Boolean
 Private pMatW As Double, pMatH As Double, pKenar As Double, pGap As Double
 Private pSW As Double, pSH As Double, pBasla As Long, pKontur As Boolean
 Private gosterPlaka As Long
@@ -57,6 +59,8 @@ Private birimEtiketleri As Collection
 Private yukleniyor As Boolean
 Private birimCarpan As Double
 Private birimIdx As Long
+Private konumTamam As Boolean
+Private kutuDeger(1 To 4) As MSForms.Label
 
 ' --- Renkler
 Private rAna As Long, rYazi As Long, rAciklama As Long, rCizgi As Long
@@ -76,15 +80,16 @@ Private WithEvents btnTakas As MSForms.CommandButton
 Private WithEvents cmbOnAyar As MSForms.ComboBox
 Private WithEvents btnKaydet As MSForms.CommandButton
 Private WithEvents btnSil As MSForms.CommandButton
-Private WithEvents tglMm As MSForms.ToggleButton
-Private WithEvents tglCm As MSForms.ToggleButton
-Private WithEvents tglM As MSForms.ToggleButton
+Private WithEvents btnMm As MSForms.CommandButton
+Private WithEvents btnCm As MSForms.CommandButton
+Private WithEvents btnM As MSForms.CommandButton
 
 Private txtGen As MSForms.TextBox, txtYuk As MSForms.TextBox, txtKenar As MSForms.TextBox
 Private txtBosluk As MSForms.TextBox, txtAdet As MSForms.TextBox, txtPlakaAra As MSForms.TextBox
 Private chkSayfa As MSForms.CheckBox, chkKontur As MSForms.CheckBox
 Private chkCerceve As MSForms.CheckBox, chkEtiket As MSForms.CheckBox, chkGrupla As MSForms.CheckBox
 Private chkSayfaBoyut As MSForms.CheckBox, chkCanli As MSForms.CheckBox
+Private chkRulo As MSForms.CheckBox, chkKopya As MSForms.CheckBox
 Private cmbDondur As MSForms.ComboBox, cmbKalite As MSForms.ComboBox, cmbBasla As MSForms.ComboBox
 Private cmbPlakaYer As MSForms.ComboBox
 
@@ -106,7 +111,7 @@ Private Sub UserForm_Initialize()
 
     Me.Caption = "Atölye Araçları"
     Me.Width = 768
-    Me.Height = 580
+    Me.Height = 600
     Me.BackColor = RGB(247, 247, 247)
     Me.Font.Name = FONT_NORMAL
     Me.Font.Size = 9
@@ -124,9 +129,9 @@ Private Sub UserForm_Initialize()
     Set lb = Etiket(Me, "Ölçü birimi", 548, 22, 62, 14)
     YaziStili lb, FONT_INCE, 9, rAciklama
     lb.TextAlign = fmTextAlignRight
-    Set tglMm = BirimDugmesi("mm", 616)
-    Set tglCm = BirimDugmesi("cm", 660)
-    Set tglM = BirimDugmesi("m", 704)
+    Set btnMm = BirimDugmesi("mm", 616)
+    Set btnCm = BirimDugmesi("cm", 660)
+    Set btnM = BirimDugmesi("m", 704)
 
     Set lb = Etiket(Me, "", 0, 58, 780, 2)
     lb.BackStyle = fmBackStyleOpaque
@@ -148,6 +153,8 @@ Private Sub UserForm_Initialize()
     YaziStili lblPlaka, FONT_KALIN, 9, rYazi
     lblPlaka.TextAlign = fmTextAlignCenter
     Set btnSonraki = Dugme(Me, ChrW(&H203A), 146, 470, 26, 22, "Sonraki plaka")
+    btnOnceki.Font.Size = 13
+    btnSonraki.Font.Size = 13
 
     RenkKutusu 190, RGB(178, 226, 220), RGB(20, 150, 135)
     Set lb = Etiket(Me, "Normal", 204, 473, 44, 14)
@@ -163,9 +170,12 @@ Private Sub UserForm_Initialize()
     Set lb = Etiket(Me, "", 0, 500, 780, 1)
     lb.BackStyle = fmBackStyleOpaque
     lb.BackColor = rCizgi
-    Set lblBilgi = Etiket(Me, "", 12, 507, 404, 34)
-    YaziStili lblBilgi, FONT_NORMAL, 8.5, rYazi
-    lblBilgi.WordWrap = True
+    KutuEkle 1, "Kullanılan boy", 12
+    KutuEkle 2, "Kullanım", 114
+    KutuEkle 3, "Fire", 216
+    KutuEkle 4, "Nesne / Plaka", 318
+    Set lblBilgi = Etiket(Me, "", 12, 552, 736, 14)
+    YaziStili lblBilgi, FONT_INCE, 8.5, rAciklama
 
     Set btnOnizle = Dugme(Me, "Yenile", 424, 510, 70, 28, _
         "Seçimi yeniden okur ve önizlemeyi hesaplar (nesnelere dokunmaz)")
@@ -176,7 +186,9 @@ Private Sub UserForm_Initialize()
     btnTamam.BackColor = rAna
     btnTamam.ForeColor = RGB(255, 255, 255)
     btnTamam.Font.Name = FONT_KALIN
-    Set btnIptal = Dugme(Me, "Kapat", 678, 510, 70, 28, "Hiçbir şey yapmadan kapatır")
+    btnTamam.Default = True
+    btnTamam.ControlTipText = "Nesneleri dizer ve pencereyi kapatır (Enter)"
+    Set btnIptal = Dugme(Me, "Kapat", 678, 510, 70, 28, "Hiçbir şey yapmadan kapatır (Esc)")
     btnIptal.Cancel = True
 
     ' ---------- Ön ayar ----------
@@ -211,7 +223,7 @@ Private Sub UserForm_Initialize()
     Set pg = mp.Pages(0)
     BolumBasligi pg, "MALZEME", 10, 6, 296
     Set txtGen = SayiSatiri(pg, "Genişlik", "Plaka / rulo eni", 22, True, False, 0)
-    Set txtYuk = SayiSatiri(pg, "Yükseklik", "Plaka boyu", 52, True, False, 0)
+    Set txtYuk = SayiSatiri(pg, "Boy (en fazla)", "Rulo / plaka boyu sınırı", 52, True, False, 0)
 
     Set lb = Etiket(pg, "Yön", 10, 82, 150, 14)
     Set lb = Etiket(pg, "En ile boyu yer değiştirir", 10, 95, 156, 13)
@@ -220,7 +232,8 @@ Private Sub UserForm_Initialize()
         "Genişlik ile yüksekliği yer değiştirir (plakayı yatay / dikey yapar)")
 
     Set txtKenar = SayiSatiri(pg, "Kenar payı", "Kenarda boş kalacak pay", 112, True, False, 0)
-    Set chkSayfa = OnaySatiri(pg, "Sayfa boyutunu malzeme olarak kullan", "", 142)
+    Set chkRulo = OnaySatiri(pg, "Boyu işe göre kısalt (rulo)", "", 142, _
+        "Açıksa boy sadece üst sınırdır: dizme nerede biterse plaka orada kesilir. Fire, kullanılan boya göre hesaplanır.")
 
     BolumBasligi pg, "DİZME", 10, 166, 296
     Set txtBosluk = SayiSatiri(pg, "Boşluk", "Nesneler arası mesafe (kesim payı)", 182, True, False, 0)
@@ -238,20 +251,26 @@ Private Sub UserForm_Initialize()
     ' ===== SEKME 2: ÇIKTI VE PLAKA =====
     Set pg = mp.Pages(1)
     BolumBasligi pg, "PLAKA ÇIKTISI", 10, 6, 296
-    Set chkCerceve = OnaySatiri(pg, "Plaka çerçevesi çiz", "Plaka sınırı ince kırmızı çizgiyle çizilir", 22)
-    Set chkEtiket = OnaySatiri(pg, "Plaka bilgisini yaz", "Plaka no, ölçü ve kullanım oranı altına yazılır", 54)
-    Set chkGrupla = OnaySatiri(pg, "Plakaları grupla", "Her plakanın nesneleri tek grup olur", 86)
-    Set chkSayfaBoyut = OnaySatiri(pg, "Sayfayı plakaya eşitle", "CorelDRAW sayfa ölçüsü plaka ölçüsü olur", 118)
-    Set chkKontur = OnaySatiri(pg, "Konturu ölçüye kat", "Kalın dış çizgiler de hesaba girer", 150)
+    Set chkCerceve = OnaySatiri(pg, "Plaka çerçevesi çiz (ince kırmızı)", "", 22, "Plaka sınırı ince kırmızı çizgiyle çizilir")
+    Set chkEtiket = OnaySatiri(pg, "Plaka bilgisini altına yaz", "", 42, "Plaka no, ölçü, adet ve kullanım oranı plakanın altına yazılır")
+    Set chkGrupla = OnaySatiri(pg, "Her plakayı grupla", "", 62, "Her plakanın nesneleri, çerçeve ve yazıyla birlikte tek grup olur")
+    Set chkKopya = OnaySatiri(pg, "Orijinalleri yerinde bırak (kopyasını diz)", "", 82, _
+        "Seçtiğiniz nesneler yerinde kalır, dizilen kopyaları olur")
+    Set chkKontur = OnaySatiri(pg, "Konturu ölçüye kat", "", 102, "Kalın dış çizgiler de ölçüye dahil edilir")
 
-    BolumBasligi pg, "BİRDEN FAZLA PLAKA", 10, 186, 296
-    Set cmbPlakaYer = ListeSatiri(pg, "Yerleşim", "Plakalar nereye konsun", 202, _
+    BolumBasligi pg, "SAYFA", 10, 132, 296
+    Set chkSayfa = OnaySatiri(pg, "Sayfa boyutunu malzeme olarak kullan", "", 148, _
+        "Malzeme ölçüsü olarak CorelDRAW sayfa boyutu kullanılır")
+    Set chkSayfaBoyut = OnaySatiri(pg, "Sayfayı plakaya eşitle", "", 168, "Dizmeden sonra CorelDRAW sayfa ölçüsü plaka ölçüsü olur")
+
+    BolumBasligi pg, "BİRDEN FAZLA PLAKA", 10, 198, 296
+    Set cmbPlakaYer = ListeSatiri(pg, "Yerleşim", "Plakalar nereye konsun", 214, _
         "Yan yana (sağa)|Alt alta (aşağı)|Ayrı sayfalara", True, _
         "Tek plakaya sığmazsa yeni plakalar nereye açılsın?")
-    Set txtPlakaAra = SayiSatiri(pg, "Plaka arası", "Plakalar arasındaki boşluk", 232, True, False, 0)
+    Set txtPlakaAra = SayiSatiri(pg, "Plaka arası", "Plakalar arasındaki boşluk", 244, True, False, 0)
 
-    BolumBasligi pg, "GÖRÜNÜM", 10, 266, 296
-    Set chkCanli = OnaySatiri(pg, "Canlı önizleme", "Ayar değişince önizleme hemen yenilenir", 282)
+    BolumBasligi pg, "GÖRÜNÜM", 10, 280, 296
+    Set chkCanli = OnaySatiri(pg, "Canlı önizleme", "", 296, "Ayar değişince önizleme hemen yenilenir. Çok nesnede kapatabilirsiniz.")
 
     mp.Value = 0
 
@@ -300,16 +319,31 @@ Private Function Dugme(kap As Object, ByVal yazi As String, ByVal l As Single, B
     Set Dugme = b
 End Function
 
-Private Function BirimDugmesi(ByVal yazi As String, ByVal l As Single) As MSForms.ToggleButton
-    Dim b As MSForms.ToggleButton
-    Set b = Me.Controls.Add("Forms.ToggleButton.1")
+Private Function BirimDugmesi(ByVal yazi As String, ByVal l As Single) As MSForms.CommandButton
+    Dim b As MSForms.CommandButton
+    Set b = Me.Controls.Add("Forms.CommandButton.1")
     b.Caption = yazi
     b.Left = l: b.Top = 17: b.Width = 42: b.Height = 24
     b.Font.Name = FONT_NORMAL
     b.Font.Size = 9
+    b.TakeFocusOnClick = False
     b.ControlTipText = "Tüm ölçüler bu birimle gösterilir. Değiştirince değerler otomatik çevrilir."
     Set BirimDugmesi = b
 End Function
+
+Private Sub KutuEkle(ByVal i As Long, ByVal baslik As String, ByVal l As Single)
+    Dim lb As MSForms.Label
+    Set lb = Etiket(Me, "", l, 505, 98, 42)
+    lb.BackStyle = fmBackStyleOpaque
+    lb.BackColor = RGB(255, 255, 255)
+    lb.BorderStyle = fmBorderStyleSingle
+    lb.BorderColor = rCizgi
+    Set lb = Etiket(Me, "—", l + 8, 507, 86, 22)
+    YaziStili lb, FONT_KALIN, 13, rYazi
+    Set kutuDeger(i) = lb
+    Set lb = Etiket(Me, baslik, l + 8, 530, 86, 13)
+    YaziStili lb, FONT_INCE, 7.5, rAciklama
+End Sub
 
 Private Sub RenkKutusu(ByVal l As Single, ByVal ic As Long, ByVal kenar As Long)
     Dim lb As MSForms.Label
@@ -419,7 +453,7 @@ Private Function ListeSatiri(kap As Object, ByVal yazi As String, ByVal aciklama
 End Function
 
 Private Function OnaySatiri(kap As Object, ByVal yazi As String, ByVal aciklama As String, _
-                            ByVal t As Single) As MSForms.CheckBox
+                            ByVal t As Single, Optional ByVal ipucu As String = "") As MSForms.CheckBox
     Dim ch As MSForms.CheckBox, o As clsOlay, lb As MSForms.Label
     Set ch = kap.Controls.Add("Forms.CheckBox.1")
     ch.Caption = yazi
@@ -427,7 +461,7 @@ Private Function OnaySatiri(kap As Object, ByVal yazi As String, ByVal aciklama 
     ch.BackStyle = fmBackStyleTransparent
     ch.Font.Name = FONT_NORMAL: ch.Font.Size = 9
     ch.ForeColor = rYazi
-    ch.ControlTipText = IIf(aciklama = "", yazi, aciklama)
+    ch.ControlTipText = IIf(ipucu <> "", ipucu, IIf(aciklama = "", yazi, aciklama))
     If aciklama <> "" Then
         Set lb = Etiket(kap, aciklama, 26, t + 15, 276, 13)
         YaziStili lb, FONT_INCE, 7.5, rAciklama
@@ -504,20 +538,17 @@ Private Sub BirimSec(ByVal idx As Long)
     End If
     birimIdx = idx
     birimCarpan = yeni
-    tglMm.Value = (idx = 0)
-    tglCm.Value = (idx = 1)
-    tglM.Value = (idx = 2)
-    BirimDugmeRengi tglMm
-    BirimDugmeRengi tglCm
-    BirimDugmeRengi tglM
+    BirimDugmeRengi btnMm, (idx = 0)
+    BirimDugmeRengi btnCm, (idx = 1)
+    BirimDugmeRengi btnM, (idx = 2)
     BirimEtiketleriniGuncelle
     yukleniyor = eski
     AyarDegisti
 End Sub
 
-Private Sub BirimDugmeRengi(b As MSForms.ToggleButton)
-    If b.Value Then
-        b.BackColor = rAna
+Private Sub BirimDugmeRengi(b As MSForms.CommandButton, ByVal secili As Boolean)
+    If secili Then
+        b.BackColor = RGB(14, 128, 117)
         b.ForeColor = RGB(255, 255, 255)
         b.Font.Name = FONT_KALIN
     Else
@@ -531,15 +562,15 @@ Private Sub BirimCevir(tb As MSForms.TextBox, ByVal yeni As Double)
     tb.Text = SayiYaz(SayiOku(tb.Text) * birimCarpan / yeni)
 End Sub
 
-Private Sub tglMm_Click()
+Private Sub btnMm_Click()
     If Not yukleniyor Then BirimSec 0
 End Sub
 
-Private Sub tglCm_Click()
+Private Sub btnCm_Click()
     If Not yukleniyor Then BirimSec 1
 End Sub
 
-Private Sub tglM_Click()
+Private Sub btnM_Click()
     If Not yukleniyor Then BirimSec 2
 End Sub
 
@@ -640,6 +671,21 @@ Private Sub UserForm_QueryClose(Cancel As Integer, CloseMode As Integer)
     SonAyarlariKaydet
 End Sub
 
+' Pencere en son nerede kapatıldıysa orada açılır
+Private Sub UserForm_Activate()
+    Dim x As String, y As String
+    If konumTamam Then Exit Sub
+    konumTamam = True
+    On Error Resume Next
+    x = GetSetting(UYG, "Genel", "PencereX", "")
+    y = GetSetting(UYG, "Genel", "PencereY", "")
+    If x <> "" And y <> "" Then
+        Me.StartUpPosition = 0
+        Me.Left = Val(x)
+        Me.Top = Val(y)
+    End If
+End Sub
+
 '=====================================================================
 '  ÖN AYARLAR (kayıt defterinde saklanır)
 '=====================================================================
@@ -721,6 +767,8 @@ End Sub
 Private Sub SonAyarlariKaydet()
     On Error Resume Next
     SaveSetting UYG, "Genel", "Son", AyarMetni()
+    SaveSetting UYG, "Genel", "PencereX", Trim$(Str$(Me.Left))
+    SaveSetting UYG, "Genel", "PencereY", Trim$(Str$(Me.Top))
 End Sub
 
 ' Ayarlar uzunluklar mm olarak, nokta ondalıkla saklanır
@@ -744,6 +792,8 @@ Private Function AyarMetni() As String
     s = s & ";plakayer=" & cmbPlakaYer.ListIndex
     s = s & ";plakaara=" & MmMetin(txtPlakaAra.Text)
     s = s & ";canli=" & IIf(chkCanli.Value, 1, 0)
+    s = s & ";rulo=" & IIf(chkRulo.Value, 1, 0)
+    s = s & ";kopya=" & IIf(chkKopya.Value, 1, 0)
     AyarMetni = s
 End Function
 
@@ -786,6 +836,8 @@ Private Sub AyarYukle(ByVal s As String)
     ListeAyarla cmbPlakaYer, Deger(s, "plakayer", 0)
     txtPlakaAra.Text = OlcuYazi(Deger(s, "plakaara", 50))
     chkCanli.Value = (Deger(s, "canli", 1) = 1)
+    chkRulo.Value = (Deger(s, "rulo", 1) = 1)
+    chkKopya.Value = (Deger(s, "kopya", 0) = 1)
 
     yukleniyor = eski
 End Sub
@@ -846,6 +898,7 @@ Private Sub Hesapla()
     kalite = cmbKalite.ListIndex
     pBasla = cmbBasla.ListIndex
     pKontur = CBool(chkKontur.Value)
+    pRulo = CBool(chkRulo.Value)
 
     If matW <= 0 Or matH <= 0 Then hesapMesaj = "Malzeme genişliği ve yüksekliği 0'dan büyük olmalı.": Exit Sub
     If pKenar < 0 Or pGap < 0 Then hesapMesaj = "Boşluk ve kenar payı negatif olamaz.": Exit Sub
@@ -905,13 +958,16 @@ Private Sub Hesapla()
         Exit Sub
     End If
 
-    ' Zemin - orta için her plakadaki kaydırma
+    ' Zemin - orta için kaydırma ve her plakanın kullanılan boyu
     ReDim ortaKay(1 To rSheets)
+    ReDim ustY(1 To rSheets)
     For k = 1 To n
         If rR(k) Then
             sag = rX(k) + ah(k)
+            If rY(k) + aw(k) > ustY(rS(k)) Then ustY(rS(k)) = rY(k) + aw(k)
         Else
             sag = rX(k) + aw(k)
+            If rY(k) + ah(k) > ustY(rS(k)) Then ustY(rS(k)) = rY(k) + ah(k)
         End If
         If sag > ortaKay(rS(k)) Then ortaKay(rS(k)) = sag
     Next k
@@ -935,7 +991,7 @@ Private Sub Ciz()
     Dim PW As Double, PH As Double, sc As Double, sx As Double, sy As Double
     Dim k As Long, c As Long, adet As Long
     Dim x As Double, y As Double, w As Double, h As Double, dolu As Double, topDolu As Double
-    Dim lb As MSForms.Label
+    Dim lb As MSForms.Label, hs As Double
 
     frOn.Controls.Clear
 
@@ -952,6 +1008,7 @@ Private Sub Ciz()
         End With
         lblPlaka.Caption = ""
         lblBilgi.Caption = ""
+        For k = 1 To 4: kutuDeger(k).Caption = "—": Next k
         btnOnceki.Enabled = False
         btnSonraki.Enabled = False
         Exit Sub
@@ -960,22 +1017,23 @@ Private Sub Ciz()
     If gosterPlaka < 1 Then gosterPlaka = 1
     If gosterPlaka > rSheets Then gosterPlaka = rSheets
 
+    hs = PlakaBoyu(gosterPlaka)
     PW = frOn.InsideWidth
     PH = frOn.InsideHeight
-    sc = Min2((PW - 30) / pMatW, (PH - 30) / pMatH)
+    sc = Min2((PW - 30) / pMatW, (PH - 30) / hs)
     sx = (PW - pMatW * sc) / 2
-    sy = (PH - pMatH * sc) / 2
+    sy = (PH - hs * sc) / 2
 
     ' Gölge
     Set lb = frOn.Controls.Add("Forms.Label.1")
     With lb
-        .Left = sx + 3: .Top = sy + 3: .Width = Max2(pMatW * sc, 2): .Height = Max2(pMatH * sc, 2)
+        .Left = sx + 3: .Top = sy + 3: .Width = Max2(pMatW * sc, 2): .Height = Max2(hs * sc, 2)
         .BackColor = RGB(212, 215, 219)
     End With
     ' Plaka
     Set lb = frOn.Controls.Add("Forms.Label.1")
     With lb
-        .Left = sx: .Top = sy: .Width = Max2(pMatW * sc, 2): .Height = Max2(pMatH * sc, 2)
+        .Left = sx: .Top = sy: .Width = Max2(pMatW * sc, 2): .Height = Max2(hs * sc, 2)
         .BackColor = RGB(255, 255, 255)
         .BorderStyle = fmBorderStyleSingle
         .BorderColor = RGB(220, 40, 40)
@@ -985,7 +1043,7 @@ Private Sub Ciz()
         Set lb = frOn.Controls.Add("Forms.Label.1")
         With lb
             .Left = sx + pKenar * sc: .Top = sy + pKenar * sc
-            .Width = Max2((pMatW - 2 * pKenar) * sc, 1): .Height = Max2((pMatH - 2 * pKenar) * sc, 1)
+            .Width = Max2((pMatW - 2 * pKenar) * sc, 1): .Height = Max2((hs - 2 * pKenar) * sc, 1)
             .BackStyle = fmBackStyleTransparent
             .BorderStyle = fmBorderStyleSingle
             .BorderColor = RGB(215, 215, 215)
@@ -1004,7 +1062,7 @@ Private Sub Ciz()
                 Set lb = frOn.Controls.Add("Forms.Label.1")
                 With lb
                     .Left = sx + (pKenar + x) * sc
-                    .Top = sy + (pMatH - pKenar - y - h) * sc
+                    .Top = sy + (hs - pKenar - y - h) * sc
                     .Width = Max2(w * sc, 1)
                     .Height = Max2(h * sc, 1)
                     .BorderStyle = fmBorderStyleSingle
@@ -1027,12 +1085,32 @@ Private Sub Ciz()
     btnOnceki.Enabled = (gosterPlaka > 1)
     btnSonraki.Enabled = (gosterPlaka < rSheets)
 
-    lblBilgi.Caption = "Bu plaka:  " & adet & " nesne   •   Kullanım %" & Format(100 * dolu / (pMatW * pMatH), "0.0") & _
-                       "   •   Fire %" & Format(100 - 100 * dolu / (pMatW * pMatH), "0.0") & vbCrLf & _
-                       "Toplam:  " & nItem & " nesne, " & rSheets & " plaka (" & OlcuYazi(pMatW) & " x " & _
-                       OlcuYazi(pMatH) & " " & BirimAdi() & ")   •   Ortalama kullanım %" & _
-                       Format(100 * topDolu / (rSheets * pMatW * pMatH), "0.0")
+    kutuDeger(1).Caption = OlcuYazi(hs) & " " & BirimAdi()
+    kutuDeger(2).Caption = "%" & Format(100 * dolu / (pMatW * hs), "0.0")
+    kutuDeger(3).Caption = "%" & Format(100 - 100 * dolu / (pMatW * hs), "0.0")
+    kutuDeger(4).Caption = nItem & " / " & rSheets
+
+    lblBilgi.Caption = "Bu plakada " & adet & " nesne var.  Malzeme: " & OlcuYazi(pMatW) & " " & BirimAdi() & _
+                       IIf(pRulo, " en, boyu en fazla " & OlcuYazi(pMatH) & " " & BirimAdi() & _
+                                  " (dizme bittiği yerde kesilir).", _
+                                  " x " & OlcuYazi(pMatH) & " " & BirimAdi() & " plaka.")
 End Sub
+
+' s. plakanın boyu (mm): rulo modunda kullanılan boy, değilse girilen boy
+Private Function PlakaBoyu(ByVal s As Long) As Double
+    PlakaBoyu = pMatH
+    If pRulo Then
+        If s >= 1 And s <= rSheets Then
+            PlakaBoyu = Min2(pMatH, ustY(s) - pGap + 2 * pKenar)
+        End If
+    End If
+End Function
+
+' s. plakada başlangıç noktasına göre aynalamada kullanılan yükseklik (mm)
+Private Function EtkinSH(ByVal s As Long) As Double
+    EtkinSH = pSH
+    If pRulo Then EtkinSH = ustY(s)
+End Function
 
 ' k. parçanın plaka içi konumu (kenar payı hariç, başlangıç noktasına göre) ve gerçek ölçüsü (mm)
 Private Sub Konum(ByVal k As Long, ByRef x As Double, ByRef y As Double, ByRef w As Double, ByRef h As Double)
@@ -1049,10 +1127,10 @@ Private Sub Konum(ByVal k As Long, ByRef x As Double, ByRef y As Double, ByRef w
         Case 2  ' Zemin - sağ
             x = pSW - x - (w + pGap)
         Case 3  ' Üst - sol
-            y = pSH - y - (h + pGap)
+            y = EtkinSH(rS(k)) - y - (h + pGap)
         Case 4  ' Üst - sağ
             x = pSW - x - (w + pGap)
-            y = pSH - y - (h + pGap)
+            y = EtkinSH(rS(k)) - y - (h + pGap)
     End Select
 End Sub
 
@@ -1094,7 +1172,7 @@ Private Function Uygula() As Boolean
     ' Sayfalar
     ReDim sayfalar(1 To rSheets)
     Set sayfalar(1) = doc.ActivePage
-    If chkSayfaBoyut.Value Then sayfalar(1).SetSize pMatW, pMatH
+    If chkSayfaBoyut.Value Then sayfalar(1).SetSize pMatW, PlakaBoyu(1)
     If yer = 2 Then
         For s = 2 To rSheets
             Set sayfalar(s) = doc.AddPages(1)
@@ -1106,7 +1184,7 @@ Private Function Uygula() As Boolean
     adim = "kopyalar"
     ReDim shp(1 To nItem)
     For k = 1 To nItem
-        If iKop(k) = 1 Then
+        If iKop(k) = 1 And Not CBool(chkKopya.Value) Then
             Set shp(k) = secS(iSrc(k))
         Else
             Set shp(k) = secS(iSrc(k)).Duplicate
@@ -1145,14 +1223,14 @@ Private Function Uygula() As Boolean
             Set lyr = doc.ActiveLayer
         End If
         If chkCerceve.Value Then
-            Set frm = lyr.CreateRectangle2(ox, oy, pMatW, pMatH)
+            Set frm = lyr.CreateRectangle2(ox, oy, pMatW, PlakaBoyu(s))
             CerceveBicimle frm, s
             GrupEkle grp(s), frm
         End If
         If chkEtiket.Value Then
             EtiketYaz lyr, ox, oy - 8, "Plaka " & s & "/" & rSheets & "  •  " & OlcuYazi(pMatW) & " x " & _
-                      OlcuYazi(pMatH) & " " & BirimAdi() & "  •  " & adetPl(s) & " adet  •  Kullanım %" & _
-                      Format(100 * dolu(s) / (pMatW * pMatH), "0.0"), grp(s)
+                      OlcuYazi(PlakaBoyu(s)) & " " & BirimAdi() & "  •  " & adetPl(s) & " adet  •  Kullanım %" & _
+                      Format(100 * dolu(s) / (pMatW * PlakaBoyu(s)), "0.0"), grp(s)
         End If
         If chkGrupla.Value Then Grupla grp(s), s
     Next s
@@ -1163,7 +1241,7 @@ Private Function Uygula() As Boolean
     doc.Unit = eskiBirim
     Application.ActiveWindow.Refresh
 
-    lblBilgi.Caption = "Tamamlandı: " & nItem & " nesne " & rSheets & " plakaya dizildi." & vbCrLf & _
+    lblBilgi.Caption = "Tamamlandı: " & nItem & " nesne " & rSheets & " plakaya dizildi. " & _
                        "Beğenmezseniz CorelDRAW'da Ctrl+Z ile tek adımda geri alabilirsiniz."
     Uygula = True
     Exit Function
@@ -1220,11 +1298,15 @@ Private Sub PlakaOrijin(ByVal s As Long, ByVal yer As Long, ByVal ara As Double,
     Else
         Set pr = sayfalar(1).BoundingBox
     End If
+    Dim j As Long
     ox = pr.x
-    oy = pr.y + pr.Height - pMatH
+    oy = pr.y + pr.Height - PlakaBoyu(s)
     Select Case yer
         Case 0: ox = ox + (s - 1) * (pMatW + ara)
-        Case 1: oy = oy - (s - 1) * (pMatH + ara)
+        Case 1
+            For j = 1 To s - 1
+                oy = oy - PlakaBoyu(j) - ara
+            Next j
     End Select
 End Sub
 
@@ -1308,6 +1390,7 @@ Private Function EnIyiYerlesim(ByVal n As Long, aw() As Double, ah() As Double, 
                 s = PackSeq(rule, n, aw, ah, ord, SW, SH, allowRot, pS, pX, pY, pR, ext)
                 EnIyiyiTut s, ext, pS, pX, pY, pR, bestS, bestExt
             Next rule
+            lblBilgi.Caption = "Hesaplanıyor... " & d & " / 5"
             DoEvents
         Next d
     End If
@@ -1325,7 +1408,7 @@ Private Function EnIyiYerlesim(ByVal n As Long, aw() As Double, ah() As Double, 
                 s = PackSeq(rule, n, aw, ah, ord, SW, SH, allowRot, pS, pX, pY, pR, ext)
                 EnIyiyiTut s, ext, pS, pX, pY, pR, bestS, bestExt
             Next rule
-            lblBilgi.Caption = "En iyi sonuç aranıyor... " & d & " / " & arama
+            lblBilgi.Caption = "En az fire aranıyor... " & d & " / " & arama & "  (beklemek istemezseniz Arama: Dengeli seçin)"
             DoEvents
             If Abs(Timer - t0) > 30 Then Exit For
         Next d
@@ -1512,7 +1595,11 @@ Private Function SonPlakaAlani(ByVal n As Long, ByVal plaka As Long, aw() As Dou
             If pY(i) + h > my Then my = pY(i) + h
         End If
     Next i
-    SonPlakaAlani = mx * my
+    If pRulo Then
+        SonPlakaAlani = my
+    Else
+        SonPlakaAlani = mx * my
+    End If
 End Function
 
 Private Sub FreeInit(ByVal W As Double, ByVal H As Double)

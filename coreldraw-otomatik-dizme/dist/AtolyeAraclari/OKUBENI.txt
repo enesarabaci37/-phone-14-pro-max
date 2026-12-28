@@ -29,4 +29,7 @@ Bundan sonra CorelDRAW her açıldığında düğme kendiliğinden gelir.
 GÜNCELLEME: Yeni sürümün Kurulum.bas dosyasıyla aynı adımları tekrarlayın.
 Ön ayarlarınız korunur.
 
+DOSYALAR: Program simge ve logosunu D:\AtolyeAraclari klasörüne yazar
+(D: yoksa AppData\AtolyeAraclari). Kurulum ZIP'ini de D:\ altında tutabilirsiniz.
+
 SORUN OLURSA: Çıkan mesajın ekran görüntüsünü gönderin.

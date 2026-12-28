@@ -119,12 +119,42 @@ Private Sub ElleKurulumMesaji(ByVal neden As String)
            "üst bardaki bir araç çubuğuna sürükleyip bırakın.", vbExclamation, "Atölye Araçları"
 End Sub
 
-' Simge dosyasını %APPDATA%\AtolyeAraclari klasörüne yazar
+' Programın dosyaları (simge, logo) için klasör:
+' D:\AtolyeAraclari, D: yoksa veya yazılamazsa %APPDATA%\AtolyeAraclari
+Public Function DosyaKlasoru() As String
+    Dim adaylar As Variant, i As Long, k As String
+    adaylar = Array("D:\AtolyeAraclari", Environ$("APPDATA") & "\AtolyeAraclari")
+    For i = 0 To UBound(adaylar)
+        k = adaylar(i)
+        If KlasorHazir(k) Then
+            DosyaKlasoru = k
+            Exit Function
+        End If
+    Next i
+End Function
+
+Private Function KlasorHazir(ByVal k As String) As Boolean
+    Dim f As Integer, deneme As String
+    On Error GoTo Yok
+    If Dir$(VBA.Left$(k, 3), vbDirectory) = "" Then Exit Function
+    If Dir$(k, vbDirectory) = "" Then MkDir k
+    deneme = k & "\_yazma_denemesi.tmp"
+    f = FreeFile
+    Open deneme For Output As #f
+    Close #f
+    Kill deneme
+    KlasorHazir = True
+    Exit Function
+Yok:
+    KlasorHazir = False
+End Function
+
+' Simge / logo dosyasını DosyaKlasoru() içine yazar
 Private Function IkonYaz(ByVal dosyaAdi As String, ByVal hx As String) As String
     Dim klasor As String, yol As String, b() As Byte, i As Long, f As Integer
     On Error GoTo Hata
-    klasor = Environ$("APPDATA") & "\AtolyeAraclari"
-    If Dir$(klasor, vbDirectory) = "" Then MkDir klasor
+    klasor = DosyaKlasoru()
+    If klasor = "" Then GoTo Hata
     yol = klasor & "\" & dosyaAdi
     If Dir$(yol) <> "" Then Kill yol
     ReDim b(0 To Len(hx) \ 2 - 1)
