@@ -17,14 +17,15 @@ class D:  # modül düzeyi değişkenler
 g = D()
 
 # ------------------------------------------------------------------ kaynaklar
-def kaynaklari_kur(sekiller, pKontur=False):
-    """sekiller: [(noktalar[(x,y)..] zincir listesi)] sayfa koordinatında çokgen zincirleri"""
+def kaynaklari_kur(sekiller, pKontur=False, kontur=None, kutular=()):
+    """sekiller: her nesne için sayfa koordinatında çokgen zincirleri.
+    kontur: nesne başına çizgi yarı kalınlığı (pKontur ile).  kutular: şekli "okunamayan" nesnelerin sıra numaraları"""
     m = len(sekiller)
     g.srcTamam = [False] * (m + 2); g.srcIlk = [0] * (m + 2); g.srcAdet = [0] * (m + 2)
     g.srcGW = [0.0] * (m + 2); g.srcGH = [0.0] * (m + 2)
     g.srcExL = [0.0] * (m + 2); g.srcExB = [0.0] * (m + 2)
     g.srcOW = [0.0] * (m + 2); g.srcOH = [0.0] * (m + 2); g.srcAlan = [0.0] * (m + 2)
-    g.ptX = [0.0]; g.ptY = [0.0]; g.ptYeni = [False]; g.ptN = 0
+    g.ptX = [0.0]; g.ptY = [0.0]; g.ptYeni = [False]; g.ptEgri = [False]; g.ptN = 0
     g.pKontur = pKontur
     for i, zincirler in enumerate(sekiller, 1):
         if zincirler is None:   # şekli okunamayan nesne: (w, h) kutu
@@ -32,11 +33,15 @@ def kaynaklari_kur(sekiller, pKontur=False):
         xs = [p[0] for z in zincirler for p in z]; ys = [p[1] for z in zincirler for p in z]
         gx, gy = min(xs), min(ys)
         g.srcGW[i] = max(xs) - gx; g.srcGH[i] = max(ys) - gy
-        g.srcOW[i] = g.srcGW[i]; g.srcOH[i] = g.srcGH[i]
+        e = kontur[i - 1] if kontur else 0.0
+        g.srcExL[i] = e; g.srcExB[i] = e
+        g.srcOW[i] = g.srcGW[i] + 2 * e; g.srcOH[i] = g.srcGH[i] + 2 * e
         g.srcIlk[i] = g.ptN + 1
+        if i in kutular: continue
         for z in zincirler:
             for j, (x, y) in enumerate(z):
                 g.ptX.append(x - gx); g.ptY.append(y - gy); g.ptYeni.append(j == 0); g.ptN += 1
+                g.ptEgri.append(getattr(g, 'egriIsaretle', False) and j > 0)
         g.srcAdet[i] = g.ptN - g.srcIlk[i] + 1
         g.srcTamam[i] = True
 
@@ -120,6 +125,8 @@ def MaskeleriKur(m, cz, allowRot, aynaX, aynaY, usW, usH):
             dolu = 0
             if g.srcTamam[i]:
                 AralikCikar(i, o, aynaX, aynaY, 0, 1 / cz, 0, 1 / cz, max(0.125, 0.25 / cz), sis, 0.25, nx, ny, g.mL, g.mR, off)
+                dK = KonturHucre(i, cz)
+                if dK > 0: MaskeGenislet(off, nx, ny, dK)
                 dolu = sum(1 for s in range(ny) if g.mL[off + s] <= g.mR[off + s])
             if dolu == 0:
                 for s in range(ny): g.mL[off + s] = 0; g.mR[off + s] = nx - 1
@@ -131,6 +138,25 @@ def MaskeleriKur(m, cz, allowRot, aynaX, aynaY, usW, usH):
             for a in range(o):
                 if not g.mAtla[i][a] and AyniMaske(i, a, o): g.mAtla[i][o] = True
 
+def KonturHucre(i, cz):
+    if not g.pKontur: return 0
+    e = max(max(g.srcExL[i], g.srcExB[i]), max(g.srcOW[i] - g.srcGW[i] - g.srcExL[i], g.srcOH[i] - g.srcGH[i] - g.srcExB[i]))
+    if e <= cz / 8: return 0
+    return -math.floor(-((e - cz / 8) / cz))
+
+def MaskeGenislet(off, nx, ny, d):
+    tl = [0] * ny; tr = [0] * ny
+    for satir in range(ny):
+        a = nx; b = -1
+        for q in range(satir - d, satir + d + 1):
+            if 0 <= q <= ny - 1 and g.mL[off + q] <= g.mR[off + q]:
+                a = min(a, g.mL[off + q]); b = max(b, g.mR[off + q])
+        if a <= b:
+            a = max(a - d, 0); b = min(b + d, nx - 1)
+        tl[satir] = a; tr[satir] = b
+    for satir in range(ny):
+        g.mL[off + satir] = tl[satir]; g.mR[off + satir] = tr[satir]
+
 def AyniMaske(i, o1, o2):
     if g.mNx[i][o1] != g.mNx[i][o2] or g.mNy[i][o1] != g.mNy[i][o2]: return False
     f1, f2 = g.mOff[i][o1], g.mOff[i][o2]
@@ -140,19 +166,38 @@ def AyniMaske(i, o1, o2):
 def IzgaraSifirla():
     g.gRun = [None] * g.gRows          # satır başına liste (VBA: gRun(c, yy))
     g.gKirli = [False] * g.gRows
-    g.gBosMaks = [0] * g.gRows
+    g.gBosSay = [0] * g.gRows
 
-def SatirKosulari(yy):
-    row = g.gRun[yy]; onceki = 0; k = 0; enBos = 0
-    for c in range(g.gCols - 1, -1, -1):
-        if row[c] < 0:
+def SatirIsaretle(yy, c1, c2):
+    """satırda [c1..c2] aralığını dolu yapar, koşu uzunluklarını yalnızca değişen yerde günceller"""
+    if not g.gKirli[yy]:
+        g.gRun[yy] = [g.gCols - c for c in range(g.gCols)]
+        g.gKirli[yy] = True
+        g.gBosSay[yy] = g.gCols
+    row = g.gRun[yy]
+    if c2 < g.gCols - 1:
+        v = row[c2 + 1]
+        if v > 0: onceki = 1; k = v
+        else: onceki = -1; k = -v
+    else:
+        onceki = 0; k = 0
+    yeniDolu = 0
+    for c in range(c2, -1, -1):
+        v = row[c]
+        if c >= c1:
+            if v > 0: yeniDolu += 1
             k = k + 1 if onceki == -1 else 1
+            row[c] = -k; onceki = -1
+        elif v < 0:
+            k = k + 1 if onceki == -1 else 1
+            if v == -k: break
             row[c] = -k; onceki = -1
         else:
             k = k + 1 if onceki == 1 else 1
+            if v == k: break
             row[c] = k; onceki = 1
-            if k > enBos: enBos = k
-    g.gBosMaks[yy] = enBos
+    g.gBosSay[yy] -= yeniDolu
+    g.sayac_isaret = getattr(g, 'sayac_isaret', 0) + (c2 - c + 1)
 
 def Sigar(off, ny, x, y):
     for satir in range(ny):
@@ -182,7 +227,7 @@ def YerBul(i, o, ustSinir, ySinir):
         if y + ny >= ustSinir: break
         if y > ySinir: break
         yy = y + gs
-        eleme = g.gKirli[yy] and g.gBosMaks[yy] < gen
+        eleme = g.gKirli[yy] and g.gBosSay[yy] < gen
         if not eleme:
             while x <= xSon:
                 ok, atla = Sigar(off, ny, x, y)
@@ -199,12 +244,7 @@ def SekilIsaretle(i, o, x, y):
     for satir in range(ny):
         a = g.mL[off + satir]; b = g.mR[off + satir]
         if a <= b:
-            yy = y + satir
-            if not g.gKirli[yy]:
-                g.gRun[yy] = [1] * g.gCols
-                g.gKirli[yy] = True
-            for c in range(x + a, x + b + 1): g.gRun[yy][c] = -1
-            SatirKosulari(yy)
+            SatirIsaretle(y + satir, x + a, x + b)
 
 def SekilDiz(n, ordr, yonKurali):
     m = len(g.mNx) - 1
@@ -268,12 +308,13 @@ def HucreUydur(m, cz):
     yeni = (enIyi + g.pGap) / kat
     return yeni if cz * 0.7 <= yeni <= cz * 1.35 else cz
 
-def SekilYerlesimi(n, m, allowRot, kalite, usW, usH, pBasla, pRulo):
-    hedef = (120, 200, 320)[kalite]
+def IzgaraDene(n, m, allowRot, hedef, maksGecis, usW, usH, aynaX, aynaY):
+    """Bir ızgara inceliğiyle dizer, en iyi sonucu tam boşluğa yaslar.
+    Döner: (plaka sayısı, pS, x[], y[], pO, toplam boy, hücre) ya da None"""
     minBoyut = min(min(KaynakBoyut(i, 0)) for i in range(1, m + 1))
     cz = usW / hedef
-    if minBoyut / 6 < cz: cz = minBoyut / 6
-    if cz < usW / 600: cz = usW / 600
+    if minBoyut / 4 < cz: cz = minBoyut / 4
+    if cz < usW / (hedef * 2): cz = usW / (hedef * 2)
     if cz < 0.5: cz = 0.5
     if ((usW + g.pGap) / cz) * ((usH + g.pGap) / cz) > 3000000.0:
         cz = math.sqrt((usW + g.pGap) * (usH + g.pGap) / 3000000.0)
@@ -281,13 +322,14 @@ def SekilYerlesimi(n, m, allowRot, kalite, usW, usH, pBasla, pRulo):
     g.gUsW = usW; g.gUsH = usH
     g.gCols = -math.floor(-((usW + g.pGap) / cz)) + 1
     g.gRows = -math.floor(-((usH + g.pGap) / cz)) + 1
-    aynaX = pBasla in (2, 4); aynaY = pBasla in (3, 4)
     MaskeleriKur(m, cz, allowRot, aynaX, aynaY, usW, usH)
-    rnd = random.Random(11)
-    best = None
     kuralSay = 4 if allowRot else 2
-    maksGecis = (kuralSay, kuralSay * 6, kuralSay * (6 + 40 // 2))[kalite]
+    # alt sınır: tek sıraya sığan işte boy en uzun nesneden kısa olamaz
+    altSinir = max((min(KaynakBoyut(i, 0)) if allowRot else KaynakBoyut(i, 0)[1]) for i in range(1, m + 1))
+    rnd = random.Random(11)
+    best = None; iyilesmeyen = 0
     for gecis in range(1, maksGecis + 1):
+        g.gecisSay = getattr(g, 'gecisSay', 0) + 1
         sira = (gecis - 1) // kuralSay + 1
         key = [0.0] * (n + 1)
         for k in range(1, n + 1):
@@ -300,22 +342,203 @@ def SekilYerlesimi(n, m, allowRot, kalite, usW, usH, pBasla, pRulo):
         ordr = [0] + sorted(range(1, n + 1), key=lambda k: -key[k])
         s, pS, pCX, pCY, pO, ust = SekilDiz(n, ordr, (gecis - 1) % kuralSay)
         if s > 0 and (best is None or s < best[0] or (s == best[0] and ust < best[5] - 0.01)):
-            best = (s, pS, pCX, pCY, pO, ust)
+            best = (s, pS, pCX, pCY, pO, ust); iyilesmeyen = 0
+        else:
+            iyilesmeyen += 1
+        if best is not None:
+            if best[0] == 1 and best[5] <= altSinir + cz: break
+            if gecis >= kuralSay * 2 and iyilesmeyen >= kuralSay * 3: break
     if best is None: return None
     bestS, bS, bCX, bCY, bO, bestUst = best
+    g.izgaraUst = bestUst
+    ParcalariHazirla(n, bCX, bCY, bO, aynaX, aynaY)
+    if getattr(g, 'sikistir', True): Sikistir(n, bS)
     topE = [0.0] * (bestS + 1)
     for k in range(1, n + 1):
-        ye = bCY[k] * cz + g.mHo[g.iSrc[k]][bO[k]]
-        if ye > topE[bS[k]]: topE[bS[k]] = ye
+        if g.ky2[k] > topE[bS[k]]: topE[bS[k]] = g.ky2[k]
+    return bestS, bS, list(g.kx1), list(g.ky1), bO, sum(topE[1:]), cz, topE
+
+def SekilYerlesimi(n, m, allowRot, kalite, usW, usH, pBasla, pRulo):
+    aynaX = pBasla in (2, 4); aynaY = pBasla in (3, 4)
+    kuralSay = 4 if allowRot else 2
+    ayarlar = getattr(g, 'AYAR', None) or ([(100, 1)], [(130, 4), (190, 4)], [(120, 6), (170, 6), (240, 6)])
+    g.gecisSay = 0
+    en = None
+    for hedef, sira in ayarlar[kalite]:
+        r = IzgaraDene(n, m, allowRot, hedef, kuralSay * sira, usW, usH, aynaX, aynaY)
+        if r and (en is None or r[0] < en[0] or (r[0] == en[0] and r[5] < en[5] - 0.01)): en = r
+    if en is None: return None
+    bestS, bS, ex, ey, bO, bestUst, cz, topE = en
     rS = [0] * (n + 1); rX = [0.0] * (n + 1); rY = [0.0] * (n + 1); rO = [0] * (n + 1)
     for k in range(1, n + 1):
         i = g.iSrc[k]
-        xe = bCX[k] * cz; ye = bCY[k] * cz
-        if aynaX: xe = usW - xe - g.mWo[i][bO[k]]
+        Wo, Ho = KaynakBoyut(i, bO[k])
+        xe = ex[k]; ye = ey[k]
+        if aynaX: xe = usW - xe - Wo
         if aynaY:
-            ye = (topE[bS[k]] if pRulo else usH) - ye - g.mHo[i][bO[k]]
+            ye = (topE[bS[k]] if pRulo else usH) - ye - Ho
         rS[k] = bS[k]; rX[k] = xe; rY[k] = ye; rO[k] = bO[k]
     return bestS, rS, rX, rY, rO, bestUst, cz
+
+# ------------------------------------------------------------------ sıkıştırma
+def ParcalariHazirla(n, pCX, pCY, pO, aynaX, aynaY):
+    g.kX = [0.0]; g.kY = [0.0]; g.kYeni = [False]; g.kEgri = [False]
+    g.kIlk = [0] * (n + 1); g.kAdet = [0] * (n + 1); g.kKont = [0.0] * (n + 1)
+    g.kx1 = [0.0] * (n + 1); g.ky1 = [0.0] * (n + 1); g.kx2 = [0.0] * (n + 1); g.ky2 = [0.0] * (n + 1)
+    p = 0
+    for k in range(1, n + 1):
+        i = g.iSrc[k]; o = pO[k]
+        Wo, Ho = KaynakBoyut(i, o)
+        x0 = pCX[k] * g.mCz; y0 = pCY[k] * g.mCz
+        g.kx1[k] = x0; g.ky1[k] = y0; g.kx2[k] = x0 + Wo; g.ky2[k] = y0 + Ho
+        g.kIlk[k] = p + 1
+        if g.srcTamam[i]:
+            if g.pKontur:
+                ex = g.srcExL[i]; ey = g.srcExB[i]; W = g.srcOW[i]; H = g.srcOH[i]
+                g.kKont[k] = max(max(ex, ey), max(W - g.srcGW[i] - ex, H - g.srcGH[i] - ey))
+            else:
+                ex = ey = 0.0; W = g.srcGW[i]; H = g.srcGH[i]
+            son = g.srcIlk[i] + g.srcAdet[i] - 1
+            for j in range(g.srcIlk[i], son + 1):
+                u = g.ptX[j] + ex; v = g.ptY[j] + ey
+                if o == 1: t = u; u = H - v; v = t
+                elif o == 2: u = W - u; v = H - v
+                elif o == 3: t = u; u = v; v = W - t
+                if aynaX: u = Wo - u
+                if aynaY: v = Ho - v
+                p += 1
+                g.kX.append(x0 + u); g.kY.append(y0 + v)
+                g.kYeni.append(g.ptYeni[j] or j == g.srcIlk[i]); g.kEgri.append(g.ptEgri[j])
+        else:
+            for (xx, yy, yeni) in ((x0, y0, True), (x0 + Wo, y0, False), (x0 + Wo, y0 + Ho, False), (x0, y0 + Ho, False), (x0, y0, False)):
+                p += 1; g.kX.append(xx); g.kY.append(yy); g.kYeni.append(yeni); g.kEgri.append(False)
+        g.kAdet[k] = p - g.kIlk[k] + 1
+
+def Sikistir(n, pS):
+    sinir = 2.5 * g.mCz + 1
+    for tur in (1, 2):
+        for yon in (0, 1):
+            key = [0.0] * (n + 1)
+            for k in range(1, n + 1):
+                key[k] = -(pS[k] * 10000000.0 + (g.ky1[k] if yon == 0 else g.kx1[k]))
+            sira = [0] + sorted(range(1, n + 1), key=lambda k: -key[k])
+            for q in range(1, n + 1):
+                a = sira[q]
+                d = g.ky1[a] if yon == 0 else g.kx1[a]
+                if d > sinir: d = sinir
+                if d > 0.000001:
+                    for b in range(1, n + 1):
+                        if b != a and pS[b] == pS[a]:
+                            c = KaymaPayi(a, b, g.pGap + g.kKont[a] + g.kKont[b], d, yon == 1)
+                            if c < d: d = c
+                            if d <= 0.000001: break
+                    if d > 0.000001: ParcaKaydir(a, d, yon == 1)
+
+def ParcaKaydir(a, d, yatay):
+    for j in range(g.kIlk[a], g.kIlk[a] + g.kAdet[a]):
+        if yatay: g.kX[j] -= d
+        else: g.kY[j] -= d
+    if yatay: g.kx1[a] -= d; g.kx2[a] -= d
+    else: g.ky1[a] -= d; g.ky2[a] -= d
+
+def NoktaAl(j, yatay):
+    return (g.kY[j], g.kX[j]) if yatay else (g.kX[j], g.kY[j])
+
+def Stadyum(px, q1x, q1y, q2x, q2y, gg):
+    TOL = 0.000001
+    xmin, xmax = (q1x, q2x) if q1x < q2x else (q2x, q1x)
+    if px <= xmin - gg + TOL or px >= xmax + gg - TOL: return False, 0, 0
+    ust = -1e30; alt = 1e30; var = False
+    if gg > 0:
+        for qx, qy in ((q1x, q1y), (q2x, q2y)):
+            dx = px - qx
+            if abs(dx) < gg - TOL:
+                h = math.sqrt(gg * gg - dx * dx)
+                ust = max(ust, qy + h); alt = min(alt, qy - h); var = True
+    dx = q2x - q1x; dy = q2y - q1y
+    if abs(dx) > 0.000000001:
+        uz = math.sqrt(dx * dx + dy * dy)
+        nx = -dy / uz; ny = dx / uz
+        t = (px - q1x - gg * nx) / dx
+        if 0 <= t <= 1:
+            y = q1y + t * dy + gg * ny
+            ust = max(ust, y); alt = min(alt, y); var = True
+        if gg > 0:
+            t = (px - q1x + gg * nx) / dx
+            if 0 <= t <= 1:
+                y = q1y + t * dy - gg * ny
+                ust = max(ust, y); alt = min(alt, y); var = True
+    return var, ust, alt
+
+def KaymaPayi(a, b, gg, dMaks, yatay):
+    TOL = 0.000001; UC = 0.0002; EGRI_PAYI = 0.06
+    d = dMaks
+    if yatay:
+        ax1, ax2, ay1, ay2 = g.ky1[a], g.ky2[a], g.kx1[a], g.kx2[a]
+        bx1, bx2, by1, by2 = g.ky1[b], g.ky2[b], g.kx1[b], g.kx2[b]
+    else:
+        ax1, ax2, ay1, ay2 = g.kx1[a], g.kx2[a], g.ky1[a], g.ky2[a]
+        bx1, bx2, by1, by2 = g.kx1[b], g.kx2[b], g.ky1[b], g.ky2[b]
+    if bx2 + gg <= ax1 or bx1 - gg >= ax2: return d
+    if by1 >= ay2: return d
+    if ay1 - by2 - gg >= d: return d
+    sonA = g.kIlk[a] + g.kAdet[a] - 1; sonB = g.kIlk[b] + g.kAdet[b] - 1
+    for j in range(g.kIlk[a] + 1, sonA + 1):
+        if not g.kYeni[j]:
+            p1x, p1y = NoktaAl(j - 1, yatay); p2x, p2y = NoktaAl(j, yatay)
+            if min(p1y, p2y) - by2 - gg < d:
+                if max(p1x, p2x) > bx1 - gg and min(p1x, p2x) < bx2 + gg:
+                    uz = math.sqrt((p2x - p1x) ** 2 + (p2y - p1y) ** 2)
+                    for tp in (1, 2):
+                        if uz > 3 * UC:
+                            f = UC / uz
+                            if tp == 2: f = 1 - f
+                        else: f = 0.5
+                        px = p1x + (p2x - p1x) * f; py = p1y + (p2y - p1y) * f
+                        if py - by2 - gg < d and px > bx1 - gg and px < bx2 + gg:
+                            for m in range(g.kIlk[b] + 1, sonB + 1):
+                                if not g.kYeni[m]:
+                                    q1x, q1y = NoktaAl(m - 1, yatay); q2x, q2y = NoktaAl(m, yatay)
+                                    if max(q1y, q2y) + gg > py - d:
+                                        var, ust, alt = Stadyum(px, q1x, q1y, q2x, q2y, gg)
+                                        if var:
+                                            ek = EGRI_PAYI if g.kEgri[m] else 0
+                                            if py >= ust - TOL:
+                                                c = max(py - ust - ek, 0)
+                                                if c < d: d = c
+                                            elif py > alt + TOL:
+                                                if py >= (ust + alt) / 2: d = 0
+                        if uz <= 3 * UC: break
+        if d <= 0: break
+    if d > 0:
+        for j in range(g.kIlk[b] + 1, sonB + 1):
+            if not g.kYeni[j]:
+                p1x, p1y = NoktaAl(j - 1, yatay); p2x, p2y = NoktaAl(j, yatay)
+                if ay1 - max(p1y, p2y) - gg < d and min(p1y, p2y) < ay2:
+                    if max(p1x, p2x) > ax1 - gg and min(p1x, p2x) < ax2 + gg:
+                        uz = math.sqrt((p2x - p1x) ** 2 + (p2y - p1y) ** 2)
+                        for tp in (1, 2):
+                            if uz > 3 * UC:
+                                f = UC / uz
+                                if tp == 2: f = 1 - f
+                            else: f = 0.5
+                            px = p1x + (p2x - p1x) * f; py = p1y + (p2y - p1y) * f
+                            if ay1 - py - gg < d and py < ay2 and px > ax1 - gg and px < ax2 + gg:
+                                for m in range(g.kIlk[a] + 1, sonA + 1):
+                                    if not g.kYeni[m]:
+                                        q1x, q1y = NoktaAl(m - 1, yatay); q2x, q2y = NoktaAl(m, yatay)
+                                        if min(q1y, q2y) - gg < py + d:
+                                            var, ust, alt = Stadyum(px, q1x, q1y, q2x, q2y, gg)
+                                            if var:
+                                                ek = EGRI_PAYI if g.kEgri[m] else 0
+                                                if py <= alt + TOL:
+                                                    c = max(alt - py - ek, 0)
+                                                    if c < d: d = c
+                                                elif py < ust - TOL:
+                                                    if py <= (ust + alt) / 2: d = 0
+                            if uz <= 3 * UC: break
+            if d <= 0: break
+    return d
 
 # ------------------------------------------------------------------ gerçek geometri (sınama)
 def uygula_gercek(zincirler, o, hedefX, hedefY):
@@ -352,10 +575,34 @@ def kenar_noktalari(zincirler, adim):
                 out.append((x1 + (x2 - x1) * t / n, y1 + (y2 - y1) * t / n))
     return out
 
-def sina(sekiller, kopya, usW, usH, gap, allowRot, pBasla, pRulo, kalite=1, ad=''):
+def nokta_parca(px, py, x1, y1, x2, y2):
+    dx = x2 - x1; dy = y2 - y1; L2 = dx * dx + dy * dy
+    t = 0 if L2 == 0 else max(0, min(1, ((px - x1) * dx + (py - y1) * dy) / L2))
+    return math.hypot(px - (x1 + t * dx), py - (y1 + t * dy))
+
+def oklid(A, B):
+    """iki çokgen zincir kümesinin sınırları arasındaki en kısa mesafe (tam)"""
+    en = 1e30
+    for P, Q in ((A, B), (B, A)):
+        for z in P:
+            for (px, py) in z:
+                for w in Q:
+                    for j in range(len(w) - 1):
+                        d = nokta_parca(px, py, w[j][0], w[j][1], w[j + 1][0], w[j + 1][1])
+                        if d < en: en = d
+    return en
+
+def kutu_zinciri(zincirler):
+    xs = [p[0] for z in zincirler for p in z]; ys = [p[1] for z in zincirler for p in z]
+    return cokgen((min(xs), min(ys)), (max(xs), min(ys)), (max(xs), max(ys)), (min(xs), max(ys)))
+
+def sina(sekiller, kopya, usW, usH, gap, allowRot, pBasla, pRulo, kalite=1, ad='', kontur=None, kutular=(), sessiz=False):
     m = len(sekiller)
     g.pGap = gap
-    kaynaklari_kur(sekiller)
+    kaynaklari_kur(sekiller, kontur is not None, kontur, kutular)
+    # şekli okunamayan nesne gerçekte kutusu kadar yer kaplar sayılır
+    gercek = [kutu_zinciri(z) if (i + 1) in kutular else z for i, z in enumerate(sekiller)]
+    ek = [0.0] + [(kontur[i] if kontur else 0.0) for i in range(m)]
     for i in range(1, m + 1): g.srcAlan[i] = AlanHesapla(i)
     g.iSrc = [0] + [i for i in range(1, m + 1) for _ in range(kopya)]
     n = len(g.iSrc) - 1
@@ -367,14 +614,16 @@ def sina(sekiller, kopya, usW, usH, gap, allowRot, pBasla, pRulo, kalite=1, ad='
     # gerçek yerleşim
     yer = {}
     for k in range(1, n + 1):
-        yer[k] = uygula_gercek(sekiller[g.iSrc[k] - 1], rO[k], rX[k], rY[k])
-    hata = 0; enAzAra = 1e9
+        e = ek[g.iSrc[k]]
+        yer[k] = uygula_gercek(gercek[g.iSrc[k] - 1], rO[k], rX[k] + e, rY[k] + e)
+    hata = 0; enAzAra = 1e9; g.tamAra = 0
     for s in range(1, S + 1):
         ks = [k for k in range(1, n + 1) if rS[k] == s]
         kutu = {}
         for k in ks:
             xs = [p[0] for z in yer[k] for p in z]; ys = [p[1] for z in yer[k] for p in z]
-            kutu[k] = (min(xs), min(ys), max(xs), max(ys))
+            e = ek[g.iSrc[k]]
+            kutu[k] = (min(xs) - e, min(ys) - e, max(xs) + e, max(ys) + e)
             if kutu[k][0] < -1e-6 or kutu[k][1] < -1e-6 or kutu[k][2] > usW + 1e-6 or kutu[k][3] > usH + 1e-6:
                 hata += 1; print('  PLAKA DIŞI', k, kutu[k])
         kn = {k: kenar_noktalari(yer[k], 0.5) for k in ks}
@@ -382,17 +631,27 @@ def sina(sekiller, kopya, usW, usH, gap, allowRot, pBasla, pRulo, kalite=1, ad='
             for b in ks:
                 if a >= b: continue
                 A, B = kutu[a], kutu[b]
+                gerek = gap + ek[g.iSrc[a]] + ek[g.iSrc[b]]
                 if A[0] > B[2] + gap + 1 or B[0] > A[2] + gap + 1 or A[1] > B[3] + gap + 1 or B[1] > A[3] + gap + 1: continue
                 # üst üste binme: birinin kenar noktası diğerinin içinde mi
-                if any(icinde(yer[b], x, y) for x, y in kn[a]) or any(icinde(yer[a], x, y) for x, y in kn[b]):
-                    hata += 1; print('  ÇAKIŞMA', a, b)
+                # üst üste binme: birinin kenar noktası diğerinin içinde ve kenarından 0,002 mm'den derinde mi
+                derin = 0.0
+                for P, Q in ((a, b), (b, a)):
+                    for x, y in kn[P]:
+                        if icinde(yer[Q], x, y):
+                            dd = min(nokta_parca(x, y, w[j][0], w[j][1], w[j + 1][0], w[j + 1][1]) for w in yer[Q] for j in range(len(w) - 1))
+                            if dd > derin: derin = dd
+                if derin > 0.002:
+                    hata += 1; print('  ÇAKIŞMA', a, b, 'derinlik', round(derin, 4))
                     continue
-                d = min(max(abs(x1 - x2), abs(y1 - y2)) for x1, y1 in kn[a] for x2, y2 in kn[b])
+                d = oklid(yer[a], yer[b])
                 enAzAra = min(enAzAra, d)
-                if d < gap - 0.5: hata += 1; print('  BOŞLUK AZ', a, b, round(d, 2))
+                if d < gerek - 0.001: hata += 1; print('  BOŞLUK AZ', a, b, round(d, 4), 'gereken', round(gerek, 4))
+                if abs(d - gerek) < 0.001: g.tamAra = getattr(g, 'tamAra', 0) + 1
+                d -= ek[g.iSrc[a]] + ek[g.iSrc[b]]
     alan = sum(g.srcAlan[g.iSrc[k]] for k in range(1, n + 1))
-    print(f'{ad:34s} baş={pBasla} rulo={int(pRulo)} | {n:3d} nesne {S} plaka  boy {ust:7.1f} mm  ızgara {cz:4.2f}  '
-          f'doluluk %{100 * alan / (usW * ust):4.1f}  en az ara {enAzAra if enAzAra < 1e8 else 0:5.2f}  {sure:4.1f} sn  '
+    if not sessiz or hata: print(f'{ad:34s} baş={pBasla} rulo={int(pRulo)} | {n:3d} nesne {S} plaka  boy {g.izgaraUst:7.1f} -> {ust:7.1f} mm  ızgara {cz:4.2f}  '
+          f'doluluk %{100 * alan / (usW * ust):4.1f}  en az ara {enAzAra if enAzAra < 1e8 else 0:6.3f}  tam boşlukta {getattr(g, "tamAra", 0):3d} çift  {g.gecisSay:3d} geçiş {sure:5.2f} sn  '
           + ('TAMAM' if hata == 0 else f'*** {hata} HATA ***'))
     return hata, (S, rS, rX, rY, rO, ust, cz)
 
@@ -516,6 +775,48 @@ if __name__ == '__main__':
     h, _ = sina([Lsekil(100, 150, 35)], 24, 620, 3000, 4, True, 0, True, kalite=2, ad='24 L şekli (en az fire)'); toplam += h
     h, _ = sina([dikd(430, 560)], 28, 1490, 9490, 0, True, 0, True, ad='28 menü (dikdörtgen)'); toplam += h
     h, _ = sina(karisik, 12, 600, 700, 3, True, 0, False, ad='çok plakalı (600x700)'); toplam += h
+    # --- kontur ölçüye katılınca, şekli okunamayan nesneler, tek nesne, uç durumlar
+    h, _ = sina(karisik, 3, 600, 1500, 3, True, 0, True, ad='kontur 1 mm ölçüye katılı', kontur=[1.0] * 9); toplam += h
+    h, _ = sina(karisik, 3, 600, 1500, 0, True, 2, True, ad='kontur farklı kalınlıklar', kontur=[0.1, 0.5, 2.0, 0.0, 1.5, 0.3, 0.8, 0.05, 1.0]); toplam += h
+    h, _ = sina(karisik, 3, 600, 1500, 3, True, 0, True, ad='3 nesne kutu sayılıyor', kutular=(2, 5, 8)); toplam += h
+    h, _ = sina(karisik, 3, 600, 1500, 2, True, 4, False, ad='hepsi kutu sayılıyor', kutular=tuple(range(1, 10))); toplam += h
+    h, _ = sina([yildiz(60, 25)], 1, 600, 1500, 3, True, 0, True, ad='tek nesne'); toplam += h
+    h, _ = sina([dikd(600, 40), daire(20)], 4, 600, 1500, 0, True, 1, True, ad='plaka eninde nesne'); toplam += h
+    h, _ = sina([dikd(3, 2), daire(150), ucgen(4, 5)], 6, 400, 3000, 1, True, 0, True, ad='çok küçük ve çok büyük'); toplam += h
+    for kal in (0, 1, 2):
+        h, _ = sina(karisik, 5, 1144, 9494, 5, True, 1, True, kalite=kal, ad=f'115 cm rulo, arama düzeyi {kal}'); toplam += h
+
+    # --- rastgele işler
+    rnd = random.Random(2024)
+    def rastgele_sekil():
+        t = rnd.choice('dksyLTu')
+        b = rnd.uniform(8, 160)
+        if t == 'd': return daire(b / 2, 40)
+        if t == 'k': return dikd(b, b * rnd.uniform(0.2, 2.5))
+        if t == 's':   # girintili rastgele çokgen
+            n = rnd.randint(5, 11); p = []
+            for q in range(n):
+                r = b / 2 * rnd.uniform(0.35, 1.0); an = 2 * math.pi * q / n
+                p.append((b / 2 + r * math.cos(an), b / 2 + r * math.sin(an)))
+            return cokgen(*p)
+        if t == 'y': return yildiz(b / 2, b / 2 * rnd.uniform(0.3, 0.6), rnd.randint(4, 8))
+        if t == 'L': return Lsekil(b, b * rnd.uniform(0.6, 1.6), b * rnd.uniform(0.2, 0.5))
+        if t == 'T': return Tsekil(b, b * rnd.uniform(0.6, 1.4), b * rnd.uniform(0.2, 0.4))
+        return ucgen(b, b * rnd.uniform(0.4, 1.5))
+    rastHata = 0
+    for deneme in range(1, 41):
+        sek = [rastgele_sekil() for _ in range(rnd.randint(2, 14))]
+        enBuyuk = max(max(max(p[0] for z in s_ for p in z), max(p[1] for z in s_ for p in z)) for s_ in sek)
+        usW = rnd.uniform(enBuyuk + 5, enBuyuk * 6)
+        usH = rnd.choice([9494, enBuyuk * rnd.uniform(1.5, 4)])
+        kon = [rnd.choice([0, 0.1, 0.5, 1.5]) for _ in sek] if rnd.random() < 0.3 else None
+        ku = tuple(i + 1 for i in range(len(sek)) if rnd.random() < 0.15)
+        h, _ = sina(sek, rnd.randint(1, 4), usW, usH, rnd.choice([0, 0, 1, 2.5, 5, 10]), rnd.random() < 0.7,
+                    rnd.randint(0, 4), rnd.random() < 0.6, kalite=rnd.randint(0, 2), ad=f'rastgele {deneme}',
+                    kontur=kon, kutular=ku, sessiz=True)
+        rastHata += h
+    print(f'rastgele 40 iş: {rastHata} hata')
+    toplam += rastHata
     print('TOPLAM HATA:', toplam)
     if len(sys.argv) > 1:
         # önizleme resmini üret (karışık şekiller, 600 mm en, kenar 5, rulo)

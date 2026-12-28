@@ -33,6 +33,10 @@ GERÇEK ŞEKİL DİZME: Ayarlar > Dizme türü > "Gerçek şekil (iç içe)" se�
 yuvarlak ve girintili nesneler birbirinin boşluğuna oturtulur. Program aynı işi
 dikdörtgen yöntemiyle de hesaplar ve hangisi daha kısa çıkarsa onu kullanır.
 
+BOŞLUK: "Nesne arası boşluk" alanına yazılan değer her yönde aynen uygulanır.
+Düz kenarlar birbirine tam bu mesafede durur; yuvarlak kenarlarda en yakın
+noktalar arası mesafe bu değerden az olmaz.
+
 DOSYALAR: Program simge ve logosunu D:\AtolyeAraclari klasörüne yazar
 (D: yoksa AppData\AtolyeAraclari). Kurulum ZIP'ini de D:\ altında tutabilirsiniz.
 
