@@ -795,7 +795,7 @@ Private Function K_frmDizme_1() As String
     s = s & "        ""Dikdörtgen (hýzlý)|Gerçek þekil (iç içe)"", True, _" & vbCrLf
     s = s & "        ""Dikdörtgen: her nesne kapladýðý kutuya göre dizilir, kartvizit / afiþ gibi köþeli iþlerde en iyisidir. "" & _" & vbCrLf
     s = s & "        ""Gerçek þekil: yuvarlak ve girintili nesneler birbirinin boþluðuna oturtulur; sticker ve kesim iþlerinde fireyi düþürür, biraz daha yavaþtýr."")" & vbCrLf
-    s = s & "    Set txtBosluk = SayiSatiri(pg, ""Boþluk"", ""Nesneler arasý mesafe (kesim payý)"", 212, True, False, 0)" & vbCrLf
+    s = s & "    Set txtBosluk = SayiSatiri(pg, ""Nesne arasý boþluk"", ""Nesneler arasýnda kalacak en az mesafe"", 212, True, False, 0)" & vbCrLf
     s = s & "    Set txtAdet = SayiSatiri(pg, ""Adet"", ""Her nesneden kaç tane dizilsin"", 242, False, True, 1)" & vbCrLf
     s = s & "    Set cmbDondur = ListeSatiri(pg, ""Döndürme"", ""Yan çevirip daha az fire verir"", 272, _" & vbCrLf
     s = s & "        ""Döndürme yok|90° döndürebilir"", True, _" & vbCrLf
@@ -826,7 +826,7 @@ Private Function K_frmDizme_1() As String
     s = s & "    Set cmbPlakaYer = ListeSatiri(pg, ""Yerleþim"", ""Plakalar nereye konsun"", 214, _" & vbCrLf
     s = s & "        ""Yan yana (saða)|Alt alta (aþaðý)|Ayrý sayfalara"", True, _" & vbCrLf
     s = s & "        ""Tek plakaya sýðmazsa yeni plakalar nereye açýlsýn?"")" & vbCrLf
-    s = s & "    Set txtPlakaAra = SayiSatiri(pg, ""Plaka arasý"", ""Plakalar arasýndaki boþluk"", 244, True, False, 0)" & vbCrLf
+    s = s & "    Set txtPlakaAra = SayiSatiri(pg, ""Plakalar arasý"", ""Yalnýzca yeni plaka açýlýrsa kullanýlýr"", 244, True, False, 0)" & vbCrLf
     s = s & "" & vbCrLf
     s = s & "    BolumBasligi pg, ""GÖRÜNÜM"", 10, 280, 296" & vbCrLf
     s = s & "    Set chkCanli = OnaySatiri(pg, ""Canlý önizleme"", """", 296, ""Ayar deðiþince önizleme hemen yenilenir. Çok nesnede kapatabilirsiniz."")" & vbCrLf
@@ -1458,12 +1458,27 @@ Private Function K_frmDizme_2() As String
     s = s & "    End If" & vbCrLf
     s = s & "    On Error Resume Next" & vbCrLf
     s = s & "    hesaplaniyor = True" & vbCrLf
+    s = s & "    DugmeDurumu False" & vbCrLf
     s = s & "    Do" & vbCrLf
     s = s & "        bekleyenDegisiklik = False" & vbCrLf
     s = s & "        durdur = False" & vbCrLf
     s = s & "        HesaplaIc" & vbCrLf
     s = s & "    Loop While bekleyenDegisiklik" & vbCrLf
     s = s & "    hesaplaniyor = False" & vbCrLf
+    s = s & "    DugmeDurumu True" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "' Hesap sürerken dizme düðmeleri kapatýlýr, ""Kapat"" düðmesi ""Durdur"" olur" & vbCrLf
+    s = s & "Private Sub DugmeDurumu(ByVal acik As Boolean)" & vbCrLf
+    s = s & "    On Error Resume Next" & vbCrLf
+    s = s & "    btnTamam.Enabled = acik" & vbCrLf
+    s = s & "    btnUygula.Enabled = acik" & vbCrLf
+    s = s & "    btnOnizle.Enabled = acik" & vbCrLf
+    s = s & "    If acik Then" & vbCrLf
+    s = s & "        btnIptal.Caption = ""Kapat""" & vbCrLf
+    s = s & "    Else" & vbCrLf
+    s = s & "        btnIptal.Caption = ""Durdur""" & vbCrLf
+    s = s & "    End If" & vbCrLf
     s = s & "End Sub" & vbCrLf
     s = s & "" & vbCrLf
     s = s & "Private Sub HesaplaIc()" & vbCrLf
@@ -1720,10 +1735,10 @@ Private Function K_frmDizme_2() As String
     s = s & "        lblBilgi.Caption = ""Bu plakada "" & adet & "" nesne var.  "" & sekilNot" & vbCrLf
     s = s & "    Else" & vbCrLf
     s = s & "        lblBilgi.Caption = ""Bu plakada "" & adet & "" nesne var.  Malzeme: "" & OlcuYazi(pMatW) & "" "" & BirimAdi() & _" & vbCrLf
-    s = s & "                           IIf(pRulo, "" en, boyu en fazla "" & OlcuYazi(pMatH) & "" "" & BirimAdi() & _" & vbCrLf
-    s = s & "                                      "" (dizme bittiði yerde kesilir)."", _" & vbCrLf
+    s = s & "                           IIf(pRulo, "" en, boyu en fazla "" & OlcuYazi(pMatH) & "" "" & BirimAdi() & ""."", _" & vbCrLf
     s = s & "                                      "" x "" & OlcuYazi(pMatH) & "" "" & BirimAdi() & "" plaka."")" & vbCrLf
     s = s & "    End If" & vbCrLf
+    s = s & "    lblBilgi.Caption = lblBilgi.Caption & ""  Nesne arasý boþluk: "" & OlcuYazi(pGap) & "" "" & BirimAdi() & "".""" & vbCrLf
     s = s & "End Sub" & vbCrLf
     s = s & "" & vbCrLf
     s = s & "' Gösterilen plakayý ve nesnelerin kutularýný etiketlerle çizer" & vbCrLf
@@ -1835,6 +1850,11 @@ Private Function K_frmDizme_2() As String
     s = s & "    End Select" & vbCrLf
     s = s & "End Sub" & vbCrLf
     s = s & "" & vbCrLf
+    K_frmDizme_2 = s
+End Function
+
+Private Function K_frmDizme_3() As String
+    Dim s As String
     s = s & "'=====================================================================" & vbCrLf
     s = s & "'  UYGULA (nesneleri CorelDRAW'da yerleþtirir)" & vbCrLf
     s = s & "'=====================================================================" & vbCrLf
@@ -1843,11 +1863,6 @@ Private Function K_frmDizme_2() As String
     s = s & "    Dim shp() As Object, sayfalar() As Object, grp() As Object, lyr As Object, frm As Object" & vbCrLf
     s = s & "    Dim k As Long, s As Long, yer As Long, ara As Double" & vbCrLf
     s = s & "    Dim ox As Double, oy As Double, bx As Double, byy As Double, bw As Double, bh As Double" & vbCrLf
-    K_frmDizme_2 = s
-End Function
-
-Private Function K_frmDizme_3() As String
-    Dim s As String
     s = s & "    Dim x As Double, y As Double, w As Double, h As Double" & vbCrLf
     s = s & "    Dim dolu() As Double, adetPl() As Long" & vbCrLf
     s = s & "" & vbCrLf
@@ -1996,11 +2011,25 @@ Private Function K_frmDizme_3() As String
     s = s & "    Erase secS" & vbCrLf
     s = s & "    If sr Is Nothing Then Exit Function" & vbCrLf
     s = s & "    For Each o In sr" & vbCrLf
-    s = s & "        m = m + 1" & vbCrLf
-    s = s & "        ReDim Preserve secS(1 To m)" & vbCrLf
-    s = s & "        Set secS(m) = o" & vbCrLf
+    s = s & "        If Not KendiCizimimiz(o) Then" & vbCrLf
+    s = s & "            m = m + 1" & vbCrLf
+    s = s & "            ReDim Preserve secS(1 To m)" & vbCrLf
+    s = s & "            Set secS(m) = o" & vbCrLf
+    s = s & "        End If" & vbCrLf
     s = s & "    Next o" & vbCrLf
     s = s & "    SecimDiziyeAl = m" & vbCrLf
+    s = s & "End Function" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "' Programýn önceki dizmede çizdiði plaka çerçevesi ve bilgi yazýsý mý?" & vbCrLf
+    s = s & "Private Function KendiCizimimiz(ByVal o As Object) As Boolean" & vbCrLf
+    s = s & "    Dim ad As String" & vbCrLf
+    s = s & "    On Error Resume Next" & vbCrLf
+    s = s & "    ad = o.Name" & vbCrLf
+    s = s & "    If ad = ""Plaka bilgisi"" Then" & vbCrLf
+    s = s & "        KendiCizimimiz = True" & vbCrLf
+    s = s & "    ElseIf VBA.Left$(ad, 6) = ""Plaka "" Then" & vbCrLf
+    s = s & "        If IsNumeric(VBA.Mid$(ad, 7)) Then KendiCizimimiz = True" & vbCrLf
+    s = s & "    End If" & vbCrLf
     s = s & "End Function" & vbCrLf
     s = s & "" & vbCrLf
     s = s & "' Plakanýn sol-alt köþesi (mm). Plakalar sayfanýn sol üstünden baþlar." & vbCrLf
@@ -2490,6 +2519,11 @@ Private Function K_frmDizme_3() As String
     s = s & "    SekilOku = False" & vbCrLf
     s = s & "End Function" & vbCrLf
     s = s & "" & vbCrLf
+    K_frmDizme_3 = s
+End Function
+
+Private Function K_frmDizme_4() As String
+    Dim s As String
     s = s & "' Gruplarýn içine girer; her yaprak nesnenin eðrisini (olmazsa kutusunu) ekler" & vbCrLf
     s = s & "Private Sub YaprakOku(ByVal sh As Object, ByVal derinlik As Long)" & vbCrLf
     s = s & "    Dim c As Object, cv As Object, alt As Object" & vbCrLf
@@ -2520,11 +2554,6 @@ Private Function K_frmDizme_3() As String
     s = s & "    Set AltSekiller = sh.Shapes" & vbCrLf
     s = s & "End Function" & vbCrLf
     s = s & "" & vbCrLf
-    K_frmDizme_3 = s
-End Function
-
-Private Function K_frmDizme_4() As String
-    Dim s As String
     s = s & "Private Function EgriAl(ByVal sh As Object) As Object" & vbCrLf
     s = s & "    On Error Resume Next" & vbCrLf
     s = s & "    Set EgriAl = sh.DisplayCurve" & vbCrLf
@@ -3136,6 +3165,11 @@ Private Function K_frmDizme_4() As String
     s = s & "    bestS = 0" & vbCrLf
     s = s & "    For gecis = 1 To maksGecis" & vbCrLf
     s = s & "        sira = (gecis - 1) \ kuralSay + 1" & vbCrLf
+    K_frmDizme_4 = s
+End Function
+
+Private Function K_frmDizme_5() As String
+    Dim s As String
     s = s & "        For k = 1 To n" & vbCrLf
     s = s & "            i = iSrc(k)" & vbCrLf
     s = s & "            KaynakBoyut i, 0, W, H" & vbCrLf
@@ -3160,11 +3194,6 @@ Private Function K_frmDizme_4() As String
     s = s & "        If durdur Then Exit For" & vbCrLf
     s = s & "        If Abs(Timer - t0) > sureSinir Then Exit For" & vbCrLf
     s = s & "    Next gecis" & vbCrLf
-    K_frmDizme_4 = s
-End Function
-
-Private Function K_frmDizme_5() As String
-    Dim s As String
     s = s & "" & vbCrLf
     s = s & "    If bestS = 0 Then" & vbCrLf
     s = s & "        sekilNot = ""Gerçek þekil dizme sonuç vermedi, dikdörtgen dizme kullanýldý.""" & vbCrLf

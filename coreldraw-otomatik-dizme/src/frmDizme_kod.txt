@@ -252,7 +252,7 @@ Private Sub UserForm_Initialize()
         "Dikdörtgen (hızlı)|Gerçek şekil (iç içe)", True, _
         "Dikdörtgen: her nesne kapladığı kutuya göre dizilir, kartvizit / afiş gibi köşeli işlerde en iyisidir. " & _
         "Gerçek şekil: yuvarlak ve girintili nesneler birbirinin boşluğuna oturtulur; sticker ve kesim işlerinde fireyi düşürür, biraz daha yavaştır.")
-    Set txtBosluk = SayiSatiri(pg, "Boşluk", "Nesneler arası mesafe (kesim payı)", 212, True, False, 0)
+    Set txtBosluk = SayiSatiri(pg, "Nesne arası boşluk", "Nesneler arasında kalacak en az mesafe", 212, True, False, 0)
     Set txtAdet = SayiSatiri(pg, "Adet", "Her nesneden kaç tane dizilsin", 242, False, True, 1)
     Set cmbDondur = ListeSatiri(pg, "Döndürme", "Yan çevirip daha az fire verir", 272, _
         "Döndürme yok|90° döndürebilir", True, _
@@ -283,7 +283,7 @@ Private Sub UserForm_Initialize()
     Set cmbPlakaYer = ListeSatiri(pg, "Yerleşim", "Plakalar nereye konsun", 214, _
         "Yan yana (sağa)|Alt alta (aşağı)|Ayrı sayfalara", True, _
         "Tek plakaya sığmazsa yeni plakalar nereye açılsın?")
-    Set txtPlakaAra = SayiSatiri(pg, "Plaka arası", "Plakalar arasındaki boşluk", 244, True, False, 0)
+    Set txtPlakaAra = SayiSatiri(pg, "Plakalar arası", "Yalnızca yeni plaka açılırsa kullanılır", 244, True, False, 0)
 
     BolumBasligi pg, "GÖRÜNÜM", 10, 280, 296
     Set chkCanli = OnaySatiri(pg, "Canlı önizleme", "", 296, "Ayar değişince önizleme hemen yenilenir. Çok nesnede kapatabilirsiniz.")
@@ -910,12 +910,27 @@ Private Sub Hesapla()
     End If
     On Error Resume Next
     hesaplaniyor = True
+    DugmeDurumu False
     Do
         bekleyenDegisiklik = False
         durdur = False
         HesaplaIc
     Loop While bekleyenDegisiklik
     hesaplaniyor = False
+    DugmeDurumu True
+End Sub
+
+' Hesap sürerken dizme düğmeleri kapatılır, "Kapat" düğmesi "Durdur" olur
+Private Sub DugmeDurumu(ByVal acik As Boolean)
+    On Error Resume Next
+    btnTamam.Enabled = acik
+    btnUygula.Enabled = acik
+    btnOnizle.Enabled = acik
+    If acik Then
+        btnIptal.Caption = "Kapat"
+    Else
+        btnIptal.Caption = "Durdur"
+    End If
 End Sub
 
 Private Sub HesaplaIc()
@@ -1172,10 +1187,10 @@ Private Sub Ciz()
         lblBilgi.Caption = "Bu plakada " & adet & " nesne var.  " & sekilNot
     Else
         lblBilgi.Caption = "Bu plakada " & adet & " nesne var.  Malzeme: " & OlcuYazi(pMatW) & " " & BirimAdi() & _
-                           IIf(pRulo, " en, boyu en fazla " & OlcuYazi(pMatH) & " " & BirimAdi() & _
-                                      " (dizme bittiği yerde kesilir).", _
+                           IIf(pRulo, " en, boyu en fazla " & OlcuYazi(pMatH) & " " & BirimAdi() & ".", _
                                       " x " & OlcuYazi(pMatH) & " " & BirimAdi() & " plaka.")
     End If
+    lblBilgi.Caption = lblBilgi.Caption & "  Nesne arası boşluk: " & OlcuYazi(pGap) & " " & BirimAdi() & "."
 End Sub
 
 ' Gösterilen plakayı ve nesnelerin kutularını etiketlerle çizer
@@ -1443,11 +1458,25 @@ Private Function SecimDiziyeAl(sr As Object) As Long
     Erase secS
     If sr Is Nothing Then Exit Function
     For Each o In sr
-        m = m + 1
-        ReDim Preserve secS(1 To m)
-        Set secS(m) = o
+        If Not KendiCizimimiz(o) Then
+            m = m + 1
+            ReDim Preserve secS(1 To m)
+            Set secS(m) = o
+        End If
     Next o
     SecimDiziyeAl = m
+End Function
+
+' Programın önceki dizmede çizdiği plaka çerçevesi ve bilgi yazısı mı?
+Private Function KendiCizimimiz(ByVal o As Object) As Boolean
+    Dim ad As String
+    On Error Resume Next
+    ad = o.Name
+    If ad = "Plaka bilgisi" Then
+        KendiCizimimiz = True
+    ElseIf VBA.Left$(ad, 6) = "Plaka " Then
+        If IsNumeric(VBA.Mid$(ad, 7)) Then KendiCizimimiz = True
+    End If
 End Function
 
 ' Plakanın sol-alt köşesi (mm). Plakalar sayfanın sol üstünden başlar.
