@@ -29,6 +29,10 @@ Bundan sonra CorelDRAW her açıldığında düğme kendiliğinden gelir.
 GÜNCELLEME: Yeni sürümün Kurulum.bas dosyasıyla aynı adımları tekrarlayın.
 Ön ayarlarınız korunur.
 
+GERÇEK ŞEKİL DİZME: Ayarlar > Dizme türü > "Gerçek şekil (iç içe)" seçilirse
+yuvarlak ve girintili nesneler birbirinin boşluğuna oturtulur. Program aynı işi
+dikdörtgen yöntemiyle de hesaplar ve hangisi daha kısa çıkarsa onu kullanır.
+
 DOSYALAR: Program simge ve logosunu D:\AtolyeAraclari klasörüne yazar
 (D: yoksa AppData\AtolyeAraclari). Kurulum ZIP'ini de D:\ altında tutabilirsiniz.
 

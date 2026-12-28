@@ -34,7 +34,7 @@ Public Sub Kur()
 
     BilesenKur prj, "clsOlay", 2, K_clsOlay_1()
     BilesenKur prj, "modAtolye", 1, K_modAtolye_1() & K_modAtolye_2()
-    BilesenKur prj, "frmDizme", 3, K_frmDizme_1() & K_frmDizme_2() & K_frmDizme_3()
+    BilesenKur prj, "frmDizme", 3, K_frmDizme_1() & K_frmDizme_2() & K_frmDizme_3() & K_frmDizme_4() & K_frmDizme_5()
     BaslangicKur prj, K_baslangic_1()
 
     ' Kaydet
@@ -554,7 +554,7 @@ Private Function K_frmDizme_1() As String
     s = s & "Private Const MAKS_ONIZLEME As Long = 1500" & vbCrLf
     s = s & "Private Const ARAMA_SAYISI As Long = 40" & vbCrLf
     s = s & "Private Const VARSAYILAN_AD As String = ""Varsayılan""" & vbCrLf
-    s = s & "Private Const VARSAYILAN_AYAR As String = ""birim=1;gen=1000;yuk=700;kenar=5;bosluk=3;adet=1;dondur=1;kalite=1;baslangic=0;kontur=1;sayfa=0;cerceve=1;etiket=1;grupla=0;sayfaboyut=0;plakayer=0;plakaara=50;canli=1;rulo=1;kopya=0""" & vbCrLf
+    s = s & "Private Const VARSAYILAN_AYAR As String = ""birim=1;gen=1000;yuk=700;kenar=5;bosluk=3;adet=1;dondur=1;kalite=1;baslangic=0;kontur=1;sayfa=0;cerceve=1;etiket=1;grupla=0;sayfaboyut=0;plakayer=0;plakaara=50;canli=1;rulo=1;kopya=0;tur=0""" & vbCrLf
     s = s & "Private Const FONT_NORMAL As String = ""Segoe UI""" & vbCrLf
     s = s & "Private Const FONT_INCE As String = ""Segoe UI Semilight""" & vbCrLf
     s = s & "Private Const FONT_KALIN As String = ""Segoe UI Semibold""" & vbCrLf
@@ -581,6 +581,32 @@ Private Function K_frmDizme_1() As String
     s = s & "Private pMatW As Double, pMatH As Double, pKenar As Double, pGap As Double" & vbCrLf
     s = s & "Private pSW As Double, pSH As Double, pBasla As Long, pKontur As Boolean" & vbCrLf
     s = s & "Private gosterPlaka As Long" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "' --- Gerçek şekil dizme" & vbCrLf
+    s = s & "Private Const SEKIL_SEG_SINIR As Long = 4000" & vbCrLf
+    s = s & "Private Const SEKIL_NOKTA_SINIR As Long = 600000" & vbCrLf
+    s = s & "Private pTur As Long                    ' 0: dikdörtgen, 1: gerçek şekil" & vbCrLf
+    s = s & "Private rO() As Long                    ' parçanın dönüşü: 0..3 x 90 derece (saat yönünün tersine)" & vbCrLf
+    s = s & "Private iAlan() As Double               ' parçanın alanı (mm2)" & vbCrLf
+    s = s & "Private sonucSekil As Boolean           ' son sonuç gerçek şekil dizmesinden mi" & vbCrLf
+    s = s & "Private sekilNot As String" & vbCrLf
+    s = s & "Private hesaplaniyor As Boolean, bekleyenDegisiklik As Boolean, durdur As Boolean" & vbCrLf
+    s = s & "Private donusIsaret As Long" & vbCrLf
+    s = s & "Private sekilImza As String, sekilApiYok As Boolean" & vbCrLf
+    s = s & "Private srcTamam() As Boolean, srcIlk() As Long, srcAdet() As Long" & vbCrLf
+    s = s & "Private srcGW() As Double, srcGH() As Double, srcExL() As Double, srcExB() As Double" & vbCrLf
+    s = s & "Private srcOW() As Double, srcOH() As Double, srcAlan() As Double" & vbCrLf
+    s = s & "Private ptX() As Single, ptY() As Single, ptYeni() As Boolean" & vbCrLf
+    s = s & "Private ptN As Long, okX0 As Double, okY0 As Double" & vbCrLf
+    s = s & "Private mCz As Double, mUz As Long" & vbCrLf
+    s = s & "Private mNx() As Long, mNy() As Long, mOff() As Long, mGenis() As Long, mGenisSat() As Long" & vbCrLf
+    s = s & "Private mAtla() As Boolean, mWo() As Double, mHo() As Double" & vbCrLf
+    s = s & "Private mL() As Long, mR() As Long" & vbCrLf
+    s = s & "Private gCols As Long, gRows As Long, gUsW As Double, gUsH As Double" & vbCrLf
+    s = s & "Private gRun() As Long, gKirli() As Boolean, gBosMaks() As Long" & vbCrLf
+    s = s & "Private sDevY() As Long, sDevX() As Long" & vbCrLf
+    s = s & "Private bm() As Byte, bmW As Long, bmH As Long, bmSatir As Long, bmSayac As Long" & vbCrLf
+    s = s & "Private onKlasor As String" & vbCrLf
     s = s & "" & vbCrLf
     s = s & "' --- Durum" & vbCrLf
     s = s & "Private olaylar As Collection" & vbCrLf
@@ -620,7 +646,7 @@ Private Function K_frmDizme_1() As String
     s = s & "Private chkSayfaBoyut As MSForms.CheckBox, chkCanli As MSForms.CheckBox" & vbCrLf
     s = s & "Private chkRulo As MSForms.CheckBox, chkKopya As MSForms.CheckBox" & vbCrLf
     s = s & "Private cmbDondur As MSForms.ComboBox, cmbKalite As MSForms.ComboBox, cmbBasla As MSForms.ComboBox" & vbCrLf
-    s = s & "Private cmbPlakaYer As MSForms.ComboBox" & vbCrLf
+    s = s & "Private cmbPlakaYer As MSForms.ComboBox, cmbTur As MSForms.ComboBox" & vbCrLf
     s = s & "" & vbCrLf
     s = s & "'=====================================================================" & vbCrLf
     s = s & "'  PENCERE OLUŞTURMA" & vbCrLf
@@ -640,7 +666,7 @@ Private Function K_frmDizme_1() As String
     s = s & "" & vbCrLf
     s = s & "    Me.Caption = ""Atölye Araçları""" & vbCrLf
     s = s & "    Me.Width = 768" & vbCrLf
-    s = s & "    Me.Height = 600" & vbCrLf
+    s = s & "    Me.Height = 630" & vbCrLf
     s = s & "    Me.BackColor = RGB(247, 247, 247)" & vbCrLf
     s = s & "    Me.Font.Name = FONT_NORMAL" & vbCrLf
     s = s & "    Me.Font.Size = 9" & vbCrLf
@@ -669,7 +695,7 @@ Private Function K_frmDizme_1() As String
     s = s & "    ' ---------- Önizleme ----------" & vbCrLf
     s = s & "    Set frOn = Me.Controls.Add(""Forms.Frame.1"")" & vbCrLf
     s = s & "    With frOn" & vbCrLf
-    s = s & "        .Left = 12: .Top = 70: .Width = 400: .Height = 394" & vbCrLf
+    s = s & "        .Left = 12: .Top = 70: .Width = 400: .Height = 424" & vbCrLf
     s = s & "        .Caption = """"" & vbCrLf
     s = s & "        .BackColor = RGB(236, 238, 240)" & vbCrLf
     s = s & "        .SpecialEffect = fmSpecialEffectFlat" & vbCrLf
@@ -677,47 +703,47 @@ Private Function K_frmDizme_1() As String
     s = s & "        .BorderColor = rCizgi" & vbCrLf
     s = s & "    End With" & vbCrLf
     s = s & "" & vbCrLf
-    s = s & "    Set btnOnceki = Dugme(Me, ChrW(&H2039), 12, 470, 26, 22, ""Önceki plaka"")" & vbCrLf
-    s = s & "    Set lblPlaka = Etiket(Me, """", 42, 473, 100, 16)" & vbCrLf
+    s = s & "    Set btnOnceki = Dugme(Me, ChrW(&H2039), 12, 500, 26, 22, ""Önceki plaka"")" & vbCrLf
+    s = s & "    Set lblPlaka = Etiket(Me, """", 42, 503, 100, 16)" & vbCrLf
     s = s & "    YaziStili lblPlaka, FONT_KALIN, 9, rYazi" & vbCrLf
     s = s & "    lblPlaka.TextAlign = fmTextAlignCenter" & vbCrLf
-    s = s & "    Set btnSonraki = Dugme(Me, ChrW(&H203A), 146, 470, 26, 22, ""Sonraki plaka"")" & vbCrLf
+    s = s & "    Set btnSonraki = Dugme(Me, ChrW(&H203A), 146, 500, 26, 22, ""Sonraki plaka"")" & vbCrLf
     s = s & "    btnOnceki.Font.Size = 13" & vbCrLf
     s = s & "    btnSonraki.Font.Size = 13" & vbCrLf
     s = s & "" & vbCrLf
     s = s & "    RenkKutusu 190, RGB(178, 226, 220), RGB(20, 150, 135)" & vbCrLf
-    s = s & "    Set lb = Etiket(Me, ""Normal"", 204, 473, 44, 14)" & vbCrLf
+    s = s & "    Set lb = Etiket(Me, ""Normal"", 204, 503, 44, 14)" & vbCrLf
     s = s & "    YaziStili lb, FONT_INCE, 8.5, rAciklama" & vbCrLf
     s = s & "    RenkKutusu 252, RGB(214, 232, 160), RGB(120, 150, 30)" & vbCrLf
-    s = s & "    Set lb = Etiket(Me, ""Döndürülmüş"", 266, 473, 70, 14)" & vbCrLf
+    s = s & "    Set lb = Etiket(Me, ""Döndürülmüş"", 266, 503, 70, 14)" & vbCrLf
     s = s & "    YaziStili lb, FONT_INCE, 8.5, rAciklama" & vbCrLf
     s = s & "    RenkKutusu 340, RGB(255, 255, 255), RGB(220, 40, 40)" & vbCrLf
-    s = s & "    Set lb = Etiket(Me, ""Plaka"", 354, 473, 50, 14)" & vbCrLf
+    s = s & "    Set lb = Etiket(Me, ""Plaka"", 354, 503, 50, 14)" & vbCrLf
     s = s & "    YaziStili lb, FONT_INCE, 8.5, rAciklama" & vbCrLf
     s = s & "" & vbCrLf
     s = s & "    ' ---------- Alt çubuk ----------" & vbCrLf
-    s = s & "    Set lb = Etiket(Me, """", 0, 500, 780, 1)" & vbCrLf
+    s = s & "    Set lb = Etiket(Me, """", 0, 530, 780, 1)" & vbCrLf
     s = s & "    lb.BackStyle = fmBackStyleOpaque" & vbCrLf
     s = s & "    lb.BackColor = rCizgi" & vbCrLf
     s = s & "    KutuEkle 1, ""Kullanılan boy"", 12" & vbCrLf
     s = s & "    KutuEkle 2, ""Kullanım"", 114" & vbCrLf
     s = s & "    KutuEkle 3, ""Fire"", 216" & vbCrLf
     s = s & "    KutuEkle 4, ""Nesne / Plaka"", 318" & vbCrLf
-    s = s & "    Set lblBilgi = Etiket(Me, """", 12, 552, 736, 14)" & vbCrLf
+    s = s & "    Set lblBilgi = Etiket(Me, """", 12, 582, 736, 14)" & vbCrLf
     s = s & "    YaziStili lblBilgi, FONT_INCE, 8.5, rAciklama" & vbCrLf
     s = s & "" & vbCrLf
-    s = s & "    Set btnOnizle = Dugme(Me, ""Yenile"", 424, 510, 70, 28, _" & vbCrLf
+    s = s & "    Set btnOnizle = Dugme(Me, ""Yenile"", 424, 540, 70, 28, _" & vbCrLf
     s = s & "        ""Seçimi yeniden okur ve önizlemeyi hesaplar (nesnelere dokunmaz)"")" & vbCrLf
-    s = s & "    Set btnUygula = Dugme(Me, ""Uygula"", 498, 510, 70, 28, _" & vbCrLf
+    s = s & "    Set btnUygula = Dugme(Me, ""Uygula"", 498, 540, 70, 28, _" & vbCrLf
     s = s & "        ""Nesneleri önizlemedeki gibi dizer, pencere açık kalır"")" & vbCrLf
-    s = s & "    Set btnTamam = Dugme(Me, ""Diz ve Kapat"", 572, 510, 102, 28, _" & vbCrLf
+    s = s & "    Set btnTamam = Dugme(Me, ""Diz ve Kapat"", 572, 540, 102, 28, _" & vbCrLf
     s = s & "        ""Nesneleri dizer ve pencereyi kapatır"")" & vbCrLf
     s = s & "    btnTamam.BackColor = rAna" & vbCrLf
     s = s & "    btnTamam.ForeColor = RGB(255, 255, 255)" & vbCrLf
     s = s & "    btnTamam.Font.Name = FONT_KALIN" & vbCrLf
     s = s & "    btnTamam.Default = True" & vbCrLf
     s = s & "    btnTamam.ControlTipText = ""Nesneleri dizer ve pencereyi kapatır (Enter)""" & vbCrLf
-    s = s & "    Set btnIptal = Dugme(Me, ""Kapat"", 678, 510, 70, 28, ""Hiçbir şey yapmadan kapatır (Esc)"")" & vbCrLf
+    s = s & "    Set btnIptal = Dugme(Me, ""Kapat"", 678, 540, 70, 28, ""Hiçbir şey yapmadan kapatır (Esc)"")" & vbCrLf
     s = s & "    btnIptal.Cancel = True" & vbCrLf
     s = s & "" & vbCrLf
     s = s & "    ' ---------- Ön ayar ----------" & vbCrLf
@@ -742,7 +768,7 @@ Private Function K_frmDizme_1() As String
     s = s & "    ' ---------- Sekmeler ----------" & vbCrLf
     s = s & "    Set mp = Me.Controls.Add(""Forms.MultiPage.1"")" & vbCrLf
     s = s & "    With mp" & vbCrLf
-    s = s & "        .Left = 424: .Top = 138: .Width = 326: .Height = 356" & vbCrLf
+    s = s & "        .Left = 424: .Top = 138: .Width = 326: .Height = 386" & vbCrLf
     s = s & "        .Font.Name = FONT_NORMAL: .Font.Size = 9" & vbCrLf
     s = s & "    End With" & vbCrLf
     s = s & "    mp.Pages(0).Caption = ""Ayarlar""" & vbCrLf
@@ -765,15 +791,19 @@ Private Function K_frmDizme_1() As String
     s = s & "        ""Açıksa boy sadece üst sınırdır: dizme nerede biterse plaka orada kesilir. Fire, kullanılan boya göre hesaplanır."")" & vbCrLf
     s = s & "" & vbCrLf
     s = s & "    BolumBasligi pg, ""DİZME"", 10, 166, 296" & vbCrLf
-    s = s & "    Set txtBosluk = SayiSatiri(pg, ""Boşluk"", ""Nesneler arası mesafe (kesim payı)"", 182, True, False, 0)" & vbCrLf
-    s = s & "    Set txtAdet = SayiSatiri(pg, ""Adet"", ""Her nesneden kaç tane dizilsin"", 212, False, True, 1)" & vbCrLf
-    s = s & "    Set cmbDondur = ListeSatiri(pg, ""Döndürme"", ""Yan çevirip daha az fire verir"", 242, _" & vbCrLf
+    s = s & "    Set cmbTur = ListeSatiri(pg, ""Dizme türü"", ""Kutu olarak ya da gerçek şekliyle"", 182, _" & vbCrLf
+    s = s & "        ""Dikdörtgen (hızlı)|Gerçek şekil (iç içe)"", True, _" & vbCrLf
+    s = s & "        ""Dikdörtgen: her nesne kapladığı kutuya göre dizilir, kartvizit / afiş gibi köşeli işlerde en iyisidir. "" & _" & vbCrLf
+    s = s & "        ""Gerçek şekil: yuvarlak ve girintili nesneler birbirinin boşluğuna oturtulur; sticker ve kesim işlerinde fireyi düşürür, biraz daha yavaştır."")" & vbCrLf
+    s = s & "    Set txtBosluk = SayiSatiri(pg, ""Boşluk"", ""Nesneler arası mesafe (kesim payı)"", 212, True, False, 0)" & vbCrLf
+    s = s & "    Set txtAdet = SayiSatiri(pg, ""Adet"", ""Her nesneden kaç tane dizilsin"", 242, False, True, 1)" & vbCrLf
+    s = s & "    Set cmbDondur = ListeSatiri(pg, ""Döndürme"", ""Yan çevirip daha az fire verir"", 272, _" & vbCrLf
     s = s & "        ""Döndürme yok|90° döndürebilir"", True, _" & vbCrLf
-    s = s & "        ""Nesneler 90° çevrilebilirse plakaya daha sıkı yerleşir. Yönü önemli işlerde 'Döndürme yok' seçin."")" & vbCrLf
-    s = s & "    Set cmbKalite = ListeSatiri(pg, ""Arama"", ""Kaç farklı yerleşim denensin"", 272, _" & vbCrLf
+    s = s & "        ""Nesneler çevrilebilirse plakaya daha sıkı yerleşir (gerçek şekil dizmede 90, 180 ve 270 derece denenir). Yönü önemli işlerde 'Döndürme yok' seçin."")" & vbCrLf
+    s = s & "    Set cmbKalite = ListeSatiri(pg, ""Arama"", ""Kaç farklı yerleşim denensin"", 302, _" & vbCrLf
     s = s & "        ""Hızlı (anında)|Dengeli (önerilen)|En az fire (yavaş)"", True, _" & vbCrLf
-    s = s & "        ""Hızlı: tek denemede sonuç.  Dengeli: 30 farklı yerleşim dener.  En az fire: 200'den fazla deneme yapar, biraz bekletebilir."")" & vbCrLf
-    s = s & "    Set cmbBasla = ListeSatiri(pg, ""Başlangıç"", ""Dizme hangi köşeden başlasın"", 302, _" & vbCrLf
+    s = s & "        ""Hızlı: tek denemede sonuç.  Dengeli: birkaç farklı yerleşim dener.  En az fire: çok sayıda deneme yapar ve daha ince hesaplar, bekletebilir."")" & vbCrLf
+    s = s & "    Set cmbBasla = ListeSatiri(pg, ""Başlangıç"", ""Dizme hangi köşeden başlasın"", 332, _" & vbCrLf
     s = s & "        ""Zemin - sol|Zemin - orta|Zemin - sağ|Üst - sol|Üst - sağ"", True, _" & vbCrLf
     s = s & "        ""Zemin: alttan başlar, yukarı doğru dolar. Orta: zemine ortalanır, sağa sola yayılır. Artan malzeme karşı tarafta toplu kalır."")" & vbCrLf
     s = s & "" & vbCrLf
@@ -862,21 +892,21 @@ Private Function K_frmDizme_1() As String
     s = s & "" & vbCrLf
     s = s & "Private Sub KutuEkle(ByVal i As Long, ByVal baslik As String, ByVal l As Single)" & vbCrLf
     s = s & "    Dim lb As MSForms.Label" & vbCrLf
-    s = s & "    Set lb = Etiket(Me, """", l, 505, 98, 42)" & vbCrLf
+    s = s & "    Set lb = Etiket(Me, """", l, 535, 98, 42)" & vbCrLf
     s = s & "    lb.BackStyle = fmBackStyleOpaque" & vbCrLf
     s = s & "    lb.BackColor = RGB(255, 255, 255)" & vbCrLf
     s = s & "    lb.BorderStyle = fmBorderStyleSingle" & vbCrLf
     s = s & "    lb.BorderColor = rCizgi" & vbCrLf
-    s = s & "    Set lb = Etiket(Me, ""—"", l + 8, 507, 86, 22)" & vbCrLf
+    s = s & "    Set lb = Etiket(Me, ""—"", l + 8, 537, 86, 22)" & vbCrLf
     s = s & "    YaziStili lb, FONT_KALIN, 13, rYazi" & vbCrLf
     s = s & "    Set kutuDeger(i) = lb" & vbCrLf
-    s = s & "    Set lb = Etiket(Me, baslik, l + 8, 530, 86, 13)" & vbCrLf
+    s = s & "    Set lb = Etiket(Me, baslik, l + 8, 560, 86, 13)" & vbCrLf
     s = s & "    YaziStili lb, FONT_INCE, 7.5, rAciklama" & vbCrLf
     s = s & "End Sub" & vbCrLf
     s = s & "" & vbCrLf
     s = s & "Private Sub RenkKutusu(ByVal l As Single, ByVal ic As Long, ByVal kenar As Long)" & vbCrLf
     s = s & "    Dim lb As MSForms.Label" & vbCrLf
-    s = s & "    Set lb = Etiket(Me, """", l, 475, 10, 10)" & vbCrLf
+    s = s & "    Set lb = Etiket(Me, """", l, 505, 10, 10)" & vbCrLf
     s = s & "    lb.BackStyle = fmBackStyleOpaque" & vbCrLf
     s = s & "    lb.BackColor = ic" & vbCrLf
     s = s & "    lb.BorderStyle = fmBorderStyleSingle" & vbCrLf
@@ -1115,12 +1145,23 @@ Private Function K_frmDizme_1() As String
     s = s & "'=====================================================================" & vbCrLf
     s = s & "Public Sub AyarDegisti()" & vbCrLf
     s = s & "    If yukleniyor Then Exit Sub" & vbCrLf
+    s = s & "    If hesaplaniyor Then" & vbCrLf
+    s = s & "        ' Hesap sürerken ayar değişti: süren hesabı kes, yeni ayarla tekrar hesapla" & vbCrLf
+    s = s & "        bekleyenDegisiklik = True" & vbCrLf
+    s = s & "        durdur = True" & vbCrLf
+    s = s & "        Exit Sub" & vbCrLf
+    s = s & "    End If" & vbCrLf
     s = s & "    AlanDurumlari" & vbCrLf
     s = s & "    If chkCanli.Value Then" & vbCrLf
     s = s & "        Hesapla" & vbCrLf
     s = s & "        gosterPlaka = 1" & vbCrLf
     s = s & "        Ciz" & vbCrLf
     s = s & "    Else" & vbCrLf
+    K_frmDizme_1 = s
+End Function
+
+Private Function K_frmDizme_2() As String
+    Dim s As String
     s = s & "        lblBilgi.Caption = ""Ayarlar değişti. Önizlemeyi görmek için 'Yenile' düğmesine basın.""" & vbCrLf
     s = s & "    End If" & vbCrLf
     s = s & "End Sub" & vbCrLf
@@ -1162,17 +1203,21 @@ Private Function K_frmDizme_1() As String
     s = s & "'  DÜĞMELER" & vbCrLf
     s = s & "'=====================================================================" & vbCrLf
     s = s & "Private Sub btnOnizle_Click()" & vbCrLf
+    s = s & "    If hesaplaniyor Then Exit Sub" & vbCrLf
+    s = s & "    sekilImza = """"" & vbCrLf
     s = s & "    Hesapla" & vbCrLf
     s = s & "    gosterPlaka = 1" & vbCrLf
     s = s & "    Ciz" & vbCrLf
     s = s & "End Sub" & vbCrLf
     s = s & "" & vbCrLf
     s = s & "Private Sub btnOnceki_Click()" & vbCrLf
+    s = s & "    If hesaplaniyor Then Exit Sub" & vbCrLf
     s = s & "    gosterPlaka = gosterPlaka - 1" & vbCrLf
     s = s & "    Ciz" & vbCrLf
     s = s & "End Sub" & vbCrLf
     s = s & "" & vbCrLf
     s = s & "Private Sub btnSonraki_Click()" & vbCrLf
+    s = s & "    If hesaplaniyor Then Exit Sub" & vbCrLf
     s = s & "    gosterPlaka = gosterPlaka + 1" & vbCrLf
     s = s & "    Ciz" & vbCrLf
     s = s & "End Sub" & vbCrLf
@@ -1182,11 +1227,6 @@ Private Function K_frmDizme_1() As String
     s = s & "    eski = yukleniyor" & vbCrLf
     s = s & "    yukleniyor = True" & vbCrLf
     s = s & "    s = txtGen.Text" & vbCrLf
-    K_frmDizme_1 = s
-End Function
-
-Private Function K_frmDizme_2() As String
-    Dim s As String
     s = s & "    txtGen.Text = txtYuk.Text" & vbCrLf
     s = s & "    txtYuk.Text = s" & vbCrLf
     s = s & "    yukleniyor = eski" & vbCrLf
@@ -1194,21 +1234,35 @@ Private Function K_frmDizme_2() As String
     s = s & "End Sub" & vbCrLf
     s = s & "" & vbCrLf
     s = s & "Private Sub btnUygula_Click()" & vbCrLf
+    s = s & "    If hesaplaniyor Then Exit Sub" & vbCrLf
     s = s & "    SonAyarlariKaydet" & vbCrLf
     s = s & "    Uygula" & vbCrLf
     s = s & "End Sub" & vbCrLf
     s = s & "" & vbCrLf
     s = s & "Private Sub btnTamam_Click()" & vbCrLf
+    s = s & "    If hesaplaniyor Then Exit Sub" & vbCrLf
     s = s & "    SonAyarlariKaydet" & vbCrLf
     s = s & "    If Uygula() Then Unload Me" & vbCrLf
     s = s & "End Sub" & vbCrLf
     s = s & "" & vbCrLf
     s = s & "Private Sub btnIptal_Click()" & vbCrLf
+    s = s & "    If hesaplaniyor Then" & vbCrLf
+    s = s & "        ' Hesap sürüyor: önce hesabı durdur (pencere bir sonraki tıklamada kapanır)" & vbCrLf
+    s = s & "        durdur = True" & vbCrLf
+    s = s & "        lblBilgi.Caption = ""Hesap durduruluyor...""" & vbCrLf
+    s = s & "        Exit Sub" & vbCrLf
+    s = s & "    End If" & vbCrLf
     s = s & "    SonAyarlariKaydet" & vbCrLf
     s = s & "    Unload Me" & vbCrLf
     s = s & "End Sub" & vbCrLf
     s = s & "" & vbCrLf
     s = s & "Private Sub UserForm_QueryClose(Cancel As Integer, CloseMode As Integer)" & vbCrLf
+    s = s & "    If hesaplaniyor Then" & vbCrLf
+    s = s & "        Cancel = True" & vbCrLf
+    s = s & "        durdur = True" & vbCrLf
+    s = s & "        lblBilgi.Caption = ""Hesap durduruluyor...""" & vbCrLf
+    s = s & "        Exit Sub" & vbCrLf
+    s = s & "    End If" & vbCrLf
     s = s & "    SonAyarlariKaydet" & vbCrLf
     s = s & "End Sub" & vbCrLf
     s = s & "" & vbCrLf
@@ -1335,6 +1389,7 @@ Private Function K_frmDizme_2() As String
     s = s & "    s = s & "";canli="" & IIf(chkCanli.Value, 1, 0)" & vbCrLf
     s = s & "    s = s & "";rulo="" & IIf(chkRulo.Value, 1, 0)" & vbCrLf
     s = s & "    s = s & "";kopya="" & IIf(chkKopya.Value, 1, 0)" & vbCrLf
+    s = s & "    s = s & "";tur="" & cmbTur.ListIndex" & vbCrLf
     s = s & "    AyarMetni = s" & vbCrLf
     s = s & "End Function" & vbCrLf
     s = s & "" & vbCrLf
@@ -1379,6 +1434,7 @@ Private Function K_frmDizme_2() As String
     s = s & "    chkCanli.Value = (Deger(s, ""canli"", 1) = 1)" & vbCrLf
     s = s & "    chkRulo.Value = (Deger(s, ""rulo"", 1) = 1)" & vbCrLf
     s = s & "    chkKopya.Value = (Deger(s, ""kopya"", 0) = 1)" & vbCrLf
+    s = s & "    ListeAyarla cmbTur, Deger(s, ""tur"", 0)" & vbCrLf
     s = s & "" & vbCrLf
     s = s & "    yukleniyor = eski" & vbCrLf
     s = s & "End Sub" & vbCrLf
@@ -1395,9 +1451,25 @@ Private Function K_frmDizme_2() As String
     s = s & "'  HESAP (CorelDRAW'daki nesnelere dokunmaz)" & vbCrLf
     s = s & "'=====================================================================" & vbCrLf
     s = s & "Private Sub Hesapla()" & vbCrLf
-    s = s & "    Dim doc As Object, sr As Object, eskiBirim As Long" & vbCrLf
+    s = s & "    ' Hesap sürerken ikinci kez çağrılırsa (DoEvents sırasında tıklama) sıraya alınır" & vbCrLf
+    s = s & "    If hesaplaniyor Then" & vbCrLf
+    s = s & "        bekleyenDegisiklik = True" & vbCrLf
+    s = s & "        Exit Sub" & vbCrLf
+    s = s & "    End If" & vbCrLf
+    s = s & "    On Error Resume Next" & vbCrLf
+    s = s & "    hesaplaniyor = True" & vbCrLf
+    s = s & "    Do" & vbCrLf
+    s = s & "        bekleyenDegisiklik = False" & vbCrLf
+    s = s & "        durdur = False" & vbCrLf
+    s = s & "        HesaplaIc" & vbCrLf
+    s = s & "    Loop While bekleyenDegisiklik" & vbCrLf
+    s = s & "    hesaplaniyor = False" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "Private Sub HesaplaIc()" & vbCrLf
+    s = s & "    Dim doc As Object, sr As Object, eskiBirim As Long, birimDegisti As Boolean" & vbCrLf
     s = s & "    Dim m As Long, n As Long, i As Long, c As Long, k As Long, adet As Long" & vbCrLf
-    s = s & "    Dim bx As Double, byy As Double, bw As Double, bh As Double, sag As Double" & vbCrLf
+    s = s & "    Dim bx As Double, byy As Double, bw As Double, bh As Double" & vbCrLf
     s = s & "    Dim w0() As Double, h0() As Double, aw() As Double, ah() As Double" & vbCrLf
     s = s & "    Dim matW As Double, matH As Double, usW As Double, usH As Double" & vbCrLf
     s = s & "    Dim allowRot As Boolean, kalite As Long" & vbCrLf
@@ -1406,6 +1478,8 @@ Private Function K_frmDizme_2() As String
     s = s & "    hesapOK = False" & vbCrLf
     s = s & "    rSheets = 0" & vbCrLf
     s = s & "    nItem = 0" & vbCrLf
+    s = s & "    sonucSekil = False" & vbCrLf
+    s = s & "    sekilNot = """"" & vbCrLf
     s = s & "    On Error GoTo Hata" & vbCrLf
     s = s & "" & vbCrLf
     s = s & "    adim = ""belge""" & vbCrLf
@@ -1440,8 +1514,9 @@ Private Function K_frmDizme_2() As String
     s = s & "    pBasla = cmbBasla.ListIndex" & vbCrLf
     s = s & "    pKontur = CBool(chkKontur.Value)" & vbCrLf
     s = s & "    pRulo = CBool(chkRulo.Value)" & vbCrLf
+    s = s & "    pTur = cmbTur.ListIndex" & vbCrLf
     s = s & "" & vbCrLf
-    s = s & "    If matW <= 0 Or matH <= 0 Then hesapMesaj = ""Malzeme genişliği ve yüksekliği 0'dan büyük olmalı."": Exit Sub" & vbCrLf
+    s = s & "    If matW <= 0 Or matH <= 0 Then hesapMesaj = ""Malzeme genişliği ve boyu 0'dan büyük olmalı."": Exit Sub" & vbCrLf
     s = s & "    If pKenar < 0 Or pGap < 0 Then hesapMesaj = ""Boşluk ve kenar payı negatif olamaz."": Exit Sub" & vbCrLf
     s = s & "    If adet < 1 Then hesapMesaj = ""Adet en az 1 olmalı."": Exit Sub" & vbCrLf
     s = s & "    usW = matW - 2 * pKenar" & vbCrLf
@@ -1453,6 +1528,7 @@ Private Function K_frmDizme_2() As String
     s = s & "    ReDim w0(1 To m): ReDim h0(1 To m)" & vbCrLf
     s = s & "    eskiBirim = doc.Unit" & vbCrLf
     s = s & "    doc.Unit = cdrMillimeter" & vbCrLf
+    s = s & "    birimDegisti = True" & vbCrLf
     s = s & "    For i = 1 To m" & vbCrLf
     s = s & "        adim = ""nesne ölçüleri "" & i & ""/"" & m" & vbCrLf
     s = s & "        Set sh = secS(i)" & vbCrLf
@@ -1460,6 +1536,7 @@ Private Function K_frmDizme_2() As String
     s = s & "        w0(i) = bw: h0(i) = bh" & vbCrLf
     s = s & "    Next i" & vbCrLf
     s = s & "    doc.Unit = eskiBirim" & vbCrLf
+    s = s & "    birimDegisti = False" & vbCrLf
     s = s & "" & vbCrLf
     s = s & "    adim = ""ayarlar""" & vbCrLf
     s = s & "    For i = 1 To m" & vbCrLf
@@ -1473,9 +1550,21 @@ Private Function K_frmDizme_2() As String
     s = s & "        End If" & vbCrLf
     s = s & "    Next i" & vbCrLf
     s = s & "" & vbCrLf
+    s = s & "    ' --- Gerçek şekil dizme için dış hatları oku" & vbCrLf
+    s = s & "    If pTur = 1 Then" & vbCrLf
+    s = s & "        adim = ""şekil okuma""" & vbCrLf
+    s = s & "        doc.Unit = cdrMillimeter" & vbCrLf
+    s = s & "        birimDegisti = True" & vbCrLf
+    s = s & "        If Not SekilleriOkuGuvenli(m) Then pTur = 0" & vbCrLf
+    s = s & "        doc.Unit = eskiBirim" & vbCrLf
+    s = s & "        birimDegisti = False" & vbCrLf
+    s = s & "    End If" & vbCrLf
+    s = s & "" & vbCrLf
     s = s & "    ' --- Parça listesi" & vbCrLf
+    s = s & "    adim = ""parça listesi""" & vbCrLf
     s = s & "    n = m * adet" & vbCrLf
     s = s & "    ReDim iSrc(1 To n): ReDim iKop(1 To n): ReDim iW(1 To n): ReDim iH(1 To n)" & vbCrLf
+    s = s & "    ReDim iAlan(1 To n)" & vbCrLf
     s = s & "    ReDim aw(1 To n): ReDim ah(1 To n)" & vbCrLf
     s = s & "    k = 0" & vbCrLf
     s = s & "    For i = 1 To m" & vbCrLf
@@ -1484,6 +1573,10 @@ Private Function K_frmDizme_2() As String
     s = s & "            iSrc(k) = i: iKop(k) = c" & vbCrLf
     s = s & "            iW(k) = w0(i): iH(k) = h0(i)" & vbCrLf
     s = s & "            aw(k) = w0(i) + pGap: ah(k) = h0(i) + pGap" & vbCrLf
+    s = s & "            iAlan(k) = w0(i) * h0(i)" & vbCrLf
+    s = s & "            If pTur = 1 Then" & vbCrLf
+    s = s & "                If srcTamam(i) Then iAlan(k) = srcAlan(i)" & vbCrLf
+    s = s & "            End If" & vbCrLf
     s = s & "        Next c" & vbCrLf
     s = s & "    Next i" & vbCrLf
     s = s & "    nItem = n" & vbCrLf
@@ -1498,24 +1591,20 @@ Private Function K_frmDizme_2() As String
     s = s & "        hesapMesaj = ""Yerleşim bulunamadı.""" & vbCrLf
     s = s & "        Exit Sub" & vbCrLf
     s = s & "    End If" & vbCrLf
-    s = s & "" & vbCrLf
-    s = s & "    ' Zemin - orta için kaydırma ve her plakanın kullanılan boyu" & vbCrLf
-    s = s & "    ReDim ortaKay(1 To rSheets)" & vbCrLf
-    s = s & "    ReDim ustY(1 To rSheets)" & vbCrLf
+    s = s & "    ReDim rO(1 To n)" & vbCrLf
     s = s & "    For k = 1 To n" & vbCrLf
-    s = s & "        If rR(k) Then" & vbCrLf
-    s = s & "            sag = rX(k) + ah(k)" & vbCrLf
-    s = s & "            If rY(k) + aw(k) > ustY(rS(k)) Then ustY(rS(k)) = rY(k) + aw(k)" & vbCrLf
-    s = s & "        Else" & vbCrLf
-    s = s & "            sag = rX(k) + aw(k)" & vbCrLf
-    s = s & "            If rY(k) + ah(k) > ustY(rS(k)) Then ustY(rS(k)) = rY(k) + ah(k)" & vbCrLf
-    s = s & "        End If" & vbCrLf
-    s = s & "        If sag > ortaKay(rS(k)) Then ortaKay(rS(k)) = sag" & vbCrLf
+    s = s & "        If rR(k) Then rO(k) = 1" & vbCrLf
     s = s & "    Next k" & vbCrLf
-    s = s & "    For c = 1 To rSheets" & vbCrLf
-    s = s & "        ortaKay(c) = (pSW - ortaKay(c)) / 2" & vbCrLf
-    s = s & "        If ortaKay(c) < 0 Then ortaKay(c) = 0" & vbCrLf
-    s = s & "    Next c" & vbCrLf
+    s = s & "    SonucOzetle n" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "    ' --- Gerçek şekil dizme (dikdörtgen sonucundan iyiyse onun yerine geçer)" & vbCrLf
+    s = s & "    If pTur = 1 And Not durdur Then" & vbCrLf
+    s = s & "        adim = ""şekil dizme""" & vbCrLf
+    s = s & "        If SekilDene(n, m, allowRot, kalite, usW, usH) Then" & vbCrLf
+    s = s & "            sonucSekil = True" & vbCrLf
+    s = s & "            SonucOzetle n" & vbCrLf
+    s = s & "        End If" & vbCrLf
+    s = s & "    End If" & vbCrLf
     s = s & "" & vbCrLf
     s = s & "    hesapOK = True" & vbCrLf
     s = s & "    Exit Sub" & vbCrLf
@@ -1523,16 +1612,64 @@ Private Function K_frmDizme_2() As String
     s = s & "Hata:" & vbCrLf
     s = s & "    hesapMesaj = ""Hesaplama hatası ("" & adim & ""): "" & Err.Description & "" ["" & Err.Number & ""]""" & vbCrLf
     s = s & "    hesapOK = False" & vbCrLf
+    s = s & "    If birimDegisti Then" & vbCrLf
+    s = s & "        On Error Resume Next" & vbCrLf
+    s = s & "        doc.Unit = eskiBirim" & vbCrLf
+    s = s & "    End If" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "' Şekil okuma bir hata verirse hesap dikdörtgen dizmeyle sürer" & vbCrLf
+    s = s & "Private Function SekilleriOkuGuvenli(ByVal m As Long) As Boolean" & vbCrLf
+    s = s & "    On Error GoTo Olmadi" & vbCrLf
+    s = s & "    SekilleriOku m" & vbCrLf
+    s = s & "    SekilleriOkuGuvenli = True" & vbCrLf
+    s = s & "    Exit Function" & vbCrLf
+    s = s & "Olmadi:" & vbCrLf
+    s = s & "    sekilImza = """"" & vbCrLf
+    s = s & "    sekilNot = ""Şekiller okunamadı ("" & Err.Description & ""), dikdörtgen dizme kullanıldı.""" & vbCrLf
+    s = s & "    SekilleriOkuGuvenli = False" & vbCrLf
+    s = s & "End Function" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "' Şekil dizme bir hata verirse dikdörtgen sonucu geçerli kalır" & vbCrLf
+    s = s & "Private Function SekilDene(ByVal n As Long, ByVal m As Long, ByVal allowRot As Boolean, ByVal kalite As Long, _" & vbCrLf
+    s = s & "                           ByVal usW As Double, ByVal usH As Double) As Boolean" & vbCrLf
+    s = s & "    On Error GoTo Olmadi" & vbCrLf
+    s = s & "    SekilDene = SekilYerlesimi(n, m, allowRot, kalite, usW, usH)" & vbCrLf
+    s = s & "    Exit Function" & vbCrLf
+    s = s & "Olmadi:" & vbCrLf
+    s = s & "    sekilNot = ""Gerçek şekil dizme çalışmadı ("" & Err.Description & ""), dikdörtgen dizme kullanıldı.""" & vbCrLf
+    s = s & "    SekilDene = False" & vbCrLf
+    s = s & "End Function" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "' Her plaka için ortalama kaydırmasını ve kullanılan boyu hesaplar" & vbCrLf
+    s = s & "Private Sub SonucOzetle(ByVal n As Long)" & vbCrLf
+    s = s & "    Dim k As Long, s As Long, w As Double, h As Double, sag As Double, ust As Double" & vbCrLf
+    s = s & "    ReDim ortaKay(1 To rSheets)" & vbCrLf
+    s = s & "    ReDim ustY(1 To rSheets)" & vbCrLf
+    s = s & "    For k = 1 To n" & vbCrLf
+    s = s & "        If (rO(k) And 1) = 1 Then" & vbCrLf
+    s = s & "            w = iH(k): h = iW(k)" & vbCrLf
+    s = s & "        Else" & vbCrLf
+    s = s & "            w = iW(k): h = iH(k)" & vbCrLf
+    s = s & "        End If" & vbCrLf
+    s = s & "        s = rS(k)" & vbCrLf
+    s = s & "        sag = rX(k) + w + pGap" & vbCrLf
+    s = s & "        ust = rY(k) + h + pGap" & vbCrLf
+    s = s & "        If sag > ortaKay(s) Then ortaKay(s) = sag" & vbCrLf
+    s = s & "        If ust > ustY(s) Then ustY(s) = ust" & vbCrLf
+    s = s & "    Next k" & vbCrLf
+    s = s & "    For s = 1 To rSheets" & vbCrLf
+    s = s & "        ortaKay(s) = (pSW - ortaKay(s)) / 2" & vbCrLf
+    s = s & "        If ortaKay(s) < 0 Then ortaKay(s) = 0" & vbCrLf
+    s = s & "    Next s" & vbCrLf
     s = s & "End Sub" & vbCrLf
     s = s & "" & vbCrLf
     s = s & "'=====================================================================" & vbCrLf
     s = s & "'  ÖNİZLEME ÇİZİMİ" & vbCrLf
     s = s & "'=====================================================================" & vbCrLf
     s = s & "Private Sub Ciz()" & vbCrLf
-    s = s & "    Dim PW As Double, PH As Double, sc As Double, sx As Double, sy As Double" & vbCrLf
-    s = s & "    Dim k As Long, c As Long, adet As Long" & vbCrLf
-    s = s & "    Dim x As Double, y As Double, w As Double, h As Double, dolu As Double, topDolu As Double" & vbCrLf
-    s = s & "    Dim lb As MSForms.Label, hs As Double" & vbCrLf
+    s = s & "    Dim k As Long, adet As Long, dolu As Double, hs As Double, cizildi As Boolean" & vbCrLf
+    s = s & "    Dim lb As MSForms.Label" & vbCrLf
     s = s & "" & vbCrLf
     s = s & "    frOn.Controls.Clear" & vbCrLf
     s = s & "" & vbCrLf
@@ -1557,8 +1694,45 @@ Private Function K_frmDizme_2() As String
     s = s & "" & vbCrLf
     s = s & "    If gosterPlaka < 1 Then gosterPlaka = 1" & vbCrLf
     s = s & "    If gosterPlaka > rSheets Then gosterPlaka = rSheets" & vbCrLf
-    s = s & "" & vbCrLf
     s = s & "    hs = PlakaBoyu(gosterPlaka)" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "    ' Gerçek şekil sonucu resim olarak, dikdörtgen sonucu kutularla çizilir" & vbCrLf
+    s = s & "    If sonucSekil Then cizildi = CizResim(hs)" & vbCrLf
+    s = s & "    If Not cizildi Then CizKutular hs" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "    For k = 1 To nItem" & vbCrLf
+    s = s & "        If rS(k) = gosterPlaka Then" & vbCrLf
+    s = s & "            adet = adet + 1" & vbCrLf
+    s = s & "            dolu = dolu + iAlan(k)" & vbCrLf
+    s = s & "        End If" & vbCrLf
+    s = s & "    Next k" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "    lblPlaka.Caption = ""Plaka "" & gosterPlaka & "" / "" & rSheets" & vbCrLf
+    s = s & "    btnOnceki.Enabled = (gosterPlaka > 1)" & vbCrLf
+    s = s & "    btnSonraki.Enabled = (gosterPlaka < rSheets)" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "    kutuDeger(1).Caption = BoyYazi(hs) & "" "" & BirimAdi()" & vbCrLf
+    s = s & "    kutuDeger(2).Caption = ""%"" & Format(100 * dolu / (pMatW * hs), ""0.0"")" & vbCrLf
+    s = s & "    kutuDeger(3).Caption = ""%"" & Format(100 - 100 * dolu / (pMatW * hs), ""0.0"")" & vbCrLf
+    s = s & "    kutuDeger(4).Caption = nItem & "" / "" & rSheets" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "    If sekilNot <> """" Then" & vbCrLf
+    s = s & "        lblBilgi.Caption = ""Bu plakada "" & adet & "" nesne var.  "" & sekilNot" & vbCrLf
+    s = s & "    Else" & vbCrLf
+    s = s & "        lblBilgi.Caption = ""Bu plakada "" & adet & "" nesne var.  Malzeme: "" & OlcuYazi(pMatW) & "" "" & BirimAdi() & _" & vbCrLf
+    s = s & "                           IIf(pRulo, "" en, boyu en fazla "" & OlcuYazi(pMatH) & "" "" & BirimAdi() & _" & vbCrLf
+    s = s & "                                      "" (dizme bittiği yerde kesilir)."", _" & vbCrLf
+    s = s & "                                      "" x "" & OlcuYazi(pMatH) & "" "" & BirimAdi() & "" plaka."")" & vbCrLf
+    s = s & "    End If" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "' Gösterilen plakayı ve nesnelerin kutularını etiketlerle çizer" & vbCrLf
+    s = s & "Private Sub CizKutular(ByVal hs As Double)" & vbCrLf
+    s = s & "    Dim PW As Double, PH As Double, sc As Double, sx As Double, sy As Double" & vbCrLf
+    s = s & "    Dim k As Long, c As Long" & vbCrLf
+    s = s & "    Dim x As Double, y As Double, w As Double, h As Double" & vbCrLf
+    s = s & "    Dim lb As MSForms.Label" & vbCrLf
+    s = s & "" & vbCrLf
     s = s & "    PW = frOn.InsideWidth" & vbCrLf
     s = s & "    PH = frOn.InsideHeight" & vbCrLf
     s = s & "    sc = Min2((PW - 30) / pMatW, (PH - 30) / hs)" & vbCrLf
@@ -1593,48 +1767,29 @@ Private Function K_frmDizme_2() As String
     s = s & "" & vbCrLf
     s = s & "    ' Nesneler" & vbCrLf
     s = s & "    For k = 1 To nItem" & vbCrLf
-    s = s & "        topDolu = topDolu + iW(k) * iH(k)" & vbCrLf
-    s = s & "        If rS(k) = gosterPlaka Then" & vbCrLf
+    s = s & "        If rS(k) = gosterPlaka And c < MAKS_ONIZLEME Then" & vbCrLf
+    s = s & "            c = c + 1" & vbCrLf
     s = s & "            Konum k, x, y, w, h" & vbCrLf
-    s = s & "            adet = adet + 1" & vbCrLf
-    s = s & "            dolu = dolu + iW(k) * iH(k)" & vbCrLf
-    s = s & "            If c < MAKS_ONIZLEME Then" & vbCrLf
-    s = s & "                c = c + 1" & vbCrLf
-    s = s & "                Set lb = frOn.Controls.Add(""Forms.Label.1"")" & vbCrLf
-    s = s & "                With lb" & vbCrLf
-    s = s & "                    .Left = sx + (pKenar + x) * sc" & vbCrLf
-    s = s & "                    .Top = sy + (hs - pKenar - y - h) * sc" & vbCrLf
-    s = s & "                    .Width = Max2(w * sc, 1)" & vbCrLf
-    s = s & "                    .Height = Max2(h * sc, 1)" & vbCrLf
-    s = s & "                    .BorderStyle = fmBorderStyleSingle" & vbCrLf
-    s = s & "                    If rR(k) Then" & vbCrLf
-    s = s & "                        .BackColor = RGB(214, 232, 160)" & vbCrLf
-    s = s & "                        .BorderColor = RGB(120, 150, 30)" & vbCrLf
-    s = s & "                    Else" & vbCrLf
-    s = s & "                        .BackColor = RGB(178, 226, 220)" & vbCrLf
-    s = s & "                        .BorderColor = RGB(20, 150, 135)" & vbCrLf
-    s = s & "                    End If" & vbCrLf
-    s = s & "                    .ControlTipText = ""Nesne "" & iSrc(k) & IIf(iKop(k) > 1, "" (kopya "" & iKop(k) & "")"", """") & "": "" & _" & vbCrLf
-    s = s & "                                      OlcuYazi(iW(k)) & "" x "" & OlcuYazi(iH(k)) & "" "" & BirimAdi() & _" & vbCrLf
-    s = s & "                                      IIf(rR(k), ""  - 90° döndürüldü"", """")" & vbCrLf
-    s = s & "                End With" & vbCrLf
-    s = s & "            End If" & vbCrLf
+    s = s & "            Set lb = frOn.Controls.Add(""Forms.Label.1"")" & vbCrLf
+    s = s & "            With lb" & vbCrLf
+    s = s & "                .Left = sx + (pKenar + x) * sc" & vbCrLf
+    s = s & "                .Top = sy + (hs - pKenar - y - h) * sc" & vbCrLf
+    s = s & "                .Width = Max2(w * sc, 1)" & vbCrLf
+    s = s & "                .Height = Max2(h * sc, 1)" & vbCrLf
+    s = s & "                .BorderStyle = fmBorderStyleSingle" & vbCrLf
+    s = s & "                If rO(k) <> 0 Then" & vbCrLf
+    s = s & "                    .BackColor = RGB(214, 232, 160)" & vbCrLf
+    s = s & "                    .BorderColor = RGB(120, 150, 30)" & vbCrLf
+    s = s & "                Else" & vbCrLf
+    s = s & "                    .BackColor = RGB(178, 226, 220)" & vbCrLf
+    s = s & "                    .BorderColor = RGB(20, 150, 135)" & vbCrLf
+    s = s & "                End If" & vbCrLf
+    s = s & "                .ControlTipText = ""Nesne "" & iSrc(k) & IIf(iKop(k) > 1, "" (kopya "" & iKop(k) & "")"", """") & "": "" & _" & vbCrLf
+    s = s & "                                  OlcuYazi(iW(k)) & "" x "" & OlcuYazi(iH(k)) & "" "" & BirimAdi() & _" & vbCrLf
+    s = s & "                                  IIf(rO(k) <> 0, ""  - "" & (90 * rO(k)) & ""° döndürüldü"", """")" & vbCrLf
+    s = s & "            End With" & vbCrLf
     s = s & "        End If" & vbCrLf
     s = s & "    Next k" & vbCrLf
-    s = s & "" & vbCrLf
-    s = s & "    lblPlaka.Caption = ""Plaka "" & gosterPlaka & "" / "" & rSheets" & vbCrLf
-    s = s & "    btnOnceki.Enabled = (gosterPlaka > 1)" & vbCrLf
-    s = s & "    btnSonraki.Enabled = (gosterPlaka < rSheets)" & vbCrLf
-    s = s & "" & vbCrLf
-    s = s & "    kutuDeger(1).Caption = BoyYazi(hs) & "" "" & BirimAdi()" & vbCrLf
-    s = s & "    kutuDeger(2).Caption = ""%"" & Format(100 * dolu / (pMatW * hs), ""0.0"")" & vbCrLf
-    s = s & "    kutuDeger(3).Caption = ""%"" & Format(100 - 100 * dolu / (pMatW * hs), ""0.0"")" & vbCrLf
-    s = s & "    kutuDeger(4).Caption = nItem & "" / "" & rSheets" & vbCrLf
-    s = s & "" & vbCrLf
-    s = s & "    lblBilgi.Caption = ""Bu plakada "" & adet & "" nesne var.  Malzeme: "" & OlcuYazi(pMatW) & "" "" & BirimAdi() & _" & vbCrLf
-    s = s & "                       IIf(pRulo, "" en, boyu en fazla "" & OlcuYazi(pMatH) & "" "" & BirimAdi() & _" & vbCrLf
-    s = s & "                                  "" (dizme bittiği yerde kesilir)."", _" & vbCrLf
-    s = s & "                                  "" x "" & OlcuYazi(pMatH) & "" "" & BirimAdi() & "" plaka."")" & vbCrLf
     s = s & "End Sub" & vbCrLf
     s = s & "" & vbCrLf
     s = s & "' s. plakanın boyu (mm): rulo modunda kullanılan boy, değilse girilen boy" & vbCrLf
@@ -1653,15 +1808,20 @@ Private Function K_frmDizme_2() As String
     s = s & "    If pRulo Then EtkinSH = ustY(s)" & vbCrLf
     s = s & "End Function" & vbCrLf
     s = s & "" & vbCrLf
-    s = s & "' k. parçanın plaka içi konumu (kenar payı hariç, başlangıç noktasına göre) ve gerçek ölçüsü (mm)" & vbCrLf
+    s = s & "' k. parçanın plaka içi konumu (kenar payı hariç) ve döndürülmüş kutu ölçüsü (mm)" & vbCrLf
     s = s & "Private Sub Konum(ByVal k As Long, ByRef x As Double, ByRef y As Double, ByRef w As Double, ByRef h As Double)" & vbCrLf
-    s = s & "    If rR(k) Then" & vbCrLf
+    s = s & "    If (rO(k) And 1) = 1 Then" & vbCrLf
     s = s & "        w = iH(k): h = iW(k)" & vbCrLf
     s = s & "    Else" & vbCrLf
     s = s & "        w = iW(k): h = iH(k)" & vbCrLf
     s = s & "    End If" & vbCrLf
     s = s & "    x = rX(k)" & vbCrLf
     s = s & "    y = rY(k)" & vbCrLf
+    s = s & "    If sonucSekil Then" & vbCrLf
+    s = s & "        ' Gerçek şekil sonucu zaten gerçek konumdadır; yalnızca ortalama uygulanır" & vbCrLf
+    s = s & "        If pBasla = 1 Then x = x + ortaKay(rS(k))" & vbCrLf
+    s = s & "        Exit Sub" & vbCrLf
+    s = s & "    End If" & vbCrLf
     s = s & "    Select Case pBasla" & vbCrLf
     s = s & "        Case 1  ' Zemin - orta" & vbCrLf
     s = s & "            x = x + ortaKay(rS(k))" & vbCrLf
@@ -1683,9 +1843,15 @@ Private Function K_frmDizme_2() As String
     s = s & "    Dim shp() As Object, sayfalar() As Object, grp() As Object, lyr As Object, frm As Object" & vbCrLf
     s = s & "    Dim k As Long, s As Long, yer As Long, ara As Double" & vbCrLf
     s = s & "    Dim ox As Double, oy As Double, bx As Double, byy As Double, bw As Double, bh As Double" & vbCrLf
+    K_frmDizme_2 = s
+End Function
+
+Private Function K_frmDizme_3() As String
+    Dim s As String
     s = s & "    Dim x As Double, y As Double, w As Double, h As Double" & vbCrLf
     s = s & "    Dim dolu() As Double, adetPl() As Long" & vbCrLf
     s = s & "" & vbCrLf
+    s = s & "    If hesaplaniyor Then Exit Function" & vbCrLf
     s = s & "    Hesapla" & vbCrLf
     s = s & "    gosterPlaka = 1" & vbCrLf
     s = s & "    Ciz" & vbCrLf
@@ -1739,18 +1905,25 @@ Private Function K_frmDizme_2() As String
     s = s & "    Next s" & vbCrLf
     s = s & "    ReDim dolu(1 To rSheets): ReDim adetPl(1 To rSheets)" & vbCrLf
     s = s & "" & vbCrLf
+    s = s & "    ' Gerçek şekil dizmede döndürme yönü bir nesne üzerinde ölçülür" & vbCrLf
+    s = s & "    donusIsaret = 1" & vbCrLf
+    s = s & "    If sonucSekil Then" & vbCrLf
+    s = s & "        adim = ""dönüş yönü""" & vbCrLf
+    s = s & "        donusIsaret = DonusYonuOlc(shp)" & vbCrLf
+    s = s & "    End If" & vbCrLf
+    s = s & "" & vbCrLf
     s = s & "    ' Yerleştir" & vbCrLf
     s = s & "    adim = ""yerleştirme""" & vbCrLf
     s = s & "    For k = 1 To nItem" & vbCrLf
     s = s & "        s = rS(k)" & vbCrLf
     s = s & "        If yer = 2 And s > 1 Then shp(k).MoveToLayer sayfalar(s).ActiveLayer" & vbCrLf
-    s = s & "        If rR(k) Then shp(k).Rotate 90" & vbCrLf
+    s = s & "        If rO(k) <> 0 Then shp(k).Rotate 90 * rO(k) * donusIsaret" & vbCrLf
     s = s & "        shp(k).GetBoundingBox bx, byy, bw, bh, pKontur" & vbCrLf
     s = s & "        PlakaOrijin s, yer, ara, sayfalar, ox, oy" & vbCrLf
     s = s & "        Konum k, x, y, w, h" & vbCrLf
     s = s & "        shp(k).Move (ox + pKenar + x) - bx, (oy + pKenar + y) - byy" & vbCrLf
     s = s & "        GrupEkle grp(s), shp(k)" & vbCrLf
-    s = s & "        dolu(s) = dolu(s) + iW(k) * iH(k)" & vbCrLf
+    s = s & "        dolu(s) = dolu(s) + iAlan(k)" & vbCrLf
     s = s & "        adetPl(s) = adetPl(s) + 1" & vbCrLf
     s = s & "    Next k" & vbCrLf
     s = s & "" & vbCrLf
@@ -1858,11 +2031,6 @@ Private Function K_frmDizme_2() As String
     s = s & "    frm.Outline.Color.RGBAssign 255, 0, 0" & vbCrLf
     s = s & "    frm.Name = ""Plaka "" & s" & vbCrLf
     s = s & "    frm.OrderToBack" & vbCrLf
-    K_frmDizme_2 = s
-End Function
-
-Private Function K_frmDizme_3() As String
-    Dim s As String
     s = s & "End Sub" & vbCrLf
     s = s & "" & vbCrLf
     s = s & "Private Sub EtiketYaz(lyr As Object, ByVal x As Double, ByVal y As Double, ByVal yazi As String, grp As Object)" & vbCrLf
@@ -1956,7 +2124,7 @@ Private Function K_frmDizme_3() As String
     s = s & "            Next rule" & vbCrLf
     s = s & "            lblBilgi.Caption = ""En az fire aranıyor... "" & d & "" / "" & arama & ""  (beklemek istemezseniz Arama: Dengeli seçin)""" & vbCrLf
     s = s & "            DoEvents" & vbCrLf
-    s = s & "            If Abs(Timer - t0) > 30 Then Exit For" & vbCrLf
+    s = s & "            If durdur Or Abs(Timer - t0) > 30 Then Exit For" & vbCrLf
     s = s & "        Next d" & vbCrLf
     s = s & "    End If" & vbCrLf
     s = s & "" & vbCrLf
@@ -2218,7 +2386,1094 @@ Private Function K_frmDizme_3() As String
     s = s & "    If a > b Then Max2 = a Else Max2 = b" & vbCrLf
     s = s & "End Function" & vbCrLf
     s = s & "" & vbCrLf
+    s = s & "'=====================================================================" & vbCrLf
+    s = s & "'  GERÇEK ŞEKİL DİZME" & vbCrLf
+    s = s & "'  Nesnelerin dış hatları okunur, ince bir ızgaraya işlenir ve parçalar" & vbCrLf
+    s = s & "'  birbirinin boşluklarına oturtulur (0 / 90 / 180 / 270 derece)." & vbCrLf
+    s = s & "'  Bir nesnenin şekli okunamazsa o nesne kutu (dikdörtgen) sayılır." & vbCrLf
+    s = s & "'=====================================================================" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "' ---------- Şekilleri okuma ----------" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "Private Function Kimlik(ByVal sh As Object) As String" & vbCrLf
+    s = s & "    On Error Resume Next" & vbCrLf
+    s = s & "    Kimlik = ""?"" & CStr(Timer) & CStr(Rnd)" & vbCrLf
+    s = s & "    Kimlik = CStr(sh.StaticID)" & vbCrLf
+    s = s & "End Function" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "' Seçimdeki nesnelerin dış hatlarını okur. Seçim değişmediyse eski okuma kullanılır." & vbCrLf
+    s = s & "' Belge birimi mm iken çağrılmalıdır." & vbCrLf
+    s = s & "Private Sub SekilleriOku(ByVal m As Long)" & vbCrLf
+    s = s & "    Dim i As Long, imza As String, sh As Shape, t0 As Single" & vbCrLf
+    s = s & "    Dim gx As Double, gy As Double, gw As Double, gh As Double" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "    imza = CStr(m)" & vbCrLf
+    s = s & "    For i = 1 To m" & vbCrLf
+    s = s & "        Set sh = secS(i)" & vbCrLf
+    s = s & "        sh.GetBoundingBox gx, gy, gw, gh, False" & vbCrLf
+    s = s & "        imza = imza & ""|"" & Kimlik(sh) & "":"" & Format(gw, ""0.00"") & ""x"" & Format(gh, ""0.00"")" & vbCrLf
+    s = s & "    Next i" & vbCrLf
+    s = s & "    If imza = sekilImza Then Exit Sub" & vbCrLf
+    s = s & "    sekilImza = """"" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "    ReDim srcTamam(1 To m + 1): ReDim srcIlk(1 To m + 1): ReDim srcAdet(1 To m + 1)" & vbCrLf
+    s = s & "    ReDim srcGW(1 To m + 1): ReDim srcGH(1 To m + 1)" & vbCrLf
+    s = s & "    ReDim srcExL(1 To m + 1): ReDim srcExB(1 To m + 1)" & vbCrLf
+    s = s & "    ReDim srcOW(1 To m + 1): ReDim srcOH(1 To m + 1): ReDim srcAlan(1 To m + 1)" & vbCrLf
+    s = s & "    ReDim ptX(1 To 8192): ReDim ptY(1 To 8192): ReDim ptYeni(1 To 8192)" & vbCrLf
+    s = s & "    ptN = 0" & vbCrLf
+    s = s & "    sekilApiYok = False" & vbCrLf
+    s = s & "    t0 = Timer" & vbCrLf
+    s = s & "    For i = 1 To m" & vbCrLf
+    s = s & "        Set sh = secS(i)" & vbCrLf
+    s = s & "        KaynakOku i, sh, (durdur Or Abs(Timer - t0) > 30)" & vbCrLf
+    s = s & "        srcAlan(i) = AlanHesapla(i)" & vbCrLf
+    s = s & "        If i Mod 3 = 0 Then" & vbCrLf
+    s = s & "            lblBilgi.Caption = ""Şekiller okunuyor...  "" & i & "" / "" & m" & vbCrLf
+    s = s & "            DoEvents" & vbCrLf
+    s = s & "        End If" & vbCrLf
+    s = s & "    Next i" & vbCrLf
+    s = s & "    If Not durdur Then sekilImza = imza" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "' i. kaynağın kutu ölçülerini ve (kutuYeter değilse) dış hattını okur" & vbCrLf
+    s = s & "Private Sub KaynakOku(ByVal i As Long, ByVal sh As Shape, ByVal kutuYeter As Boolean)" & vbCrLf
+    s = s & "    Dim gx As Double, gy As Double, gw As Double, gh As Double" & vbCrLf
+    s = s & "    Dim ox As Double, oy As Double, ow As Double, oh As Double" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "    sh.GetBoundingBox gx, gy, gw, gh, False" & vbCrLf
+    s = s & "    sh.GetBoundingBox ox, oy, ow, oh, True" & vbCrLf
+    s = s & "    srcGW(i) = gw: srcGH(i) = gh" & vbCrLf
+    s = s & "    srcExL(i) = Max2(gx - ox, 0): srcExB(i) = Max2(gy - oy, 0)" & vbCrLf
+    s = s & "    srcOW(i) = Max2(ow, gw): srcOH(i) = Max2(oh, gh)" & vbCrLf
+    s = s & "    srcIlk(i) = ptN + 1" & vbCrLf
+    s = s & "    srcAdet(i) = 0" & vbCrLf
+    s = s & "    srcTamam(i) = False" & vbCrLf
+    s = s & "    If kutuYeter Or sekilApiYok Then Exit Sub" & vbCrLf
+    s = s & "    If ptN >= SEKIL_NOKTA_SINIR Then Exit Sub" & vbCrLf
+    s = s & "    If SekilOku(sh, gx, gy, gw, gh) Then" & vbCrLf
+    s = s & "        srcTamam(i) = True" & vbCrLf
+    s = s & "        srcAdet(i) = ptN - srcIlk(i) + 1" & vbCrLf
+    s = s & "    Else" & vbCrLf
+    s = s & "        ptN = srcIlk(i) - 1" & vbCrLf
+    s = s & "    End If" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "' Bir nesnenin dış hattını nokta listesine ekler. Olmazsa False döner." & vbCrLf
+    s = s & "Private Function SekilOku(ByVal sh As Object, ByVal gx As Double, ByVal gy As Double, _" & vbCrLf
+    s = s & "                          ByVal gw As Double, ByVal gh As Double) As Boolean" & vbCrLf
+    s = s & "    Dim ilk As Long, i As Long, tol As Double" & vbCrLf
+    s = s & "    Dim mnx As Double, mxx As Double, mny As Double, mxy As Double" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "    ilk = ptN + 1" & vbCrLf
+    s = s & "    On Error GoTo Olmadi" & vbCrLf
+    s = s & "    If gw <= 0.01 Or gh <= 0.01 Then GoTo Olmadi" & vbCrLf
+    s = s & "    okX0 = gx: okY0 = gy" & vbCrLf
+    s = s & "    YaprakOku sh, 0" & vbCrLf
+    s = s & "    If ptN < ilk + 2 Then GoTo Olmadi" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "    ' Doğrulama: noktalar kutunun içinde olmalı ve kutuyu doldurmalı" & vbCrLf
+    s = s & "    tol = 0.5 + 0.01 * Max2(gw, gh)" & vbCrLf
+    s = s & "    mnx = 1E+30: mny = 1E+30: mxx = -1E+30: mxy = -1E+30" & vbCrLf
+    s = s & "    For i = ilk To ptN" & vbCrLf
+    s = s & "        If ptX(i) < mnx Then mnx = ptX(i)" & vbCrLf
+    s = s & "        If ptX(i) > mxx Then mxx = ptX(i)" & vbCrLf
+    s = s & "        If ptY(i) < mny Then mny = ptY(i)" & vbCrLf
+    s = s & "        If ptY(i) > mxy Then mxy = ptY(i)" & vbCrLf
+    s = s & "    Next i" & vbCrLf
+    s = s & "    If mnx < -tol Or mny < -tol Or mxx > gw + tol Or mxy > gh + tol Then GoTo Olmadi" & vbCrLf
+    s = s & "    If mnx > tol Or mny > tol Or mxx < gw - tol Or mxy < gh - tol Then GoTo Olmadi" & vbCrLf
+    s = s & "    SekilOku = True" & vbCrLf
+    s = s & "    Exit Function" & vbCrLf
+    s = s & "Olmadi:" & vbCrLf
+    s = s & "    ptN = ilk - 1" & vbCrLf
+    s = s & "    SekilOku = False" & vbCrLf
+    s = s & "End Function" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "' Grupların içine girer; her yaprak nesnenin eğrisini (olmazsa kutusunu) ekler" & vbCrLf
+    s = s & "Private Sub YaprakOku(ByVal sh As Object, ByVal derinlik As Long)" & vbCrLf
+    s = s & "    Dim c As Object, cv As Object, alt As Object" & vbCrLf
+    s = s & "    If SekilTuru(sh) = cdrGroupShape And derinlik < 10 Then" & vbCrLf
+    s = s & "        Set alt = AltSekiller(sh)" & vbCrLf
+    s = s & "        If Not alt Is Nothing Then" & vbCrLf
+    s = s & "            For Each c In alt" & vbCrLf
+    s = s & "                YaprakOku c, derinlik + 1" & vbCrLf
+    s = s & "            Next c" & vbCrLf
+    s = s & "            Exit Sub" & vbCrLf
+    s = s & "        End If" & vbCrLf
+    s = s & "    End If" & vbCrLf
+    s = s & "    Set cv = EgriAl(sh)" & vbCrLf
+    s = s & "    If Not cv Is Nothing Then" & vbCrLf
+    s = s & "        If EgriOku(cv) Then Exit Sub" & vbCrLf
+    s = s & "    End If" & vbCrLf
+    s = s & "    KutuNoktalari sh" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "Private Function SekilTuru(ByVal sh As Object) As Long" & vbCrLf
+    s = s & "    On Error Resume Next" & vbCrLf
+    s = s & "    SekilTuru = -1" & vbCrLf
+    s = s & "    SekilTuru = sh.Type" & vbCrLf
+    s = s & "End Function" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "Private Function AltSekiller(ByVal sh As Object) As Object" & vbCrLf
+    s = s & "    On Error Resume Next" & vbCrLf
+    s = s & "    Set AltSekiller = sh.Shapes" & vbCrLf
+    s = s & "End Function" & vbCrLf
+    s = s & "" & vbCrLf
     K_frmDizme_3 = s
+End Function
+
+Private Function K_frmDizme_4() As String
+    Dim s As String
+    s = s & "Private Function EgriAl(ByVal sh As Object) As Object" & vbCrLf
+    s = s & "    On Error Resume Next" & vbCrLf
+    s = s & "    Set EgriAl = sh.DisplayCurve" & vbCrLf
+    s = s & "End Function" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "' Eğrisi okunamayan nesne (resim vb.) kutusuyla temsil edilir" & vbCrLf
+    s = s & "Private Sub KutuNoktalari(ByVal sh As Object)" & vbCrLf
+    s = s & "    Dim bx As Double, byy As Double, bw As Double, bh As Double" & vbCrLf
+    s = s & "    sh.GetBoundingBox bx, byy, bw, bh, False" & vbCrLf
+    s = s & "    NoktaEkle bx, byy, True" & vbCrLf
+    s = s & "    NoktaEkle bx + bw, byy, False" & vbCrLf
+    s = s & "    NoktaEkle bx + bw, byy + bh, False" & vbCrLf
+    s = s & "    NoktaEkle bx, byy + bh, False" & vbCrLf
+    s = s & "    NoktaEkle bx, byy, False" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "' Bir eğrinin tüm parçalarını örnekleyerek nokta listesine ekler" & vbCrLf
+    s = s & "Private Function EgriOku(ByVal cv As Object) As Boolean" & vbCrLf
+    s = s & "    Dim segs As Object, sg As Object, ilk As Long, nSeg As Long, nOrn As Long, j As Long" & vbCrLf
+    s = s & "    Dim x0 As Double, y0 As Double, x1 As Double, y1 As Double, x2 As Double, y2 As Double" & vbCrLf
+    s = s & "    Dim x3 As Double, y3 As Double, x4 As Double, y4 As Double, px As Double, py As Double" & vbCrLf
+    s = s & "    Dim uz As Double, sonX As Double, sonY As Double, baslangic As Boolean, yeni As Boolean" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "    ilk = ptN" & vbCrLf
+    s = s & "    On Error GoTo Olmadi" & vbCrLf
+    s = s & "    Set segs = cv.Segments" & vbCrLf
+    s = s & "    nSeg = segs.Count" & vbCrLf
+    s = s & "    If nSeg < 1 Or nSeg > SEKIL_SEG_SINIR Then GoTo Olmadi" & vbCrLf
+    s = s & "    baslangic = True" & vbCrLf
+    s = s & "    For Each sg In segs" & vbCrLf
+    s = s & "        sg.GetPointPositionAt x0, y0, 0#" & vbCrLf
+    s = s & "        sg.GetPointPositionAt x1, y1, 0.25" & vbCrLf
+    s = s & "        sg.GetPointPositionAt x2, y2, 0.5" & vbCrLf
+    s = s & "        sg.GetPointPositionAt x3, y3, 0.75" & vbCrLf
+    s = s & "        sg.GetPointPositionAt x4, y4, 1#" & vbCrLf
+    s = s & "        If baslangic Then" & vbCrLf
+    s = s & "            yeni = True" & vbCrLf
+    s = s & "        Else" & vbCrLf
+    s = s & "            yeni = (Abs(x0 - sonX) > 0.01 Or Abs(y0 - sonY) > 0.01)" & vbCrLf
+    s = s & "        End If" & vbCrLf
+    s = s & "        If yeni Then NoktaEkle x0, y0, True" & vbCrLf
+    s = s & "        If DogruUzak(x1, y1, x0, y0, x4, y4) < 0.02 And DogruUzak(x2, y2, x0, y0, x4, y4) < 0.02 _" & vbCrLf
+    s = s & "           And DogruUzak(x3, y3, x0, y0, x4, y4) < 0.02 Then" & vbCrLf
+    s = s & "            NoktaEkle x4, y4, False" & vbCrLf
+    s = s & "        Else" & vbCrLf
+    s = s & "            uz = Uzak(x0, y0, x1, y1) + Uzak(x1, y1, x2, y2) + Uzak(x2, y2, x3, y3) + Uzak(x3, y3, x4, y4)" & vbCrLf
+    s = s & "            If uz < 40 Then" & vbCrLf
+    s = s & "                nOrn = 8" & vbCrLf
+    s = s & "            ElseIf uz < 250 Then" & vbCrLf
+    s = s & "                nOrn = 16" & vbCrLf
+    s = s & "            ElseIf uz < 1000 Then" & vbCrLf
+    s = s & "                nOrn = 32" & vbCrLf
+    s = s & "            Else" & vbCrLf
+    s = s & "                nOrn = 64" & vbCrLf
+    s = s & "            End If" & vbCrLf
+    s = s & "            For j = 1 To nOrn - 1" & vbCrLf
+    s = s & "                sg.GetPointPositionAt px, py, j / nOrn" & vbCrLf
+    s = s & "                NoktaEkle px, py, False" & vbCrLf
+    s = s & "            Next j" & vbCrLf
+    s = s & "            NoktaEkle x4, y4, False" & vbCrLf
+    s = s & "        End If" & vbCrLf
+    s = s & "        sonX = x4: sonY = y4" & vbCrLf
+    s = s & "        baslangic = False" & vbCrLf
+    s = s & "        If ptN > SEKIL_NOKTA_SINIR Then GoTo Olmadi" & vbCrLf
+    s = s & "    Next sg" & vbCrLf
+    s = s & "    EgriOku = True" & vbCrLf
+    s = s & "    Exit Function" & vbCrLf
+    s = s & "Olmadi:" & vbCrLf
+    s = s & "    If Err.Number = 438 Then sekilApiYok = True" & vbCrLf
+    s = s & "    ptN = ilk" & vbCrLf
+    s = s & "    EgriOku = False" & vbCrLf
+    s = s & "End Function" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "Private Sub NoktaEkle(ByVal px As Double, ByVal py As Double, ByVal yeni As Boolean)" & vbCrLf
+    s = s & "    If ptN >= UBound(ptX) Then" & vbCrLf
+    s = s & "        ReDim Preserve ptX(1 To UBound(ptX) * 2)" & vbCrLf
+    s = s & "        ReDim Preserve ptY(1 To UBound(ptY) * 2)" & vbCrLf
+    s = s & "        ReDim Preserve ptYeni(1 To UBound(ptYeni) * 2)" & vbCrLf
+    s = s & "    End If" & vbCrLf
+    s = s & "    ptN = ptN + 1" & vbCrLf
+    s = s & "    ptX(ptN) = px - okX0" & vbCrLf
+    s = s & "    ptY(ptN) = py - okY0" & vbCrLf
+    s = s & "    ptYeni(ptN) = yeni" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "Private Function Uzak(ByVal ax As Double, ByVal ay As Double, ByVal bx As Double, ByVal byy As Double) As Double" & vbCrLf
+    s = s & "    Uzak = Sqr((bx - ax) * (bx - ax) + (byy - ay) * (byy - ay))" & vbCrLf
+    s = s & "End Function" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "' P noktasının A-B doğrusuna uzaklığı" & vbCrLf
+    s = s & "Private Function DogruUzak(ByVal px As Double, ByVal py As Double, ByVal ax As Double, ByVal ay As Double, _" & vbCrLf
+    s = s & "                           ByVal bx As Double, ByVal byy As Double) As Double" & vbCrLf
+    s = s & "    Dim dx As Double, dy As Double, kare As Double" & vbCrLf
+    s = s & "    dx = bx - ax: dy = byy - ay" & vbCrLf
+    s = s & "    kare = dx * dx + dy * dy" & vbCrLf
+    s = s & "    If kare < 0.000000000001 Then" & vbCrLf
+    s = s & "        DogruUzak = Uzak(px, py, ax, ay)" & vbCrLf
+    s = s & "    Else" & vbCrLf
+    s = s & "        DogruUzak = Abs((px - ax) * dy - (py - ay) * dx) / Sqr(kare)" & vbCrLf
+    s = s & "    End If" & vbCrLf
+    s = s & "End Function" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "' i. kaynağın o yönündeki kutu ölçüsü (kontur ayarına göre)" & vbCrLf
+    s = s & "Private Sub KaynakBoyut(ByVal i As Long, ByVal o As Long, ByRef Wo As Double, ByRef Ho As Double)" & vbCrLf
+    s = s & "    Dim W As Double, H As Double" & vbCrLf
+    s = s & "    If pKontur Then" & vbCrLf
+    s = s & "        W = srcOW(i): H = srcOH(i)" & vbCrLf
+    s = s & "    Else" & vbCrLf
+    s = s & "        W = srcGW(i): H = srcGH(i)" & vbCrLf
+    s = s & "    End If" & vbCrLf
+    s = s & "    If (o And 1) = 1 Then" & vbCrLf
+    s = s & "        Wo = H: Ho = W" & vbCrLf
+    s = s & "    Else" & vbCrLf
+    s = s & "        Wo = W: Ho = H" & vbCrLf
+    s = s & "    End If" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "' i. kaynağın dış hattını, o yönünde (o x 90 derece, saat yönünün tersine) ve istenirse" & vbCrLf
+    s = s & "' aynalanmış olarak satır aralıklarına (L..R) işler." & vbCrLf
+    s = s & "'   sütun = Int(cx0 + u * olX),  satır = Int(cy0 + v * olY)" & vbCrLf
+    s = s & "'   e: her yana güvenlik payı, sis: sağa/yukarı şişirme (ikisi de hücre cinsinden)" & vbCrLf
+    s = s & "Private Sub AralikCikar(ByVal i As Long, ByVal o As Long, ByVal aynaX As Boolean, ByVal aynaY As Boolean, _" & vbCrLf
+    s = s & "                        ByVal cx0 As Double, ByVal olX As Double, ByVal cy0 As Double, ByVal olY As Double, _" & vbCrLf
+    s = s & "                        ByVal e As Double, ByVal sis As Double, ByVal adimH As Double, _" & vbCrLf
+    s = s & "                        ByVal nSut As Long, ByVal nSat As Long, L() As Long, R() As Long, ByVal taban As Long)" & vbCrLf
+    s = s & "    Dim j As Long, son As Long, k As Long, n As Long, satir As Long" & vbCrLf
+    s = s & "    Dim W As Double, H As Double, Wo As Double, Ho As Double, ex As Double, ey As Double" & vbCrLf
+    s = s & "    Dim u As Double, v As Double, t As Double, pu As Double, pv As Double" & vbCrLf
+    s = s & "    Dim du As Double, dv As Double, olc As Double, cf As Double, rf As Double" & vbCrLf
+    s = s & "    Dim c1 As Long, c2 As Long, r1 As Long, r2 As Long, ilkNokta As Boolean" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "    If pKontur Then" & vbCrLf
+    s = s & "        ex = srcExL(i): ey = srcExB(i): W = srcOW(i): H = srcOH(i)" & vbCrLf
+    s = s & "    Else" & vbCrLf
+    s = s & "        ex = 0: ey = 0: W = srcGW(i): H = srcGH(i)" & vbCrLf
+    s = s & "    End If" & vbCrLf
+    s = s & "    If (o And 1) = 1 Then" & vbCrLf
+    s = s & "        Wo = H: Ho = W" & vbCrLf
+    s = s & "    Else" & vbCrLf
+    s = s & "        Wo = W: Ho = H" & vbCrLf
+    s = s & "    End If" & vbCrLf
+    s = s & "    olc = Max2(Abs(olX), Abs(olY))" & vbCrLf
+    s = s & "    son = srcIlk(i) + srcAdet(i) - 1" & vbCrLf
+    s = s & "    ilkNokta = True" & vbCrLf
+    s = s & "    For j = srcIlk(i) To son" & vbCrLf
+    s = s & "        u = ptX(j) + ex: v = ptY(j) + ey" & vbCrLf
+    s = s & "        Select Case o" & vbCrLf
+    s = s & "            Case 1" & vbCrLf
+    s = s & "                t = u: u = H - v: v = t" & vbCrLf
+    s = s & "            Case 2" & vbCrLf
+    s = s & "                u = W - u: v = H - v" & vbCrLf
+    s = s & "            Case 3" & vbCrLf
+    s = s & "                t = u: u = v: v = W - t" & vbCrLf
+    s = s & "        End Select" & vbCrLf
+    s = s & "        If aynaX Then u = Wo - u" & vbCrLf
+    s = s & "        If aynaY Then v = Ho - v" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "        If ptYeni(j) Or ilkNokta Then" & vbCrLf
+    s = s & "            n = 1" & vbCrLf
+    s = s & "            pu = u: pv = v" & vbCrLf
+    s = s & "        Else" & vbCrLf
+    s = s & "            n = Int(Sqr((u - pu) * (u - pu) + (v - pv) * (v - pv)) * olc / adimH) + 1" & vbCrLf
+    s = s & "        End If" & vbCrLf
+    s = s & "        ilkNokta = False" & vbCrLf
+    s = s & "        du = (u - pu) / n: dv = (v - pv) / n" & vbCrLf
+    s = s & "        For k = 1 To n" & vbCrLf
+    s = s & "            cf = cx0 + (pu + du * k) * olX" & vbCrLf
+    s = s & "            rf = cy0 + (pv + dv * k) * olY" & vbCrLf
+    s = s & "            c1 = Int(cf - e): c2 = Int(cf + sis + e)" & vbCrLf
+    s = s & "            r1 = Int(rf - e): r2 = Int(rf + sis + e)" & vbCrLf
+    s = s & "            If c1 < 0 Then c1 = 0" & vbCrLf
+    s = s & "            If c1 > nSut - 1 Then c1 = nSut - 1" & vbCrLf
+    s = s & "            If c2 < 0 Then c2 = 0" & vbCrLf
+    s = s & "            If c2 > nSut - 1 Then c2 = nSut - 1" & vbCrLf
+    s = s & "            If r1 < 0 Then r1 = 0" & vbCrLf
+    s = s & "            If r1 > nSat - 1 Then r1 = nSat - 1" & vbCrLf
+    s = s & "            If r2 < 0 Then r2 = 0" & vbCrLf
+    s = s & "            If r2 > nSat - 1 Then r2 = nSat - 1" & vbCrLf
+    s = s & "            For satir = r1 To r2" & vbCrLf
+    s = s & "                If c1 < L(taban + satir) Then L(taban + satir) = c1" & vbCrLf
+    s = s & "                If c2 > R(taban + satir) Then R(taban + satir) = c2" & vbCrLf
+    s = s & "            Next satir" & vbCrLf
+    s = s & "        Next k" & vbCrLf
+    s = s & "        pu = u: pv = v" & vbCrLf
+    s = s & "    Next j" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "' Kaynağın gerçek alanı (mm2). Şekil okunamadıysa kutu alanı." & vbCrLf
+    s = s & "Private Function AlanHesapla(ByVal i As Long) As Double" & vbCrLf
+    s = s & "    Dim L() As Long, R() As Long, nSat As Long, nSut As Long, hucre As Double, r1 As Long" & vbCrLf
+    s = s & "    Dim W As Double, H As Double, alan As Double" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "    KaynakBoyut i, 0, W, H" & vbCrLf
+    s = s & "    AlanHesapla = srcGW(i) * srcGH(i)" & vbCrLf
+    s = s & "    If Not srcTamam(i) Then Exit Function" & vbCrLf
+    s = s & "    If W <= 0 Or H <= 0 Then Exit Function" & vbCrLf
+    s = s & "    hucre = Max2(H / 240, 0.05)" & vbCrLf
+    s = s & "    nSat = Int(H / hucre) + 1" & vbCrLf
+    s = s & "    nSut = Int(W / hucre) + 1" & vbCrLf
+    s = s & "    ReDim L(0 To nSat - 1): ReDim R(0 To nSat - 1)" & vbCrLf
+    s = s & "    For r1 = 0 To nSat - 1" & vbCrLf
+    s = s & "        L(r1) = nSut: R(r1) = -1" & vbCrLf
+    s = s & "    Next r1" & vbCrLf
+    s = s & "    AralikCikar i, 0, False, False, 0, 1 / hucre, 0, 1 / hucre, 0, 0, 0.5, nSut, nSat, L, R, 0" & vbCrLf
+    s = s & "    For r1 = 0 To nSat - 1" & vbCrLf
+    s = s & "        If R(r1) > L(r1) Then alan = alan + (R(r1) - L(r1))" & vbCrLf
+    s = s & "    Next r1" & vbCrLf
+    s = s & "    alan = alan * hucre * hucre" & vbCrLf
+    s = s & "    If alan > 0 And alan < AlanHesapla Then AlanHesapla = alan" & vbCrLf
+    s = s & "End Function" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "' ---------- Maskeler ----------" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "Private Sub MaskeYerAc(ByVal gerek As Long)" & vbCrLf
+    s = s & "    Dim yeni As Long" & vbCrLf
+    s = s & "    If gerek <= UBound(mL) Then Exit Sub" & vbCrLf
+    s = s & "    yeni = UBound(mL) * 2 + 1" & vbCrLf
+    s = s & "    If yeni < gerek Then yeni = gerek + 4096" & vbCrLf
+    s = s & "    ReDim Preserve mL(0 To yeni)" & vbCrLf
+    s = s & "    ReDim Preserve mR(0 To yeni)" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "' Tüm kaynaklar için dört yönde maskeleri kurar (hücre boyu cz mm)" & vbCrLf
+    s = s & "Private Sub MaskeleriKur(ByVal m As Long, ByVal cz As Double, ByVal allowRot As Boolean, _" & vbCrLf
+    s = s & "                         ByVal aynaX As Boolean, ByVal aynaY As Boolean, ByVal usW As Double, ByVal usH As Double)" & vbCrLf
+    s = s & "    Dim i As Long, o As Long, a As Long, nx As Long, ny As Long, off As Long, satir As Long" & vbCrLf
+    s = s & "    Dim Wo As Double, Ho As Double, oMaks As Long, dK As Long, dolu As Long, gen As Long, sis As Double" & vbCrLf
+    s = s & "    Dim pay As Double" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "    mCz = cz" & vbCrLf
+    s = s & "    sis = pGap / cz" & vbCrLf
+    s = s & "    ' Güvenlik payı: 1/8 hücre, en az 0,25 mm (eğrilerin örnekleme hatasını karşılar)" & vbCrLf
+    s = s & "    pay = 0.125" & vbCrLf
+    s = s & "    If pay * cz < 0.25 Then pay = 0.25 / cz" & vbCrLf
+    s = s & "    ReDim mNx(1 To m, 0 To 3): ReDim mNy(1 To m, 0 To 3): ReDim mOff(1 To m, 0 To 3)" & vbCrLf
+    s = s & "    ReDim mGenis(1 To m, 0 To 3): ReDim mGenisSat(1 To m, 0 To 3): ReDim mAtla(1 To m, 0 To 3)" & vbCrLf
+    s = s & "    ReDim mWo(1 To m, 0 To 3): ReDim mHo(1 To m, 0 To 3)" & vbCrLf
+    s = s & "    ReDim mL(0 To 4095): ReDim mR(0 To 4095)" & vbCrLf
+    s = s & "    mUz = 0" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "    For i = 1 To m" & vbCrLf
+    s = s & "        If allowRot Then" & vbCrLf
+    s = s & "            If srcTamam(i) Then oMaks = 3 Else oMaks = 1" & vbCrLf
+    s = s & "        Else" & vbCrLf
+    s = s & "            oMaks = 0" & vbCrLf
+    s = s & "        End If" & vbCrLf
+    s = s & "        For o = 0 To 3" & vbCrLf
+    s = s & "            KaynakBoyut i, o, Wo, Ho" & vbCrLf
+    s = s & "            mWo(i, o) = Wo: mHo(i, o) = Ho" & vbCrLf
+    s = s & "            If o > oMaks Or Wo > usW + EPS Or Ho > usH + EPS Then" & vbCrLf
+    s = s & "                mAtla(i, o) = True" & vbCrLf
+    s = s & "            Else" & vbCrLf
+    s = s & "                nx = Int((Wo + pGap - 0.000001) / cz) + 1" & vbCrLf
+    s = s & "                ny = Int((Ho + pGap - 0.000001) / cz) + 1" & vbCrLf
+    s = s & "                If nx < 1 Then nx = 1" & vbCrLf
+    s = s & "                If ny < 1 Then ny = 1" & vbCrLf
+    s = s & "                mNx(i, o) = nx: mNy(i, o) = ny" & vbCrLf
+    s = s & "                off = mUz" & vbCrLf
+    s = s & "                MaskeYerAc off + ny + 1" & vbCrLf
+    s = s & "                mOff(i, o) = off" & vbCrLf
+    s = s & "                For satir = 0 To ny - 1" & vbCrLf
+    s = s & "                    mL(off + satir) = nx: mR(off + satir) = -1" & vbCrLf
+    s = s & "                Next satir" & vbCrLf
+    s = s & "                dolu = 0" & vbCrLf
+    s = s & "                If srcTamam(i) Then" & vbCrLf
+    s = s & "                    AralikCikar i, o, aynaX, aynaY, 0, 1 / cz, 0, 1 / cz, pay, sis, 0.25, nx, ny, mL, mR, off" & vbCrLf
+    s = s & "                    dK = KonturHucre(i, cz)" & vbCrLf
+    s = s & "                    If dK > 0 Then MaskeGenislet off, nx, ny, dK" & vbCrLf
+    s = s & "                    For satir = 0 To ny - 1" & vbCrLf
+    s = s & "                        If mL(off + satir) <= mR(off + satir) Then dolu = dolu + 1" & vbCrLf
+    s = s & "                    Next satir" & vbCrLf
+    s = s & "                End If" & vbCrLf
+    s = s & "                If dolu = 0 Then" & vbCrLf
+    s = s & "                    For satir = 0 To ny - 1" & vbCrLf
+    s = s & "                        mL(off + satir) = 0: mR(off + satir) = nx - 1" & vbCrLf
+    s = s & "                    Next satir" & vbCrLf
+    s = s & "                End If" & vbCrLf
+    s = s & "                mUz = off + ny" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "                ' En geniş satır (hızlı eleme için)" & vbCrLf
+    s = s & "                gen = 0" & vbCrLf
+    s = s & "                For satir = 0 To ny - 1" & vbCrLf
+    s = s & "                    If mR(off + satir) - mL(off + satir) + 1 > gen Then" & vbCrLf
+    s = s & "                        gen = mR(off + satir) - mL(off + satir) + 1" & vbCrLf
+    s = s & "                        mGenisSat(i, o) = satir" & vbCrLf
+    s = s & "                    End If" & vbCrLf
+    s = s & "                Next satir" & vbCrLf
+    s = s & "                mGenis(i, o) = gen" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "                ' Aynı maske önceki bir yönde varsa (simetrik şekil) tekrar denenmez" & vbCrLf
+    s = s & "                For a = 0 To o - 1" & vbCrLf
+    s = s & "                    If Not mAtla(i, a) Then" & vbCrLf
+    s = s & "                        If AyniMaske(i, a, o) Then mAtla(i, o) = True" & vbCrLf
+    s = s & "                    End If" & vbCrLf
+    s = s & "                Next a" & vbCrLf
+    s = s & "            End If" & vbCrLf
+    s = s & "        Next o" & vbCrLf
+    s = s & "    Next i" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "Private Function KonturHucre(ByVal i As Long, ByVal cz As Double) As Long" & vbCrLf
+    s = s & "    Dim e As Double" & vbCrLf
+    s = s & "    If Not pKontur Then Exit Function" & vbCrLf
+    s = s & "    e = Max2(Max2(srcExL(i), srcExB(i)), _" & vbCrLf
+    s = s & "             Max2(srcOW(i) - srcGW(i) - srcExL(i), srcOH(i) - srcGH(i) - srcExB(i)))" & vbCrLf
+    s = s & "    If e <= cz / 8 Then Exit Function" & vbCrLf
+    s = s & "    KonturHucre = -Int(-((e - cz / 8) / cz))" & vbCrLf
+    s = s & "End Function" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "' Maskeyi her yöne d hücre genişletir (maske sınırları içinde)" & vbCrLf
+    s = s & "Private Sub MaskeGenislet(ByVal off As Long, ByVal nx As Long, ByVal ny As Long, ByVal d As Long)" & vbCrLf
+    s = s & "    Dim tl() As Long, tr() As Long, satir As Long, q As Long, a As Long, b As Long" & vbCrLf
+    s = s & "    ReDim tl(0 To ny - 1): ReDim tr(0 To ny - 1)" & vbCrLf
+    s = s & "    For satir = 0 To ny - 1" & vbCrLf
+    s = s & "        a = nx: b = -1" & vbCrLf
+    s = s & "        For q = satir - d To satir + d" & vbCrLf
+    s = s & "            If q >= 0 And q <= ny - 1 Then" & vbCrLf
+    s = s & "                If mL(off + q) <= mR(off + q) Then" & vbCrLf
+    s = s & "                    If mL(off + q) < a Then a = mL(off + q)" & vbCrLf
+    s = s & "                    If mR(off + q) > b Then b = mR(off + q)" & vbCrLf
+    s = s & "                End If" & vbCrLf
+    s = s & "            End If" & vbCrLf
+    s = s & "        Next q" & vbCrLf
+    s = s & "        If a <= b Then" & vbCrLf
+    s = s & "            a = a - d: If a < 0 Then a = 0" & vbCrLf
+    s = s & "            b = b + d: If b > nx - 1 Then b = nx - 1" & vbCrLf
+    s = s & "        End If" & vbCrLf
+    s = s & "        tl(satir) = a: tr(satir) = b" & vbCrLf
+    s = s & "    Next satir" & vbCrLf
+    s = s & "    For satir = 0 To ny - 1" & vbCrLf
+    s = s & "        mL(off + satir) = tl(satir): mR(off + satir) = tr(satir)" & vbCrLf
+    s = s & "    Next satir" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "Private Function AyniMaske(ByVal i As Long, ByVal o1 As Long, ByVal o2 As Long) As Boolean" & vbCrLf
+    s = s & "    Dim satir As Long, f1 As Long, f2 As Long" & vbCrLf
+    s = s & "    If mNx(i, o1) <> mNx(i, o2) Or mNy(i, o1) <> mNy(i, o2) Then Exit Function" & vbCrLf
+    s = s & "    f1 = mOff(i, o1): f2 = mOff(i, o2)" & vbCrLf
+    s = s & "    For satir = 0 To mNy(i, o1) - 1" & vbCrLf
+    s = s & "        If mL(f1 + satir) <> mL(f2 + satir) Or mR(f1 + satir) <> mR(f2 + satir) Then Exit Function" & vbCrLf
+    s = s & "    Next satir" & vbCrLf
+    s = s & "    AyniMaske = True" & vbCrLf
+    s = s & "End Function" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "' ---------- Izgara ve yerleştirme ----------" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "Private Sub IzgaraSifirla()" & vbCrLf
+    s = s & "    ReDim gRun(0 To gCols - 1, 0 To gRows - 1)" & vbCrLf
+    s = s & "    ReDim gKirli(0 To gRows - 1)" & vbCrLf
+    s = s & "    ReDim gBosMaks(0 To gRows - 1)" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "' Bir satırın boş / dolu koşu uzunluklarını yeniden hesaplar" & vbCrLf
+    s = s & "'   gRun > 0: o hücreden sağa doğru boş hücre sayısı,  gRun < 0: dolu hücre sayısı" & vbCrLf
+    s = s & "Private Sub SatirKosulari(ByVal yy As Long)" & vbCrLf
+    s = s & "    Dim c As Long, k As Long, onceki As Long, enBos As Long" & vbCrLf
+    s = s & "    onceki = 0" & vbCrLf
+    s = s & "    For c = gCols - 1 To 0 Step -1" & vbCrLf
+    s = s & "        If gRun(c, yy) < 0 Then" & vbCrLf
+    s = s & "            If onceki = -1 Then k = k + 1 Else k = 1" & vbCrLf
+    s = s & "            gRun(c, yy) = -k" & vbCrLf
+    s = s & "            onceki = -1" & vbCrLf
+    s = s & "        Else" & vbCrLf
+    s = s & "            If onceki = 1 Then k = k + 1 Else k = 1" & vbCrLf
+    s = s & "            gRun(c, yy) = k" & vbCrLf
+    s = s & "            onceki = 1" & vbCrLf
+    s = s & "            If k > enBos Then enBos = k" & vbCrLf
+    s = s & "        End If" & vbCrLf
+    s = s & "    Next c" & vbCrLf
+    s = s & "    gBosMaks(yy) = enBos" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "' Maske (x, y) hücresine sığıyor mu? Sığmıyorsa atla = sağa en az kaç hücre kayılmalı" & vbCrLf
+    s = s & "Private Function Sigar(ByVal off As Long, ByVal ny As Long, ByVal x As Long, ByVal y As Long, _" & vbCrLf
+    s = s & "                       ByRef atla As Long) As Boolean" & vbCrLf
+    s = s & "    Dim satir As Long, a As Long, b As Long, v As Long, yy As Long, c As Long" & vbCrLf
+    s = s & "    For satir = 0 To ny - 1" & vbCrLf
+    s = s & "        yy = y + satir" & vbCrLf
+    s = s & "        If gKirli(yy) Then" & vbCrLf
+    s = s & "            a = mL(off + satir): b = mR(off + satir)" & vbCrLf
+    s = s & "            If a <= b Then" & vbCrLf
+    s = s & "                c = x + a" & vbCrLf
+    s = s & "                v = gRun(c, yy)" & vbCrLf
+    s = s & "                If v < b - a + 1 Then" & vbCrLf
+    s = s & "                    If v < 0 Then" & vbCrLf
+    s = s & "                        atla = -v" & vbCrLf
+    s = s & "                    Else" & vbCrLf
+    s = s & "                        atla = v - gRun(c + v, yy)" & vbCrLf
+    s = s & "                    End If" & vbCrLf
+    s = s & "                    Exit Function" & vbCrLf
+    s = s & "                End If" & vbCrLf
+    s = s & "            End If" & vbCrLf
+    s = s & "        End If" & vbCrLf
+    s = s & "    Next satir" & vbCrLf
+    s = s & "    Sigar = True" & vbCrLf
+    s = s & "End Function" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "' i. kaynağın o yönü için en alttaki (sonra en soldaki) boş yeri bulur." & vbCrLf
+    s = s & "' ustSinir: üst kenarı bu satıra ulaşan yerler, ySinir: bu satırdan yukarıdaki yerler aranmaz." & vbCrLf
+    s = s & "Private Function YerBul(ByVal i As Long, ByVal o As Long, ByVal ustSinir As Long, ByVal ySinir As Long, _" & vbCrLf
+    s = s & "                        ByRef bx As Long, ByRef ky As Long) As Boolean" & vbCrLf
+    s = s & "    Dim nx As Long, ny As Long, off As Long, x As Long, y As Long, xSon As Long, ySon As Long" & vbCrLf
+    s = s & "    Dim atla As Long, gs As Long, gen As Long, yy As Long, v As Long, eleme As Boolean" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "    nx = mNx(i, o): ny = mNy(i, o): off = mOff(i, o)" & vbCrLf
+    s = s & "    xSon = gCols - nx" & vbCrLf
+    s = s & "    v = Int((gUsW - mWo(i, o)) / mCz + 0.000001)" & vbCrLf
+    s = s & "    If v < xSon Then xSon = v" & vbCrLf
+    s = s & "    ySon = gRows - ny" & vbCrLf
+    s = s & "    v = Int((gUsH - mHo(i, o)) / mCz + 0.000001)" & vbCrLf
+    s = s & "    If v < ySon Then ySon = v" & vbCrLf
+    s = s & "    If xSon < 0 Or ySon < 0 Then Exit Function" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "    gs = mGenisSat(i, o): gen = mGenis(i, o)" & vbCrLf
+    s = s & "    y = sDevY(i, o): x = sDevX(i, o)" & vbCrLf
+    s = s & "    Do While y <= ySon" & vbCrLf
+    s = s & "        If y + ny >= ustSinir Then Exit Do" & vbCrLf
+    s = s & "        If y > ySinir Then Exit Do" & vbCrLf
+    s = s & "        yy = y + gs" & vbCrLf
+    s = s & "        eleme = False" & vbCrLf
+    s = s & "        If gKirli(yy) Then" & vbCrLf
+    s = s & "            If gBosMaks(yy) < gen Then eleme = True" & vbCrLf
+    s = s & "        End If" & vbCrLf
+    s = s & "        If Not eleme Then" & vbCrLf
+    s = s & "            Do While x <= xSon" & vbCrLf
+    s = s & "                If Sigar(off, ny, x, y, atla) Then" & vbCrLf
+    s = s & "                    bx = x: ky = y" & vbCrLf
+    s = s & "                    sDevY(i, o) = y: sDevX(i, o) = x" & vbCrLf
+    s = s & "                    YerBul = True" & vbCrLf
+    s = s & "                    Exit Function" & vbCrLf
+    s = s & "                End If" & vbCrLf
+    s = s & "                x = x + atla" & vbCrLf
+    s = s & "            Loop" & vbCrLf
+    s = s & "        End If" & vbCrLf
+    s = s & "        y = y + 1" & vbCrLf
+    s = s & "        x = 0" & vbCrLf
+    s = s & "    Loop" & vbCrLf
+    s = s & "    sDevY(i, o) = y: sDevX(i, o) = x" & vbCrLf
+    s = s & "End Function" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "' Maskeyi ızgaraya dolu olarak işler" & vbCrLf
+    s = s & "Private Sub SekilIsaretle(ByVal i As Long, ByVal o As Long, ByVal x As Long, ByVal y As Long)" & vbCrLf
+    s = s & "    Dim ny As Long, off As Long, satir As Long, yy As Long, a As Long, b As Long, c As Long" & vbCrLf
+    s = s & "    ny = mNy(i, o): off = mOff(i, o)" & vbCrLf
+    s = s & "    For satir = 0 To ny - 1" & vbCrLf
+    s = s & "        a = mL(off + satir): b = mR(off + satir)" & vbCrLf
+    s = s & "        If a <= b Then" & vbCrLf
+    s = s & "            yy = y + satir" & vbCrLf
+    s = s & "            If Not gKirli(yy) Then" & vbCrLf
+    s = s & "                For c = 0 To gCols - 1" & vbCrLf
+    s = s & "                    gRun(c, yy) = 1" & vbCrLf
+    s = s & "                Next c" & vbCrLf
+    s = s & "                gKirli(yy) = True" & vbCrLf
+    s = s & "            End If" & vbCrLf
+    s = s & "            For c = x + a To x + b" & vbCrLf
+    s = s & "                gRun(c, yy) = -1" & vbCrLf
+    s = s & "            Next c" & vbCrLf
+    s = s & "            SatirKosulari yy" & vbCrLf
+    s = s & "        End If" & vbCrLf
+    s = s & "    Next satir" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "' Verilen sırayla tüm parçaları dizer. Plaka sayısını döndürür (-1: olmadı)." & vbCrLf
+    s = s & "' yonKurali 0: üst kenarı en alçakta kalan yön seçilir.  1: en alttan (sonra en soldan) başlayan yön seçilir." & vbCrLf
+    s = s & "'           2: önce döndürmeden denenir.  3: önce yan çevrilerek denenir." & vbCrLf
+    s = s & "Private Function SekilDiz(ByVal n As Long, ord() As Long, ByVal yonKurali As Long, _" & vbCrLf
+    s = s & "                          pS() As Long, pCX() As Long, pCY() As Long, pO() As Long, ByRef toplamUst As Double) As Long" & vbCrLf
+    s = s & "    Dim placed() As Boolean, kalan As Long, plaka As Long, konan As Long, m As Long" & vbCrLf
+    s = s & "    Dim k As Long, it As Long, i As Long, o As Long, x As Long, y As Long" & vbCrLf
+    s = s & "    Dim eniyiUst As Long, bo As Long, bx As Long, ky As Long, ust As Double, plakaUst As Double" & vbCrLf
+    s = s & "    Dim eniyiY As Long, eniyiX As Long, ust2 As Long, tur As Long, izinli As Boolean" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "    m = UBound(mNx, 1)" & vbCrLf
+    s = s & "    ReDim placed(1 To n): ReDim pS(1 To n): ReDim pCX(1 To n): ReDim pCY(1 To n): ReDim pO(1 To n)" & vbCrLf
+    s = s & "    kalan = n: plaka = 0: toplamUst = 0" & vbCrLf
+    s = s & "    Do While kalan > 0" & vbCrLf
+    s = s & "        plaka = plaka + 1" & vbCrLf
+    s = s & "        IzgaraSifirla" & vbCrLf
+    s = s & "        ReDim sDevY(1 To m, 0 To 3): ReDim sDevX(1 To m, 0 To 3)" & vbCrLf
+    s = s & "        konan = 0: plakaUst = 0" & vbCrLf
+    s = s & "        For k = 1 To n" & vbCrLf
+    s = s & "            it = ord(k)" & vbCrLf
+    s = s & "            If Not placed(it) Then" & vbCrLf
+    s = s & "                i = iSrc(it)" & vbCrLf
+    s = s & "                bo = -1" & vbCrLf
+    s = s & "                For tur = 1 To 2" & vbCrLf
+    s = s & "                    eniyiUst = 2147483647: eniyiY = 2147483647: eniyiX = 2147483647" & vbCrLf
+    s = s & "                    For o = 0 To 3" & vbCrLf
+    s = s & "                        izinli = Not mAtla(i, o)" & vbCrLf
+    s = s & "                        If izinli And tur = 1 Then" & vbCrLf
+    s = s & "                            ' Kural 2: yalnızca döndürmeden (0/180), kural 3: yalnızca yan çevirerek (90/270)" & vbCrLf
+    s = s & "                            If yonKurali = 2 And (o And 1) = 1 Then izinli = False" & vbCrLf
+    s = s & "                            If yonKurali = 3 And (o And 1) = 0 Then izinli = False" & vbCrLf
+    s = s & "                        End If" & vbCrLf
+    s = s & "                        If izinli Then" & vbCrLf
+    s = s & "                            If yonKurali = 1 Then" & vbCrLf
+    s = s & "                                If YerBul(i, o, 2147483647, eniyiY, x, y) Then" & vbCrLf
+    s = s & "                                    ust2 = y + mNy(i, o)" & vbCrLf
+    s = s & "                                    If y < eniyiY Or (y = eniyiY And x < eniyiX) Or _" & vbCrLf
+    s = s & "                                       (y = eniyiY And x = eniyiX And ust2 < eniyiUst) Then" & vbCrLf
+    s = s & "                                        eniyiY = y: eniyiX = x: eniyiUst = ust2" & vbCrLf
+    s = s & "                                        bo = o: bx = x: ky = y" & vbCrLf
+    s = s & "                                    End If" & vbCrLf
+    s = s & "                                End If" & vbCrLf
+    s = s & "                            Else" & vbCrLf
+    s = s & "                                If YerBul(i, o, eniyiUst, 2147483647, x, y) Then" & vbCrLf
+    s = s & "                                    eniyiUst = y + mNy(i, o)" & vbCrLf
+    s = s & "                                    bo = o: bx = x: ky = y" & vbCrLf
+    s = s & "                                End If" & vbCrLf
+    s = s & "                            End If" & vbCrLf
+    s = s & "                        End If" & vbCrLf
+    s = s & "                    Next o" & vbCrLf
+    s = s & "                    ' Kısıtlı yönlerle yer bulunamadıysa tüm yönler denenir" & vbCrLf
+    s = s & "                    If bo >= 0 Or yonKurali < 2 Then Exit For" & vbCrLf
+    s = s & "                Next tur" & vbCrLf
+    s = s & "                If bo >= 0 Then" & vbCrLf
+    s = s & "                    SekilIsaretle i, bo, bx, ky" & vbCrLf
+    s = s & "                    placed(it) = True" & vbCrLf
+    s = s & "                    pS(it) = plaka: pCX(it) = bx: pCY(it) = ky: pO(it) = bo" & vbCrLf
+    s = s & "                    kalan = kalan - 1" & vbCrLf
+    s = s & "                    konan = konan + 1" & vbCrLf
+    s = s & "                    ust = ky * mCz + mHo(i, bo)" & vbCrLf
+    s = s & "                    If ust > plakaUst Then plakaUst = ust" & vbCrLf
+    s = s & "                End If" & vbCrLf
+    s = s & "            End If" & vbCrLf
+    s = s & "            If k Mod 25 = 0 Then" & vbCrLf
+    s = s & "                DoEvents" & vbCrLf
+    s = s & "                If durdur Then SekilDiz = -1: Exit Function" & vbCrLf
+    s = s & "            End If" & vbCrLf
+    s = s & "        Next k" & vbCrLf
+    s = s & "        If konan = 0 Then SekilDiz = -1: Exit Function" & vbCrLf
+    s = s & "        toplamUst = toplamUst + plakaUst" & vbCrLf
+    s = s & "    Loop" & vbCrLf
+    s = s & "    SekilDiz = plaka" & vbCrLf
+    s = s & "End Function" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "' Gerçek şekil dizmesini dener. Dikdörtgen sonucundan iyiyse rS/rX/rY/rO'yu" & vbCrLf
+    s = s & "' doldurur ve True döner." & vbCrLf
+    s = s & "Private Function SekilYerlesimi(ByVal n As Long, ByVal m As Long, ByVal allowRot As Boolean, ByVal kalite As Long, _" & vbCrLf
+    s = s & "                                ByVal usW As Double, ByVal usH As Double) As Boolean" & vbCrLf
+    s = s & "    Dim cz As Double, hedef As Long, i As Long, k As Long, gecis As Long, maksGecis As Long, sira As Long" & vbCrLf
+    s = s & "    Dim kuralSay As Long" & vbCrLf
+    s = s & "    Dim aynaX As Boolean, aynaY As Boolean, minBoyut As Double, W As Double, H As Double" & vbCrLf
+    s = s & "    Dim key() As Double, ord() As Long" & vbCrLf
+    s = s & "    Dim pS() As Long, pCX() As Long, pCY() As Long, pO() As Long" & vbCrLf
+    s = s & "    Dim bS() As Long, bCX() As Long, bCY() As Long, bO() As Long" & vbCrLf
+    s = s & "    Dim s As Long, ust As Double, bestS As Long, bestUst As Double" & vbCrLf
+    s = s & "    Dim rectUst As Double, t0 As Single, sureSinir As Single, rast As Single" & vbCrLf
+    s = s & "    Dim topE() As Double, xe As Double, ye As Double, kutuSay As Long, sekilSay As Long" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "    ' Dikdörtgen sonucunun toplam boyu" & vbCrLf
+    s = s & "    For s = 1 To rSheets" & vbCrLf
+    s = s & "        rectUst = rectUst + ustY(s) - pGap" & vbCrLf
+    s = s & "    Next s" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "    For i = 1 To m" & vbCrLf
+    s = s & "        If srcTamam(i) Then sekilSay = sekilSay + 1 Else kutuSay = kutuSay + 1" & vbCrLf
+    s = s & "    Next i" & vbCrLf
+    s = s & "    If sekilSay = 0 Then" & vbCrLf
+    s = s & "        If sekilApiYok Then" & vbCrLf
+    s = s & "            sekilNot = ""Bu CorelDRAW sürümünde şekiller okunamadı, dikdörtgen dizme kullanıldı.""" & vbCrLf
+    s = s & "        Else" & vbCrLf
+    s = s & "            sekilNot = ""Nesnelerin şekli okunamadı, dikdörtgen dizme kullanıldı.""" & vbCrLf
+    s = s & "        End If" & vbCrLf
+    s = s & "        Exit Function" & vbCrLf
+    s = s & "    End If" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "    ' Hücre boyu" & vbCrLf
+    s = s & "    Select Case kalite" & vbCrLf
+    s = s & "        Case 0: hedef = 120" & vbCrLf
+    s = s & "        Case 1: hedef = 200" & vbCrLf
+    s = s & "        Case Else: hedef = 320" & vbCrLf
+    s = s & "    End Select" & vbCrLf
+    s = s & "    minBoyut = 1E+30" & vbCrLf
+    s = s & "    For i = 1 To m" & vbCrLf
+    s = s & "        KaynakBoyut i, 0, W, H" & vbCrLf
+    s = s & "        If W < minBoyut Then minBoyut = W" & vbCrLf
+    s = s & "        If H < minBoyut Then minBoyut = H" & vbCrLf
+    s = s & "    Next i" & vbCrLf
+    s = s & "    cz = usW / hedef" & vbCrLf
+    s = s & "    If minBoyut / 6 < cz Then cz = minBoyut / 6" & vbCrLf
+    s = s & "    If cz < usW / 600 Then cz = usW / 600" & vbCrLf
+    s = s & "    If cz < 0.5 Then cz = 0.5" & vbCrLf
+    s = s & "    If ((usW + pGap) / cz) * ((usH + pGap) / cz) > 3000000# Then cz = Sqr((usW + pGap) * (usH + pGap) / 3000000#)" & vbCrLf
+    s = s & "    cz = HucreUydur(m, cz)" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "    gUsW = usW: gUsH = usH" & vbCrLf
+    s = s & "    gCols = -Int(-((usW + pGap) / cz)) + 1" & vbCrLf
+    s = s & "    gRows = -Int(-((usH + pGap) / cz)) + 1" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "    aynaX = (pBasla = 2 Or pBasla = 4)" & vbCrLf
+    s = s & "    aynaY = (pBasla = 3 Or pBasla = 4)" & vbCrLf
+    s = s & "    lblBilgi.Caption = ""Şekiller ızgaraya işleniyor...""" & vbCrLf
+    s = s & "    DoEvents" & vbCrLf
+    s = s & "    MaskeleriKur m, cz, allowRot, aynaX, aynaY, usW, usH" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "    ' Her sıralama, yön seçme kurallarının hepsiyle denenir" & vbCrLf
+    s = s & "    If allowRot Then kuralSay = 4 Else kuralSay = 2" & vbCrLf
+    s = s & "    Select Case kalite" & vbCrLf
+    s = s & "        Case 0: maksGecis = kuralSay: sureSinir = 5" & vbCrLf
+    s = s & "        Case 1: maksGecis = kuralSay * 6: sureSinir = 12" & vbCrLf
+    s = s & "        Case Else: maksGecis = kuralSay * (6 + ARAMA_SAYISI \ 2): sureSinir = 45" & vbCrLf
+    s = s & "    End Select" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "    ReDim key(1 To n)" & vbCrLf
+    s = s & "    rast = Rnd(-1)" & vbCrLf
+    s = s & "    Randomize 11" & vbCrLf
+    s = s & "    t0 = Timer" & vbCrLf
+    s = s & "    bestS = 0" & vbCrLf
+    s = s & "    For gecis = 1 To maksGecis" & vbCrLf
+    s = s & "        sira = (gecis - 1) \ kuralSay + 1" & vbCrLf
+    s = s & "        For k = 1 To n" & vbCrLf
+    s = s & "            i = iSrc(k)" & vbCrLf
+    s = s & "            KaynakBoyut i, 0, W, H" & vbCrLf
+    s = s & "            Select Case sira" & vbCrLf
+    s = s & "                Case 1: key(k) = srcAlan(i)" & vbCrLf
+    s = s & "                Case 2: key(k) = Max2(W, H) * 10000000000# + srcAlan(i)" & vbCrLf
+    s = s & "                Case 3: key(k) = H * 10000000000# + srcAlan(i)" & vbCrLf
+    s = s & "                Case 4: key(k) = W * 10000000000# + srcAlan(i)" & vbCrLf
+    s = s & "                Case Else: key(k) = srcAlan(i) * (0.55 + 0.9 * Rnd)" & vbCrLf
+    s = s & "            End Select" & vbCrLf
+    s = s & "        Next k" & vbCrLf
+    s = s & "        ord = SiraOlustur(key, n)" & vbCrLf
+    s = s & "        s = SekilDiz(n, ord, (gecis - 1) Mod kuralSay, pS, pCX, pCY, pO, ust)" & vbCrLf
+    s = s & "        If s > 0 Then" & vbCrLf
+    s = s & "            If bestS = 0 Or s < bestS Or (s = bestS And ust < bestUst - 0.01) Then" & vbCrLf
+    s = s & "                bestS = s: bestUst = ust" & vbCrLf
+    s = s & "                bS = pS: bCX = pCX: bCY = pCY: bO = pO" & vbCrLf
+    s = s & "            End If" & vbCrLf
+    s = s & "        End If" & vbCrLf
+    s = s & "        lblBilgi.Caption = ""Gerçek şekil dizme...  deneme "" & gecis & "" / "" & maksGecis" & vbCrLf
+    s = s & "        DoEvents" & vbCrLf
+    s = s & "        If durdur Then Exit For" & vbCrLf
+    s = s & "        If Abs(Timer - t0) > sureSinir Then Exit For" & vbCrLf
+    s = s & "    Next gecis" & vbCrLf
+    K_frmDizme_4 = s
+End Function
+
+Private Function K_frmDizme_5() As String
+    Dim s As String
+    s = s & "" & vbCrLf
+    s = s & "    If bestS = 0 Then" & vbCrLf
+    s = s & "        sekilNot = ""Gerçek şekil dizme sonuç vermedi, dikdörtgen dizme kullanıldı.""" & vbCrLf
+    s = s & "        Exit Function" & vbCrLf
+    s = s & "    End If" & vbCrLf
+    s = s & "    If Not (bestS < rSheets Or (bestS = rSheets And bestUst < rectUst - 0.5)) Then" & vbCrLf
+    s = s & "        sekilNot = ""Bu iş için dikdörtgen dizme daha kısa sonuç verdi, o kullanıldı.""" & vbCrLf
+    s = s & "        Exit Function" & vbCrLf
+    s = s & "    End If" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "    ' Sonucu gerçek konumlara çevir" & vbCrLf
+    s = s & "    ReDim topE(1 To bestS)" & vbCrLf
+    s = s & "    For k = 1 To n" & vbCrLf
+    s = s & "        ye = bCY(k) * cz + mHo(iSrc(k), bO(k))" & vbCrLf
+    s = s & "        If ye > topE(bS(k)) Then topE(bS(k)) = ye" & vbCrLf
+    s = s & "    Next k" & vbCrLf
+    s = s & "    For k = 1 To n" & vbCrLf
+    s = s & "        i = iSrc(k)" & vbCrLf
+    s = s & "        xe = bCX(k) * cz" & vbCrLf
+    s = s & "        ye = bCY(k) * cz" & vbCrLf
+    s = s & "        If aynaX Then xe = usW - xe - mWo(i, bO(k))" & vbCrLf
+    s = s & "        If aynaY Then" & vbCrLf
+    s = s & "            If pRulo Then" & vbCrLf
+    s = s & "                ye = topE(bS(k)) - ye - mHo(i, bO(k))" & vbCrLf
+    s = s & "            Else" & vbCrLf
+    s = s & "                ye = usH - ye - mHo(i, bO(k))" & vbCrLf
+    s = s & "            End If" & vbCrLf
+    s = s & "        End If" & vbCrLf
+    s = s & "        rS(k) = bS(k): rX(k) = xe: rY(k) = ye: rO(k) = bO(k)" & vbCrLf
+    s = s & "    Next k" & vbCrLf
+    s = s & "    rSheets = bestS" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "    sekilNot = ""Gerçek şekil dizme (ızgara "" & Format(cz, ""0.0"") & "" mm).""" & vbCrLf
+    s = s & "    If kutuSay > 0 Then sekilNot = sekilNot & "" "" & kutuSay & "" nesnenin şekli okunamadı, kutu sayıldı.""" & vbCrLf
+    s = s & "    SekilYerlesimi = True" & vbCrLf
+    s = s & "End Function" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "' Hücre boyunu en sık görülen nesne ölçüsüne tam bölünecek şekilde ayarlar" & vbCrLf
+    s = s & "' (aynı ölçüdeki nesneler aralarında boşluk kalmadan yan yana gelebilsin)" & vbCrLf
+    s = s & "Private Function HucreUydur(ByVal m As Long, ByVal cz As Double) As Double" & vbCrLf
+    s = s & "    Dim i As Long, j As Long, d As Double, W As Double, H As Double" & vbCrLf
+    s = s & "    Dim enIyi As Double, enCok As Long, say As Long, W2 As Double, H2 As Double, kat As Long, yeni As Double" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "    HucreUydur = cz" & vbCrLf
+    s = s & "    For i = 1 To m" & vbCrLf
+    s = s & "        KaynakBoyut i, 0, W, H" & vbCrLf
+    s = s & "        For j = 0 To 1" & vbCrLf
+    s = s & "            If j = 0 Then d = W Else d = H" & vbCrLf
+    s = s & "            say = 0" & vbCrLf
+    s = s & "            For kat = 1 To m" & vbCrLf
+    s = s & "                KaynakBoyut kat, 0, W2, H2" & vbCrLf
+    s = s & "                If Abs(W2 - d) < 0.05 Then say = say + 1" & vbCrLf
+    s = s & "                If Abs(H2 - d) < 0.05 Then say = say + 1" & vbCrLf
+    s = s & "            Next kat" & vbCrLf
+    s = s & "            If say > enCok Then enCok = say: enIyi = d" & vbCrLf
+    s = s & "        Next j" & vbCrLf
+    s = s & "        If i > 60 Then Exit For" & vbCrLf
+    s = s & "    Next i" & vbCrLf
+    s = s & "    If enIyi <= 0 Then Exit Function" & vbCrLf
+    s = s & "    kat = Int((enIyi + pGap) / cz + 0.5)" & vbCrLf
+    s = s & "    If kat < 1 Then kat = 1" & vbCrLf
+    s = s & "    yeni = (enIyi + pGap) / kat" & vbCrLf
+    s = s & "    If yeni >= cz * 0.7 And yeni <= cz * 1.35 Then HucreUydur = yeni" & vbCrLf
+    s = s & "End Function" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "' ---------- Dönüş yönü ölçümü ----------" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "' İki kaynağın (yönleriyle) 24 satırlık kaba maskeleri arasındaki fark" & vbCrLf
+    s = s & "Private Function MaskeFarki(ByVal i1 As Long, ByVal o1 As Long, ByVal i2 As Long, ByVal o2 As Long) As Long" & vbCrLf
+    s = s & "    Dim L1(0 To 23) As Long, R1(0 To 23) As Long, L2(0 To 23) As Long, R2(0 To 23) As Long" & vbCrLf
+    s = s & "    Dim W1 As Double, H1 As Double, W2 As Double, H2 As Double, satir As Long, f As Long" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "    KaynakBoyut i1, o1, W1, H1" & vbCrLf
+    s = s & "    KaynakBoyut i2, o2, W2, H2" & vbCrLf
+    s = s & "    If W1 <= 0 Or H1 <= 0 Or W2 <= 0 Or H2 <= 0 Then Exit Function" & vbCrLf
+    s = s & "    For satir = 0 To 23" & vbCrLf
+    s = s & "        L1(satir) = 24: R1(satir) = -1: L2(satir) = 24: R2(satir) = -1" & vbCrLf
+    s = s & "    Next satir" & vbCrLf
+    s = s & "    AralikCikar i1, o1, False, False, 0, 24 / W1, 0, 24 / H1, 0, 0, 0.5, 24, 24, L1, R1, 0" & vbCrLf
+    s = s & "    AralikCikar i2, o2, False, False, 0, 24 / W2, 0, 24 / H2, 0, 0, 0.5, 24, 24, L2, R2, 0" & vbCrLf
+    s = s & "    For satir = 0 To 23" & vbCrLf
+    s = s & "        f = f + Abs(L1(satir) - L2(satir)) + Abs(R1(satir) - R2(satir))" & vbCrLf
+    s = s & "    Next satir" & vbCrLf
+    s = s & "    MaskeFarki = f" & vbCrLf
+    s = s & "End Function" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "' CorelDRAW'un döndürme yönünü bir nesne üzerinde ölçer:" & vbCrLf
+    s = s & "'   +1: saat yönünün tersine (beklenen),  -1: saat yönünde" & vbCrLf
+    s = s & "Private Function DonusYonuOlc(shp() As Object) As Long" & vbCrLf
+    s = s & "    Dim k As Long, i As Long, gecici As Long, f1 As Long, f2 As Long, deneme As Long" & vbCrLf
+    s = s & "    Dim sh As Shape, donuk As Boolean" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "    DonusYonuOlc = 1" & vbCrLf
+    s = s & "    On Error GoTo Bitti" & vbCrLf
+    s = s & "    gecici = UBound(srcTamam)" & vbCrLf
+    s = s & "    For k = 1 To nItem" & vbCrLf
+    s = s & "        i = iSrc(k)" & vbCrLf
+    s = s & "        If (rO(k) And 1) = 1 And srcTamam(i) Then" & vbCrLf
+    s = s & "            deneme = deneme + 1" & vbCrLf
+    s = s & "            If deneme > 4 Then Exit For" & vbCrLf
+    s = s & "            Set sh = shp(k)" & vbCrLf
+    s = s & "            sh.Rotate 90" & vbCrLf
+    s = s & "            donuk = True" & vbCrLf
+    s = s & "            KaynakOku gecici, sh, False" & vbCrLf
+    s = s & "            sh.Rotate -90" & vbCrLf
+    s = s & "            donuk = False" & vbCrLf
+    s = s & "            If srcTamam(gecici) Then" & vbCrLf
+    s = s & "                f1 = MaskeFarki(gecici, 0, i, 1)" & vbCrLf
+    s = s & "                f2 = MaskeFarki(gecici, 0, i, 3)" & vbCrLf
+    s = s & "                ptN = srcIlk(gecici) - 1" & vbCrLf
+    s = s & "                srcTamam(gecici) = False" & vbCrLf
+    s = s & "                srcAdet(gecici) = 0" & vbCrLf
+    s = s & "                If f2 + 6 < f1 Then" & vbCrLf
+    s = s & "                    DonusYonuOlc = -1" & vbCrLf
+    s = s & "                    Exit Function" & vbCrLf
+    s = s & "                End If" & vbCrLf
+    s = s & "                If f1 + 6 < f2 Then Exit Function" & vbCrLf
+    s = s & "            End If" & vbCrLf
+    s = s & "        End If" & vbCrLf
+    s = s & "    Next k" & vbCrLf
+    s = s & "    Exit Function" & vbCrLf
+    s = s & "Bitti:" & vbCrLf
+    s = s & "    If donuk Then" & vbCrLf
+    s = s & "        On Error Resume Next" & vbCrLf
+    s = s & "        sh.Rotate -90" & vbCrLf
+    s = s & "    End If" & vbCrLf
+    s = s & "End Function" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "' ---------- Gerçek şekilli önizleme resmi ----------" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "Private Sub BmpLong(ByVal konum As Long, ByVal v As Long)" & vbCrLf
+    s = s & "    bm(konum) = v And 255" & vbCrLf
+    s = s & "    bm(konum + 1) = (v \ 256) And 255" & vbCrLf
+    s = s & "    bm(konum + 2) = (v \ 65536) And 255" & vbCrLf
+    s = s & "    bm(konum + 3) = (v \ 16777216) And 255" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "Private Sub BmpHazirla(ByVal renk As Long)" & vbCrLf
+    s = s & "    Dim boyut As Long, x As Long, y As Long, p As Long, kr As Byte, kg As Byte, kb As Byte" & vbCrLf
+    s = s & "    bmSatir = ((bmW * 3 + 3) \ 4) * 4" & vbCrLf
+    s = s & "    boyut = 54 + bmSatir * bmH" & vbCrLf
+    s = s & "    ReDim bm(0 To boyut - 1)" & vbCrLf
+    s = s & "    bm(0) = 66: bm(1) = 77" & vbCrLf
+    s = s & "    BmpLong 2, boyut" & vbCrLf
+    s = s & "    BmpLong 10, 54" & vbCrLf
+    s = s & "    BmpLong 14, 40" & vbCrLf
+    s = s & "    BmpLong 18, bmW" & vbCrLf
+    s = s & "    BmpLong 22, bmH" & vbCrLf
+    s = s & "    bm(26) = 1" & vbCrLf
+    s = s & "    bm(28) = 24" & vbCrLf
+    s = s & "    BmpLong 34, bmSatir * bmH" & vbCrLf
+    s = s & "    BmpLong 38, 2835" & vbCrLf
+    s = s & "    BmpLong 42, 2835" & vbCrLf
+    s = s & "    kr = renk And 255: kg = (renk \ 256) And 255: kb = (renk \ 65536) And 255" & vbCrLf
+    s = s & "    For y = 0 To bmH - 1" & vbCrLf
+    s = s & "        p = 54 + y * bmSatir" & vbCrLf
+    s = s & "        For x = 0 To bmW - 1" & vbCrLf
+    s = s & "            bm(p) = kb: bm(p + 1) = kg: bm(p + 2) = kr" & vbCrLf
+    s = s & "            p = p + 3" & vbCrLf
+    s = s & "        Next x" & vbCrLf
+    s = s & "    Next y" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "Private Sub BmpYatay(ByVal satir As Long, ByVal c1 As Long, ByVal c2 As Long, ByVal renk As Long)" & vbCrLf
+    s = s & "    Dim p As Long, x As Long, kr As Byte, kg As Byte, kb As Byte" & vbCrLf
+    s = s & "    If satir < 0 Or satir > bmH - 1 Then Exit Sub" & vbCrLf
+    s = s & "    If c1 < 0 Then c1 = 0" & vbCrLf
+    s = s & "    If c2 > bmW - 1 Then c2 = bmW - 1" & vbCrLf
+    s = s & "    If c1 > c2 Then Exit Sub" & vbCrLf
+    s = s & "    kr = renk And 255: kg = (renk \ 256) And 255: kb = (renk \ 65536) And 255" & vbCrLf
+    s = s & "    p = 54 + (bmH - 1 - satir) * bmSatir + c1 * 3" & vbCrLf
+    s = s & "    For x = c1 To c2" & vbCrLf
+    s = s & "        bm(p) = kb: bm(p + 1) = kg: bm(p + 2) = kr" & vbCrLf
+    s = s & "        p = p + 3" & vbCrLf
+    s = s & "    Next x" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "Private Sub BmpKutu(ByVal x1 As Long, ByVal y1 As Long, ByVal x2 As Long, ByVal y2 As Long, ByVal renk As Long)" & vbCrLf
+    s = s & "    Dim y As Long" & vbCrLf
+    s = s & "    For y = y1 To y2" & vbCrLf
+    s = s & "        BmpYatay y, x1, x2, renk" & vbCrLf
+    s = s & "    Next y" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "Private Sub BmpCerceve(ByVal x1 As Long, ByVal y1 As Long, ByVal x2 As Long, ByVal y2 As Long, ByVal renk As Long)" & vbCrLf
+    s = s & "    Dim y As Long" & vbCrLf
+    s = s & "    BmpYatay y1, x1, x2, renk" & vbCrLf
+    s = s & "    BmpYatay y2, x1, x2, renk" & vbCrLf
+    s = s & "    For y = y1 To y2" & vbCrLf
+    s = s & "        BmpYatay y, x1, x1, renk" & vbCrLf
+    s = s & "        BmpYatay y, x2, x2, renk" & vbCrLf
+    s = s & "    Next y" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "' Satır aralıklarıyla verilen şekli içi dolu ve kenar çizgili olarak boyar" & vbCrLf
+    s = s & "Private Sub BmpSekil(ByVal r1 As Long, ByVal r2 As Long, L() As Long, R() As Long, ByVal ic As Long, ByVal kenar As Long)" & vbCrLf
+    s = s & "    Dim satir As Long, a As Long, b As Long, pa As Long, pb As Long, q As Long" & vbCrLf
+    s = s & "    For satir = r1 To r2" & vbCrLf
+    s = s & "        a = L(satir): b = R(satir)" & vbCrLf
+    s = s & "        If a <= b Then" & vbCrLf
+    s = s & "            BmpYatay satir, a, b, ic" & vbCrLf
+    s = s & "            BmpYatay satir, a, a, kenar" & vbCrLf
+    s = s & "            BmpYatay satir, b, b, kenar" & vbCrLf
+    s = s & "            For q = -1 To 1 Step 2" & vbCrLf
+    s = s & "                If satir + q < r1 Or satir + q > r2 Then" & vbCrLf
+    s = s & "                    BmpYatay satir, a, b, kenar" & vbCrLf
+    s = s & "                Else" & vbCrLf
+    s = s & "                    pa = L(satir + q): pb = R(satir + q)" & vbCrLf
+    s = s & "                    If pa > pb Then" & vbCrLf
+    s = s & "                        BmpYatay satir, a, b, kenar" & vbCrLf
+    s = s & "                    Else" & vbCrLf
+    s = s & "                        If pa > a Then BmpYatay satir, a, Min2(b, pa), kenar" & vbCrLf
+    s = s & "                        If pb < b Then BmpYatay satir, Max2(a, pb), b, kenar" & vbCrLf
+    s = s & "                    End If" & vbCrLf
+    s = s & "                End If" & vbCrLf
+    s = s & "            Next q" & vbCrLf
+    s = s & "        End If" & vbCrLf
+    s = s & "    Next satir" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "' Gösterilen plakayı nesnelerin gerçek şekilleriyle bir resme çizer ve önizlemeye koyar" & vbCrLf
+    s = s & "Private Function CizResim(ByVal hs As Double) As Boolean" & vbCrLf
+    s = s & "    Dim sc As Double, sx As Double, sy As Double, k As Long, c As Long, i As Long" & vbCrLf
+    s = s & "    Dim x As Double, y As Double, w As Double, h As Double" & vbCrLf
+    s = s & "    Dim x1 As Long, y1 As Long, x2 As Long, y2 As Long, r1 As Long, r2 As Long, satir As Long" & vbCrLf
+    s = s & "    Dim satL() As Long, satR() As Long, cL As Long, cR As Long" & vbCrLf
+    s = s & "    Dim yol As String, f As Integer, im As MSForms.Image, acik As Boolean" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "    On Error GoTo Olmadi" & vbCrLf
+    s = s & "    bmW = CLng(frOn.InsideWidth * 1.5)" & vbCrLf
+    s = s & "    bmH = CLng(frOn.InsideHeight * 1.5)" & vbCrLf
+    s = s & "    If bmW < 60 Or bmH < 60 Then Exit Function" & vbCrLf
+    s = s & "    BmpHazirla RGB(236, 238, 240)" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "    sc = Min2((bmW - 46) / pMatW, (bmH - 46) / hs)" & vbCrLf
+    s = s & "    sx = (bmW - pMatW * sc) / 2" & vbCrLf
+    s = s & "    sy = (bmH - hs * sc) / 2" & vbCrLf
+    s = s & "    x1 = Int(sx): y1 = Int(sy): x2 = Int(sx + pMatW * sc): y2 = Int(sy + hs * sc)" & vbCrLf
+    s = s & "    BmpKutu x1 + 4, y1 + 4, x2 + 4, y2 + 4, RGB(212, 215, 219)" & vbCrLf
+    s = s & "    BmpKutu x1, y1, x2, y2, RGB(255, 255, 255)" & vbCrLf
+    s = s & "    If pKenar > 0 Then" & vbCrLf
+    s = s & "        BmpCerceve Int(sx + pKenar * sc), Int(sy + pKenar * sc), _" & vbCrLf
+    s = s & "                   Int(sx + (pMatW - pKenar) * sc), Int(sy + (hs - pKenar) * sc), RGB(215, 215, 215)" & vbCrLf
+    s = s & "    End If" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "    ReDim satL(0 To bmH - 1): ReDim satR(0 To bmH - 1)" & vbCrLf
+    s = s & "    For k = 1 To nItem" & vbCrLf
+    s = s & "        If rS(k) = gosterPlaka And c < MAKS_ONIZLEME Then" & vbCrLf
+    s = s & "            c = c + 1" & vbCrLf
+    s = s & "            Konum k, x, y, w, h" & vbCrLf
+    s = s & "            i = iSrc(k)" & vbCrLf
+    s = s & "            r1 = Int(sy + (hs - pKenar - y - h) * sc) - 2" & vbCrLf
+    s = s & "            r2 = Int(sy + (hs - pKenar - y) * sc) + 2" & vbCrLf
+    s = s & "            If r1 < 0 Then r1 = 0" & vbCrLf
+    s = s & "            If r2 > bmH - 1 Then r2 = bmH - 1" & vbCrLf
+    s = s & "            If r1 <= r2 Then" & vbCrLf
+    s = s & "                For satir = r1 To r2" & vbCrLf
+    s = s & "                    satL(satir) = bmW: satR(satir) = -1" & vbCrLf
+    s = s & "                Next satir" & vbCrLf
+    s = s & "                If srcTamam(i) Then" & vbCrLf
+    s = s & "                    AralikCikar i, rO(k), False, False, sx + (pKenar + x) * sc, sc, _" & vbCrLf
+    s = s & "                                sy + (hs - pKenar - y) * sc, -sc, 0, 0, 0.5, bmW, bmH, satL, satR, 0" & vbCrLf
+    s = s & "                Else" & vbCrLf
+    s = s & "                    cL = Int(sx + (pKenar + x) * sc)" & vbCrLf
+    s = s & "                    cR = Int(sx + (pKenar + x + w) * sc)" & vbCrLf
+    s = s & "                    For satir = r1 To r2" & vbCrLf
+    s = s & "                        satL(satir) = cL: satR(satir) = cR" & vbCrLf
+    s = s & "                    Next satir" & vbCrLf
+    s = s & "                End If" & vbCrLf
+    s = s & "                If rO(k) <> 0 Then" & vbCrLf
+    s = s & "                    BmpSekil r1, r2, satL, satR, RGB(214, 232, 160), RGB(120, 150, 30)" & vbCrLf
+    s = s & "                Else" & vbCrLf
+    s = s & "                    BmpSekil r1, r2, satL, satR, RGB(178, 226, 220), RGB(20, 150, 135)" & vbCrLf
+    s = s & "                End If" & vbCrLf
+    s = s & "            End If" & vbCrLf
+    s = s & "        End If" & vbCrLf
+    s = s & "    Next k" & vbCrLf
+    s = s & "    BmpCerceve x1, y1, x2, y2, RGB(220, 40, 40)" & vbCrLf
+    s = s & "    BmpCerceve x1 + 1, y1 + 1, x2 - 1, y2 - 1, RGB(220, 40, 40)" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "    ' Dosyaya yaz ve önizlemeye yükle" & vbCrLf
+    s = s & "    If onKlasor = """" Then onKlasor = modAtolye.DosyaKlasoru()" & vbCrLf
+    s = s & "    If onKlasor = """" Then GoTo Olmadi" & vbCrLf
+    s = s & "    bmSayac = bmSayac + 1" & vbCrLf
+    s = s & "    yol = onKlasor & ""\onizleme"" & (bmSayac Mod 2) & "".bmp""" & vbCrLf
+    s = s & "    If Dir$(yol) <> """" Then Kill yol" & vbCrLf
+    s = s & "    f = FreeFile" & vbCrLf
+    s = s & "    Open yol For Binary Access Write As #f" & vbCrLf
+    s = s & "    acik = True" & vbCrLf
+    s = s & "    Put #f, , bm" & vbCrLf
+    s = s & "    Close #f" & vbCrLf
+    s = s & "    acik = False" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "    Set im = frOn.Controls.Add(""Forms.Image.1"")" & vbCrLf
+    s = s & "    im.Left = 0: im.Top = 0" & vbCrLf
+    s = s & "    im.Width = frOn.InsideWidth: im.Height = frOn.InsideHeight" & vbCrLf
+    s = s & "    im.BorderStyle = fmBorderStyleNone" & vbCrLf
+    s = s & "    im.PictureSizeMode = fmPictureSizeModeStretch" & vbCrLf
+    s = s & "    Set im.Picture = LoadPicture(yol)" & vbCrLf
+    s = s & "    CizResim = True" & vbCrLf
+    s = s & "    Exit Function" & vbCrLf
+    s = s & "Olmadi:" & vbCrLf
+    s = s & "    On Error Resume Next" & vbCrLf
+    s = s & "    If acik Then Close #f" & vbCrLf
+    s = s & "    frOn.Controls.Clear" & vbCrLf
+    s = s & "    CizResim = False" & vbCrLf
+    s = s & "End Function" & vbCrLf
+    s = s & "" & vbCrLf
+    K_frmDizme_5 = s
 End Function
 
 Private Function K_baslangic_1() As String

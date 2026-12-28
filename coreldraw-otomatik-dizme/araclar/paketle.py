@@ -3,6 +3,11 @@ Kullanım: python3 araclar/paketle.py   (coreldraw-otomatik-dizme klasöründe)"
 import os, shutil, zipfile
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+# Paketlemeden önce kaynak denetimi (tanımsız ad, yanlış parametre sayısı vb.)
+import subprocess, sys
+if subprocess.call([sys.executable, os.path.join(KOK, 'araclar', 'denetle.py')]) != 0:
+    sys.exit('Denetim hata verdi; paket üretilmedi.')
 SRC = os.path.join(KOK, 'src')
 
 def oku(ad):

@@ -25,7 +25,7 @@ Private Const UYG As String = "AtolyeAraclari"
 Private Const MAKS_ONIZLEME As Long = 1500
 Private Const ARAMA_SAYISI As Long = 40
 Private Const VARSAYILAN_AD As String = "Varsayılan"
-Private Const VARSAYILAN_AYAR As String = "birim=1;gen=1000;yuk=700;kenar=5;bosluk=3;adet=1;dondur=1;kalite=1;baslangic=0;kontur=1;sayfa=0;cerceve=1;etiket=1;grupla=0;sayfaboyut=0;plakayer=0;plakaara=50;canli=1;rulo=1;kopya=0"
+Private Const VARSAYILAN_AYAR As String = "birim=1;gen=1000;yuk=700;kenar=5;bosluk=3;adet=1;dondur=1;kalite=1;baslangic=0;kontur=1;sayfa=0;cerceve=1;etiket=1;grupla=0;sayfaboyut=0;plakayer=0;plakaara=50;canli=1;rulo=1;kopya=0;tur=0"
 Private Const FONT_NORMAL As String = "Segoe UI"
 Private Const FONT_INCE As String = "Segoe UI Semilight"
 Private Const FONT_KALIN As String = "Segoe UI Semibold"
@@ -52,6 +52,32 @@ Private pRulo As Boolean
 Private pMatW As Double, pMatH As Double, pKenar As Double, pGap As Double
 Private pSW As Double, pSH As Double, pBasla As Long, pKontur As Boolean
 Private gosterPlaka As Long
+
+' --- Gerçek şekil dizme
+Private Const SEKIL_SEG_SINIR As Long = 4000
+Private Const SEKIL_NOKTA_SINIR As Long = 600000
+Private pTur As Long                    ' 0: dikdörtgen, 1: gerçek şekil
+Private rO() As Long                    ' parçanın dönüşü: 0..3 x 90 derece (saat yönünün tersine)
+Private iAlan() As Double               ' parçanın alanı (mm2)
+Private sonucSekil As Boolean           ' son sonuç gerçek şekil dizmesinden mi
+Private sekilNot As String
+Private hesaplaniyor As Boolean, bekleyenDegisiklik As Boolean, durdur As Boolean
+Private donusIsaret As Long
+Private sekilImza As String, sekilApiYok As Boolean
+Private srcTamam() As Boolean, srcIlk() As Long, srcAdet() As Long
+Private srcGW() As Double, srcGH() As Double, srcExL() As Double, srcExB() As Double
+Private srcOW() As Double, srcOH() As Double, srcAlan() As Double
+Private ptX() As Single, ptY() As Single, ptYeni() As Boolean
+Private ptN As Long, okX0 As Double, okY0 As Double
+Private mCz As Double, mUz As Long
+Private mNx() As Long, mNy() As Long, mOff() As Long, mGenis() As Long, mGenisSat() As Long
+Private mAtla() As Boolean, mWo() As Double, mHo() As Double
+Private mL() As Long, mR() As Long
+Private gCols As Long, gRows As Long, gUsW As Double, gUsH As Double
+Private gRun() As Long, gKirli() As Boolean, gBosMaks() As Long
+Private sDevY() As Long, sDevX() As Long
+Private bm() As Byte, bmW As Long, bmH As Long, bmSatir As Long, bmSayac As Long
+Private onKlasor As String
 
 ' --- Durum
 Private olaylar As Collection
@@ -91,7 +117,7 @@ Private chkCerceve As MSForms.CheckBox, chkEtiket As MSForms.CheckBox, chkGrupla
 Private chkSayfaBoyut As MSForms.CheckBox, chkCanli As MSForms.CheckBox
 Private chkRulo As MSForms.CheckBox, chkKopya As MSForms.CheckBox
 Private cmbDondur As MSForms.ComboBox, cmbKalite As MSForms.ComboBox, cmbBasla As MSForms.ComboBox
-Private cmbPlakaYer As MSForms.ComboBox
+Private cmbPlakaYer As MSForms.ComboBox, cmbTur As MSForms.ComboBox
 
 '=====================================================================
 '  PENCERE OLUŞTURMA
@@ -111,7 +137,7 @@ Private Sub UserForm_Initialize()
 
     Me.Caption = "Atölye Araçları"
     Me.Width = 768
-    Me.Height = 600
+    Me.Height = 630
     Me.BackColor = RGB(247, 247, 247)
     Me.Font.Name = FONT_NORMAL
     Me.Font.Size = 9
@@ -140,7 +166,7 @@ Private Sub UserForm_Initialize()
     ' ---------- Önizleme ----------
     Set frOn = Me.Controls.Add("Forms.Frame.1")
     With frOn
-        .Left = 12: .Top = 70: .Width = 400: .Height = 394
+        .Left = 12: .Top = 70: .Width = 400: .Height = 424
         .Caption = ""
         .BackColor = RGB(236, 238, 240)
         .SpecialEffect = fmSpecialEffectFlat
@@ -148,47 +174,47 @@ Private Sub UserForm_Initialize()
         .BorderColor = rCizgi
     End With
 
-    Set btnOnceki = Dugme(Me, ChrW(&H2039), 12, 470, 26, 22, "Önceki plaka")
-    Set lblPlaka = Etiket(Me, "", 42, 473, 100, 16)
+    Set btnOnceki = Dugme(Me, ChrW(&H2039), 12, 500, 26, 22, "Önceki plaka")
+    Set lblPlaka = Etiket(Me, "", 42, 503, 100, 16)
     YaziStili lblPlaka, FONT_KALIN, 9, rYazi
     lblPlaka.TextAlign = fmTextAlignCenter
-    Set btnSonraki = Dugme(Me, ChrW(&H203A), 146, 470, 26, 22, "Sonraki plaka")
+    Set btnSonraki = Dugme(Me, ChrW(&H203A), 146, 500, 26, 22, "Sonraki plaka")
     btnOnceki.Font.Size = 13
     btnSonraki.Font.Size = 13
 
     RenkKutusu 190, RGB(178, 226, 220), RGB(20, 150, 135)
-    Set lb = Etiket(Me, "Normal", 204, 473, 44, 14)
+    Set lb = Etiket(Me, "Normal", 204, 503, 44, 14)
     YaziStili lb, FONT_INCE, 8.5, rAciklama
     RenkKutusu 252, RGB(214, 232, 160), RGB(120, 150, 30)
-    Set lb = Etiket(Me, "Döndürülmüş", 266, 473, 70, 14)
+    Set lb = Etiket(Me, "Döndürülmüş", 266, 503, 70, 14)
     YaziStili lb, FONT_INCE, 8.5, rAciklama
     RenkKutusu 340, RGB(255, 255, 255), RGB(220, 40, 40)
-    Set lb = Etiket(Me, "Plaka", 354, 473, 50, 14)
+    Set lb = Etiket(Me, "Plaka", 354, 503, 50, 14)
     YaziStili lb, FONT_INCE, 8.5, rAciklama
 
     ' ---------- Alt çubuk ----------
-    Set lb = Etiket(Me, "", 0, 500, 780, 1)
+    Set lb = Etiket(Me, "", 0, 530, 780, 1)
     lb.BackStyle = fmBackStyleOpaque
     lb.BackColor = rCizgi
     KutuEkle 1, "Kullanılan boy", 12
     KutuEkle 2, "Kullanım", 114
     KutuEkle 3, "Fire", 216
     KutuEkle 4, "Nesne / Plaka", 318
-    Set lblBilgi = Etiket(Me, "", 12, 552, 736, 14)
+    Set lblBilgi = Etiket(Me, "", 12, 582, 736, 14)
     YaziStili lblBilgi, FONT_INCE, 8.5, rAciklama
 
-    Set btnOnizle = Dugme(Me, "Yenile", 424, 510, 70, 28, _
+    Set btnOnizle = Dugme(Me, "Yenile", 424, 540, 70, 28, _
         "Seçimi yeniden okur ve önizlemeyi hesaplar (nesnelere dokunmaz)")
-    Set btnUygula = Dugme(Me, "Uygula", 498, 510, 70, 28, _
+    Set btnUygula = Dugme(Me, "Uygula", 498, 540, 70, 28, _
         "Nesneleri önizlemedeki gibi dizer, pencere açık kalır")
-    Set btnTamam = Dugme(Me, "Diz ve Kapat", 572, 510, 102, 28, _
+    Set btnTamam = Dugme(Me, "Diz ve Kapat", 572, 540, 102, 28, _
         "Nesneleri dizer ve pencereyi kapatır")
     btnTamam.BackColor = rAna
     btnTamam.ForeColor = RGB(255, 255, 255)
     btnTamam.Font.Name = FONT_KALIN
     btnTamam.Default = True
     btnTamam.ControlTipText = "Nesneleri dizer ve pencereyi kapatır (Enter)"
-    Set btnIptal = Dugme(Me, "Kapat", 678, 510, 70, 28, "Hiçbir şey yapmadan kapatır (Esc)")
+    Set btnIptal = Dugme(Me, "Kapat", 678, 540, 70, 28, "Hiçbir şey yapmadan kapatır (Esc)")
     btnIptal.Cancel = True
 
     ' ---------- Ön ayar ----------
@@ -213,7 +239,7 @@ Private Sub UserForm_Initialize()
     ' ---------- Sekmeler ----------
     Set mp = Me.Controls.Add("Forms.MultiPage.1")
     With mp
-        .Left = 424: .Top = 138: .Width = 326: .Height = 356
+        .Left = 424: .Top = 138: .Width = 326: .Height = 386
         .Font.Name = FONT_NORMAL: .Font.Size = 9
     End With
     mp.Pages(0).Caption = "Ayarlar"
@@ -236,15 +262,19 @@ Private Sub UserForm_Initialize()
         "Açıksa boy sadece üst sınırdır: dizme nerede biterse plaka orada kesilir. Fire, kullanılan boya göre hesaplanır.")
 
     BolumBasligi pg, "DİZME", 10, 166, 296
-    Set txtBosluk = SayiSatiri(pg, "Boşluk", "Nesneler arası mesafe (kesim payı)", 182, True, False, 0)
-    Set txtAdet = SayiSatiri(pg, "Adet", "Her nesneden kaç tane dizilsin", 212, False, True, 1)
-    Set cmbDondur = ListeSatiri(pg, "Döndürme", "Yan çevirip daha az fire verir", 242, _
+    Set cmbTur = ListeSatiri(pg, "Dizme türü", "Kutu olarak ya da gerçek şekliyle", 182, _
+        "Dikdörtgen (hızlı)|Gerçek şekil (iç içe)", True, _
+        "Dikdörtgen: her nesne kapladığı kutuya göre dizilir, kartvizit / afiş gibi köşeli işlerde en iyisidir. " & _
+        "Gerçek şekil: yuvarlak ve girintili nesneler birbirinin boşluğuna oturtulur; sticker ve kesim işlerinde fireyi düşürür, biraz daha yavaştır.")
+    Set txtBosluk = SayiSatiri(pg, "Boşluk", "Nesneler arası mesafe (kesim payı)", 212, True, False, 0)
+    Set txtAdet = SayiSatiri(pg, "Adet", "Her nesneden kaç tane dizilsin", 242, False, True, 1)
+    Set cmbDondur = ListeSatiri(pg, "Döndürme", "Yan çevirip daha az fire verir", 272, _
         "Döndürme yok|90° döndürebilir", True, _
-        "Nesneler 90° çevrilebilirse plakaya daha sıkı yerleşir. Yönü önemli işlerde 'Döndürme yok' seçin.")
-    Set cmbKalite = ListeSatiri(pg, "Arama", "Kaç farklı yerleşim denensin", 272, _
+        "Nesneler çevrilebilirse plakaya daha sıkı yerleşir (gerçek şekil dizmede 90, 180 ve 270 derece denenir). Yönü önemli işlerde 'Döndürme yok' seçin.")
+    Set cmbKalite = ListeSatiri(pg, "Arama", "Kaç farklı yerleşim denensin", 302, _
         "Hızlı (anında)|Dengeli (önerilen)|En az fire (yavaş)", True, _
-        "Hızlı: tek denemede sonuç.  Dengeli: 30 farklı yerleşim dener.  En az fire: 200'den fazla deneme yapar, biraz bekletebilir.")
-    Set cmbBasla = ListeSatiri(pg, "Başlangıç", "Dizme hangi köşeden başlasın", 302, _
+        "Hızlı: tek denemede sonuç.  Dengeli: birkaç farklı yerleşim dener.  En az fire: çok sayıda deneme yapar ve daha ince hesaplar, bekletebilir.")
+    Set cmbBasla = ListeSatiri(pg, "Başlangıç", "Dizme hangi köşeden başlasın", 332, _
         "Zemin - sol|Zemin - orta|Zemin - sağ|Üst - sol|Üst - sağ", True, _
         "Zemin: alttan başlar, yukarı doğru dolar. Orta: zemine ortalanır, sağa sola yayılır. Artan malzeme karşı tarafta toplu kalır.")
 
@@ -333,21 +363,21 @@ End Function
 
 Private Sub KutuEkle(ByVal i As Long, ByVal baslik As String, ByVal l As Single)
     Dim lb As MSForms.Label
-    Set lb = Etiket(Me, "", l, 505, 98, 42)
+    Set lb = Etiket(Me, "", l, 535, 98, 42)
     lb.BackStyle = fmBackStyleOpaque
     lb.BackColor = RGB(255, 255, 255)
     lb.BorderStyle = fmBorderStyleSingle
     lb.BorderColor = rCizgi
-    Set lb = Etiket(Me, "—", l + 8, 507, 86, 22)
+    Set lb = Etiket(Me, "—", l + 8, 537, 86, 22)
     YaziStili lb, FONT_KALIN, 13, rYazi
     Set kutuDeger(i) = lb
-    Set lb = Etiket(Me, baslik, l + 8, 530, 86, 13)
+    Set lb = Etiket(Me, baslik, l + 8, 560, 86, 13)
     YaziStili lb, FONT_INCE, 7.5, rAciklama
 End Sub
 
 Private Sub RenkKutusu(ByVal l As Single, ByVal ic As Long, ByVal kenar As Long)
     Dim lb As MSForms.Label
-    Set lb = Etiket(Me, "", l, 475, 10, 10)
+    Set lb = Etiket(Me, "", l, 505, 10, 10)
     lb.BackStyle = fmBackStyleOpaque
     lb.BackColor = ic
     lb.BorderStyle = fmBorderStyleSingle
@@ -586,6 +616,12 @@ End Sub
 '=====================================================================
 Public Sub AyarDegisti()
     If yukleniyor Then Exit Sub
+    If hesaplaniyor Then
+        ' Hesap sürerken ayar değişti: süren hesabı kes, yeni ayarla tekrar hesapla
+        bekleyenDegisiklik = True
+        durdur = True
+        Exit Sub
+    End If
     AlanDurumlari
     If chkCanli.Value Then
         Hesapla
@@ -633,17 +669,21 @@ End Function
 '  DÜĞMELER
 '=====================================================================
 Private Sub btnOnizle_Click()
+    If hesaplaniyor Then Exit Sub
+    sekilImza = ""
     Hesapla
     gosterPlaka = 1
     Ciz
 End Sub
 
 Private Sub btnOnceki_Click()
+    If hesaplaniyor Then Exit Sub
     gosterPlaka = gosterPlaka - 1
     Ciz
 End Sub
 
 Private Sub btnSonraki_Click()
+    If hesaplaniyor Then Exit Sub
     gosterPlaka = gosterPlaka + 1
     Ciz
 End Sub
@@ -660,21 +700,35 @@ Private Sub btnTakas_Click()
 End Sub
 
 Private Sub btnUygula_Click()
+    If hesaplaniyor Then Exit Sub
     SonAyarlariKaydet
     Uygula
 End Sub
 
 Private Sub btnTamam_Click()
+    If hesaplaniyor Then Exit Sub
     SonAyarlariKaydet
     If Uygula() Then Unload Me
 End Sub
 
 Private Sub btnIptal_Click()
+    If hesaplaniyor Then
+        ' Hesap sürüyor: önce hesabı durdur (pencere bir sonraki tıklamada kapanır)
+        durdur = True
+        lblBilgi.Caption = "Hesap durduruluyor..."
+        Exit Sub
+    End If
     SonAyarlariKaydet
     Unload Me
 End Sub
 
 Private Sub UserForm_QueryClose(Cancel As Integer, CloseMode As Integer)
+    If hesaplaniyor Then
+        Cancel = True
+        durdur = True
+        lblBilgi.Caption = "Hesap durduruluyor..."
+        Exit Sub
+    End If
     SonAyarlariKaydet
 End Sub
 
@@ -801,6 +855,7 @@ Private Function AyarMetni() As String
     s = s & ";canli=" & IIf(chkCanli.Value, 1, 0)
     s = s & ";rulo=" & IIf(chkRulo.Value, 1, 0)
     s = s & ";kopya=" & IIf(chkKopya.Value, 1, 0)
+    s = s & ";tur=" & cmbTur.ListIndex
     AyarMetni = s
 End Function
 
@@ -845,6 +900,7 @@ Private Sub AyarYukle(ByVal s As String)
     chkCanli.Value = (Deger(s, "canli", 1) = 1)
     chkRulo.Value = (Deger(s, "rulo", 1) = 1)
     chkKopya.Value = (Deger(s, "kopya", 0) = 1)
+    ListeAyarla cmbTur, Deger(s, "tur", 0)
 
     yukleniyor = eski
 End Sub
@@ -861,9 +917,25 @@ End Sub
 '  HESAP (CorelDRAW'daki nesnelere dokunmaz)
 '=====================================================================
 Private Sub Hesapla()
-    Dim doc As Object, sr As Object, eskiBirim As Long
+    ' Hesap sürerken ikinci kez çağrılırsa (DoEvents sırasında tıklama) sıraya alınır
+    If hesaplaniyor Then
+        bekleyenDegisiklik = True
+        Exit Sub
+    End If
+    On Error Resume Next
+    hesaplaniyor = True
+    Do
+        bekleyenDegisiklik = False
+        durdur = False
+        HesaplaIc
+    Loop While bekleyenDegisiklik
+    hesaplaniyor = False
+End Sub
+
+Private Sub HesaplaIc()
+    Dim doc As Object, sr As Object, eskiBirim As Long, birimDegisti As Boolean
     Dim m As Long, n As Long, i As Long, c As Long, k As Long, adet As Long
-    Dim bx As Double, byy As Double, bw As Double, bh As Double, sag As Double
+    Dim bx As Double, byy As Double, bw As Double, bh As Double
     Dim w0() As Double, h0() As Double, aw() As Double, ah() As Double
     Dim matW As Double, matH As Double, usW As Double, usH As Double
     Dim allowRot As Boolean, kalite As Long
@@ -872,6 +944,8 @@ Private Sub Hesapla()
     hesapOK = False
     rSheets = 0
     nItem = 0
+    sonucSekil = False
+    sekilNot = ""
     On Error GoTo Hata
 
     adim = "belge"
@@ -906,8 +980,9 @@ Private Sub Hesapla()
     pBasla = cmbBasla.ListIndex
     pKontur = CBool(chkKontur.Value)
     pRulo = CBool(chkRulo.Value)
+    pTur = cmbTur.ListIndex
 
-    If matW <= 0 Or matH <= 0 Then hesapMesaj = "Malzeme genişliği ve yüksekliği 0'dan büyük olmalı.": Exit Sub
+    If matW <= 0 Or matH <= 0 Then hesapMesaj = "Malzeme genişliği ve boyu 0'dan büyük olmalı.": Exit Sub
     If pKenar < 0 Or pGap < 0 Then hesapMesaj = "Boşluk ve kenar payı negatif olamaz.": Exit Sub
     If adet < 1 Then hesapMesaj = "Adet en az 1 olmalı.": Exit Sub
     usW = matW - 2 * pKenar
@@ -919,6 +994,7 @@ Private Sub Hesapla()
     ReDim w0(1 To m): ReDim h0(1 To m)
     eskiBirim = doc.Unit
     doc.Unit = cdrMillimeter
+    birimDegisti = True
     For i = 1 To m
         adim = "nesne ölçüleri " & i & "/" & m
         Set sh = secS(i)
@@ -926,6 +1002,7 @@ Private Sub Hesapla()
         w0(i) = bw: h0(i) = bh
     Next i
     doc.Unit = eskiBirim
+    birimDegisti = False
 
     adim = "ayarlar"
     For i = 1 To m
@@ -939,9 +1016,21 @@ Private Sub Hesapla()
         End If
     Next i
 
+    ' --- Gerçek şekil dizme için dış hatları oku
+    If pTur = 1 Then
+        adim = "şekil okuma"
+        doc.Unit = cdrMillimeter
+        birimDegisti = True
+        If Not SekilleriOkuGuvenli(m) Then pTur = 0
+        doc.Unit = eskiBirim
+        birimDegisti = False
+    End If
+
     ' --- Parça listesi
+    adim = "parça listesi"
     n = m * adet
     ReDim iSrc(1 To n): ReDim iKop(1 To n): ReDim iW(1 To n): ReDim iH(1 To n)
+    ReDim iAlan(1 To n)
     ReDim aw(1 To n): ReDim ah(1 To n)
     k = 0
     For i = 1 To m
@@ -950,6 +1039,10 @@ Private Sub Hesapla()
             iSrc(k) = i: iKop(k) = c
             iW(k) = w0(i): iH(k) = h0(i)
             aw(k) = w0(i) + pGap: ah(k) = h0(i) + pGap
+            iAlan(k) = w0(i) * h0(i)
+            If pTur = 1 Then
+                If srcTamam(i) Then iAlan(k) = srcAlan(i)
+            End If
         Next c
     Next i
     nItem = n
@@ -964,24 +1057,20 @@ Private Sub Hesapla()
         hesapMesaj = "Yerleşim bulunamadı."
         Exit Sub
     End If
-
-    ' Zemin - orta için kaydırma ve her plakanın kullanılan boyu
-    ReDim ortaKay(1 To rSheets)
-    ReDim ustY(1 To rSheets)
+    ReDim rO(1 To n)
     For k = 1 To n
-        If rR(k) Then
-            sag = rX(k) + ah(k)
-            If rY(k) + aw(k) > ustY(rS(k)) Then ustY(rS(k)) = rY(k) + aw(k)
-        Else
-            sag = rX(k) + aw(k)
-            If rY(k) + ah(k) > ustY(rS(k)) Then ustY(rS(k)) = rY(k) + ah(k)
-        End If
-        If sag > ortaKay(rS(k)) Then ortaKay(rS(k)) = sag
+        If rR(k) Then rO(k) = 1
     Next k
-    For c = 1 To rSheets
-        ortaKay(c) = (pSW - ortaKay(c)) / 2
-        If ortaKay(c) < 0 Then ortaKay(c) = 0
-    Next c
+    SonucOzetle n
+
+    ' --- Gerçek şekil dizme (dikdörtgen sonucundan iyiyse onun yerine geçer)
+    If pTur = 1 And Not durdur Then
+        adim = "şekil dizme"
+        If SekilDene(n, m, allowRot, kalite, usW, usH) Then
+            sonucSekil = True
+            SonucOzetle n
+        End If
+    End If
 
     hesapOK = True
     Exit Sub
@@ -989,16 +1078,64 @@ Private Sub Hesapla()
 Hata:
     hesapMesaj = "Hesaplama hatası (" & adim & "): " & Err.Description & " [" & Err.Number & "]"
     hesapOK = False
+    If birimDegisti Then
+        On Error Resume Next
+        doc.Unit = eskiBirim
+    End If
+End Sub
+
+' Şekil okuma bir hata verirse hesap dikdörtgen dizmeyle sürer
+Private Function SekilleriOkuGuvenli(ByVal m As Long) As Boolean
+    On Error GoTo Olmadi
+    SekilleriOku m
+    SekilleriOkuGuvenli = True
+    Exit Function
+Olmadi:
+    sekilImza = ""
+    sekilNot = "Şekiller okunamadı (" & Err.Description & "), dikdörtgen dizme kullanıldı."
+    SekilleriOkuGuvenli = False
+End Function
+
+' Şekil dizme bir hata verirse dikdörtgen sonucu geçerli kalır
+Private Function SekilDene(ByVal n As Long, ByVal m As Long, ByVal allowRot As Boolean, ByVal kalite As Long, _
+                           ByVal usW As Double, ByVal usH As Double) As Boolean
+    On Error GoTo Olmadi
+    SekilDene = SekilYerlesimi(n, m, allowRot, kalite, usW, usH)
+    Exit Function
+Olmadi:
+    sekilNot = "Gerçek şekil dizme çalışmadı (" & Err.Description & "), dikdörtgen dizme kullanıldı."
+    SekilDene = False
+End Function
+
+' Her plaka için ortalama kaydırmasını ve kullanılan boyu hesaplar
+Private Sub SonucOzetle(ByVal n As Long)
+    Dim k As Long, s As Long, w As Double, h As Double, sag As Double, ust As Double
+    ReDim ortaKay(1 To rSheets)
+    ReDim ustY(1 To rSheets)
+    For k = 1 To n
+        If (rO(k) And 1) = 1 Then
+            w = iH(k): h = iW(k)
+        Else
+            w = iW(k): h = iH(k)
+        End If
+        s = rS(k)
+        sag = rX(k) + w + pGap
+        ust = rY(k) + h + pGap
+        If sag > ortaKay(s) Then ortaKay(s) = sag
+        If ust > ustY(s) Then ustY(s) = ust
+    Next k
+    For s = 1 To rSheets
+        ortaKay(s) = (pSW - ortaKay(s)) / 2
+        If ortaKay(s) < 0 Then ortaKay(s) = 0
+    Next s
 End Sub
 
 '=====================================================================
 '  ÖNİZLEME ÇİZİMİ
 '=====================================================================
 Private Sub Ciz()
-    Dim PW As Double, PH As Double, sc As Double, sx As Double, sy As Double
-    Dim k As Long, c As Long, adet As Long
-    Dim x As Double, y As Double, w As Double, h As Double, dolu As Double, topDolu As Double
-    Dim lb As MSForms.Label, hs As Double
+    Dim k As Long, adet As Long, dolu As Double, hs As Double, cizildi As Boolean
+    Dim lb As MSForms.Label
 
     frOn.Controls.Clear
 
@@ -1023,8 +1160,45 @@ Private Sub Ciz()
 
     If gosterPlaka < 1 Then gosterPlaka = 1
     If gosterPlaka > rSheets Then gosterPlaka = rSheets
-
     hs = PlakaBoyu(gosterPlaka)
+
+    ' Gerçek şekil sonucu resim olarak, dikdörtgen sonucu kutularla çizilir
+    If sonucSekil Then cizildi = CizResim(hs)
+    If Not cizildi Then CizKutular hs
+
+    For k = 1 To nItem
+        If rS(k) = gosterPlaka Then
+            adet = adet + 1
+            dolu = dolu + iAlan(k)
+        End If
+    Next k
+
+    lblPlaka.Caption = "Plaka " & gosterPlaka & " / " & rSheets
+    btnOnceki.Enabled = (gosterPlaka > 1)
+    btnSonraki.Enabled = (gosterPlaka < rSheets)
+
+    kutuDeger(1).Caption = BoyYazi(hs) & " " & BirimAdi()
+    kutuDeger(2).Caption = "%" & Format(100 * dolu / (pMatW * hs), "0.0")
+    kutuDeger(3).Caption = "%" & Format(100 - 100 * dolu / (pMatW * hs), "0.0")
+    kutuDeger(4).Caption = nItem & " / " & rSheets
+
+    If sekilNot <> "" Then
+        lblBilgi.Caption = "Bu plakada " & adet & " nesne var.  " & sekilNot
+    Else
+        lblBilgi.Caption = "Bu plakada " & adet & " nesne var.  Malzeme: " & OlcuYazi(pMatW) & " " & BirimAdi() & _
+                           IIf(pRulo, " en, boyu en fazla " & OlcuYazi(pMatH) & " " & BirimAdi() & _
+                                      " (dizme bittiği yerde kesilir).", _
+                                      " x " & OlcuYazi(pMatH) & " " & BirimAdi() & " plaka.")
+    End If
+End Sub
+
+' Gösterilen plakayı ve nesnelerin kutularını etiketlerle çizer
+Private Sub CizKutular(ByVal hs As Double)
+    Dim PW As Double, PH As Double, sc As Double, sx As Double, sy As Double
+    Dim k As Long, c As Long
+    Dim x As Double, y As Double, w As Double, h As Double
+    Dim lb As MSForms.Label
+
     PW = frOn.InsideWidth
     PH = frOn.InsideHeight
     sc = Min2((PW - 30) / pMatW, (PH - 30) / hs)
@@ -1059,48 +1233,29 @@ Private Sub Ciz()
 
     ' Nesneler
     For k = 1 To nItem
-        topDolu = topDolu + iW(k) * iH(k)
-        If rS(k) = gosterPlaka Then
+        If rS(k) = gosterPlaka And c < MAKS_ONIZLEME Then
+            c = c + 1
             Konum k, x, y, w, h
-            adet = adet + 1
-            dolu = dolu + iW(k) * iH(k)
-            If c < MAKS_ONIZLEME Then
-                c = c + 1
-                Set lb = frOn.Controls.Add("Forms.Label.1")
-                With lb
-                    .Left = sx + (pKenar + x) * sc
-                    .Top = sy + (hs - pKenar - y - h) * sc
-                    .Width = Max2(w * sc, 1)
-                    .Height = Max2(h * sc, 1)
-                    .BorderStyle = fmBorderStyleSingle
-                    If rR(k) Then
-                        .BackColor = RGB(214, 232, 160)
-                        .BorderColor = RGB(120, 150, 30)
-                    Else
-                        .BackColor = RGB(178, 226, 220)
-                        .BorderColor = RGB(20, 150, 135)
-                    End If
-                    .ControlTipText = "Nesne " & iSrc(k) & IIf(iKop(k) > 1, " (kopya " & iKop(k) & ")", "") & ": " & _
-                                      OlcuYazi(iW(k)) & " x " & OlcuYazi(iH(k)) & " " & BirimAdi() & _
-                                      IIf(rR(k), "  - 90° döndürüldü", "")
-                End With
-            End If
+            Set lb = frOn.Controls.Add("Forms.Label.1")
+            With lb
+                .Left = sx + (pKenar + x) * sc
+                .Top = sy + (hs - pKenar - y - h) * sc
+                .Width = Max2(w * sc, 1)
+                .Height = Max2(h * sc, 1)
+                .BorderStyle = fmBorderStyleSingle
+                If rO(k) <> 0 Then
+                    .BackColor = RGB(214, 232, 160)
+                    .BorderColor = RGB(120, 150, 30)
+                Else
+                    .BackColor = RGB(178, 226, 220)
+                    .BorderColor = RGB(20, 150, 135)
+                End If
+                .ControlTipText = "Nesne " & iSrc(k) & IIf(iKop(k) > 1, " (kopya " & iKop(k) & ")", "") & ": " & _
+                                  OlcuYazi(iW(k)) & " x " & OlcuYazi(iH(k)) & " " & BirimAdi() & _
+                                  IIf(rO(k) <> 0, "  - " & (90 * rO(k)) & "° döndürüldü", "")
+            End With
         End If
     Next k
-
-    lblPlaka.Caption = "Plaka " & gosterPlaka & " / " & rSheets
-    btnOnceki.Enabled = (gosterPlaka > 1)
-    btnSonraki.Enabled = (gosterPlaka < rSheets)
-
-    kutuDeger(1).Caption = BoyYazi(hs) & " " & BirimAdi()
-    kutuDeger(2).Caption = "%" & Format(100 * dolu / (pMatW * hs), "0.0")
-    kutuDeger(3).Caption = "%" & Format(100 - 100 * dolu / (pMatW * hs), "0.0")
-    kutuDeger(4).Caption = nItem & " / " & rSheets
-
-    lblBilgi.Caption = "Bu plakada " & adet & " nesne var.  Malzeme: " & OlcuYazi(pMatW) & " " & BirimAdi() & _
-                       IIf(pRulo, " en, boyu en fazla " & OlcuYazi(pMatH) & " " & BirimAdi() & _
-                                  " (dizme bittiği yerde kesilir).", _
-                                  " x " & OlcuYazi(pMatH) & " " & BirimAdi() & " plaka.")
 End Sub
 
 ' s. plakanın boyu (mm): rulo modunda kullanılan boy, değilse girilen boy
@@ -1119,15 +1274,20 @@ Private Function EtkinSH(ByVal s As Long) As Double
     If pRulo Then EtkinSH = ustY(s)
 End Function
 
-' k. parçanın plaka içi konumu (kenar payı hariç, başlangıç noktasına göre) ve gerçek ölçüsü (mm)
+' k. parçanın plaka içi konumu (kenar payı hariç) ve döndürülmüş kutu ölçüsü (mm)
 Private Sub Konum(ByVal k As Long, ByRef x As Double, ByRef y As Double, ByRef w As Double, ByRef h As Double)
-    If rR(k) Then
+    If (rO(k) And 1) = 1 Then
         w = iH(k): h = iW(k)
     Else
         w = iW(k): h = iH(k)
     End If
     x = rX(k)
     y = rY(k)
+    If sonucSekil Then
+        ' Gerçek şekil sonucu zaten gerçek konumdadır; yalnızca ortalama uygulanır
+        If pBasla = 1 Then x = x + ortaKay(rS(k))
+        Exit Sub
+    End If
     Select Case pBasla
         Case 1  ' Zemin - orta
             x = x + ortaKay(rS(k))
@@ -1152,6 +1312,7 @@ Private Function Uygula() As Boolean
     Dim x As Double, y As Double, w As Double, h As Double
     Dim dolu() As Double, adetPl() As Long
 
+    If hesaplaniyor Then Exit Function
     Hesapla
     gosterPlaka = 1
     Ciz
@@ -1205,18 +1366,25 @@ Private Function Uygula() As Boolean
     Next s
     ReDim dolu(1 To rSheets): ReDim adetPl(1 To rSheets)
 
+    ' Gerçek şekil dizmede döndürme yönü bir nesne üzerinde ölçülür
+    donusIsaret = 1
+    If sonucSekil Then
+        adim = "dönüş yönü"
+        donusIsaret = DonusYonuOlc(shp)
+    End If
+
     ' Yerleştir
     adim = "yerleştirme"
     For k = 1 To nItem
         s = rS(k)
         If yer = 2 And s > 1 Then shp(k).MoveToLayer sayfalar(s).ActiveLayer
-        If rR(k) Then shp(k).Rotate 90
+        If rO(k) <> 0 Then shp(k).Rotate 90 * rO(k) * donusIsaret
         shp(k).GetBoundingBox bx, byy, bw, bh, pKontur
         PlakaOrijin s, yer, ara, sayfalar, ox, oy
         Konum k, x, y, w, h
         shp(k).Move (ox + pKenar + x) - bx, (oy + pKenar + y) - byy
         GrupEkle grp(s), shp(k)
-        dolu(s) = dolu(s) + iW(k) * iH(k)
+        dolu(s) = dolu(s) + iAlan(k)
         adetPl(s) = adetPl(s) + 1
     Next k
 
@@ -1417,7 +1585,7 @@ Private Function EnIyiYerlesim(ByVal n As Long, aw() As Double, ah() As Double, 
             Next rule
             lblBilgi.Caption = "En az fire aranıyor... " & d & " / " & arama & "  (beklemek istemezseniz Arama: Dengeli seçin)"
             DoEvents
-            If Abs(Timer - t0) > 30 Then Exit For
+            If durdur Or Abs(Timer - t0) > 30 Then Exit For
         Next d
     End If
 
@@ -1677,4 +1845,1081 @@ End Function
 
 Private Function Max2(ByVal a As Double, ByVal b As Double) As Double
     If a > b Then Max2 = a Else Max2 = b
+End Function
+
+'=====================================================================
+'  GERÇEK ŞEKİL DİZME
+'  Nesnelerin dış hatları okunur, ince bir ızgaraya işlenir ve parçalar
+'  birbirinin boşluklarına oturtulur (0 / 90 / 180 / 270 derece).
+'  Bir nesnenin şekli okunamazsa o nesne kutu (dikdörtgen) sayılır.
+'=====================================================================
+
+' ---------- Şekilleri okuma ----------
+
+Private Function Kimlik(ByVal sh As Object) As String
+    On Error Resume Next
+    Kimlik = "?" & CStr(Timer) & CStr(Rnd)
+    Kimlik = CStr(sh.StaticID)
+End Function
+
+' Seçimdeki nesnelerin dış hatlarını okur. Seçim değişmediyse eski okuma kullanılır.
+' Belge birimi mm iken çağrılmalıdır.
+Private Sub SekilleriOku(ByVal m As Long)
+    Dim i As Long, imza As String, sh As Shape, t0 As Single
+    Dim gx As Double, gy As Double, gw As Double, gh As Double
+
+    imza = CStr(m)
+    For i = 1 To m
+        Set sh = secS(i)
+        sh.GetBoundingBox gx, gy, gw, gh, False
+        imza = imza & "|" & Kimlik(sh) & ":" & Format(gw, "0.00") & "x" & Format(gh, "0.00")
+    Next i
+    If imza = sekilImza Then Exit Sub
+    sekilImza = ""
+
+    ReDim srcTamam(1 To m + 1): ReDim srcIlk(1 To m + 1): ReDim srcAdet(1 To m + 1)
+    ReDim srcGW(1 To m + 1): ReDim srcGH(1 To m + 1)
+    ReDim srcExL(1 To m + 1): ReDim srcExB(1 To m + 1)
+    ReDim srcOW(1 To m + 1): ReDim srcOH(1 To m + 1): ReDim srcAlan(1 To m + 1)
+    ReDim ptX(1 To 8192): ReDim ptY(1 To 8192): ReDim ptYeni(1 To 8192)
+    ptN = 0
+    sekilApiYok = False
+    t0 = Timer
+    For i = 1 To m
+        Set sh = secS(i)
+        KaynakOku i, sh, (durdur Or Abs(Timer - t0) > 30)
+        srcAlan(i) = AlanHesapla(i)
+        If i Mod 3 = 0 Then
+            lblBilgi.Caption = "Şekiller okunuyor...  " & i & " / " & m
+            DoEvents
+        End If
+    Next i
+    If Not durdur Then sekilImza = imza
+End Sub
+
+' i. kaynağın kutu ölçülerini ve (kutuYeter değilse) dış hattını okur
+Private Sub KaynakOku(ByVal i As Long, ByVal sh As Shape, ByVal kutuYeter As Boolean)
+    Dim gx As Double, gy As Double, gw As Double, gh As Double
+    Dim ox As Double, oy As Double, ow As Double, oh As Double
+
+    sh.GetBoundingBox gx, gy, gw, gh, False
+    sh.GetBoundingBox ox, oy, ow, oh, True
+    srcGW(i) = gw: srcGH(i) = gh
+    srcExL(i) = Max2(gx - ox, 0): srcExB(i) = Max2(gy - oy, 0)
+    srcOW(i) = Max2(ow, gw): srcOH(i) = Max2(oh, gh)
+    srcIlk(i) = ptN + 1
+    srcAdet(i) = 0
+    srcTamam(i) = False
+    If kutuYeter Or sekilApiYok Then Exit Sub
+    If ptN >= SEKIL_NOKTA_SINIR Then Exit Sub
+    If SekilOku(sh, gx, gy, gw, gh) Then
+        srcTamam(i) = True
+        srcAdet(i) = ptN - srcIlk(i) + 1
+    Else
+        ptN = srcIlk(i) - 1
+    End If
+End Sub
+
+' Bir nesnenin dış hattını nokta listesine ekler. Olmazsa False döner.
+Private Function SekilOku(ByVal sh As Object, ByVal gx As Double, ByVal gy As Double, _
+                          ByVal gw As Double, ByVal gh As Double) As Boolean
+    Dim ilk As Long, i As Long, tol As Double
+    Dim mnx As Double, mxx As Double, mny As Double, mxy As Double
+
+    ilk = ptN + 1
+    On Error GoTo Olmadi
+    If gw <= 0.01 Or gh <= 0.01 Then GoTo Olmadi
+    okX0 = gx: okY0 = gy
+    YaprakOku sh, 0
+    If ptN < ilk + 2 Then GoTo Olmadi
+
+    ' Doğrulama: noktalar kutunun içinde olmalı ve kutuyu doldurmalı
+    tol = 0.5 + 0.01 * Max2(gw, gh)
+    mnx = 1E+30: mny = 1E+30: mxx = -1E+30: mxy = -1E+30
+    For i = ilk To ptN
+        If ptX(i) < mnx Then mnx = ptX(i)
+        If ptX(i) > mxx Then mxx = ptX(i)
+        If ptY(i) < mny Then mny = ptY(i)
+        If ptY(i) > mxy Then mxy = ptY(i)
+    Next i
+    If mnx < -tol Or mny < -tol Or mxx > gw + tol Or mxy > gh + tol Then GoTo Olmadi
+    If mnx > tol Or mny > tol Or mxx < gw - tol Or mxy < gh - tol Then GoTo Olmadi
+    SekilOku = True
+    Exit Function
+Olmadi:
+    ptN = ilk - 1
+    SekilOku = False
+End Function
+
+' Grupların içine girer; her yaprak nesnenin eğrisini (olmazsa kutusunu) ekler
+Private Sub YaprakOku(ByVal sh As Object, ByVal derinlik As Long)
+    Dim c As Object, cv As Object, alt As Object
+    If SekilTuru(sh) = cdrGroupShape And derinlik < 10 Then
+        Set alt = AltSekiller(sh)
+        If Not alt Is Nothing Then
+            For Each c In alt
+                YaprakOku c, derinlik + 1
+            Next c
+            Exit Sub
+        End If
+    End If
+    Set cv = EgriAl(sh)
+    If Not cv Is Nothing Then
+        If EgriOku(cv) Then Exit Sub
+    End If
+    KutuNoktalari sh
+End Sub
+
+Private Function SekilTuru(ByVal sh As Object) As Long
+    On Error Resume Next
+    SekilTuru = -1
+    SekilTuru = sh.Type
+End Function
+
+Private Function AltSekiller(ByVal sh As Object) As Object
+    On Error Resume Next
+    Set AltSekiller = sh.Shapes
+End Function
+
+Private Function EgriAl(ByVal sh As Object) As Object
+    On Error Resume Next
+    Set EgriAl = sh.DisplayCurve
+End Function
+
+' Eğrisi okunamayan nesne (resim vb.) kutusuyla temsil edilir
+Private Sub KutuNoktalari(ByVal sh As Object)
+    Dim bx As Double, byy As Double, bw As Double, bh As Double
+    sh.GetBoundingBox bx, byy, bw, bh, False
+    NoktaEkle bx, byy, True
+    NoktaEkle bx + bw, byy, False
+    NoktaEkle bx + bw, byy + bh, False
+    NoktaEkle bx, byy + bh, False
+    NoktaEkle bx, byy, False
+End Sub
+
+' Bir eğrinin tüm parçalarını örnekleyerek nokta listesine ekler
+Private Function EgriOku(ByVal cv As Object) As Boolean
+    Dim segs As Object, sg As Object, ilk As Long, nSeg As Long, nOrn As Long, j As Long
+    Dim x0 As Double, y0 As Double, x1 As Double, y1 As Double, x2 As Double, y2 As Double
+    Dim x3 As Double, y3 As Double, x4 As Double, y4 As Double, px As Double, py As Double
+    Dim uz As Double, sonX As Double, sonY As Double, baslangic As Boolean, yeni As Boolean
+
+    ilk = ptN
+    On Error GoTo Olmadi
+    Set segs = cv.Segments
+    nSeg = segs.Count
+    If nSeg < 1 Or nSeg > SEKIL_SEG_SINIR Then GoTo Olmadi
+    baslangic = True
+    For Each sg In segs
+        sg.GetPointPositionAt x0, y0, 0#
+        sg.GetPointPositionAt x1, y1, 0.25
+        sg.GetPointPositionAt x2, y2, 0.5
+        sg.GetPointPositionAt x3, y3, 0.75
+        sg.GetPointPositionAt x4, y4, 1#
+        If baslangic Then
+            yeni = True
+        Else
+            yeni = (Abs(x0 - sonX) > 0.01 Or Abs(y0 - sonY) > 0.01)
+        End If
+        If yeni Then NoktaEkle x0, y0, True
+        If DogruUzak(x1, y1, x0, y0, x4, y4) < 0.02 And DogruUzak(x2, y2, x0, y0, x4, y4) < 0.02 _
+           And DogruUzak(x3, y3, x0, y0, x4, y4) < 0.02 Then
+            NoktaEkle x4, y4, False
+        Else
+            uz = Uzak(x0, y0, x1, y1) + Uzak(x1, y1, x2, y2) + Uzak(x2, y2, x3, y3) + Uzak(x3, y3, x4, y4)
+            If uz < 40 Then
+                nOrn = 8
+            ElseIf uz < 250 Then
+                nOrn = 16
+            ElseIf uz < 1000 Then
+                nOrn = 32
+            Else
+                nOrn = 64
+            End If
+            For j = 1 To nOrn - 1
+                sg.GetPointPositionAt px, py, j / nOrn
+                NoktaEkle px, py, False
+            Next j
+            NoktaEkle x4, y4, False
+        End If
+        sonX = x4: sonY = y4
+        baslangic = False
+        If ptN > SEKIL_NOKTA_SINIR Then GoTo Olmadi
+    Next sg
+    EgriOku = True
+    Exit Function
+Olmadi:
+    If Err.Number = 438 Then sekilApiYok = True
+    ptN = ilk
+    EgriOku = False
+End Function
+
+Private Sub NoktaEkle(ByVal px As Double, ByVal py As Double, ByVal yeni As Boolean)
+    If ptN >= UBound(ptX) Then
+        ReDim Preserve ptX(1 To UBound(ptX) * 2)
+        ReDim Preserve ptY(1 To UBound(ptY) * 2)
+        ReDim Preserve ptYeni(1 To UBound(ptYeni) * 2)
+    End If
+    ptN = ptN + 1
+    ptX(ptN) = px - okX0
+    ptY(ptN) = py - okY0
+    ptYeni(ptN) = yeni
+End Sub
+
+Private Function Uzak(ByVal ax As Double, ByVal ay As Double, ByVal bx As Double, ByVal byy As Double) As Double
+    Uzak = Sqr((bx - ax) * (bx - ax) + (byy - ay) * (byy - ay))
+End Function
+
+' P noktasının A-B doğrusuna uzaklığı
+Private Function DogruUzak(ByVal px As Double, ByVal py As Double, ByVal ax As Double, ByVal ay As Double, _
+                           ByVal bx As Double, ByVal byy As Double) As Double
+    Dim dx As Double, dy As Double, kare As Double
+    dx = bx - ax: dy = byy - ay
+    kare = dx * dx + dy * dy
+    If kare < 0.000000000001 Then
+        DogruUzak = Uzak(px, py, ax, ay)
+    Else
+        DogruUzak = Abs((px - ax) * dy - (py - ay) * dx) / Sqr(kare)
+    End If
+End Function
+
+' i. kaynağın o yönündeki kutu ölçüsü (kontur ayarına göre)
+Private Sub KaynakBoyut(ByVal i As Long, ByVal o As Long, ByRef Wo As Double, ByRef Ho As Double)
+    Dim W As Double, H As Double
+    If pKontur Then
+        W = srcOW(i): H = srcOH(i)
+    Else
+        W = srcGW(i): H = srcGH(i)
+    End If
+    If (o And 1) = 1 Then
+        Wo = H: Ho = W
+    Else
+        Wo = W: Ho = H
+    End If
+End Sub
+
+' i. kaynağın dış hattını, o yönünde (o x 90 derece, saat yönünün tersine) ve istenirse
+' aynalanmış olarak satır aralıklarına (L..R) işler.
+'   sütun = Int(cx0 + u * olX),  satır = Int(cy0 + v * olY)
+'   e: her yana güvenlik payı, sis: sağa/yukarı şişirme (ikisi de hücre cinsinden)
+Private Sub AralikCikar(ByVal i As Long, ByVal o As Long, ByVal aynaX As Boolean, ByVal aynaY As Boolean, _
+                        ByVal cx0 As Double, ByVal olX As Double, ByVal cy0 As Double, ByVal olY As Double, _
+                        ByVal e As Double, ByVal sis As Double, ByVal adimH As Double, _
+                        ByVal nSut As Long, ByVal nSat As Long, L() As Long, R() As Long, ByVal taban As Long)
+    Dim j As Long, son As Long, k As Long, n As Long, satir As Long
+    Dim W As Double, H As Double, Wo As Double, Ho As Double, ex As Double, ey As Double
+    Dim u As Double, v As Double, t As Double, pu As Double, pv As Double
+    Dim du As Double, dv As Double, olc As Double, cf As Double, rf As Double
+    Dim c1 As Long, c2 As Long, r1 As Long, r2 As Long, ilkNokta As Boolean
+
+    If pKontur Then
+        ex = srcExL(i): ey = srcExB(i): W = srcOW(i): H = srcOH(i)
+    Else
+        ex = 0: ey = 0: W = srcGW(i): H = srcGH(i)
+    End If
+    If (o And 1) = 1 Then
+        Wo = H: Ho = W
+    Else
+        Wo = W: Ho = H
+    End If
+    olc = Max2(Abs(olX), Abs(olY))
+    son = srcIlk(i) + srcAdet(i) - 1
+    ilkNokta = True
+    For j = srcIlk(i) To son
+        u = ptX(j) + ex: v = ptY(j) + ey
+        Select Case o
+            Case 1
+                t = u: u = H - v: v = t
+            Case 2
+                u = W - u: v = H - v
+            Case 3
+                t = u: u = v: v = W - t
+        End Select
+        If aynaX Then u = Wo - u
+        If aynaY Then v = Ho - v
+
+        If ptYeni(j) Or ilkNokta Then
+            n = 1
+            pu = u: pv = v
+        Else
+            n = Int(Sqr((u - pu) * (u - pu) + (v - pv) * (v - pv)) * olc / adimH) + 1
+        End If
+        ilkNokta = False
+        du = (u - pu) / n: dv = (v - pv) / n
+        For k = 1 To n
+            cf = cx0 + (pu + du * k) * olX
+            rf = cy0 + (pv + dv * k) * olY
+            c1 = Int(cf - e): c2 = Int(cf + sis + e)
+            r1 = Int(rf - e): r2 = Int(rf + sis + e)
+            If c1 < 0 Then c1 = 0
+            If c1 > nSut - 1 Then c1 = nSut - 1
+            If c2 < 0 Then c2 = 0
+            If c2 > nSut - 1 Then c2 = nSut - 1
+            If r1 < 0 Then r1 = 0
+            If r1 > nSat - 1 Then r1 = nSat - 1
+            If r2 < 0 Then r2 = 0
+            If r2 > nSat - 1 Then r2 = nSat - 1
+            For satir = r1 To r2
+                If c1 < L(taban + satir) Then L(taban + satir) = c1
+                If c2 > R(taban + satir) Then R(taban + satir) = c2
+            Next satir
+        Next k
+        pu = u: pv = v
+    Next j
+End Sub
+
+' Kaynağın gerçek alanı (mm2). Şekil okunamadıysa kutu alanı.
+Private Function AlanHesapla(ByVal i As Long) As Double
+    Dim L() As Long, R() As Long, nSat As Long, nSut As Long, hucre As Double, r1 As Long
+    Dim W As Double, H As Double, alan As Double
+
+    KaynakBoyut i, 0, W, H
+    AlanHesapla = srcGW(i) * srcGH(i)
+    If Not srcTamam(i) Then Exit Function
+    If W <= 0 Or H <= 0 Then Exit Function
+    hucre = Max2(H / 240, 0.05)
+    nSat = Int(H / hucre) + 1
+    nSut = Int(W / hucre) + 1
+    ReDim L(0 To nSat - 1): ReDim R(0 To nSat - 1)
+    For r1 = 0 To nSat - 1
+        L(r1) = nSut: R(r1) = -1
+    Next r1
+    AralikCikar i, 0, False, False, 0, 1 / hucre, 0, 1 / hucre, 0, 0, 0.5, nSut, nSat, L, R, 0
+    For r1 = 0 To nSat - 1
+        If R(r1) > L(r1) Then alan = alan + (R(r1) - L(r1))
+    Next r1
+    alan = alan * hucre * hucre
+    If alan > 0 And alan < AlanHesapla Then AlanHesapla = alan
+End Function
+
+' ---------- Maskeler ----------
+
+Private Sub MaskeYerAc(ByVal gerek As Long)
+    Dim yeni As Long
+    If gerek <= UBound(mL) Then Exit Sub
+    yeni = UBound(mL) * 2 + 1
+    If yeni < gerek Then yeni = gerek + 4096
+    ReDim Preserve mL(0 To yeni)
+    ReDim Preserve mR(0 To yeni)
+End Sub
+
+' Tüm kaynaklar için dört yönde maskeleri kurar (hücre boyu cz mm)
+Private Sub MaskeleriKur(ByVal m As Long, ByVal cz As Double, ByVal allowRot As Boolean, _
+                         ByVal aynaX As Boolean, ByVal aynaY As Boolean, ByVal usW As Double, ByVal usH As Double)
+    Dim i As Long, o As Long, a As Long, nx As Long, ny As Long, off As Long, satir As Long
+    Dim Wo As Double, Ho As Double, oMaks As Long, dK As Long, dolu As Long, gen As Long, sis As Double
+    Dim pay As Double
+
+    mCz = cz
+    sis = pGap / cz
+    ' Güvenlik payı: 1/8 hücre, en az 0,25 mm (eğrilerin örnekleme hatasını karşılar)
+    pay = 0.125
+    If pay * cz < 0.25 Then pay = 0.25 / cz
+    ReDim mNx(1 To m, 0 To 3): ReDim mNy(1 To m, 0 To 3): ReDim mOff(1 To m, 0 To 3)
+    ReDim mGenis(1 To m, 0 To 3): ReDim mGenisSat(1 To m, 0 To 3): ReDim mAtla(1 To m, 0 To 3)
+    ReDim mWo(1 To m, 0 To 3): ReDim mHo(1 To m, 0 To 3)
+    ReDim mL(0 To 4095): ReDim mR(0 To 4095)
+    mUz = 0
+
+    For i = 1 To m
+        If allowRot Then
+            If srcTamam(i) Then oMaks = 3 Else oMaks = 1
+        Else
+            oMaks = 0
+        End If
+        For o = 0 To 3
+            KaynakBoyut i, o, Wo, Ho
+            mWo(i, o) = Wo: mHo(i, o) = Ho
+            If o > oMaks Or Wo > usW + EPS Or Ho > usH + EPS Then
+                mAtla(i, o) = True
+            Else
+                nx = Int((Wo + pGap - 0.000001) / cz) + 1
+                ny = Int((Ho + pGap - 0.000001) / cz) + 1
+                If nx < 1 Then nx = 1
+                If ny < 1 Then ny = 1
+                mNx(i, o) = nx: mNy(i, o) = ny
+                off = mUz
+                MaskeYerAc off + ny + 1
+                mOff(i, o) = off
+                For satir = 0 To ny - 1
+                    mL(off + satir) = nx: mR(off + satir) = -1
+                Next satir
+                dolu = 0
+                If srcTamam(i) Then
+                    AralikCikar i, o, aynaX, aynaY, 0, 1 / cz, 0, 1 / cz, pay, sis, 0.25, nx, ny, mL, mR, off
+                    dK = KonturHucre(i, cz)
+                    If dK > 0 Then MaskeGenislet off, nx, ny, dK
+                    For satir = 0 To ny - 1
+                        If mL(off + satir) <= mR(off + satir) Then dolu = dolu + 1
+                    Next satir
+                End If
+                If dolu = 0 Then
+                    For satir = 0 To ny - 1
+                        mL(off + satir) = 0: mR(off + satir) = nx - 1
+                    Next satir
+                End If
+                mUz = off + ny
+
+                ' En geniş satır (hızlı eleme için)
+                gen = 0
+                For satir = 0 To ny - 1
+                    If mR(off + satir) - mL(off + satir) + 1 > gen Then
+                        gen = mR(off + satir) - mL(off + satir) + 1
+                        mGenisSat(i, o) = satir
+                    End If
+                Next satir
+                mGenis(i, o) = gen
+
+                ' Aynı maske önceki bir yönde varsa (simetrik şekil) tekrar denenmez
+                For a = 0 To o - 1
+                    If Not mAtla(i, a) Then
+                        If AyniMaske(i, a, o) Then mAtla(i, o) = True
+                    End If
+                Next a
+            End If
+        Next o
+    Next i
+End Sub
+
+Private Function KonturHucre(ByVal i As Long, ByVal cz As Double) As Long
+    Dim e As Double
+    If Not pKontur Then Exit Function
+    e = Max2(Max2(srcExL(i), srcExB(i)), _
+             Max2(srcOW(i) - srcGW(i) - srcExL(i), srcOH(i) - srcGH(i) - srcExB(i)))
+    If e <= cz / 8 Then Exit Function
+    KonturHucre = -Int(-((e - cz / 8) / cz))
+End Function
+
+' Maskeyi her yöne d hücre genişletir (maske sınırları içinde)
+Private Sub MaskeGenislet(ByVal off As Long, ByVal nx As Long, ByVal ny As Long, ByVal d As Long)
+    Dim tl() As Long, tr() As Long, satir As Long, q As Long, a As Long, b As Long
+    ReDim tl(0 To ny - 1): ReDim tr(0 To ny - 1)
+    For satir = 0 To ny - 1
+        a = nx: b = -1
+        For q = satir - d To satir + d
+            If q >= 0 And q <= ny - 1 Then
+                If mL(off + q) <= mR(off + q) Then
+                    If mL(off + q) < a Then a = mL(off + q)
+                    If mR(off + q) > b Then b = mR(off + q)
+                End If
+            End If
+        Next q
+        If a <= b Then
+            a = a - d: If a < 0 Then a = 0
+            b = b + d: If b > nx - 1 Then b = nx - 1
+        End If
+        tl(satir) = a: tr(satir) = b
+    Next satir
+    For satir = 0 To ny - 1
+        mL(off + satir) = tl(satir): mR(off + satir) = tr(satir)
+    Next satir
+End Sub
+
+Private Function AyniMaske(ByVal i As Long, ByVal o1 As Long, ByVal o2 As Long) As Boolean
+    Dim satir As Long, f1 As Long, f2 As Long
+    If mNx(i, o1) <> mNx(i, o2) Or mNy(i, o1) <> mNy(i, o2) Then Exit Function
+    f1 = mOff(i, o1): f2 = mOff(i, o2)
+    For satir = 0 To mNy(i, o1) - 1
+        If mL(f1 + satir) <> mL(f2 + satir) Or mR(f1 + satir) <> mR(f2 + satir) Then Exit Function
+    Next satir
+    AyniMaske = True
+End Function
+
+' ---------- Izgara ve yerleştirme ----------
+
+Private Sub IzgaraSifirla()
+    ReDim gRun(0 To gCols - 1, 0 To gRows - 1)
+    ReDim gKirli(0 To gRows - 1)
+    ReDim gBosMaks(0 To gRows - 1)
+End Sub
+
+' Bir satırın boş / dolu koşu uzunluklarını yeniden hesaplar
+'   gRun > 0: o hücreden sağa doğru boş hücre sayısı,  gRun < 0: dolu hücre sayısı
+Private Sub SatirKosulari(ByVal yy As Long)
+    Dim c As Long, k As Long, onceki As Long, enBos As Long
+    onceki = 0
+    For c = gCols - 1 To 0 Step -1
+        If gRun(c, yy) < 0 Then
+            If onceki = -1 Then k = k + 1 Else k = 1
+            gRun(c, yy) = -k
+            onceki = -1
+        Else
+            If onceki = 1 Then k = k + 1 Else k = 1
+            gRun(c, yy) = k
+            onceki = 1
+            If k > enBos Then enBos = k
+        End If
+    Next c
+    gBosMaks(yy) = enBos
+End Sub
+
+' Maske (x, y) hücresine sığıyor mu? Sığmıyorsa atla = sağa en az kaç hücre kayılmalı
+Private Function Sigar(ByVal off As Long, ByVal ny As Long, ByVal x As Long, ByVal y As Long, _
+                       ByRef atla As Long) As Boolean
+    Dim satir As Long, a As Long, b As Long, v As Long, yy As Long, c As Long
+    For satir = 0 To ny - 1
+        yy = y + satir
+        If gKirli(yy) Then
+            a = mL(off + satir): b = mR(off + satir)
+            If a <= b Then
+                c = x + a
+                v = gRun(c, yy)
+                If v < b - a + 1 Then
+                    If v < 0 Then
+                        atla = -v
+                    Else
+                        atla = v - gRun(c + v, yy)
+                    End If
+                    Exit Function
+                End If
+            End If
+        End If
+    Next satir
+    Sigar = True
+End Function
+
+' i. kaynağın o yönü için en alttaki (sonra en soldaki) boş yeri bulur.
+' ustSinir: üst kenarı bu satıra ulaşan yerler, ySinir: bu satırdan yukarıdaki yerler aranmaz.
+Private Function YerBul(ByVal i As Long, ByVal o As Long, ByVal ustSinir As Long, ByVal ySinir As Long, _
+                        ByRef bx As Long, ByRef ky As Long) As Boolean
+    Dim nx As Long, ny As Long, off As Long, x As Long, y As Long, xSon As Long, ySon As Long
+    Dim atla As Long, gs As Long, gen As Long, yy As Long, v As Long, eleme As Boolean
+
+    nx = mNx(i, o): ny = mNy(i, o): off = mOff(i, o)
+    xSon = gCols - nx
+    v = Int((gUsW - mWo(i, o)) / mCz + 0.000001)
+    If v < xSon Then xSon = v
+    ySon = gRows - ny
+    v = Int((gUsH - mHo(i, o)) / mCz + 0.000001)
+    If v < ySon Then ySon = v
+    If xSon < 0 Or ySon < 0 Then Exit Function
+
+    gs = mGenisSat(i, o): gen = mGenis(i, o)
+    y = sDevY(i, o): x = sDevX(i, o)
+    Do While y <= ySon
+        If y + ny >= ustSinir Then Exit Do
+        If y > ySinir Then Exit Do
+        yy = y + gs
+        eleme = False
+        If gKirli(yy) Then
+            If gBosMaks(yy) < gen Then eleme = True
+        End If
+        If Not eleme Then
+            Do While x <= xSon
+                If Sigar(off, ny, x, y, atla) Then
+                    bx = x: ky = y
+                    sDevY(i, o) = y: sDevX(i, o) = x
+                    YerBul = True
+                    Exit Function
+                End If
+                x = x + atla
+            Loop
+        End If
+        y = y + 1
+        x = 0
+    Loop
+    sDevY(i, o) = y: sDevX(i, o) = x
+End Function
+
+' Maskeyi ızgaraya dolu olarak işler
+Private Sub SekilIsaretle(ByVal i As Long, ByVal o As Long, ByVal x As Long, ByVal y As Long)
+    Dim ny As Long, off As Long, satir As Long, yy As Long, a As Long, b As Long, c As Long
+    ny = mNy(i, o): off = mOff(i, o)
+    For satir = 0 To ny - 1
+        a = mL(off + satir): b = mR(off + satir)
+        If a <= b Then
+            yy = y + satir
+            If Not gKirli(yy) Then
+                For c = 0 To gCols - 1
+                    gRun(c, yy) = 1
+                Next c
+                gKirli(yy) = True
+            End If
+            For c = x + a To x + b
+                gRun(c, yy) = -1
+            Next c
+            SatirKosulari yy
+        End If
+    Next satir
+End Sub
+
+' Verilen sırayla tüm parçaları dizer. Plaka sayısını döndürür (-1: olmadı).
+' yonKurali 0: üst kenarı en alçakta kalan yön seçilir.  1: en alttan (sonra en soldan) başlayan yön seçilir.
+'           2: önce döndürmeden denenir.  3: önce yan çevrilerek denenir.
+Private Function SekilDiz(ByVal n As Long, ord() As Long, ByVal yonKurali As Long, _
+                          pS() As Long, pCX() As Long, pCY() As Long, pO() As Long, ByRef toplamUst As Double) As Long
+    Dim placed() As Boolean, kalan As Long, plaka As Long, konan As Long, m As Long
+    Dim k As Long, it As Long, i As Long, o As Long, x As Long, y As Long
+    Dim eniyiUst As Long, bo As Long, bx As Long, ky As Long, ust As Double, plakaUst As Double
+    Dim eniyiY As Long, eniyiX As Long, ust2 As Long, tur As Long, izinli As Boolean
+
+    m = UBound(mNx, 1)
+    ReDim placed(1 To n): ReDim pS(1 To n): ReDim pCX(1 To n): ReDim pCY(1 To n): ReDim pO(1 To n)
+    kalan = n: plaka = 0: toplamUst = 0
+    Do While kalan > 0
+        plaka = plaka + 1
+        IzgaraSifirla
+        ReDim sDevY(1 To m, 0 To 3): ReDim sDevX(1 To m, 0 To 3)
+        konan = 0: plakaUst = 0
+        For k = 1 To n
+            it = ord(k)
+            If Not placed(it) Then
+                i = iSrc(it)
+                bo = -1
+                For tur = 1 To 2
+                    eniyiUst = 2147483647: eniyiY = 2147483647: eniyiX = 2147483647
+                    For o = 0 To 3
+                        izinli = Not mAtla(i, o)
+                        If izinli And tur = 1 Then
+                            ' Kural 2: yalnızca döndürmeden (0/180), kural 3: yalnızca yan çevirerek (90/270)
+                            If yonKurali = 2 And (o And 1) = 1 Then izinli = False
+                            If yonKurali = 3 And (o And 1) = 0 Then izinli = False
+                        End If
+                        If izinli Then
+                            If yonKurali = 1 Then
+                                If YerBul(i, o, 2147483647, eniyiY, x, y) Then
+                                    ust2 = y + mNy(i, o)
+                                    If y < eniyiY Or (y = eniyiY And x < eniyiX) Or _
+                                       (y = eniyiY And x = eniyiX And ust2 < eniyiUst) Then
+                                        eniyiY = y: eniyiX = x: eniyiUst = ust2
+                                        bo = o: bx = x: ky = y
+                                    End If
+                                End If
+                            Else
+                                If YerBul(i, o, eniyiUst, 2147483647, x, y) Then
+                                    eniyiUst = y + mNy(i, o)
+                                    bo = o: bx = x: ky = y
+                                End If
+                            End If
+                        End If
+                    Next o
+                    ' Kısıtlı yönlerle yer bulunamadıysa tüm yönler denenir
+                    If bo >= 0 Or yonKurali < 2 Then Exit For
+                Next tur
+                If bo >= 0 Then
+                    SekilIsaretle i, bo, bx, ky
+                    placed(it) = True
+                    pS(it) = plaka: pCX(it) = bx: pCY(it) = ky: pO(it) = bo
+                    kalan = kalan - 1
+                    konan = konan + 1
+                    ust = ky * mCz + mHo(i, bo)
+                    If ust > plakaUst Then plakaUst = ust
+                End If
+            End If
+            If k Mod 25 = 0 Then
+                DoEvents
+                If durdur Then SekilDiz = -1: Exit Function
+            End If
+        Next k
+        If konan = 0 Then SekilDiz = -1: Exit Function
+        toplamUst = toplamUst + plakaUst
+    Loop
+    SekilDiz = plaka
+End Function
+
+' Gerçek şekil dizmesini dener. Dikdörtgen sonucundan iyiyse rS/rX/rY/rO'yu
+' doldurur ve True döner.
+Private Function SekilYerlesimi(ByVal n As Long, ByVal m As Long, ByVal allowRot As Boolean, ByVal kalite As Long, _
+                                ByVal usW As Double, ByVal usH As Double) As Boolean
+    Dim cz As Double, hedef As Long, i As Long, k As Long, gecis As Long, maksGecis As Long, sira As Long
+    Dim kuralSay As Long
+    Dim aynaX As Boolean, aynaY As Boolean, minBoyut As Double, W As Double, H As Double
+    Dim key() As Double, ord() As Long
+    Dim pS() As Long, pCX() As Long, pCY() As Long, pO() As Long
+    Dim bS() As Long, bCX() As Long, bCY() As Long, bO() As Long
+    Dim s As Long, ust As Double, bestS As Long, bestUst As Double
+    Dim rectUst As Double, t0 As Single, sureSinir As Single, rast As Single
+    Dim topE() As Double, xe As Double, ye As Double, kutuSay As Long, sekilSay As Long
+
+    ' Dikdörtgen sonucunun toplam boyu
+    For s = 1 To rSheets
+        rectUst = rectUst + ustY(s) - pGap
+    Next s
+
+    For i = 1 To m
+        If srcTamam(i) Then sekilSay = sekilSay + 1 Else kutuSay = kutuSay + 1
+    Next i
+    If sekilSay = 0 Then
+        If sekilApiYok Then
+            sekilNot = "Bu CorelDRAW sürümünde şekiller okunamadı, dikdörtgen dizme kullanıldı."
+        Else
+            sekilNot = "Nesnelerin şekli okunamadı, dikdörtgen dizme kullanıldı."
+        End If
+        Exit Function
+    End If
+
+    ' Hücre boyu
+    Select Case kalite
+        Case 0: hedef = 120
+        Case 1: hedef = 200
+        Case Else: hedef = 320
+    End Select
+    minBoyut = 1E+30
+    For i = 1 To m
+        KaynakBoyut i, 0, W, H
+        If W < minBoyut Then minBoyut = W
+        If H < minBoyut Then minBoyut = H
+    Next i
+    cz = usW / hedef
+    If minBoyut / 6 < cz Then cz = minBoyut / 6
+    If cz < usW / 600 Then cz = usW / 600
+    If cz < 0.5 Then cz = 0.5
+    If ((usW + pGap) / cz) * ((usH + pGap) / cz) > 3000000# Then cz = Sqr((usW + pGap) * (usH + pGap) / 3000000#)
+    cz = HucreUydur(m, cz)
+
+    gUsW = usW: gUsH = usH
+    gCols = -Int(-((usW + pGap) / cz)) + 1
+    gRows = -Int(-((usH + pGap) / cz)) + 1
+
+    aynaX = (pBasla = 2 Or pBasla = 4)
+    aynaY = (pBasla = 3 Or pBasla = 4)
+    lblBilgi.Caption = "Şekiller ızgaraya işleniyor..."
+    DoEvents
+    MaskeleriKur m, cz, allowRot, aynaX, aynaY, usW, usH
+
+    ' Her sıralama, yön seçme kurallarının hepsiyle denenir
+    If allowRot Then kuralSay = 4 Else kuralSay = 2
+    Select Case kalite
+        Case 0: maksGecis = kuralSay: sureSinir = 5
+        Case 1: maksGecis = kuralSay * 6: sureSinir = 12
+        Case Else: maksGecis = kuralSay * (6 + ARAMA_SAYISI \ 2): sureSinir = 45
+    End Select
+
+    ReDim key(1 To n)
+    rast = Rnd(-1)
+    Randomize 11
+    t0 = Timer
+    bestS = 0
+    For gecis = 1 To maksGecis
+        sira = (gecis - 1) \ kuralSay + 1
+        For k = 1 To n
+            i = iSrc(k)
+            KaynakBoyut i, 0, W, H
+            Select Case sira
+                Case 1: key(k) = srcAlan(i)
+                Case 2: key(k) = Max2(W, H) * 10000000000# + srcAlan(i)
+                Case 3: key(k) = H * 10000000000# + srcAlan(i)
+                Case 4: key(k) = W * 10000000000# + srcAlan(i)
+                Case Else: key(k) = srcAlan(i) * (0.55 + 0.9 * Rnd)
+            End Select
+        Next k
+        ord = SiraOlustur(key, n)
+        s = SekilDiz(n, ord, (gecis - 1) Mod kuralSay, pS, pCX, pCY, pO, ust)
+        If s > 0 Then
+            If bestS = 0 Or s < bestS Or (s = bestS And ust < bestUst - 0.01) Then
+                bestS = s: bestUst = ust
+                bS = pS: bCX = pCX: bCY = pCY: bO = pO
+            End If
+        End If
+        lblBilgi.Caption = "Gerçek şekil dizme...  deneme " & gecis & " / " & maksGecis
+        DoEvents
+        If durdur Then Exit For
+        If Abs(Timer - t0) > sureSinir Then Exit For
+    Next gecis
+
+    If bestS = 0 Then
+        sekilNot = "Gerçek şekil dizme sonuç vermedi, dikdörtgen dizme kullanıldı."
+        Exit Function
+    End If
+    If Not (bestS < rSheets Or (bestS = rSheets And bestUst < rectUst - 0.5)) Then
+        sekilNot = "Bu iş için dikdörtgen dizme daha kısa sonuç verdi, o kullanıldı."
+        Exit Function
+    End If
+
+    ' Sonucu gerçek konumlara çevir
+    ReDim topE(1 To bestS)
+    For k = 1 To n
+        ye = bCY(k) * cz + mHo(iSrc(k), bO(k))
+        If ye > topE(bS(k)) Then topE(bS(k)) = ye
+    Next k
+    For k = 1 To n
+        i = iSrc(k)
+        xe = bCX(k) * cz
+        ye = bCY(k) * cz
+        If aynaX Then xe = usW - xe - mWo(i, bO(k))
+        If aynaY Then
+            If pRulo Then
+                ye = topE(bS(k)) - ye - mHo(i, bO(k))
+            Else
+                ye = usH - ye - mHo(i, bO(k))
+            End If
+        End If
+        rS(k) = bS(k): rX(k) = xe: rY(k) = ye: rO(k) = bO(k)
+    Next k
+    rSheets = bestS
+
+    sekilNot = "Gerçek şekil dizme (ızgara " & Format(cz, "0.0") & " mm)."
+    If kutuSay > 0 Then sekilNot = sekilNot & " " & kutuSay & " nesnenin şekli okunamadı, kutu sayıldı."
+    SekilYerlesimi = True
+End Function
+
+' Hücre boyunu en sık görülen nesne ölçüsüne tam bölünecek şekilde ayarlar
+' (aynı ölçüdeki nesneler aralarında boşluk kalmadan yan yana gelebilsin)
+Private Function HucreUydur(ByVal m As Long, ByVal cz As Double) As Double
+    Dim i As Long, j As Long, d As Double, W As Double, H As Double
+    Dim enIyi As Double, enCok As Long, say As Long, W2 As Double, H2 As Double, kat As Long, yeni As Double
+
+    HucreUydur = cz
+    For i = 1 To m
+        KaynakBoyut i, 0, W, H
+        For j = 0 To 1
+            If j = 0 Then d = W Else d = H
+            say = 0
+            For kat = 1 To m
+                KaynakBoyut kat, 0, W2, H2
+                If Abs(W2 - d) < 0.05 Then say = say + 1
+                If Abs(H2 - d) < 0.05 Then say = say + 1
+            Next kat
+            If say > enCok Then enCok = say: enIyi = d
+        Next j
+        If i > 60 Then Exit For
+    Next i
+    If enIyi <= 0 Then Exit Function
+    kat = Int((enIyi + pGap) / cz + 0.5)
+    If kat < 1 Then kat = 1
+    yeni = (enIyi + pGap) / kat
+    If yeni >= cz * 0.7 And yeni <= cz * 1.35 Then HucreUydur = yeni
+End Function
+
+' ---------- Dönüş yönü ölçümü ----------
+
+' İki kaynağın (yönleriyle) 24 satırlık kaba maskeleri arasındaki fark
+Private Function MaskeFarki(ByVal i1 As Long, ByVal o1 As Long, ByVal i2 As Long, ByVal o2 As Long) As Long
+    Dim L1(0 To 23) As Long, R1(0 To 23) As Long, L2(0 To 23) As Long, R2(0 To 23) As Long
+    Dim W1 As Double, H1 As Double, W2 As Double, H2 As Double, satir As Long, f As Long
+
+    KaynakBoyut i1, o1, W1, H1
+    KaynakBoyut i2, o2, W2, H2
+    If W1 <= 0 Or H1 <= 0 Or W2 <= 0 Or H2 <= 0 Then Exit Function
+    For satir = 0 To 23
+        L1(satir) = 24: R1(satir) = -1: L2(satir) = 24: R2(satir) = -1
+    Next satir
+    AralikCikar i1, o1, False, False, 0, 24 / W1, 0, 24 / H1, 0, 0, 0.5, 24, 24, L1, R1, 0
+    AralikCikar i2, o2, False, False, 0, 24 / W2, 0, 24 / H2, 0, 0, 0.5, 24, 24, L2, R2, 0
+    For satir = 0 To 23
+        f = f + Abs(L1(satir) - L2(satir)) + Abs(R1(satir) - R2(satir))
+    Next satir
+    MaskeFarki = f
+End Function
+
+' CorelDRAW'un döndürme yönünü bir nesne üzerinde ölçer:
+'   +1: saat yönünün tersine (beklenen),  -1: saat yönünde
+Private Function DonusYonuOlc(shp() As Object) As Long
+    Dim k As Long, i As Long, gecici As Long, f1 As Long, f2 As Long, deneme As Long
+    Dim sh As Shape, donuk As Boolean
+
+    DonusYonuOlc = 1
+    On Error GoTo Bitti
+    gecici = UBound(srcTamam)
+    For k = 1 To nItem
+        i = iSrc(k)
+        If (rO(k) And 1) = 1 And srcTamam(i) Then
+            deneme = deneme + 1
+            If deneme > 4 Then Exit For
+            Set sh = shp(k)
+            sh.Rotate 90
+            donuk = True
+            KaynakOku gecici, sh, False
+            sh.Rotate -90
+            donuk = False
+            If srcTamam(gecici) Then
+                f1 = MaskeFarki(gecici, 0, i, 1)
+                f2 = MaskeFarki(gecici, 0, i, 3)
+                ptN = srcIlk(gecici) - 1
+                srcTamam(gecici) = False
+                srcAdet(gecici) = 0
+                If f2 + 6 < f1 Then
+                    DonusYonuOlc = -1
+                    Exit Function
+                End If
+                If f1 + 6 < f2 Then Exit Function
+            End If
+        End If
+    Next k
+    Exit Function
+Bitti:
+    If donuk Then
+        On Error Resume Next
+        sh.Rotate -90
+    End If
+End Function
+
+' ---------- Gerçek şekilli önizleme resmi ----------
+
+Private Sub BmpLong(ByVal konum As Long, ByVal v As Long)
+    bm(konum) = v And 255
+    bm(konum + 1) = (v \ 256) And 255
+    bm(konum + 2) = (v \ 65536) And 255
+    bm(konum + 3) = (v \ 16777216) And 255
+End Sub
+
+Private Sub BmpHazirla(ByVal renk As Long)
+    Dim boyut As Long, x As Long, y As Long, p As Long, kr As Byte, kg As Byte, kb As Byte
+    bmSatir = ((bmW * 3 + 3) \ 4) * 4
+    boyut = 54 + bmSatir * bmH
+    ReDim bm(0 To boyut - 1)
+    bm(0) = 66: bm(1) = 77
+    BmpLong 2, boyut
+    BmpLong 10, 54
+    BmpLong 14, 40
+    BmpLong 18, bmW
+    BmpLong 22, bmH
+    bm(26) = 1
+    bm(28) = 24
+    BmpLong 34, bmSatir * bmH
+    BmpLong 38, 2835
+    BmpLong 42, 2835
+    kr = renk And 255: kg = (renk \ 256) And 255: kb = (renk \ 65536) And 255
+    For y = 0 To bmH - 1
+        p = 54 + y * bmSatir
+        For x = 0 To bmW - 1
+            bm(p) = kb: bm(p + 1) = kg: bm(p + 2) = kr
+            p = p + 3
+        Next x
+    Next y
+End Sub
+
+Private Sub BmpYatay(ByVal satir As Long, ByVal c1 As Long, ByVal c2 As Long, ByVal renk As Long)
+    Dim p As Long, x As Long, kr As Byte, kg As Byte, kb As Byte
+    If satir < 0 Or satir > bmH - 1 Then Exit Sub
+    If c1 < 0 Then c1 = 0
+    If c2 > bmW - 1 Then c2 = bmW - 1
+    If c1 > c2 Then Exit Sub
+    kr = renk And 255: kg = (renk \ 256) And 255: kb = (renk \ 65536) And 255
+    p = 54 + (bmH - 1 - satir) * bmSatir + c1 * 3
+    For x = c1 To c2
+        bm(p) = kb: bm(p + 1) = kg: bm(p + 2) = kr
+        p = p + 3
+    Next x
+End Sub
+
+Private Sub BmpKutu(ByVal x1 As Long, ByVal y1 As Long, ByVal x2 As Long, ByVal y2 As Long, ByVal renk As Long)
+    Dim y As Long
+    For y = y1 To y2
+        BmpYatay y, x1, x2, renk
+    Next y
+End Sub
+
+Private Sub BmpCerceve(ByVal x1 As Long, ByVal y1 As Long, ByVal x2 As Long, ByVal y2 As Long, ByVal renk As Long)
+    Dim y As Long
+    BmpYatay y1, x1, x2, renk
+    BmpYatay y2, x1, x2, renk
+    For y = y1 To y2
+        BmpYatay y, x1, x1, renk
+        BmpYatay y, x2, x2, renk
+    Next y
+End Sub
+
+' Satır aralıklarıyla verilen şekli içi dolu ve kenar çizgili olarak boyar
+Private Sub BmpSekil(ByVal r1 As Long, ByVal r2 As Long, L() As Long, R() As Long, ByVal ic As Long, ByVal kenar As Long)
+    Dim satir As Long, a As Long, b As Long, pa As Long, pb As Long, q As Long
+    For satir = r1 To r2
+        a = L(satir): b = R(satir)
+        If a <= b Then
+            BmpYatay satir, a, b, ic
+            BmpYatay satir, a, a, kenar
+            BmpYatay satir, b, b, kenar
+            For q = -1 To 1 Step 2
+                If satir + q < r1 Or satir + q > r2 Then
+                    BmpYatay satir, a, b, kenar
+                Else
+                    pa = L(satir + q): pb = R(satir + q)
+                    If pa > pb Then
+                        BmpYatay satir, a, b, kenar
+                    Else
+                        If pa > a Then BmpYatay satir, a, Min2(b, pa), kenar
+                        If pb < b Then BmpYatay satir, Max2(a, pb), b, kenar
+                    End If
+                End If
+            Next q
+        End If
+    Next satir
+End Sub
+
+' Gösterilen plakayı nesnelerin gerçek şekilleriyle bir resme çizer ve önizlemeye koyar
+Private Function CizResim(ByVal hs As Double) As Boolean
+    Dim sc As Double, sx As Double, sy As Double, k As Long, c As Long, i As Long
+    Dim x As Double, y As Double, w As Double, h As Double
+    Dim x1 As Long, y1 As Long, x2 As Long, y2 As Long, r1 As Long, r2 As Long, satir As Long
+    Dim satL() As Long, satR() As Long, cL As Long, cR As Long
+    Dim yol As String, f As Integer, im As MSForms.Image, acik As Boolean
+
+    On Error GoTo Olmadi
+    bmW = CLng(frOn.InsideWidth * 1.5)
+    bmH = CLng(frOn.InsideHeight * 1.5)
+    If bmW < 60 Or bmH < 60 Then Exit Function
+    BmpHazirla RGB(236, 238, 240)
+
+    sc = Min2((bmW - 46) / pMatW, (bmH - 46) / hs)
+    sx = (bmW - pMatW * sc) / 2
+    sy = (bmH - hs * sc) / 2
+    x1 = Int(sx): y1 = Int(sy): x2 = Int(sx + pMatW * sc): y2 = Int(sy + hs * sc)
+    BmpKutu x1 + 4, y1 + 4, x2 + 4, y2 + 4, RGB(212, 215, 219)
+    BmpKutu x1, y1, x2, y2, RGB(255, 255, 255)
+    If pKenar > 0 Then
+        BmpCerceve Int(sx + pKenar * sc), Int(sy + pKenar * sc), _
+                   Int(sx + (pMatW - pKenar) * sc), Int(sy + (hs - pKenar) * sc), RGB(215, 215, 215)
+    End If
+
+    ReDim satL(0 To bmH - 1): ReDim satR(0 To bmH - 1)
+    For k = 1 To nItem
+        If rS(k) = gosterPlaka And c < MAKS_ONIZLEME Then
+            c = c + 1
+            Konum k, x, y, w, h
+            i = iSrc(k)
+            r1 = Int(sy + (hs - pKenar - y - h) * sc) - 2
+            r2 = Int(sy + (hs - pKenar - y) * sc) + 2
+            If r1 < 0 Then r1 = 0
+            If r2 > bmH - 1 Then r2 = bmH - 1
+            If r1 <= r2 Then
+                For satir = r1 To r2
+                    satL(satir) = bmW: satR(satir) = -1
+                Next satir
+                If srcTamam(i) Then
+                    AralikCikar i, rO(k), False, False, sx + (pKenar + x) * sc, sc, _
+                                sy + (hs - pKenar - y) * sc, -sc, 0, 0, 0.5, bmW, bmH, satL, satR, 0
+                Else
+                    cL = Int(sx + (pKenar + x) * sc)
+                    cR = Int(sx + (pKenar + x + w) * sc)
+                    For satir = r1 To r2
+                        satL(satir) = cL: satR(satir) = cR
+                    Next satir
+                End If
+                If rO(k) <> 0 Then
+                    BmpSekil r1, r2, satL, satR, RGB(214, 232, 160), RGB(120, 150, 30)
+                Else
+                    BmpSekil r1, r2, satL, satR, RGB(178, 226, 220), RGB(20, 150, 135)
+                End If
+            End If
+        End If
+    Next k
+    BmpCerceve x1, y1, x2, y2, RGB(220, 40, 40)
+    BmpCerceve x1 + 1, y1 + 1, x2 - 1, y2 - 1, RGB(220, 40, 40)
+
+    ' Dosyaya yaz ve önizlemeye yükle
+    If onKlasor = "" Then onKlasor = modAtolye.DosyaKlasoru()
+    If onKlasor = "" Then GoTo Olmadi
+    bmSayac = bmSayac + 1
+    yol = onKlasor & "\onizleme" & (bmSayac Mod 2) & ".bmp"
+    If Dir$(yol) <> "" Then Kill yol
+    f = FreeFile
+    Open yol For Binary Access Write As #f
+    acik = True
+    Put #f, , bm
+    Close #f
+    acik = False
+
+    Set im = frOn.Controls.Add("Forms.Image.1")
+    im.Left = 0: im.Top = 0
+    im.Width = frOn.InsideWidth: im.Height = frOn.InsideHeight
+    im.BorderStyle = fmBorderStyleNone
+    im.PictureSizeMode = fmPictureSizeModeStretch
+    Set im.Picture = LoadPicture(yol)
+    CizResim = True
+    Exit Function
+Olmadi:
+    On Error Resume Next
+    If acik Then Close #f
+    frOn.Controls.Clear
+    CizResim = False
 End Function
