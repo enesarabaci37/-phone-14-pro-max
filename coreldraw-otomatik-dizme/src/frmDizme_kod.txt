@@ -502,6 +502,13 @@ Private Function OlcuYazi(ByVal mm As Double) As String
     OlcuYazi = SayiYaz(mm / birimCarpan)
 End Function
 
+' Kullanılan boy: mm'ye yukarı yuvarlanır (mm: 0, cm: 1, m: 3 basamak)
+Private Function BoyYazi(ByVal mm As Double) As String
+    Dim v As Double
+    v = -Int(-Round(mm, 3))
+    BoyYazi = SayiYaz(v / birimCarpan)
+End Function
+
 Private Sub BirimEtiketleriniGuncelle()
     Dim lb As Variant
     For Each lb In birimEtiketleri
@@ -1071,7 +1078,7 @@ Private Sub Ciz()
     btnOnceki.Enabled = (gosterPlaka > 1)
     btnSonraki.Enabled = (gosterPlaka < rSheets)
 
-    kutuDeger(1).Caption = OlcuYazi(hs) & " " & BirimAdi()
+    kutuDeger(1).Caption = BoyYazi(hs) & " " & BirimAdi()
     kutuDeger(2).Caption = "%" & Format(100 * dolu / (pMatW * hs), "0.0")
     kutuDeger(3).Caption = "%" & Format(100 - 100 * dolu / (pMatW * hs), "0.0")
     kutuDeger(4).Caption = nItem & " / " & rSheets
@@ -1215,7 +1222,7 @@ Private Function Uygula() As Boolean
         End If
         If chkEtiket.Value Then
             EtiketYaz lyr, ox, oy - 8, "Plaka " & s & "/" & rSheets & "  •  " & OlcuYazi(pMatW) & " x " & _
-                      OlcuYazi(PlakaBoyu(s)) & " " & BirimAdi() & "  •  " & adetPl(s) & " adet  •  Kullanım %" & _
+                      BoyYazi(PlakaBoyu(s)) & " " & BirimAdi() & "  •  " & adetPl(s) & " adet  •  Kullanım %" & _
                       Format(100 * dolu(s) / (pMatW * PlakaBoyu(s)), "0.0"), grp(s)
         End If
         If chkGrupla.Value Then Grupla grp(s), s

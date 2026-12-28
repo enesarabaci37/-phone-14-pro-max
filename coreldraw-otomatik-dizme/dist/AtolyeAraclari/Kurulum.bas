@@ -1045,6 +1045,13 @@ Private Function K_frmDizme_1() As String
     s = s & "    OlcuYazi = SayiYaz(mm / birimCarpan)" & vbCrLf
     s = s & "End Function" & vbCrLf
     s = s & "" & vbCrLf
+    s = s & "' Kullanýlan boy: mm'ye yukarý yuvarlanýr (mm: 0, cm: 1, m: 3 basamak)" & vbCrLf
+    s = s & "Private Function BoyYazi(ByVal mm As Double) As String" & vbCrLf
+    s = s & "    Dim v As Double" & vbCrLf
+    s = s & "    v = -Int(-Round(mm, 3))" & vbCrLf
+    s = s & "    BoyYazi = SayiYaz(v / birimCarpan)" & vbCrLf
+    s = s & "End Function" & vbCrLf
+    s = s & "" & vbCrLf
     s = s & "Private Sub BirimEtiketleriniGuncelle()" & vbCrLf
     s = s & "    Dim lb As Variant" & vbCrLf
     s = s & "    For Each lb In birimEtiketleri" & vbCrLf
@@ -1175,6 +1182,11 @@ Private Function K_frmDizme_1() As String
     s = s & "    eski = yukleniyor" & vbCrLf
     s = s & "    yukleniyor = True" & vbCrLf
     s = s & "    s = txtGen.Text" & vbCrLf
+    K_frmDizme_1 = s
+End Function
+
+Private Function K_frmDizme_2() As String
+    Dim s As String
     s = s & "    txtGen.Text = txtYuk.Text" & vbCrLf
     s = s & "    txtYuk.Text = s" & vbCrLf
     s = s & "    yukleniyor = eski" & vbCrLf
@@ -1186,11 +1198,6 @@ Private Function K_frmDizme_1() As String
     s = s & "    Uygula" & vbCrLf
     s = s & "End Sub" & vbCrLf
     s = s & "" & vbCrLf
-    K_frmDizme_1 = s
-End Function
-
-Private Function K_frmDizme_2() As String
-    Dim s As String
     s = s & "Private Sub btnTamam_Click()" & vbCrLf
     s = s & "    SonAyarlariKaydet" & vbCrLf
     s = s & "    If Uygula() Then Unload Me" & vbCrLf
@@ -1619,7 +1626,7 @@ Private Function K_frmDizme_2() As String
     s = s & "    btnOnceki.Enabled = (gosterPlaka > 1)" & vbCrLf
     s = s & "    btnSonraki.Enabled = (gosterPlaka < rSheets)" & vbCrLf
     s = s & "" & vbCrLf
-    s = s & "    kutuDeger(1).Caption = OlcuYazi(hs) & "" "" & BirimAdi()" & vbCrLf
+    s = s & "    kutuDeger(1).Caption = BoyYazi(hs) & "" "" & BirimAdi()" & vbCrLf
     s = s & "    kutuDeger(2).Caption = ""%"" & Format(100 * dolu / (pMatW * hs), ""0.0"")" & vbCrLf
     s = s & "    kutuDeger(3).Caption = ""%"" & Format(100 - 100 * dolu / (pMatW * hs), ""0.0"")" & vbCrLf
     s = s & "    kutuDeger(4).Caption = nItem & "" / "" & rSheets" & vbCrLf
@@ -1763,7 +1770,7 @@ Private Function K_frmDizme_2() As String
     s = s & "        End If" & vbCrLf
     s = s & "        If chkEtiket.Value Then" & vbCrLf
     s = s & "            EtiketYaz lyr, ox, oy - 8, ""Plaka "" & s & ""/"" & rSheets & ""  •  "" & OlcuYazi(pMatW) & "" x "" & _" & vbCrLf
-    s = s & "                      OlcuYazi(PlakaBoyu(s)) & "" "" & BirimAdi() & ""  •  "" & adetPl(s) & "" adet  •  Kullaným %"" & _" & vbCrLf
+    s = s & "                      BoyYazi(PlakaBoyu(s)) & "" "" & BirimAdi() & ""  •  "" & adetPl(s) & "" adet  •  Kullaným %"" & _" & vbCrLf
     s = s & "                      Format(100 * dolu(s) / (pMatW * PlakaBoyu(s)), ""0.0""), grp(s)" & vbCrLf
     s = s & "        End If" & vbCrLf
     s = s & "        If chkGrupla.Value Then Grupla grp(s), s" & vbCrLf
@@ -1851,6 +1858,11 @@ Private Function K_frmDizme_2() As String
     s = s & "    frm.Outline.Color.RGBAssign 255, 0, 0" & vbCrLf
     s = s & "    frm.Name = ""Plaka "" & s" & vbCrLf
     s = s & "    frm.OrderToBack" & vbCrLf
+    K_frmDizme_2 = s
+End Function
+
+Private Function K_frmDizme_3() As String
+    Dim s As String
     s = s & "End Sub" & vbCrLf
     s = s & "" & vbCrLf
     s = s & "Private Sub EtiketYaz(lyr As Object, ByVal x As Double, ByVal y As Double, ByVal yazi As String, grp As Object)" & vbCrLf
@@ -1858,11 +1870,6 @@ Private Function K_frmDizme_2() As String
     s = s & "    On Error Resume Next" & vbCrLf
     s = s & "    Set t = lyr.CreateArtisticText(x, y, yazi)" & vbCrLf
     s = s & "    If t Is Nothing Then Exit Sub" & vbCrLf
-    K_frmDizme_2 = s
-End Function
-
-Private Function K_frmDizme_3() As String
-    Dim s As String
     s = s & "    t.Text.Story.Size = 12" & vbCrLf
     s = s & "    t.Fill.UniformColor.RGBAssign 200, 0, 0" & vbCrLf
     s = s & "    t.Name = ""Plaka bilgisi""" & vbCrLf
