@@ -53,7 +53,7 @@ Private sekilImza As String, sekilApiYok As Boolean
 Private srcTamam() As Boolean, srcIlk() As Long, srcAdet() As Long
 Private srcGW() As Double, srcGH() As Double, srcExL() As Double, srcExB() As Double
 Private srcOW() As Double, srcOH() As Double, srcAlan() As Double
-Private ptX() As Single, ptY() As Single, ptYeni() As Boolean, ptEgri() As Boolean
+Private ptX() As Double, ptY() As Double, ptYeni() As Boolean, ptEgri() As Boolean
 Private ptSol() As Integer              ' zincirin dolu yanı: +1 solda, -1 sağda, 0 bilinmiyor
 Private Const PROFIL_N As Long = 32
 Private srcSinif() As Long              ' silüeti aynı olan kaynakların ilki (sınıf)
@@ -2528,72 +2528,72 @@ Private Sub MaskeleriKur(ByVal m As Long, ByVal cz As Double, ByVal allowRot As 
     mUz = 0
 
     For i = 1 To m
-      t = srcSinif(i)
-      If t <> i Then
-        ' Sınıfın ilk üyesinin maskeleri kullanılır
-        For o = 0 To 3
-            mNx(i, o) = mNx(t, o): mNy(i, o) = mNy(t, o): mOff(i, o) = mOff(t, o)
-            mGenis(i, o) = mGenis(t, o): mGenisSat(i, o) = mGenisSat(t, o)
-            mAtla(i, o) = mAtla(t, o): mWo(i, o) = mWo(t, o): mHo(i, o) = mHo(t, o)
-        Next o
-      Else
-        If allowRot Then
-            If srcTamam(i) Then oMaks = 3 Else oMaks = 1
+        t = srcSinif(i)
+        If t <> i Then
+            ' Sınıfın ilk üyesinin maskeleri kullanılır
+            For o = 0 To 3
+                mNx(i, o) = mNx(t, o): mNy(i, o) = mNy(t, o): mOff(i, o) = mOff(t, o)
+                mGenis(i, o) = mGenis(t, o): mGenisSat(i, o) = mGenisSat(t, o)
+                mAtla(i, o) = mAtla(t, o): mWo(i, o) = mWo(t, o): mHo(i, o) = mHo(t, o)
+            Next o
         Else
-            oMaks = 0
-        End If
-        For o = 0 To 3
-            KaynakBoyut i, o, Wo, Ho
-            mWo(i, o) = Wo: mHo(i, o) = Ho
-            If o > oMaks Or Wo > usW + EPS Or Ho > usH + EPS Then
-                mAtla(i, o) = True
+            If allowRot Then
+                If srcTamam(i) Then oMaks = 3 Else oMaks = 1
             Else
-                nx = Int((Wo + pGap - 0.000001) / cz) + 1
-                ny = Int((Ho + pGap - 0.000001) / cz) + 1
-                If nx < 1 Then nx = 1
-                If ny < 1 Then ny = 1
-                mNx(i, o) = nx: mNy(i, o) = ny
-                off = mUz
-                MaskeYerAc off + ny + 1
-                mOff(i, o) = off
-                For satir = 0 To ny - 1
-                    mL(off + satir) = nx: mR(off + satir) = -1
-                Next satir
-                dolu = 0
-                If srcTamam(i) Then
-                    AralikCikar i, o, aynaX, aynaY, 0, 1 / cz, 0, 1 / cz, pay, sis, 0.25, nx, ny, mL, mR, off
-                    dK = KonturHucre(i, cz)
-                    If dK > 0 Then MaskeGenislet off, nx, ny, dK
-                    For satir = 0 To ny - 1
-                        If mL(off + satir) <= mR(off + satir) Then dolu = dolu + 1
-                    Next satir
-                End If
-                If dolu = 0 Then
-                    For satir = 0 To ny - 1
-                        mL(off + satir) = 0: mR(off + satir) = nx - 1
-                    Next satir
-                End If
-                mUz = off + ny
-
-                ' En geniş satır (hızlı eleme için)
-                gen = 0
-                For satir = 0 To ny - 1
-                    If mR(off + satir) - mL(off + satir) + 1 > gen Then
-                        gen = mR(off + satir) - mL(off + satir) + 1
-                        mGenisSat(i, o) = satir
-                    End If
-                Next satir
-                mGenis(i, o) = gen
-
-                ' Aynı maske önceki bir yönde varsa (simetrik şekil) tekrar denenmez
-                For a = 0 To o - 1
-                    If Not mAtla(i, a) Then
-                        If AyniMaske(i, a, o) Then mAtla(i, o) = True
-                    End If
-                Next a
+                oMaks = 0
             End If
-        Next o
-      End If
+            For o = 0 To 3
+                KaynakBoyut i, o, Wo, Ho
+                mWo(i, o) = Wo: mHo(i, o) = Ho
+                If o > oMaks Or Wo > usW + EPS Or Ho > usH + EPS Then
+                    mAtla(i, o) = True
+                Else
+                    nx = Int((Wo + pGap - 0.000001) / cz) + 1
+                    ny = Int((Ho + pGap - 0.000001) / cz) + 1
+                    If nx < 1 Then nx = 1
+                    If ny < 1 Then ny = 1
+                    mNx(i, o) = nx: mNy(i, o) = ny
+                    off = mUz
+                    MaskeYerAc off + ny + 1
+                    mOff(i, o) = off
+                    For satir = 0 To ny - 1
+                        mL(off + satir) = nx: mR(off + satir) = -1
+                    Next satir
+                    dolu = 0
+                    If srcTamam(i) Then
+                        AralikCikar i, o, aynaX, aynaY, 0, 1 / cz, 0, 1 / cz, pay, sis, 0.25, nx, ny, mL, mR, off
+                        dK = KonturHucre(i, cz)
+                        If dK > 0 Then MaskeGenislet off, nx, ny, dK
+                        For satir = 0 To ny - 1
+                            If mL(off + satir) <= mR(off + satir) Then dolu = dolu + 1
+                        Next satir
+                    End If
+                    If dolu = 0 Then
+                        For satir = 0 To ny - 1
+                            mL(off + satir) = 0: mR(off + satir) = nx - 1
+                        Next satir
+                    End If
+                    mUz = off + ny
+
+                    ' En geniş satır (hızlı eleme için)
+                    gen = 0
+                    For satir = 0 To ny - 1
+                        If mR(off + satir) - mL(off + satir) + 1 > gen Then
+                            gen = mR(off + satir) - mL(off + satir) + 1
+                            mGenisSat(i, o) = satir
+                        End If
+                    Next satir
+                    mGenis(i, o) = gen
+
+                    ' Aynı maske önceki bir yönde varsa (simetrik şekil) tekrar denenmez
+                    For a = 0 To o - 1
+                        If Not mAtla(i, a) Then
+                            If AyniMaske(i, a, o) Then mAtla(i, o) = True
+                        End If
+                    Next a
+                End If
+            Next o
+        End If
     Next i
 End Sub
 
@@ -3181,6 +3181,11 @@ Private Sub ParcalariHazirla(ByVal n As Long, pCX() As Long, pCY() As Long, pO()
                 ' iç zincirler (ptSol = 2) yaslamada kullanılmaz
                 If ptSol(j) <> 2 Then
                     u = ptX(j) + ex: v = ptY(j) + ey
+                    ' Dış hat kutusunun dışına taşamaz (ızgara maskesi de kutuya sığdırılır; ikisi tutarlı olsun)
+                    If u < 0 Then u = 0
+                    If u > W Then u = W
+                    If v < 0 Then v = 0
+                    If v > H Then v = H
                     Select Case o
                         Case 1
                             t = u: u = H - v: v = t
@@ -3530,6 +3535,7 @@ Private Function KaymaPayi(ByVal a As Long, ByVal b As Long, ByVal g As Double, 
     Const TOL As Double = 0.000001
     Const UC As Double = 0.0002
     Const EGRI_PAYI As Double = 0.06    ' eğriler doğru parçalarıyla temsil edildiği için ek pay
+    Const BINME As Double = 0.00002     ' boşluk 0 iken bu kadar iç içe geçmiş kenarlar "değiyor" sayılır
     Dim d As Double, c As Double, c2 As Double, ek As Double, marj As Double
     Dim ax1 As Double, ax2 As Double, ay1 As Double, ay2 As Double
     Dim bx1 As Double, bx2 As Double, by1 As Double, by2 As Double
@@ -3609,7 +3615,9 @@ Private Function KaymaPayi(ByVal a As Long, ByVal b As Long, ByVal g As Double, 
                                                 If sifir Then
                                                     ' Boşluk 0: aşağı inen nokta b'ye ancak üstü açık (dolu yanı altta) bir
                                                     ' kenardan girebilir. Alttan değilen kenar kaymayı engellemez.
-                                                    If kSol(m) * (q2x - q1x) * cev <= 0 And py >= ust - TOL Then
+                                                    ' Kenarın çok az (BINME) altında kalan nokta da kenara değiyor sayılır:
+                                                    ' sayı yuvarlamasından gelen kıl payı binmeler parçayı öbürünün içine sokmasın.
+                                                    If kSol(m) * (q2x - q1x) * cev <= 0 And py >= ust - BINME Then
                                                         c = py - ust
                                                         ' Mesafe sonda noktasından değil köşenin kendisinden ölçülür (taşma olmasın):
                                                         ' köşe kenarın üstündeyse köşe-kenar arası, kenarın ucunu aşmışsa
@@ -3703,7 +3711,7 @@ Private Function KaymaPayi(ByVal a As Long, ByVal b As Long, ByVal g As Double, 
                                                     If kEgri(m) Then ek = EGRI_PAYI Else ek = 0
                                                     If sifir Then
                                                         ' Boşluk 0: b'nin noktası a'ya ancak altı açık (dolu yanı üstte) bir kenardan girer
-                                                        If kSol(m) * (q2x - q1x) * cev >= 0 And py <= alt + TOL Then
+                                                        If kSol(m) * (q2x - q1x) * cev >= 0 And py <= alt + BINME Then
                                                             c = alt - py
                                                             If vx >= xmin And vx <= xmax Then
                                                                 c2 = (q1y + (vx - q1x) * (q2y - q1y) / (q2x - q1x)) - vy

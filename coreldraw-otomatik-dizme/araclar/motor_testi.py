@@ -548,6 +548,8 @@ def SekilYerlesimi(n, m, allowRot, kalite, usW, usH, pBasla, pRulo, ustSinir=Non
     kuralSay = 4 if allowRot else 2
     ayarlar = getattr(g, 'AYAR', None) or AYAR_VARSAYILAN
     g.gecisSay = 0; g.sureSikistir = 0.0
+    if not hasattr(g, 'mCz'): g.mCz = 0.0
+    g.izgaraUst = 0.0
     SiniflariKur(m)
     usHE = usH
     if ustSinir is not None and ustSinir < usH: usHE = ustSinir
@@ -604,6 +606,11 @@ def ParcalariHazirla(n, pCX, pCY, pO, aynaX, aynaY):
             for j in range(g.srcIlk[i], son + 1):
                 if g.ptSol[j] == 2: continue             # iç zincir: yaslamada kullanılmaz
                 u = g.ptX[j] + ex; v = g.ptY[j] + ey
+                # dış hat kutusunun dışına taşamaz (ızgara maskesi de kutuya sığdırılır; ikisi tutarlı olsun)
+                if u < 0: u = 0.0
+                if u > W: u = W
+                if v < 0: v = 0.0
+                if v > H: v = H
                 if o == 1: t = u; u = H - v; v = t
                 elif o == 2: u = W - u; v = H - v
                 elif o == 3: t = u; u = v; v = W - t
@@ -815,7 +822,7 @@ def KaymaPayi(a, b, gg, dMaks, U, V, u1, u2, v1, v2, cev, basA, basB):
     cev: çerçevenin eli (+1: U sağa V yukarı ile aynı elde, -1: aynalı); kenarın dolu yanını bulmak için.
     basA, basB: kenar taramasına hangi kenardan başlanacağı (son değme yeri).
     kSonJA / kSonJB: en küçük payın bulunduğu kenar (bulunmadıysa -1)."""
-    TOL = 0.000001; UC = 0.0002; EGRI_PAYI = 0.06
+    TOL = 0.000001; UC = 0.0002; EGRI_PAYI = 0.06; BINME = 0.00002
     g.kSonJA = -1; g.kSonJB = -1
     d = dMaks
     ax1 = u1[a]; ax2 = u2[a]; ay1 = v1[a]; ay2 = v2[a]
@@ -873,7 +880,7 @@ def KaymaPayi(a, b, gg, dMaks, U, V, u1, u2, v1, v2, cev, basA, basB):
                                                 if sifir:
                                                     # Boşluk 0: aşağı inen nokta b'ye ancak üstü açık (dolu yanı altta) bir
                                                     # kenardan girebilir. Alttan değilen kenar kaymayı engellemez.
-                                                    if g.kSol[m] * (q2x - q1x) * cev <= 0 and py >= ust - TOL:
+                                                    if g.kSol[m] * (q2x - q1x) * cev <= 0 and py >= ust - BINME:
                                                         c = py - ust
                                                         # Mesafe sonda noktasından değil köşenin kendisinden ölçülür (taşma olmasın):
                                                         # köşe kenarın üstündeyse köşe-kenar arası, kenarın ucunu aşmışsa
@@ -935,7 +942,7 @@ def KaymaPayi(a, b, gg, dMaks, U, V, u1, u2, v1, v2, cev, basA, basB):
                                                     ek = EGRI_PAYI if g.kEgri[m] else 0.0
                                                     if sifir:
                                                         # Boşluk 0: b'nin noktası a'ya ancak altı açık (dolu yanı üstte) bir kenardan girer
-                                                        if g.kSol[m] * (q2x - q1x) * cev >= 0 and py <= alt + TOL:
+                                                        if g.kSol[m] * (q2x - q1x) * cev >= 0 and py <= alt + BINME:
                                                             c = alt - py
                                                             if vx >= xmin and vx <= xmax:
                                                                 c2 = (q1y + (vx - q1x) * (q2y - q1y) / (q2x - q1x)) - vy

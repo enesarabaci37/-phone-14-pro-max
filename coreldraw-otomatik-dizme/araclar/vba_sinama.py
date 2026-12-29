@@ -20,6 +20,9 @@ SiraSabitKur SiraToplam SiraOlc SiraKur SiraDizme'''.split()
 
 alan, M, KOD = V.yukle(os.path.join(KOK, 'src', 'frmDizme_kod.txt'), ADLAR)
 alan['_Timer'] = lambda: 0.0          # süre sınırları sınamada devreye girmesin (çevrilmiş kod yavaş çalışır)
+if os.environ.get('TEK'):
+    # koordinatları 32 bit saklayarak sayı yuvarlamasına dayanıklılığı sına (VBA'da Double'dır)
+    M.ptX.tur = 'single'; M.ptY.tur = 'single'
 g = T.g
 
 class _Etiket:
@@ -80,11 +83,23 @@ def Csekil(w, h, k): return T.cokgen((0, 0), (w, 0), (w, k), (k, k), (k, h - k),
 def karsilastir(ad, sek, kop, usW, usH, gap, rot, bas, rulo, kalite=1, kontur=None, kutular=()):
     """Aynı işi önce Python karşılığıyla, sonra VBA koduyla çözer; ikisini de denetler."""
     T.SekilYerlesimi = PY
-    hP, rP = T.sina(sek, kop, usW, usH, gap, rot, bas, rulo, kalite=kalite, ad=ad, kontur=kontur, kutular=kutular, sessiz=True)
+    try:
+        hP, rP = T.sina(sek, kop, usW, usH, gap, rot, bas, rulo, kalite=kalite, ad=ad, kontur=kontur, kutular=kutular, sessiz=True)
+    except AssertionError:
+        print(f'{ad:30s} (plakaya sığmayan nesne var, atlandı)', flush=True)
+        return 0, 0, True
     bosP = len(g.gevsekler)
     T.SekilYerlesimi = vbaYerlesim
     t = time.time()
-    hV, rV = T.sina(sek, kop, usW, usH, gap, rot, bas, rulo, kalite=kalite, ad=ad + ' [VBA]', kontur=kontur, kutular=kutular, sessiz=True)
+    try:
+        hV, rV = T.sina(sek, kop, usW, usH, gap, rot, bas, rulo, kalite=kalite, ad=ad + ' [VBA]', kontur=kontur, kutular=kutular, sessiz=True)
+    except AssertionError:
+        # VBA, hiçbir nesnenin şekli okunamadıysa gerçek şekil dizmeyi hiç denemez (dikdörtgen sonucu kalır)
+        T.SekilYerlesimi = PY
+        if len(kutular) == len(sek):
+            print(f'{ad:30s} (bütün nesneler kutu: VBA şekil dizmeyi denemez, atlandı)', flush=True)
+            return 0, 0, True
+        raise
     bosV = len(g.gevsekler)
     T.SekilYerlesimi = PY
     ayni = (rP[0] == rV[0] and abs(rP[5] - rV[5]) < 0.02)

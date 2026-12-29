@@ -474,10 +474,13 @@ class Cevirici:
         for k in self.istenen:
             if k not in self.yordamlar: raise VbaHata('yordam bulunamadı: %s' % k)
             self.yordamlar[k].byref = self._atanan_byref(self.yordamlar[k])
-        self._kutulu = {}
-        cikti = ['# VBA kaynağından üretilmiştir (araclar/vba_cevir.py)', '']
-        for k in self.istenen:
-            cikti += self._yordam(self.yordamlar[k]) + ['']
+        # 2) çevir; dolaylı ByRef bulunursa (bkz. _yordam) baştan
+        while True:
+            self._degisti = False
+            cikti = ['# VBA kaynağından üretilmiştir (araclar/vba_cevir.py)', '']
+            for k in self.istenen:
+                cikti += self._yordam(self.yordamlar[k]) + ['']
+            if not self._degisti: break
         return '\n'.join(cikti)
 
     def _yordam(self, y):
@@ -489,6 +492,11 @@ class Cevirici:
                 ad = e.args[0]
                 if ad in kutulu: raise VbaHata('%s: kutulama döngüsü: %s' % (y.ad, ad))
                 kutulu.add(ad)
+                # ByRef parametre başka bir yordama ByRef aktarılıyor ve orada değişiyorsa, bu yordamı
+                # çağıranlar da kutu vermelidir: bütün çeviri yeniden yapılır
+                for pad, byval, pdizi, ptur in y.parametreler:
+                    if pad.lower() == ad and not byval and not pdizi and ad not in y.byref:
+                        y.byref.add(ad); self._degisti = True
 
     def _yordamCevir(self, y, kutulu):
         yerel = {}        # küçük ad -> (ad, dizi, tür, kutu)

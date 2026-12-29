@@ -32,6 +32,12 @@ GÜNCELLEME: Yeni sürümün Kurulum.bas dosyasıyla aynı adımları tekrarlay�
 GERÇEK ŞEKİL DİZME: Ayarlar > Dizme türü > "Gerçek şekil (iç içe)" seçilirse
 yuvarlak ve girintili nesneler birbirinin boşluğuna oturtulur. Program aynı işi
 dikdörtgen yöntemiyle de hesaplar ve hangisi daha kısa çıkarsa onu kullanır.
+Hangi yöntem kullanılırsa kullanılsın önizleme nesneleri gerçek şekilleriyle gösterir.
+
+AYNI ŞEKİLDEN ÇOK SAYIDA NESNE (örnek: yüzlerce yuvarlak etiket): Bütün nesneler
+aynı şekildeyse program onları sıra sıra dizer ve her sırayı alttakinin çukuruna
+oturtur (petek dizilimi). Yuvarlaklarda bu, düz dizmeye göre yaklaşık %12 daha
+kısa boy demektir.
 
 BOŞLUK: "Nesne arası boşluk" alanına yazılan değer her yönde aynen uygulanır.
 Düz kenarlar birbirine tam bu mesafede durur; yuvarlak kenarlarda en yakın
