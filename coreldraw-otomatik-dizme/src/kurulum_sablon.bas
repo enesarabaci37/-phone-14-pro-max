@@ -10,10 +10,12 @@ Option Explicit
 
 Private Const PROJE As String = "GlobalMacros"
 Private Const AYAR_UYG As String = "AtolyeAraclari"
-Private Const BLOK As Long = 100          ' kod, bu kadar satırlık parçalar hâlinde yazılır
+Private Const GUNLUK_ADI As String = "kurulum_gunlugu.txt"
 Private rapor As String
 Private hataVar As Boolean
 Private sonHata As String
+Private gunlukYolu As String
+Private basla As Single
 
 Public Sub Kur()
     Dim vbeObj As Object, prj As Object, kaydet As Object, formAdi As String
@@ -21,6 +23,8 @@ Public Sub Kur()
     rapor = ""
     hataVar = False
     On Error Resume Next
+    GunlukBasla
+    Gunluk "Kurulum başladı"
 
     Set vbeObj = Application.VBE
     If vbeObj Is Nothing Then
@@ -33,26 +37,15 @@ Public Sub Kur()
         Exit Sub
     End If
 
-    ' 1) Başlatıcı. Önce o kurulur: açık kalmış Otomatik Dizme penceresini kapatabilmek için.
+    ' Bileşenler. Kurulum sırasında GlobalMacros'taki hiçbir kod çalıştırılmaz.
+    If Not BilesenKur(prj, "clsOlay", 2, {{clsOlay}}) Then hataVar = True
     If Not BilesenKur(prj, "modAtolye", 1, {{modAtolye}}) Then hataVar = True
-    If Not hataVar Then
-        Application.GMSManager.RunMacro PROJE, "modAtolye.PencereleriKapat"
-        Err.Clear
-    End If
-
-    ' 2) Pencere
-    If Not hataVar Then
-        formAdi = FormKur(prj, {{frmDizme}})
-        If formAdi = "" Then hataVar = True
-    End If
-
-    ' 3) Olay sınıfı ve otomatik başlatma
-    If Not hataVar Then
-        If Not BilesenKur(prj, "clsOlay", 2, {{clsOlay}}) Then hataVar = True
-    End If
-    If Not hataVar Then BaslangicKur prj, {{baslangic}}
+    formAdi = FormKur(prj, {{frmDizme}})
+    If formAdi = "" Then hataVar = True
+    BaslangicKur prj, {{baslangic}}
 
     ' Kaydet
+    Gunluk "GlobalMacros kaydediliyor"
     Err.Clear
     Set vbeObj.ActiveVBProject = prj
     Set kaydet = vbeObj.CommandBars.FindControl(Id:=3)
@@ -63,9 +56,11 @@ Public Sub Kur()
     Else
         rapor = rapor & "• GlobalMacros kaydedildi." & vbCrLf
     End If
+    Gunluk "Kaydetme adımı bitti"
 
-    ' Araç düğmesi
+    ' Araç düğmesi (kod yazılıp kaydedildikten sonra, en son)
     If Not hataVar Then
+        Gunluk "Araç düğmesi kuruluyor"
         Err.Clear
         Application.GMSManager.RunMacro PROJE, "modAtolye.AracCubuguOtomatik"
         If Err.Number <> 0 Then
@@ -75,21 +70,78 @@ Public Sub Kur()
         Else
             rapor = rapor & "• Araç düğmesi hazır." & vbCrLf
         End If
+        Gunluk "Araç düğmesi adımı bitti"
     End If
 
     If hataVar Then
+        Gunluk "Kurulum TAMAMLANAMADI"
         MsgBox "Kurulum tamamlanamadı:" & vbCrLf & vbCrLf & rapor & vbCrLf & _
-               "Yazılamayan parçanın önceki sürümü yerinde bırakıldı." & vbCrLf & vbCrLf & _
                "ÇÖZÜM: CorelDRAW'u tamamen kapatıp açın ve Otomatik Dizme düğmesine" & vbCrLf & _
-               "BASMADAN bu kurulumu yeniden çalıştırın.", _
+               "BASMADAN bu kurulumu yeniden çalıştırın." & vbCrLf & vbCrLf & _
+               "Ayrıntı: " & gunlukYolu, _
                vbExclamation, "Atölye Araçları - Kurulum"
     Else
-        MsgBox "Kurulum tamamlandı." & vbCrLf & vbCrLf & rapor & vbCrLf & _
+        Gunluk "Kurulum tamamlandı"
+        MsgBox "Kurulum tamamlandı (" & Format$(GecenSure(), "0") & " sn)." & vbCrLf & vbCrLf & rapor & vbCrLf & _
                "Bu boş belgeyi KAYDETMEDEN kapatabilirsiniz." & vbCrLf & _
                "Kullanım: nesneleri seçin, üst bardaki Otomatik Dizme düğmesine basın.", _
                vbInformation, "Atölye Araçları - Kurulum"
     End If
 End Sub
+
+'---------------- Günlük ----------------
+' Her adım, başlamadan önce dosyaya yazılır (dosya her satırda kapatılır). Kurulum bir adımda
+' takılırsa günlüğün son satırı takıldığı yeri gösterir.
+
+Private Sub GunlukBasla()
+    Dim k As String
+    On Error Resume Next
+    basla = Timer
+    gunlukYolu = ""
+    k = "D:\AtolyeAraclari"
+    If Not KlasorHazir(k) Then
+        k = Environ$("APPDATA") & "\AtolyeAraclari"
+        If Not KlasorHazir(k) Then k = ""
+    End If
+    If k = "" Then Exit Sub
+    gunlukYolu = k & "\" & GUNLUK_ADI
+    If Dir$(gunlukYolu) <> "" Then Kill gunlukYolu
+End Sub
+
+Private Function KlasorHazir(ByVal k As String) As Boolean
+    Dim f As Integer, deneme As String
+    On Error GoTo Yok
+    If Dir$(Left$(k, 3), vbDirectory) = "" Then Exit Function
+    If Dir$(k, vbDirectory) = "" Then MkDir k
+    deneme = k & "\_yazma_denemesi.tmp"
+    f = FreeFile
+    Open deneme For Output As #f
+    Close #f
+    Kill deneme
+    KlasorHazir = True
+    Exit Function
+Yok:
+    KlasorHazir = False
+End Function
+
+Private Function GecenSure() As Single
+    Dim t As Single
+    t = Timer - basla
+    If t < 0 Then t = t + 86400!            ' gece yarısı geçildiyse
+    GecenSure = t
+End Function
+
+Private Sub Gunluk(ByVal metin As String)
+    Dim f As Integer
+    On Error Resume Next
+    If gunlukYolu = "" Then Exit Sub
+    f = FreeFile
+    Open gunlukYolu For Append As #f
+    Print #f, Format$(Now, "hh:nn:ss") & "  " & Format$(GecenSure(), "0.0") & " sn  " & metin
+    Close #f
+End Sub
+
+'---------------- Kurulum adımları ----------------
 
 Private Function ProjeBul() As Object
     Dim p As Object
@@ -104,13 +156,16 @@ End Function
 Private Function BilesenKur(prj As Object, ByVal adi As String, ByVal tur As Long, ByVal kod As String) As Boolean
     Dim c As Object
     On Error Resume Next
+    Gunluk adi & ": başlıyor"
     Set c = prj.VBComponents.Item(adi)
     Err.Clear
     If c Is Nothing Then
+        Gunluk adi & ": bileşen yok, ekleniyor"
         Set c = prj.VBComponents.Add(tur)
         If Err.Number <> 0 Or c Is Nothing Then
             rapor = rapor & "• " & adi & " eklenemedi (" & Err.Description & ")." & vbCrLf
             Err.Clear
+            Gunluk adi & ": eklenemedi"
             Exit Function
         End If
         c.Name = adi
@@ -119,14 +174,17 @@ Private Function BilesenKur(prj As Object, ByVal adi As String, ByVal tur As Lon
             Err.Clear
             prj.VBComponents.Remove c
             Err.Clear
+            Gunluk adi & ": adı verilemedi"
             Exit Function
         End If
     End If
     If KodYaz(prj, adi, kod) Then
         rapor = rapor & "• " & adi & " kuruldu." & vbCrLf
         BilesenKur = True
+        Gunluk adi & ": kuruldu"
     Else
         rapor = rapor & "• " & adi & " kodu yazılamadı (" & sonHata & ")." & vbCrLf
+        Gunluk adi & ": YAZILAMADI (" & sonHata & ")"
     End If
 End Function
 
@@ -191,7 +249,6 @@ Private Function SatirSay(prj As Object, ByVal adi As String, cm As Object) As L
     Err.Clear
     v = cm.CountOfLines
     If Err.Number <> 0 Then
-        DoEvents
         Set cm = KodModulu(prj, adi)
         Err.Clear
         v = cm.CountOfLines
@@ -201,79 +258,48 @@ Private Function SatirSay(prj As Object, ByVal adi As String, cm As Object) As L
     SatirSay = v
 End Function
 
-' "adet" satırlık metni modülün SONUNA ekler; hata olursa modülü yeniden alıp dener. Eklendiyse True.
-' Yer, her seferinde modülün o anki satır sayısından bulunur: satırlar hiçbir durumda araya girmez.
-Private Function SatirEkle(prj As Object, ByVal adi As String, cm As Object, _
-                           ByVal metin As String, ByVal adet As Long, ByVal asama As String) As Boolean
-    Dim once As Long, deneme As Long, v As Long
+' Metnin, sondaki boş satırlar sayılmadan satır sayısı
+Private Function DoluSatir(ByVal metin As String) As Long
+    Dim satir() As String, n As Long
     On Error Resume Next
-    once = SatirSay(prj, adi, cm)
-    If once < 0 Then Exit Function
-    For deneme = 1 To 4
-        Err.Clear
-        cm.InsertLines once + 1, metin
-        If Err.Number = 0 Then
-            SatirEkle = True
-            Exit Function
-        End If
-        HataYaz asama
-        DoEvents
-        Set cm = KodModulu(prj, adi)
-        v = SatirSay(prj, adi, cm)
-        If v = once + adet Then
-            SatirEkle = True                ' hata verdi ama yazmış
-            Exit Function
-        End If
-        If v <> once Then Exit Function     ' beklenmeyen durum: dokunma
-    Next deneme
-End Function
-
-' Modülden satır siler; hata olursa modülü yeniden alıp dener. Silindiyse True.
-Private Function SatirSil(prj As Object, ByVal adi As String, cm As Object, ByVal ilk As Long, ByVal adet As Long) As Boolean
-    Dim once As Long, deneme As Long, v As Long
-    On Error Resume Next
-    If adet <= 0 Then
-        SatirSil = True
-        Exit Function
-    End If
-    once = SatirSay(prj, adi, cm)
-    If once < 0 Then Exit Function
-    For deneme = 1 To 3
-        Err.Clear
-        cm.DeleteLines ilk, adet
-        If Err.Number = 0 Then
-            SatirSil = True
-            Exit Function
-        End If
-        HataYaz "eski kod silinirken"
-        DoEvents
-        Set cm = KodModulu(prj, adi)
-        v = SatirSay(prj, adi, cm)
-        If v = once - adet Then
-            SatirSil = True                 ' hata verdi ama silmiş
-            Exit Function
-        End If
-        If v <> once Then Exit Function     ' beklenmeyen durum: dokunma
-    Next deneme
-End Function
-
-' Bileşenin kodunu yenisiyle değiştirir.
-' Yeni kod önce eskisinin ALTINA, parça parça yazılır; tamamı yazılınca eskisi silinir. Böylece yazma
-' yarıda kalırsa yazılan kısım geri alınır ve eski kod yerinde durur (araç çalışmaya devam eder).
-' Bir çağrı hata verirse kod modülü yeniden alınıp kaldığı yerden sürdürülür: CorelDRAW, kodu
-' değişen projeyi sıfırlarken düzenleyici nesneleriyle bağlantıyı koparabiliyor.
-Private Function KodYaz(prj As Object, ByVal adi As String, ByVal kod As String) As Boolean
-    Dim satir() As String, n As Long, eski As Long, i As Long, j As Long, q As Long
-    Dim cm As Object, blok As String, v As Long, yazilir As Boolean
-
-    On Error Resume Next
-    sonHata = ""
-    satir = Split(kod, vbCrLf)
+    If Len(metin) = 0 Then Exit Function
+    satir = Split(metin, vbCrLf)
     n = UBound(satir) + 1
-    Do While n > 0                           ' sondaki boş satırlar yazılmaz
+    Do While n > 0
         If Len(Trim$(satir(n - 1))) > 0 Then Exit Do
         n = n - 1
     Loop
+    DoluSatir = n
+End Function
+
+' Modülü boşaltır; hata olursa modülü yeniden alıp dener. Modül boşsa True.
+Private Function Bosalt(prj As Object, ByVal adi As String, cm As Object) As Boolean
+    Dim deneme As Long, v As Long
+    On Error Resume Next
+    For deneme = 1 To 3
+        v = SatirSay(prj, adi, cm)
+        If v <= 0 Then Exit For
+        Err.Clear
+        cm.DeleteLines 1, v
+        If Err.Number <> 0 Then
+            HataYaz "kod silinirken"
+            Set cm = KodModulu(prj, adi)
+        End If
+    Next deneme
+    Bosalt = (SatirSay(prj, adi, cm) = 0)
+End Function
+
+' Bileşenin kodunu yenisiyle değiştirir: eski kod silinir, yenisi tek parça yazılır.
+' (Önceki kurulumlarda sorunsuz çalışan yol budur; kod parça parça yazılmaz.)
+' Yazma hata verirse kod modülü yeniden alınıp tekrar denenir; yine olmazsa eski kod geri konur
+' ki bileşen boş kalmasın.
+Private Function KodYaz(prj As Object, ByVal adi As String, ByVal kod As String) As Boolean
+    Dim cm As Object, n As Long, eski As Long, eskiKod As String
+    Dim v As Long, deneme As Long, aciklama As String
+
+    On Error Resume Next
+    sonHata = ""
+    n = DoluSatir(kod)
     If n = 0 Then
         sonHata = "yazılacak kod boş"
         Exit Function
@@ -290,63 +316,51 @@ Private Function KodYaz(prj As Object, ByVal adi As String, ByVal kod As String)
         Exit Function
     End If
 
-    ' Deneme satırı: modül hem yazdırıyor hem sildiriyor mu? (Yazdırıp sildirmeseydi yeni kod
-    ' eskisinin altında kalırdı; bu yüzden asıl koda başlamadan önce ikisi de denenir.)
-    yazilir = SatirEkle(prj, adi, cm, "' kurulum denemesi", 1, "deneme satırı yazılırken")
-    If yazilir Then yazilir = SatirSil(prj, adi, cm, eski + 1, 1)
-
-    i = 0                                    ' yeni koddan yazılmış satır sayısı
-    Do While yazilir And i < n
-        j = i + BLOK
-        If j > n Then j = n
-        ' Parça, satır devamının (" _") ortasında ya da boş satırla bitmesin
-        Do While j < n
-            If Right$(satir(j - 1), 2) <> " _" And Len(Trim$(satir(j - 1))) > 0 Then Exit Do
-            j = j + 1
-        Loop
-        blok = satir(i)
-        For q = i + 1 To j - 1
-            blok = blok & vbCrLf & satir(q)
-        Next q
-        If SatirEkle(prj, adi, cm, blok, j - i, "satır " & (i + 1) & " yazılırken") Then
-            i = j
-        Else
-            yazilir = False
+    If eski > 0 Then
+        eskiKod = cm.Lines(1, eski)
+        Gunluk adi & ": eski kod siliniyor (" & eski & " satır)"
+        If Not Bosalt(prj, adi, cm) Then
+            If sonHata = "" Then sonHata = "eski kod silinemedi"
+            Exit Function                    ' silinemedi: eski kod yerinde
         End If
-    Loop
-
-    If i < n Then
-        ' Yarıda kaldı: yazılan kısım geri alınır
-        Set cm = KodModulu(prj, adi)
-        v = SatirSay(prj, adi, cm)
-        If v > eski Then SatirSil prj, adi, cm, eski + 1, v - eski
-        ' Modül zaten boşsa kod bir de tek parça olarak denenir
-        If eski = 0 Then
-            If SatirSay(prj, adi, cm) = 0 Then
-                Err.Clear
-                cm.AddFromString kod
-                If Err.Number = 0 Then
-                    KodYaz = True
-                Else
-                    v = SatirSay(prj, adi, cm)
-                    If v > 0 Then SatirSil prj, adi, cm, 1, v
-                End If
-                Err.Clear
-            End If
-        End If
-        Exit Function
     End If
 
-    ' Yeni kodun tamamı yazıldı: eski kod silinir
-    If eski > 0 Then
-        If Not SatirSil(prj, adi, cm, 1, eski) Then
-            ' Eskisi silinemedi: yeni yazılan geri alınır, eski kod kalır
-            v = SatirSay(prj, adi, cm)
-            If v = eski + n Then SatirSil prj, adi, cm, eski + 1, n
+    For deneme = 1 To 3
+        Gunluk adi & ": yeni kod yazılıyor (" & n & " satır, " & deneme & ". deneme)"
+        Err.Clear
+        cm.AddFromString kod
+        If Err.Number = 0 Then
+            KodYaz = True
             Exit Function
         End If
+        aciklama = Err.Description & " [" & Hex$(Err.Number) & "]"
+        HataYaz "kod yazılırken"
+        Gunluk adi & ": yazma hatası: " & aciklama
+        ' Kod düzenleyicisiyle bağlantı kopmuş olabilir: modül yeniden alınır
+        Set cm = KodModulu(prj, adi)
+        v = SatirSay(prj, adi, cm)
+        If v >= n Then
+            KodYaz = True                    ' hata verdi ama kodu yazmış
+            Exit Function
+        End If
+        If Not Bosalt(prj, adi, cm) Then Exit For        ' yarım yazılan temizlenemedi
+    Next deneme
+
+    ' Yazılamadı: eski kod geri konur
+    If Len(eskiKod) > 0 Then
+        If SatirSay(prj, adi, cm) = 0 Then
+            Err.Clear
+            cm.AddFromString eskiKod
+            If Err.Number = 0 Then
+                Gunluk adi & ": yeni kod yazılamadı, eski kod geri kondu"
+            Else
+                Set cm = KodModulu(prj, adi)
+                If SatirSay(prj, adi, cm) < DoluSatir(eskiKod) Then Bosalt prj, adi, cm
+                Gunluk adi & ": eski kod da geri konamadı"
+            End If
+            Err.Clear
+        End If
     End If
-    KodYaz = True
 End Function
 
 Private Sub BaslangicKur(prj As Object, ByVal kod As String)

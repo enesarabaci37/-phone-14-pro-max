@@ -54,19 +54,11 @@ Private Sub PencereAc(ByVal ad As String)
     End If
 End Sub
 
-' Açık kalmış Atölye Araçları pencerelerini kapatır (kurulum, kodu değiştirmeden önce çağırır)
-Public Sub PencereleriKapat()
-    Dim i As Long
-    On Error Resume Next
-    For i = UserForms.Count - 1 To 0 Step -1
-        Unload UserForms(i)
-    Next i
-End Sub
-
 ' ---- Araç düğmelerini baştan kur (elle çalıştırmak için) ----
 Public Sub AracCubuguKur()
     On Error Resume Next
     SaveSetting AYAR_UYG, "Kurulum", "cubuk", ""
+    SaveSetting AYAR_UYG, "Kurulum", "deneniyor", ""
     On Error GoTo 0
     DugmeleriKur False
 End Sub
@@ -99,13 +91,25 @@ Private Sub DugmeleriKur(ByVal sessiz As Boolean)
         ' düğmeler standart çubuğun sonuna eklenir
         cbs.Item(CUBUK_ADI).Delete
         Err.Clear
-        standartta = StandartaEkle(cbs)
+        ' Standart çubuğa ekleme denemesi yarıda kalırsa (CorelDRAW takılır ya da kapanırsa) sonraki
+        ' açılışta yeniden denenmez, ayrı çubuğa dönülür: açılışta takılıp kalma olmaz.
+        If GetSetting(AYAR_UYG, "Kurulum", "deneniyor", "") = "" Then
+            SaveSetting AYAR_UYG, "Kurulum", "deneniyor", "1"
+            Gunluk "standart çubuğa ekleniyor"
+            standartta = StandartaEkle(cbs)
+            Gunluk "standart çubuk: " & IIf(standartta, "eklendi", "eklenemedi")
+            SaveSetting AYAR_UYG, "Kurulum", "deneniyor", ""
+        Else
+            Gunluk "standart çubuk denemesi daha önce yarıda kalmış; yeniden denenmiyor"
+        End If
         If standartta Then
             SaveSetting AYAR_UYG, "Kurulum", "yer", "standart"
         Else
             ' Standart çubuğa eklenemedi: eskisi gibi ayrı çubuk kurulur
+            Gunluk "ayrı çubuk kuruluyor"
             CubukKur True
             SaveSetting AYAR_UYG, "Kurulum", "yer", "ayri"
+            Gunluk "ayrı çubuk adımı bitti"
         End If
         SaveSetting AYAR_UYG, "Kurulum", "cubuk", CUBUK_SURUM
         If Not sessiz Then
@@ -199,7 +203,9 @@ Private Function StandartaEkle(cbs As Object) As Boolean
         If ctl Is Nothing Then
             once = 0
             once = cb.Controls.Count
+            Gunluk "standart çubukta " & once & " düğme var; '" & makro & "' ekleniyor"
             Set ctl = cb.Controls.AddCustomButton(MAKRO_KATEGORI, PROJE & ".modAtolye." & makro)
+            Gunluk "ekleme çağrısı döndü"
             If ctl Is Nothing Then Exit Function
             ' Düğme gerçekten çubuğa girdi mi?
             sonra = 0
@@ -361,6 +367,19 @@ Private Sub ElleKurulumMesaji(ByVal neden As String)
            "Araçlar > Seçenekler > Özelleştirme > Komutlar" & vbCrLf & _
            "Açılır listeden 'Makrolar' seçin, 'modAtolye.Dizme' öğesini" & vbCrLf & _
            "üst bardaki bir araç çubuğuna sürükleyip bırakın.", vbExclamation, "Atölye Araçları"
+End Sub
+
+' Kurulum günlüğüne satır ekler. Yalnızca düğmelerin ilk kuruluşunda kullanılır; her adım
+' başlamadan önce yazılır ki CorelDRAW bir adımda takılırsa günlüğün son satırı yerini göstersin.
+Private Sub Gunluk(ByVal metin As String)
+    Dim f As Integer, k As String
+    On Error Resume Next
+    k = DosyaKlasoru()
+    If k = "" Then Exit Sub
+    f = FreeFile
+    Open k & "\kurulum_gunlugu.txt" For Append As #f
+    Print #f, Format$(Now, "hh:nn:ss") & "  düğme: " & metin
+    Close #f
 End Sub
 
 ' Programın dosyaları (simge, logo) için klasör:

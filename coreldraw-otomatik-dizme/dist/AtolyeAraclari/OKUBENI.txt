@@ -6,6 +6,7 @@ Kurulum CorelDRAW'un içinden yapılır (bir kez, 2 dakika).
 1. CorelDRAW'u KAPATIP YENİDEN AÇIN ve Otomatik Dizme düğmesine basmadan
    doğrudan kuruluma geçin. (Pencere o oturumda kullanıldıysa CorelDRAW,
    pencerenin kodunu değiştirtmeyebiliyor.)
+   Kurulum birkaç saniye sürer.
 
 2. Yeni BOŞ bir belge açın:  Dosya > Yeni  > Tamam
 
@@ -35,9 +36,14 @@ Program düğmesiz de açılır:  GlobalMacros > modAtolye > Dizme
 GÜNCELLEME: Yeni sürümün Kurulum.bas dosyasıyla aynı adımları tekrarlayın.
 Ön ayarlarınız korunur.
 
-"KURULUM TAMAMLANAMADI" ÇIKARSA: Yazılamayan parçanın önceki sürümü yerinde
-bırakılır, yani program eski hâliyle çalışmaya devam eder. CorelDRAW'u kapatıp
-açın ve düğmeye basmadan kurulumu yeniden çalıştırın.
+"KURULUM TAMAMLANAMADI" ÇIKARSA: CorelDRAW'u kapatıp açın ve düğmeye basmadan
+kurulumu yeniden çalıştırın.
+
+KURULUM TAKILIRSA (1 dakikadan uzun sürerse): Görev Yöneticisi'nden CorelDRAW'u
+kapatın. Kurulum her adımı şu dosyaya yazar; son satır takıldığı yeri gösterir:
+   D:\AtolyeAraclari\kurulum_gunlugu.txt
+   (D: yoksa  %AppData%\AtolyeAraclari\kurulum_gunlugu.txt)
+Bu dosyayı gönderin.
 
 GERÇEK ŞEKİL DİZME: Ayarlar > Dizme türü > "Gerçek şekil (iç içe)" seçilirse
 yuvarlak ve girintili nesneler birbirinin boşluğuna oturtulur. Program aynı işi
