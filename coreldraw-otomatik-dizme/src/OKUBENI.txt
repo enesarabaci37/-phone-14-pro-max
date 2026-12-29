@@ -20,11 +20,16 @@ Kurulum CorelDRAW'un içinden yapılır (bir kez, 2 dakika).
       Public Sub Kur()
    satırının içine bir kere tıklayın ve F5'e basın.
 
-7. "Kurulum tamamlandı" mesajı gelir, üst bara logolu düğme eklenir.
+7. "Kurulum tamamlandı" mesajı gelir. Otomatik Dizme düğmesi en üstteki standart
+   çubuğun sonuna ("Çalıştır"ın sağına) eklenir.
 
 8. Düzenleyiciyi kapatın. Boş belgeyi KAYDETMEDEN kapatın.
 
 Bundan sonra CorelDRAW her açıldığında düğme kendiliğinden gelir.
+
+DÜĞME GÖRÜNMÜYORSA: Araçlar > Betikler > Betik Çalıştır içinden
+   GlobalMacros > modAtolye > AracCubuguAyriKur   çalıştırın (düğmeyi ayrı bir çubuğa kurar).
+Program düğmesiz de açılır:  GlobalMacros > modAtolye > Dizme
 
 GÜNCELLEME: Yeni sürümün Kurulum.bas dosyasıyla aynı adımları tekrarlayın.
 Ön ayarlarınız korunur.

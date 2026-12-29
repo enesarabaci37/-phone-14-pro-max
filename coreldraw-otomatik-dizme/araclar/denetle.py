@@ -14,7 +14,7 @@ boolean byte integer long single double string variant object date currency coll
 YERLESIK = set('''abs int fix sqr round sgn rnd randomize timer now date time format cstr clng cint cdbl csng cbool cbyte cvar val str
 trim ltrim rtrim left right mid instr instrrev replace split join lcase ucase len space string chr chrw asc ascw
 isarray isempty isnull isnumeric isobject ismissing iif msgbox inputbox doevents err unload load loadpicture rgb
-getsetting savesetting deletesetting getallsettings environ dir filelen freefile lbound ubound array createobject getobject
+getsetting savesetting deletesetting getallsettings environ dir filelen freefile strcomp lbound ubound array createobject getobject
 application msforms vba typename vartype hex shape userform'''.split())
 # yalnızca izin verilen kitaplık sabitleri (tek tek elle doğrulanmış olmalı)
 SABIT = set('''vbcrlf vbmodeless vbexclamation vbinformation vbquestion vbyesno vbyes vbokcancel vbok vbdirectory vbtextcompare
