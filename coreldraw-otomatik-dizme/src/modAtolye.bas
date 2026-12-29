@@ -11,6 +11,7 @@ Option Explicit
 Private Const CUBUK_ADI As String = "Atölye Araçları"
 Private Const MAKRO_KATEGORI As String = "2cc24a3e-fe24-4708-9a74-9c75406eebcd"
 Private Const PROJE As String = "GlobalMacros"
+Private Const ARAC_SAYISI As Long = 1      ' çubuktaki araç (düğme) sayısı: bkz. AracBilgi
 
 ' ---- Araçlar ----
 Public Sub Dizme()
@@ -32,13 +33,67 @@ Public Sub AracCubuguOtomatik()
     If cb Is Nothing Then
         CubukKur True
     Else
-        If cb.Controls.Count = 0 Then
-            CubukKur True
-        Else
-            cb.Visible = True
-        End If
+        ' CorelDRAW yeniden açıldığında makro düğmelerinin simgesi ve adı varsayılana döner.
+        ' Çubuk yerinde bırakılır (kullanıcının koyduğu yer korunur), düğmeleri yeniden kurulur.
+        If Not DugmeleriYenile(cb) Then CubukKur True
+        cb.Visible = True
     End If
 End Sub
+
+' Çubuktaki araçlar. Yeni bir araç eklemek için ARAC_SAYISI artırılır ve buraya bir "Case" yazılır.
+Private Sub AracBilgi(ByVal i As Long, ByRef makro As String, ByRef baslik As String, _
+                      ByRef ipucu As String, ByRef ikonYolu As String)
+    Select Case i
+        Case 1
+            makro = "Dizme"
+            baslik = "Otomatik Dizme"
+            ipucu = "Otomatik Dizme (Nesting): seçili nesneleri malzemeye en az fire ile dizer"
+            ikonYolu = IkonYaz("dizme.ico", IkonDizme())
+    End Select
+End Sub
+
+' Var olan çubuğun düğmelerini yeniler: önce silip yeniden eklemeyi dener (ilk kurulumdaki yol),
+' silinemiyorsa düğmelerin adını ve simgesini yerinde yeniden uygular. Çubuk boş kalırsa False
+' döner (o zaman çubuk baştan kurulur).
+Private Function DugmeleriYenile(cb As Object) As Boolean
+    Dim i As Long, n As Long, ctl As Object
+    Dim makro As String, baslik As String, ipucu As String, ikonYolu As String
+    On Error Resume Next
+    n = cb.Controls.Count
+    If n = 0 Then Exit Function
+    For i = n To 1 Step -1
+        cb.Controls.Remove i
+    Next i
+    Err.Clear
+    If cb.Controls.Count = 0 Then
+        DugmeleriEkle cb
+        DugmeleriYenile = (cb.Controls.Count > 0)
+    Else
+        ' Silinemedi: düğmeler yerinde kalsın, yalnızca görünüşleri yenilensin
+        For i = 1 To ARAC_SAYISI
+            If i > cb.Controls.Count Then Exit For
+            Set ctl = Nothing
+            Set ctl = cb.Controls.Item(i)
+            If Not ctl Is Nothing Then
+                AracBilgi i, makro, baslik, ipucu, ikonYolu
+                DugmeSusle ctl, baslik, ipucu, ikonYolu
+            End If
+        Next i
+        DugmeleriYenile = True
+    End If
+End Function
+
+' Çubuğa bütün araçların düğmelerini ekler. Uyarı varsa metnini döndürür.
+Private Function DugmeleriEkle(cb As Object) As String
+    Dim i As Long, uyari As String, sonuc As String
+    Dim makro As String, baslik As String, ipucu As String, ikonYolu As String
+    For i = 1 To ARAC_SAYISI
+        AracBilgi i, makro, baslik, ipucu, ikonYolu
+        uyari = DugmeEkle(cb, makro, baslik, ipucu, ikonYolu)
+        If uyari <> "" And sonuc = "" Then sonuc = uyari
+    Next i
+    DugmeleriEkle = sonuc
+End Function
 
 Private Sub CubukKur(ByVal sessiz As Boolean)
     Dim cbs As Object, cb As Object, sonuc As String
@@ -60,8 +115,7 @@ Private Sub CubukKur(ByVal sessiz As Boolean)
         Exit Sub
     End If
 
-    sonuc = DugmeEkle(cb, "Dizme", "Otomatik Dizme", _
-                      "Otomatik Dizme (Nesting): seçili nesneleri malzemeye en az fire ile dizer", IkonYaz("dizme.ico", IkonDizme()))
+    sonuc = DugmeleriEkle(cb)
 
     On Error Resume Next
     cb.Visible = True
@@ -71,7 +125,9 @@ Private Sub CubukKur(ByVal sessiz As Boolean)
     If sonuc = "" Then
         MsgBox "'" & CUBUK_ADI & "' araç çubuğu eklendi." & vbCrLf & vbCrLf & _
                "Görmüyorsanız: Pencere > Araç Çubukları > " & CUBUK_ADI & vbCrLf & _
-               "Çubuğu fareyle tutup üst bardaki istediğiniz yere sürükleyebilirsiniz.", _
+               "Çubuk sıkışıp yalnızca » işareti görünüyorsa: Pencere > Araç Çubukları >" & vbCrLf & _
+               "'Araç Çubuklarını Kilitle' işaretini kaldırın, çubuğu solundaki noktalı tutamaktan" & vbCrLf & _
+               "tutup boş bir yere (ya da alt satıra) sürükleyin.", _
                vbInformation, "Atölye Araçları"
     Else
         MsgBox "Araç çubuğu eklendi fakat bir uyarı var:" & vbCrLf & sonuc, vbExclamation, "Atölye Araçları"
@@ -88,13 +144,21 @@ End Function
 
 Private Function DugmeEkle(cb As Object, ByVal makro As String, ByVal baslik As String, _
                            ByVal ipucu As String, ByVal ikonYolu As String) As String
-    Dim ctl As Object, simgeTamam As Boolean
+    Dim ctl As Object
     On Error Resume Next
     Set ctl = cb.Controls.AddCustomButton(MAKRO_KATEGORI, PROJE & ".modAtolye." & makro)
     If ctl Is Nothing Then
         DugmeEkle = "Düğme eklenemedi. Düğmeyi elle ekleyin (KURULUM.txt, Adım 4)."
         Exit Function
     End If
+    If Not DugmeSusle(ctl, baslik, ipucu, ikonYolu) Then DugmeEkle = "Simge yüklenemedi; düğme yazı ile görünecek."
+End Function
+
+' Düğmenin adını, ipucunu ve simgesini uygular. Simge uygulanabildiyse True döner.
+Private Function DugmeSusle(ctl As Object, ByVal baslik As String, ByVal ipucu As String, _
+                            ByVal ikonYolu As String) As Boolean
+    Dim simgeTamam As Boolean
+    On Error Resume Next
     ctl.Caption = baslik
     ctl.ToolTipText = ipucu
     ctl.Description = ipucu
@@ -108,7 +172,7 @@ Private Function DugmeEkle(cb As Object, ByVal makro As String, ByVal baslik As 
             simgeTamam = (Err.Number = 0)
         End If
     End If
-    If Not simgeTamam Then DugmeEkle = "Simge yüklenemedi; düğme yazı ile görünecek."
+    DugmeSusle = simgeTamam
 End Function
 
 Private Sub ElleKurulumMesaji(ByVal neden As String)

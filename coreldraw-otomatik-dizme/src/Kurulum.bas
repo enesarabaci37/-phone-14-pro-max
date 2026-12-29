@@ -200,6 +200,7 @@ Private Function K_modAtolye_1() As String
     s = s & "Private Const CUBUK_ADI As String = ""Atölye Araçları""" & vbCrLf
     s = s & "Private Const MAKRO_KATEGORI As String = ""2cc24a3e-fe24-4708-9a74-9c75406eebcd""" & vbCrLf
     s = s & "Private Const PROJE As String = ""GlobalMacros""" & vbCrLf
+    s = s & "Private Const ARAC_SAYISI As Long = 1      ' çubuktaki araç (düğme) sayısı: bkz. AracBilgi" & vbCrLf
     s = s & "" & vbCrLf
     s = s & "' ---- Araçlar ----" & vbCrLf
     s = s & "Public Sub Dizme()" & vbCrLf
@@ -221,13 +222,67 @@ Private Function K_modAtolye_1() As String
     s = s & "    If cb Is Nothing Then" & vbCrLf
     s = s & "        CubukKur True" & vbCrLf
     s = s & "    Else" & vbCrLf
-    s = s & "        If cb.Controls.Count = 0 Then" & vbCrLf
-    s = s & "            CubukKur True" & vbCrLf
-    s = s & "        Else" & vbCrLf
-    s = s & "            cb.Visible = True" & vbCrLf
-    s = s & "        End If" & vbCrLf
+    s = s & "        ' CorelDRAW yeniden açıldığında makro düğmelerinin simgesi ve adı varsayılana döner." & vbCrLf
+    s = s & "        ' Çubuk yerinde bırakılır (kullanıcının koyduğu yer korunur), düğmeleri yeniden kurulur." & vbCrLf
+    s = s & "        If Not DugmeleriYenile(cb) Then CubukKur True" & vbCrLf
+    s = s & "        cb.Visible = True" & vbCrLf
     s = s & "    End If" & vbCrLf
     s = s & "End Sub" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "' Çubuktaki araçlar. Yeni bir araç eklemek için ARAC_SAYISI artırılır ve buraya bir ""Case"" yazılır." & vbCrLf
+    s = s & "Private Sub AracBilgi(ByVal i As Long, ByRef makro As String, ByRef baslik As String, _" & vbCrLf
+    s = s & "                      ByRef ipucu As String, ByRef ikonYolu As String)" & vbCrLf
+    s = s & "    Select Case i" & vbCrLf
+    s = s & "        Case 1" & vbCrLf
+    s = s & "            makro = ""Dizme""" & vbCrLf
+    s = s & "            baslik = ""Otomatik Dizme""" & vbCrLf
+    s = s & "            ipucu = ""Otomatik Dizme (Nesting): seçili nesneleri malzemeye en az fire ile dizer""" & vbCrLf
+    s = s & "            ikonYolu = IkonYaz(""dizme.ico"", IkonDizme())" & vbCrLf
+    s = s & "    End Select" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "' Var olan çubuğun düğmelerini yeniler: önce silip yeniden eklemeyi dener (ilk kurulumdaki yol)," & vbCrLf
+    s = s & "' silinemiyorsa düğmelerin adını ve simgesini yerinde yeniden uygular. Çubuk boş kalırsa False" & vbCrLf
+    s = s & "' döner (o zaman çubuk baştan kurulur)." & vbCrLf
+    s = s & "Private Function DugmeleriYenile(cb As Object) As Boolean" & vbCrLf
+    s = s & "    Dim i As Long, n As Long, ctl As Object" & vbCrLf
+    s = s & "    Dim makro As String, baslik As String, ipucu As String, ikonYolu As String" & vbCrLf
+    s = s & "    On Error Resume Next" & vbCrLf
+    s = s & "    n = cb.Controls.Count" & vbCrLf
+    s = s & "    If n = 0 Then Exit Function" & vbCrLf
+    s = s & "    For i = n To 1 Step -1" & vbCrLf
+    s = s & "        cb.Controls.Remove i" & vbCrLf
+    s = s & "    Next i" & vbCrLf
+    s = s & "    Err.Clear" & vbCrLf
+    s = s & "    If cb.Controls.Count = 0 Then" & vbCrLf
+    s = s & "        DugmeleriEkle cb" & vbCrLf
+    s = s & "        DugmeleriYenile = (cb.Controls.Count > 0)" & vbCrLf
+    s = s & "    Else" & vbCrLf
+    s = s & "        ' Silinemedi: düğmeler yerinde kalsın, yalnızca görünüşleri yenilensin" & vbCrLf
+    s = s & "        For i = 1 To ARAC_SAYISI" & vbCrLf
+    s = s & "            If i > cb.Controls.Count Then Exit For" & vbCrLf
+    s = s & "            Set ctl = Nothing" & vbCrLf
+    s = s & "            Set ctl = cb.Controls.Item(i)" & vbCrLf
+    s = s & "            If Not ctl Is Nothing Then" & vbCrLf
+    s = s & "                AracBilgi i, makro, baslik, ipucu, ikonYolu" & vbCrLf
+    s = s & "                DugmeSusle ctl, baslik, ipucu, ikonYolu" & vbCrLf
+    s = s & "            End If" & vbCrLf
+    s = s & "        Next i" & vbCrLf
+    s = s & "        DugmeleriYenile = True" & vbCrLf
+    s = s & "    End If" & vbCrLf
+    s = s & "End Function" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "' Çubuğa bütün araçların düğmelerini ekler. Uyarı varsa metnini döndürür." & vbCrLf
+    s = s & "Private Function DugmeleriEkle(cb As Object) As String" & vbCrLf
+    s = s & "    Dim i As Long, uyari As String, sonuc As String" & vbCrLf
+    s = s & "    Dim makro As String, baslik As String, ipucu As String, ikonYolu As String" & vbCrLf
+    s = s & "    For i = 1 To ARAC_SAYISI" & vbCrLf
+    s = s & "        AracBilgi i, makro, baslik, ipucu, ikonYolu" & vbCrLf
+    s = s & "        uyari = DugmeEkle(cb, makro, baslik, ipucu, ikonYolu)" & vbCrLf
+    s = s & "        If uyari <> """" And sonuc = """" Then sonuc = uyari" & vbCrLf
+    s = s & "    Next i" & vbCrLf
+    s = s & "    DugmeleriEkle = sonuc" & vbCrLf
+    s = s & "End Function" & vbCrLf
     s = s & "" & vbCrLf
     s = s & "Private Sub CubukKur(ByVal sessiz As Boolean)" & vbCrLf
     s = s & "    Dim cbs As Object, cb As Object, sonuc As String" & vbCrLf
@@ -249,8 +304,7 @@ Private Function K_modAtolye_1() As String
     s = s & "        Exit Sub" & vbCrLf
     s = s & "    End If" & vbCrLf
     s = s & "" & vbCrLf
-    s = s & "    sonuc = DugmeEkle(cb, ""Dizme"", ""Otomatik Dizme"", _" & vbCrLf
-    s = s & "                      ""Otomatik Dizme (Nesting): seçili nesneleri malzemeye en az fire ile dizer"", IkonYaz(""dizme.ico"", IkonDizme()))" & vbCrLf
+    s = s & "    sonuc = DugmeleriEkle(cb)" & vbCrLf
     s = s & "" & vbCrLf
     s = s & "    On Error Resume Next" & vbCrLf
     s = s & "    cb.Visible = True" & vbCrLf
@@ -260,7 +314,9 @@ Private Function K_modAtolye_1() As String
     s = s & "    If sonuc = """" Then" & vbCrLf
     s = s & "        MsgBox ""'"" & CUBUK_ADI & ""' araç çubuğu eklendi."" & vbCrLf & vbCrLf & _" & vbCrLf
     s = s & "               ""Görmüyorsanız: Pencere > Araç Çubukları > "" & CUBUK_ADI & vbCrLf & _" & vbCrLf
-    s = s & "               ""Çubuğu fareyle tutup üst bardaki istediğiniz yere sürükleyebilirsiniz."", _" & vbCrLf
+    s = s & "               ""Çubuk sıkışıp yalnızca » işareti görünüyorsa: Pencere > Araç Çubukları >"" & vbCrLf & _" & vbCrLf
+    s = s & "               ""'Araç Çubuklarını Kilitle' işaretini kaldırın, çubuğu solundaki noktalı tutamaktan"" & vbCrLf & _" & vbCrLf
+    s = s & "               ""tutup boş bir yere (ya da alt satıra) sürükleyin."", _" & vbCrLf
     s = s & "               vbInformation, ""Atölye Araçları""" & vbCrLf
     s = s & "    Else" & vbCrLf
     s = s & "        MsgBox ""Araç çubuğu eklendi fakat bir uyarı var:"" & vbCrLf & sonuc, vbExclamation, ""Atölye Araçları""" & vbCrLf
@@ -277,13 +333,21 @@ Private Function K_modAtolye_1() As String
     s = s & "" & vbCrLf
     s = s & "Private Function DugmeEkle(cb As Object, ByVal makro As String, ByVal baslik As String, _" & vbCrLf
     s = s & "                           ByVal ipucu As String, ByVal ikonYolu As String) As String" & vbCrLf
-    s = s & "    Dim ctl As Object, simgeTamam As Boolean" & vbCrLf
+    s = s & "    Dim ctl As Object" & vbCrLf
     s = s & "    On Error Resume Next" & vbCrLf
     s = s & "    Set ctl = cb.Controls.AddCustomButton(MAKRO_KATEGORI, PROJE & "".modAtolye."" & makro)" & vbCrLf
     s = s & "    If ctl Is Nothing Then" & vbCrLf
     s = s & "        DugmeEkle = ""Düğme eklenemedi. Düğmeyi elle ekleyin (KURULUM.txt, Adım 4).""" & vbCrLf
     s = s & "        Exit Function" & vbCrLf
     s = s & "    End If" & vbCrLf
+    s = s & "    If Not DugmeSusle(ctl, baslik, ipucu, ikonYolu) Then DugmeEkle = ""Simge yüklenemedi; düğme yazı ile görünecek.""" & vbCrLf
+    s = s & "End Function" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "' Düğmenin adını, ipucunu ve simgesini uygular. Simge uygulanabildiyse True döner." & vbCrLf
+    s = s & "Private Function DugmeSusle(ctl As Object, ByVal baslik As String, ByVal ipucu As String, _" & vbCrLf
+    s = s & "                            ByVal ikonYolu As String) As Boolean" & vbCrLf
+    s = s & "    Dim simgeTamam As Boolean" & vbCrLf
+    s = s & "    On Error Resume Next" & vbCrLf
     s = s & "    ctl.Caption = baslik" & vbCrLf
     s = s & "    ctl.ToolTipText = ipucu" & vbCrLf
     s = s & "    ctl.Description = ipucu" & vbCrLf
@@ -297,7 +361,7 @@ Private Function K_modAtolye_1() As String
     s = s & "            simgeTamam = (Err.Number = 0)" & vbCrLf
     s = s & "        End If" & vbCrLf
     s = s & "    End If" & vbCrLf
-    s = s & "    If Not simgeTamam Then DugmeEkle = ""Simge yüklenemedi; düğme yazı ile görünecek.""" & vbCrLf
+    s = s & "    DugmeSusle = simgeTamam" & vbCrLf
     s = s & "End Function" & vbCrLf
     s = s & "" & vbCrLf
     s = s & "Private Sub ElleKurulumMesaji(ByVal neden As String)" & vbCrLf
@@ -469,6 +533,11 @@ Private Function K_modAtolye_1() As String
     s = s & "    s = s & ""FDFDFFFDFDFFFFFFFFFFFFFEFFFFFEE4E7B8C2C74FAAB116AFB90CAEB70CA7B10BA3AC0CA4AD0FA4AE0EA5AE0DA3AC0CA4AD0BA4AD0BA4AD0BA4AD0BA4AD0BA3AC0CA5AE0DA4AE0EA4AD0FA4AD0FA5AD0FA4AE0EA4AE0EA4AE0EA4AE0EA5AE0FA6AF10A5AF11A6AE12A6AE12A4AD0FA7B00BADB70CAFB90C""" & vbCrLf
     s = s & "    s = s & ""AAB216C1C753E0E3A9FAFAF2FFFFFFFFFFFFFEFEFCFEFEFDFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF0F0FCFBFBFAFFFFFFC4CA64B9C30DA4AD0DA4AD0EA4AE0EA3AC0CA4AD0BA4AD0BA4AD0BA4AD0BA4AD0BA4AD0BA4AC0CA4AE0EA4AD0FA4AD0DA5AF0BAAB30BADB70CAFB90CB0BA0CAFB90CAEB70C""" & vbCrLf
     s = s & "    s = s & ""ADB60CACB60CADB60CAEB70CAFB90CB0BA0CAFB90CADB70CAAB30BA5AE0BA6AE10A6AE12A3AC0CACB60CAEB70CB0B927D0D57EF1F2DBFFFFFFFFFFFFFFFFFFFFFFFFFEFEFFFEFEFFE5E5FB9294F66060EBF6F6F9FFFFFFD2D68CB1BB0FA5AE10A4AD0BA4AD0BA4AD0BA4AD0BA4AD0BA4AD0BA4AD0CA4AE0E""" & vbCrLf
+    K_modAtolye_1 = s
+End Function
+
+Private Function K_modAtolye_2() As String
+    Dim s As String
     s = s & "    s = s & ""A4AD0EA5AE0BACB50CB0B90CACB50CA7B114B2BA2FBEC350C9CE6ED2D688DADE9EDFE2ABE2E5B5E3E6B7E2E5B5DFE2ABDADE9ED3D789C9CE6FBEC552B3B931A8B116AAB40BB0B90CADB60CA5AE0BA5AE10A5AF0BAFB90CAAB215C9CF6AEEEFD4FEFEFDFFFFFEFEFEFFEFEFFC4F50E94A4BFF494AE9EDEDF9""" & vbCrLf
     s = s & "    s = s & ""FFFFFFDDE0A9AEB80CA5AE0FA4AD0BA4AD0BA4AD0BA4AD0BA4AD0BA3AC0CA4AD0BADB60CAFB80CA7B114B9C044D0D581E5E8B9F2F5E2FBFDFBFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFBFDFCF3F5E5E7EAC0D5D98CBEC652ABB41DACB60CAEB70C""" & vbCrLf
     s = s & "    s = s & ""A4AD0BA4AD0DB0B90CA6B016F6F7EAFEFEFEFFFFFFF2F2FD4D4FE94748EC4445EADCDCF8FFFFFFE9EBCBA8B10BA3AC0CA4AD0BA4AD0BA4AD0BA4AD0BA3AC0CA9B30BA6AF0FBDC54CDBDF9EF1F4DFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFDF9FCF9F5FBF8F4FAF7F4FAF7F8FCF9""" & vbCrLf
@@ -484,11 +553,6 @@ Private Function K_modAtolye_1() As String
     s = s & "    s = s & ""2ABEA32AC1A52BC2A62BC3A72BC2A72AC1A62ABFA429BCA128B79D2BB79C2AB69E29B59C28B69C28B69C28B69C28B69C29B69C28B79D2BB79EE2F5F1FFFFFFFDFEFEFFFFFFFEFEFFFEFEFF6363EA4647F24344E84546EBE0E0F9FEFEFEF7F8F0AAB21CA7B00BA3AC0CA4AD0BA4AD0BA4AD0BA5AE0DAAB30D""" & vbCrLf
     s = s & "    s = s & ""E8ECCAFFFFFFC9ECE42ABEA32AB79E2BB79C2AB79C29BA9F2AC1A62BC2A729B99E3ABBA350C3AF65C8B872CEBF7ACFC076CDBF6CCDBC5BC6B344BFA92CB89E2AC0A42BC3A729B99E28B59B28B69C28B69C28B69C2AB79D29BCA247BFAAFCFEFEFFFFFFFEFEFEFFFFFFFCFCFFFFFFFF8B8CF04849F9494AEA""" & vbCrLf
     s = s & "    s = s & ""4849FAA0A1F3FFFFFFFFFFFFC8CE6FB0B90CA4AD0FA4AD0BA4AD0BA4AD0BA4AE0EACB50CB6BD3FFDFEFEFFFFFF7CD0C12CC6AA2ABDA22AC0A53BBDA56FCFBEA8E2D7D4F0EBF3FCF9FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF8FCFCE2F4F2BCE9E086D7C837BCA329B89E29B59B28B69C28B69C""" & vbCrLf
-    K_modAtolye_1 = s
-End Function
-
-Private Function K_modAtolye_2() As String
-    Dim s As String
     s = s & "    s = s & ""2AB69E2BC2A673CFBDFFFFFFFDFFFEFFFFFFFFFFFFFCFCFFFFFFFFBABBF64748F84748E84546F15A5BE9FAFAFDFEFEFFEEF0D5A7B20EA6AF0DA4AD0BA4AD0BA4AD0BA4AD0BA3AD0EB0B90CD1D68BFFFFFFF4FAF754C6B163CCB9B7E7DEEFF9F7FFFFFFFFFFFFFFFFFFFFFFFFEDEDFDDFE1FBD9DBF9D8DAF8""" & vbCrLf
     s = s & "    s = s & ""DDE0FAE9EBFCF7F8FEFFFFFFFFFFFFFFFFFFFFFFFF55C4B02ABEA32BB79C28B69C28B69C2AB69E2BC2A6ACE2D8FFFFFFFCFEFDFFFFFFFFFFFFFDFDFFFFFFFFE8E8FC4647EA4344EA4445E74748F6C2C3F6FFFFFFFFFFFFBEC557AEB80CA5AD0FA4AD0BA4AD0BA4AD0BA4AD0CA6B00EABB40EE7E9C3FFFFFF""" & vbCrLf
     s = s & "    s = s & ""F8FBF8FFFFFFFFFFFFFFFFFFFCFEFEFAFCFEFCFEFE9A9BF24F50F74647E94445EC4445EC4344E94A4BEA585AEC7272F6CFD1F7FDFEFEEEF8F737BAA229BA9F29B59B28B69C28B69C28B79D2BB79FE2F5F1FFFFFFFDFEFEFFFFFFFFFFFFFFFFFFFDFDFFFFFFFF6C6CEB4647F44747EA4647F56E6EECFFFFFF""" & vbCrLf
