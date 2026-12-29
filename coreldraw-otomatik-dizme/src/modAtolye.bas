@@ -12,6 +12,10 @@ Private Const CUBUK_ADI As String = "Atölye Araçları"
 Private Const MAKRO_KATEGORI As String = "2cc24a3e-fe24-4708-9a74-9c75406eebcd"
 Private Const PROJE As String = "GlobalMacros"
 Private Const ARAC_SAYISI As Long = 1      ' çubuktaki araç (düğme) sayısı: bkz. AracBilgi
+Private Const AYAR_UYG As String = "AtolyeAraclari"
+' Çubuğun kuruluş sürümü. Değeri değişince çubuk bir kez silinip baştan kurulur (konumu sıfırlanır);
+' aynı kaldıkça çubuğa dokunulmaz, yalnızca düğmelerin adı ve simgesi yenilenir.
+Private Const CUBUK_SURUM As String = "3"
 
 ' ---- Araçlar ----
 Public Sub Dizme()
@@ -25,18 +29,28 @@ End Sub
 
 ' ---- CorelDRAW açılırken otomatik çağrılır (ThisMacroStorage) ----
 Public Sub AracCubuguOtomatik()
-    Dim cbs As Object, cb As Object
+    Dim cbs As Object, cb As Object, n As Long
     On Error Resume Next
     Set cbs = CubukListesi()
     If cbs Is Nothing Then Exit Sub
     Set cb = cbs.Item(CUBUK_ADI)
     If cb Is Nothing Then
         CubukKur True
+    ElseIf GetSetting(AYAR_UYG, "Kurulum", "cubuk", "") <> CUBUK_SURUM Then
+        ' Önceki sürümün kurduğu çubuk bir kez silinip temiz olarak baştan kurulur
+        CubukKur True
     Else
-        ' CorelDRAW yeniden açıldığında makro düğmelerinin simgesi ve adı varsayılana döner.
-        ' Çubuk yerinde bırakılır (kullanıcının koyduğu yer korunur), düğmeleri yeniden kurulur.
-        If Not DugmeleriYenile(cb) Then CubukKur True
-        cb.Visible = True
+        n = 0
+        n = cb.Controls.Count
+        If n = 0 Then
+            CubukKur True
+        Else
+            ' CorelDRAW yeniden açıldığında makro düğmelerinin simgesi ve adı varsayılana döner.
+            ' Çubuğun kendisine ve düğmelerine dokunulmaz (silme / yeniden ekleme yok);
+            ' yalnızca ad ve simge yeniden uygulanır.
+            DugmeleriYenile cb
+            cb.Visible = True
+        End If
     End If
 End Sub
 
@@ -52,36 +66,24 @@ Private Sub AracBilgi(ByVal i As Long, ByRef makro As String, ByRef baslik As St
     End Select
 End Sub
 
-' Var olan çubuğun düğmelerini yeniler: önce silip yeniden eklemeyi dener (ilk kurulumdaki yol),
-' silinemiyorsa düğmelerin adını ve simgesini yerinde yeniden uygular. Çubuk boş kalırsa False
-' döner (o zaman çubuk baştan kurulur).
-Private Function DugmeleriYenile(cb As Object) As Boolean
-    Dim i As Long, n As Long, ctl As Object
+' Var olan çubuğun düğmelerinin adını ve simgesini yerinde yeniden uygular. Düğmeler silinmez.
+' Yeni sürümde eklenmiş bir araç çubukta yoksa sona eklenir.
+Private Sub DugmeleriYenile(cb As Object)
+    Dim i As Long, n As Long, ctl As Object, uyari As String
     Dim makro As String, baslik As String, ipucu As String, ikonYolu As String
     On Error Resume Next
     n = cb.Controls.Count
-    If n = 0 Then Exit Function
-    For i = n To 1 Step -1
-        cb.Controls.Remove i
-    Next i
-    Err.Clear
-    If cb.Controls.Count = 0 Then
-        DugmeleriEkle cb
-        DugmeleriYenile = (cb.Controls.Count > 0)
-    Else
-        ' Silinemedi: düğmeler yerinde kalsın, yalnızca görünüşleri yenilensin
-        For i = 1 To ARAC_SAYISI
-            If i > cb.Controls.Count Then Exit For
+    For i = 1 To ARAC_SAYISI
+        AracBilgi i, makro, baslik, ipucu, ikonYolu
+        If i <= n Then
             Set ctl = Nothing
             Set ctl = cb.Controls.Item(i)
-            If Not ctl Is Nothing Then
-                AracBilgi i, makro, baslik, ipucu, ikonYolu
-                DugmeSusle ctl, baslik, ipucu, ikonYolu
-            End If
-        Next i
-        DugmeleriYenile = True
-    End If
-End Function
+            If Not ctl Is Nothing Then DugmeSusle ctl, baslik, ipucu, ikonYolu
+        Else
+            uyari = DugmeEkle(cb, makro, baslik, ipucu, ikonYolu)
+        End If
+    Next i
+End Sub
 
 ' Çubuğa bütün araçların düğmelerini ekler. Uyarı varsa metnini döndürür.
 Private Function DugmeleriEkle(cb As Object) As String
@@ -119,6 +121,7 @@ Private Sub CubukKur(ByVal sessiz As Boolean)
 
     On Error Resume Next
     cb.Visible = True
+    SaveSetting AYAR_UYG, "Kurulum", "cubuk", CUBUK_SURUM
     On Error GoTo 0
 
     If sessiz Then Exit Sub
@@ -220,7 +223,14 @@ Private Function IkonYaz(ByVal dosyaAdi As String, ByVal hx As String) As String
     klasor = DosyaKlasoru()
     If klasor = "" Then GoTo Hata
     yol = klasor & "\" & dosyaAdi
-    If Dir$(yol) <> "" Then Kill yol
+    If Dir$(yol) <> "" Then
+        ' Dosya zaten yerindeyse yeniden yazılmaz (CorelDRAW simgeyi kullanıyor olabilir)
+        If FileLen(yol) = Len(hx) \ 2 Then
+            IkonYaz = yol
+            Exit Function
+        End If
+        Kill yol
+    End If
     ReDim b(0 To Len(hx) \ 2 - 1)
     For i = 0 To UBound(b)
         b(i) = CByte("&H" & Mid$(hx, i * 2 + 1, 2))
