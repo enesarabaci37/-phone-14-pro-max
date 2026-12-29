@@ -18,7 +18,7 @@ Private gunlukYolu As String
 Private basla As Single
 
 Public Sub Kur()
-    Dim vbeObj As Object, prj As Object, kaydet As Object, formAdi As String
+    Dim vbeObj As Object, prj As Object, kaydet As Object, formAdi As String, dugme As String
 
     rapor = ""
     hataVar = False
@@ -61,14 +61,17 @@ Public Sub Kur()
     ' Araç düğmesi (kod yazılıp kaydedildikten sonra, en son)
     If Not hataVar Then
         Gunluk "Araç düğmesi kuruluyor"
+        SaveSetting AYAR_UYG, "Kurulum", "dugmeDurumu", ""
         Err.Clear
-        Application.GMSManager.RunMacro PROJE, "modAtolye.AracCubuguOtomatik"
+        Application.GMSManager.RunMacro PROJE, "modAtolye.AracCubuguKurulum"
         If Err.Number <> 0 Then
             rapor = rapor & "• Araç düğmesi otomatik eklenemedi (" & Err.Description & ")." & vbCrLf & _
                     "  Araçlar > Betikler > Betikler > GlobalMacros > modAtolye > AracCubuguKur ile ekleyin." & vbCrLf
             Err.Clear
         Else
-            rapor = rapor & "• Araç düğmesi hazır." & vbCrLf
+            dugme = GetSetting(AYAR_UYG, "Kurulum", "dugmeDurumu", "")
+            If dugme = "" Then dugme = "durum okunamadı"
+            rapor = rapor & "• Araç düğmesi: " & dugme & "." & vbCrLf
         End If
         Gunluk "Araç düğmesi adımı bitti"
     End If
@@ -84,7 +87,8 @@ Public Sub Kur()
         Gunluk "Kurulum tamamlandı"
         MsgBox "Kurulum tamamlandı (" & Format$(GecenSure(), "0") & " sn)." & vbCrLf & vbCrLf & rapor & vbCrLf & _
                "Bu boş belgeyi KAYDETMEDEN kapatabilirsiniz." & vbCrLf & _
-               "Kullanım: nesneleri seçin, üst bardaki Otomatik Dizme düğmesine basın.", _
+               "Kullanım: nesneleri seçin, Otomatik Dizme düğmesine basın." & vbCrLf & _
+               "Düğmeyi taşımak için: Alt tuşunu basılı tutup düğmeyi istediğiniz çubuğa sürükleyin.", _
                vbInformation, "Atölye Araçları - Kurulum"
     End If
 End Sub

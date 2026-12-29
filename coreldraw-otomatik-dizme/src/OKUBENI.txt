@@ -22,15 +22,23 @@ Kurulum CorelDRAW'un içinden yapılır (bir kez, 2 dakika).
       Public Sub Kur()
    satırının içine bir kere tıklayın ve F5'e basın.
 
-7. "Kurulum tamamlandı" mesajı gelir. Otomatik Dizme düğmesi en üstteki standart
-   çubuğun sonuna ("Çalıştır"ın sağına) eklenir.
+7. "Kurulum tamamlandı" mesajı gelir; mesajda düğmenin hangi çubukta olduğu da yazar.
+   Düğme ilk kurulumda "Atölye Araçları" adlı kendi çubuğuna konur.
 
 8. Düzenleyiciyi kapatın. Boş belgeyi KAYDETMEDEN kapatın.
 
-Bundan sonra CorelDRAW her açıldığında düğme kendiliğinden gelir.
+Bundan sonra CorelDRAW her açıldığında düğmenin adı ve simgesi kendiliğinden gelir.
+
+DÜĞMENİN YERİ: "Atölye Araçları" çubuğu başka bir çubukla aynı satıra konunca yalnızca
+» işareti olarak görünür. İki yol var:
+  a) Çubuğu, solundaki noktalı tutamaktan tutup boş bir satıra sürükleyin.
+  b) Düğmenin kendisini taşıyın: Alt tuşunu basılı tutup düğmeyi istediğiniz çubuğa
+     (örneğin "Çalıştır"ın sağına ya da eCut simgelerinin yanına) sürükleyip bırakın.
+     Düğme nereye taşınırsa taşınsın program onu bulur; adı ve simgesi her açılışta
+     yeniden uygulanır. Boş kalan "Atölye Araçları" çubuğu bir sonraki açılışta gizlenir.
 
 DÜĞME GÖRÜNMÜYORSA: Araçlar > Betikler > Betik Çalıştır içinden
-   GlobalMacros > modAtolye > AracCubuguAyriKur   çalıştırın (düğmeyi ayrı bir çubuğa kurar).
+   GlobalMacros > modAtolye > AracCubuguKur   çalıştırın.
 Program düğmesiz de açılır:  GlobalMacros > modAtolye > Dizme
 
 GÜNCELLEME: Yeni sürümün Kurulum.bas dosyasıyla aynı adımları tekrarlayın.

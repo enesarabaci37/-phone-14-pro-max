@@ -18,7 +18,7 @@ Private gunlukYolu As String
 Private basla As Single
 
 Public Sub Kur()
-    Dim vbeObj As Object, prj As Object, kaydet As Object, formAdi As String
+    Dim vbeObj As Object, prj As Object, kaydet As Object, formAdi As String, dugme As String
 
     rapor = ""
     hataVar = False
@@ -61,14 +61,17 @@ Public Sub Kur()
     ' Araç düğmesi (kod yazılıp kaydedildikten sonra, en son)
     If Not hataVar Then
         Gunluk "Araç düğmesi kuruluyor"
+        SaveSetting AYAR_UYG, "Kurulum", "dugmeDurumu", ""
         Err.Clear
-        Application.GMSManager.RunMacro PROJE, "modAtolye.AracCubuguOtomatik"
+        Application.GMSManager.RunMacro PROJE, "modAtolye.AracCubuguKurulum"
         If Err.Number <> 0 Then
             rapor = rapor & "• Araç düğmesi otomatik eklenemedi (" & Err.Description & ")." & vbCrLf & _
                     "  Araçlar > Betikler > Betikler > GlobalMacros > modAtolye > AracCubuguKur ile ekleyin." & vbCrLf
             Err.Clear
         Else
-            rapor = rapor & "• Araç düğmesi hazır." & vbCrLf
+            dugme = GetSetting(AYAR_UYG, "Kurulum", "dugmeDurumu", "")
+            If dugme = "" Then dugme = "durum okunamadı"
+            rapor = rapor & "• Araç düğmesi: " & dugme & "." & vbCrLf
         End If
         Gunluk "Araç düğmesi adımı bitti"
     End If
@@ -84,7 +87,8 @@ Public Sub Kur()
         Gunluk "Kurulum tamamlandı"
         MsgBox "Kurulum tamamlandı (" & Format$(GecenSure(), "0") & " sn)." & vbCrLf & vbCrLf & rapor & vbCrLf & _
                "Bu boş belgeyi KAYDETMEDEN kapatabilirsiniz." & vbCrLf & _
-               "Kullanım: nesneleri seçin, üst bardaki Otomatik Dizme düğmesine basın.", _
+               "Kullanım: nesneleri seçin, Otomatik Dizme düğmesine basın." & vbCrLf & _
+               "Düğmeyi taşımak için: Alt tuşunu basılı tutup düğmeyi istediğiniz çubuğa sürükleyin.", _
                vbInformation, "Atölye Araçları - Kurulum"
     End If
 End Sub
@@ -453,23 +457,23 @@ Private Function K_modAtolye_1() As String
     s = s & "Option Explicit" & vbCrLf
     s = s & "" & vbCrLf
     s = s & "'=====================================================================" & vbCrLf
-    s = s & "'  ATÖLYE ARAÇLARI - Başlatıcı ve araç düğmelerinin kurulumu" & vbCrLf
+    s = s & "'  ATÖLYE ARAÇLARI - Başlatıcı ve araç düğmelerinin bakımı" & vbCrLf
     s = s & "'  - Dizme          : Otomatik Dizme penceresini açar" & vbCrLf
-    s = s & "'  - AracCubuguKur  : araç düğmelerini CorelDRAW'un standart çubuğunun sonuna ekler" & vbCrLf
-    s = s & "'  Her aracın kendi düğmesi ve kendi simgesi vardır (bkz. AracBilgi)." & vbCrLf
+    s = s & "'  - AracCubuguKur  : araç düğmelerini bulur, adını ve simgesini uygular, eksikse ekler" & vbCrLf
+    s = s & "'  Her aracın kendi düğmesi ve kendi simgesi vardır (bkz. AracAdlari, AracBilgi)." & vbCrLf
     s = s & "'" & vbCrLf
-    s = s & "'  Düğmeler ayrı bir çubuğa değil standart çubuğa eklenir: betikle kurulan ayrı çubuk, başka bir" & vbCrLf
-    s = s & "'  çubukla aynı satırı paylaşınca yer olsa bile yalnızca » işareti olarak görünüyor." & vbCrLf
+    s = s & "'  Düğmeler ilk kurulumda ""Atölye Araçları"" çubuğuna konur. Bu çubuk başka bir çubukla aynı satırı" & vbCrLf
+    s = s & "'  paylaşınca yalnızca » işareti olarak görünüyor; bu yüzden ya kendi satırında durur ya da kullanıcı" & vbCrLf
+    s = s & "'  düğmeyi Alt tuşuyla sürükleyip istediği çubuğa taşır. Düğme nereye taşınırsa taşınsın bulunur." & vbCrLf
+    s = s & "'  (Düğmeyi kodla standart çubuğa eklemek denendi; CorelDRAW 2023'te düğme görünmedi.)" & vbCrLf
     s = s & "'=====================================================================" & vbCrLf
     s = s & "" & vbCrLf
     s = s & "Private Const CUBUK_ADI As String = ""Atölye Araçları""" & vbCrLf
     s = s & "Private Const MAKRO_KATEGORI As String = ""2cc24a3e-fe24-4708-9a74-9c75406eebcd""" & vbCrLf
     s = s & "Private Const PROJE As String = ""GlobalMacros""" & vbCrLf
-    s = s & "Private Const ARAC_SAYISI As Long = 1      ' çubuktaki araç (düğme) sayısı: bkz. AracBilgi" & vbCrLf
+    s = s & "Private Const ARAC_SAYISI As Long = 1      ' araç (düğme) sayısı: bkz. AracAdlari" & vbCrLf
     s = s & "Private Const AYAR_UYG As String = ""AtolyeAraclari""" & vbCrLf
-    s = s & "' Düğmelerin kuruluş sürümü. Değeri değişince düğmeler bir kez baştan kurulur;" & vbCrLf
-    s = s & "' aynı kaldıkça hiçbir şey silinip eklenmez, yalnızca düğmelerin adı ve simgesi yenilenir." & vbCrLf
-    s = s & "Private Const CUBUK_SURUM As String = ""4""" & vbCrLf
+    s = s & "Private gunlukAcik As Boolean" & vbCrLf
     s = s & "" & vbCrLf
     s = s & "' ---- Araçlar ----" & vbCrLf
     s = s & "Public Sub Dizme()" & vbCrLf
@@ -505,22 +509,12 @@ Private Function K_modAtolye_1() As String
     s = s & "    End If" & vbCrLf
     s = s & "End Sub" & vbCrLf
     s = s & "" & vbCrLf
-    s = s & "' ---- Araç düğmelerini baştan kur (elle çalıştırmak için) ----" & vbCrLf
+    s = s & "' ---- Araç düğmelerini bul / yenile / eksikse ekle (elle çalıştırmak için) ----" & vbCrLf
     s = s & "Public Sub AracCubuguKur()" & vbCrLf
     s = s & "    On Error Resume Next" & vbCrLf
-    s = s & "    SaveSetting AYAR_UYG, ""Kurulum"", ""cubuk"", """"" & vbCrLf
-    s = s & "    SaveSetting AYAR_UYG, ""Kurulum"", ""deneniyor"", """"" & vbCrLf
+    s = s & "    SaveSetting AYAR_UYG, ""Kurulum"", ""tarama"", """"" & vbCrLf
     s = s & "    On Error GoTo 0" & vbCrLf
     s = s & "    DugmeleriKur False" & vbCrLf
-    s = s & "End Sub" & vbCrLf
-    s = s & "" & vbCrLf
-    s = s & "' ---- Düğmeleri standart çubuk yerine ayrı bir ""Atölye Araçları"" çubuğuna kur ----" & vbCrLf
-    s = s & "' (Standart çubukta düğme görünmüyorsa elle çalıştırılır.)" & vbCrLf
-    s = s & "Public Sub AracCubuguAyriKur()" & vbCrLf
-    s = s & "    CubukKur False" & vbCrLf
-    s = s & "    On Error Resume Next" & vbCrLf
-    s = s & "    SaveSetting AYAR_UYG, ""Kurulum"", ""yer"", ""ayri""" & vbCrLf
-    s = s & "    SaveSetting AYAR_UYG, ""Kurulum"", ""cubuk"", CUBUK_SURUM" & vbCrLf
     s = s & "End Sub" & vbCrLf
     s = s & "" & vbCrLf
     s = s & "' ---- CorelDRAW açılırken otomatik çağrılır (ThisMacroStorage) ----" & vbCrLf
@@ -528,247 +522,229 @@ Private Function K_modAtolye_1() As String
     s = s & "    DugmeleriKur True" & vbCrLf
     s = s & "End Sub" & vbCrLf
     s = s & "" & vbCrLf
+    s = s & "' ---- Kurulum çağırır: aynı iş, yapılanlar kurulum günlüğüne de yazılır ----" & vbCrLf
+    s = s & "Public Sub AracCubuguKurulum()" & vbCrLf
+    s = s & "    On Error Resume Next" & vbCrLf
+    s = s & "    SaveSetting AYAR_UYG, ""Kurulum"", ""tarama"", """"" & vbCrLf
+    s = s & "    On Error GoTo 0" & vbCrLf
+    s = s & "    gunlukAcik = True" & vbCrLf
+    s = s & "    DugmeleriKur True" & vbCrLf
+    s = s & "    gunlukAcik = False" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "' Araç düğmelerini hangi çubukta olursa olsun bulur; adını, ipucunu ve simgesini uygular." & vbCrLf
+    s = s & "' Hiçbir çubukta düğmesi olmayan araç ""Atölye Araçları"" çubuğuna eklenir." & vbCrLf
+    s = s & "'" & vbCrLf
+    s = s & "' Neden böyle: CorelDRAW her açılışta makro düğmelerini varsayılan görünüme (genel simge," & vbCrLf
+    s = s & "' ""modAtolye.Dizme"" adı) döndürür. Düğme, kullanıcı tarafından başka bir çubuğa taşınmış olabilir" & vbCrLf
+    s = s & "' (Alt tuşu basılıyken sürükleyerek); bu yüzden yalnızca kendi çubuğumuza bakmak yetmez." & vbCrLf
+    s = s & "' Hiçbir düğme silinmez, hiçbir çubuk silinip yeniden kurulmaz." & vbCrLf
     s = s & "Private Sub DugmeleriKur(ByVal sessiz As Boolean)" & vbCrLf
-    s = s & "    Dim cbs As Object, cb As Object, n As Long, standartta As Boolean" & vbCrLf
+    s = s & "    Dim cbs As Object, cb As Object, i As Long, n As Long, eksik As Boolean, uyari As String" & vbCrLf
+    s = s & "    Dim bulunan() As Long, yerler As String, durum As String" & vbCrLf
+    s = s & "    Dim makro As String, baslik As String, ipucu As String, ikonYolu As String" & vbCrLf
+    s = s & "" & vbCrLf
     s = s & "    On Error Resume Next" & vbCrLf
     s = s & "    Set cbs = CubukListesi()" & vbCrLf
     s = s & "    If cbs Is Nothing Then" & vbCrLf
+    s = s & "        DurumYaz ""araç çubukları listesine erişilemedi""" & vbCrLf
     s = s & "        If Not sessiz Then ElleKurulumMesaji ""Araç çubukları listesine erişilemedi.""" & vbCrLf
     s = s & "        Exit Sub" & vbCrLf
     s = s & "    End If" & vbCrLf
+    s = s & "    ReDim bulunan(1 To ARAC_SAYISI)" & vbCrLf
     s = s & "" & vbCrLf
-    s = s & "    If GetSetting(AYAR_UYG, ""Kurulum"", ""cubuk"", """") <> CUBUK_SURUM Then" & vbCrLf
-    s = s & "        ' Bu sürümün ilk çalışması: önceki sürümlerin ayrı çubuğu kaldırılır," & vbCrLf
-    s = s & "        ' düğmeler standart çubuğun sonuna eklenir" & vbCrLf
-    s = s & "        cbs.Item(CUBUK_ADI).Delete" & vbCrLf
-    s = s & "        Err.Clear" & vbCrLf
-    s = s & "        ' Standart çubuğa ekleme denemesi yarıda kalırsa (CorelDRAW takılır ya da kapanırsa) sonraki" & vbCrLf
-    s = s & "        ' açılışta yeniden denenmez, ayrı çubuğa dönülür: açılışta takılıp kalma olmaz." & vbCrLf
-    s = s & "        If GetSetting(AYAR_UYG, ""Kurulum"", ""deneniyor"", """") = """" Then" & vbCrLf
-    s = s & "            SaveSetting AYAR_UYG, ""Kurulum"", ""deneniyor"", ""1""" & vbCrLf
-    s = s & "            Gunluk ""standart çubuğa ekleniyor""" & vbCrLf
-    s = s & "            standartta = StandartaEkle(cbs)" & vbCrLf
-    s = s & "            Gunluk ""standart çubuk: "" & IIf(standartta, ""eklendi"", ""eklenemedi"")" & vbCrLf
-    s = s & "            SaveSetting AYAR_UYG, ""Kurulum"", ""deneniyor"", """"" & vbCrLf
-    s = s & "        Else" & vbCrLf
-    s = s & "            Gunluk ""standart çubuk denemesi daha önce yarıda kalmış; yeniden denenmiyor""" & vbCrLf
-    s = s & "        End If" & vbCrLf
-    s = s & "        If standartta Then" & vbCrLf
-    s = s & "            SaveSetting AYAR_UYG, ""Kurulum"", ""yer"", ""standart""" & vbCrLf
-    s = s & "        Else" & vbCrLf
-    s = s & "            ' Standart çubuğa eklenemedi: eskisi gibi ayrı çubuk kurulur" & vbCrLf
-    s = s & "            Gunluk ""ayrı çubuk kuruluyor""" & vbCrLf
-    s = s & "            CubukKur True" & vbCrLf
-    s = s & "            SaveSetting AYAR_UYG, ""Kurulum"", ""yer"", ""ayri""" & vbCrLf
-    s = s & "            Gunluk ""ayrı çubuk adımı bitti""" & vbCrLf
-    s = s & "        End If" & vbCrLf
-    s = s & "        SaveSetting AYAR_UYG, ""Kurulum"", ""cubuk"", CUBUK_SURUM" & vbCrLf
-    s = s & "        If Not sessiz Then" & vbCrLf
-    s = s & "            If standartta Then" & vbCrLf
-    s = s & "                MsgBox ""Araç düğmeleri standart çubuğun sonuna eklendi."", vbInformation, ""Atölye Araçları""" & vbCrLf
-    s = s & "            Else" & vbCrLf
-    s = s & "                MsgBox ""Düğmeler standart çubuğa eklenemedi; '"" & CUBUK_ADI & ""' adlı ayrı çubuk kuruldu."", _" & vbCrLf
-    s = s & "                       vbExclamation, ""Atölye Araçları""" & vbCrLf
-    s = s & "            End If" & vbCrLf
-    s = s & "        End If" & vbCrLf
-    s = s & "        Exit Sub" & vbCrLf
+    s = s & "    ' 1) Kendi çubuğumuz (adıyla)" & vbCrLf
+    s = s & "    Set cb = cbs.Item(CUBUK_ADI)" & vbCrLf
+    s = s & "    If Not cb Is Nothing Then CubukSusle cb, bulunan, True, yerler" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "    ' 2) Görünen öteki çubuklar. Tarama yarıda kalırsa (CorelDRAW takılır ya da kapanırsa) sonraki" & vbCrLf
+    s = s & "    '    açılışlarda yapılmaz; AracCubuguKur yeniden açar." & vbCrLf
+    s = s & "    If GetSetting(AYAR_UYG, ""Kurulum"", ""tarama"", """") = """" Then" & vbCrLf
+    s = s & "        SaveSetting AYAR_UYG, ""Kurulum"", ""tarama"", ""1""" & vbCrLf
+    s = s & "        OtekiCubuklar cbs, bulunan, yerler" & vbCrLf
+    s = s & "        SaveSetting AYAR_UYG, ""Kurulum"", ""tarama"", """"" & vbCrLf
+    s = s & "    Else" & vbCrLf
+    s = s & "        Gunluk ""öteki çubukların taraması daha önce yarıda kalmış; yapılmıyor""" & vbCrLf
     s = s & "    End If" & vbCrLf
     s = s & "" & vbCrLf
-    s = s & "    ' CorelDRAW yeniden açıldığında makro düğmelerinin simgesi ve adı varsayılana döner." & vbCrLf
-    s = s & "    ' Hiçbir şey silinip eklenmez; yalnızca ad ve simge yeniden uygulanır." & vbCrLf
-    s = s & "    If GetSetting(AYAR_UYG, ""Kurulum"", ""yer"", """") = ""standart"" Then" & vbCrLf
-    s = s & "        StandartYenile cbs" & vbCrLf
-    s = s & "    Else" & vbCrLf
-    s = s & "        Set cb = cbs.Item(CUBUK_ADI)" & vbCrLf
+    s = s & "    ' 3) Hiçbir yerde düğmesi olmayan araçlar kendi çubuğumuza eklenir" & vbCrLf
+    s = s & "    For i = 1 To ARAC_SAYISI" & vbCrLf
+    s = s & "        If bulunan(i) = 0 Then eksik = True" & vbCrLf
+    s = s & "    Next i" & vbCrLf
+    s = s & "    If eksik Then" & vbCrLf
     s = s & "        If cb Is Nothing Then" & vbCrLf
-    s = s & "            CubukKur True" & vbCrLf
-    s = s & "        Else" & vbCrLf
-    s = s & "            n = 0" & vbCrLf
-    s = s & "            n = cb.Controls.Count" & vbCrLf
-    s = s & "            If n = 0 Then" & vbCrLf
-    s = s & "                CubukKur True" & vbCrLf
-    s = s & "            Else" & vbCrLf
-    s = s & "                DugmeleriYenile cb" & vbCrLf
-    s = s & "                cb.Visible = True" & vbCrLf
-    s = s & "            End If" & vbCrLf
+    s = s & "            Gunluk ""'"" & CUBUK_ADI & ""' çubuğu yok, kuruluyor""" & vbCrLf
+    s = s & "            Set cb = cbs.Add(CUBUK_ADI, 1, False)   ' 1 = üst bara yerleş" & vbCrLf
     s = s & "        End If" & vbCrLf
+    s = s & "        If cb Is Nothing Then" & vbCrLf
+    s = s & "            DurumYaz ""araç çubuğu oluşturulamadı""" & vbCrLf
+    s = s & "            If Not sessiz Then ElleKurulumMesaji ""Yeni araç çubuğu oluşturulamadı.""" & vbCrLf
+    s = s & "            Exit Sub" & vbCrLf
+    s = s & "        End If" & vbCrLf
+    s = s & "        n = 0" & vbCrLf
+    s = s & "        n = cb.Controls.Count" & vbCrLf
+    s = s & "        For i = 1 To ARAC_SAYISI" & vbCrLf
+    s = s & "            ' (n sınırı: düğmeler tanınamıyorsa her açılışta yenisi eklenip çubuk dolmasın)" & vbCrLf
+    s = s & "            If bulunan(i) = 0 And n < ARAC_SAYISI + 2 Then" & vbCrLf
+    s = s & "                AracBilgi i, makro, baslik, ipucu, ikonYolu" & vbCrLf
+    s = s & "                Gunluk ""'"" & makro & ""' düğmesi '"" & CUBUK_ADI & ""' çubuğuna ekleniyor""" & vbCrLf
+    s = s & "                uyari = DugmeEkle(cb, makro, baslik, ipucu, ikonYolu)" & vbCrLf
+    s = s & "                If uyari = """" Then" & vbCrLf
+    s = s & "                    bulunan(i) = 1" & vbCrLf
+    s = s & "                    yerler = yerler & IIf(yerler = """", """", "", "") & CUBUK_ADI & "" (yeni eklendi)""" & vbCrLf
+    s = s & "                Else" & vbCrLf
+    s = s & "                    Gunluk uyari" & vbCrLf
+    s = s & "                End If" & vbCrLf
+    s = s & "                n = n + 1" & vbCrLf
+    s = s & "            End If" & vbCrLf
+    s = s & "        Next i" & vbCrLf
+    s = s & "    End If" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "    ' Kendi çubuğumuz: içinde düğme varsa görünür; boşsa (düğme başka çubuğa taşınmışsa) gizlenir" & vbCrLf
+    s = s & "    If Not cb Is Nothing Then" & vbCrLf
+    s = s & "        n = -1" & vbCrLf
+    s = s & "        n = cb.Controls.Count" & vbCrLf
+    s = s & "        If n > 0 Then" & vbCrLf
+    s = s & "            cb.Visible = True" & vbCrLf
+    s = s & "        ElseIf n = 0 Then" & vbCrLf
+    s = s & "            cb.Visible = False" & vbCrLf
+    s = s & "        End If" & vbCrLf
+    s = s & "    End If" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "    If yerler = """" Then" & vbCrLf
+    s = s & "        durum = ""düğme bulunamadı ve eklenemedi""" & vbCrLf
+    s = s & "    Else" & vbCrLf
+    s = s & "        durum = ""düğmenin yeri: "" & yerler" & vbCrLf
+    s = s & "    End If" & vbCrLf
+    s = s & "    DurumYaz durum" & vbCrLf
+    s = s & "    If Not sessiz Then" & vbCrLf
+    s = s & "        MsgBox ""Araç düğmeleri yenilendi ("" & durum & "")."" & vbCrLf & vbCrLf & _" & vbCrLf
+    s = s & "               ""Düğmeyi başka bir çubuğa taşımak için: Alt tuşunu basılı tutup düğmeyi"" & vbCrLf & _" & vbCrLf
+    s = s & "               ""istediğiniz yere sürükleyin. Adı ve simgesi her açılışta yeniden uygulanır."", _" & vbCrLf
+    s = s & "               vbInformation, ""Atölye Araçları""" & vbCrLf
     s = s & "    End If" & vbCrLf
     s = s & "End Sub" & vbCrLf
     s = s & "" & vbCrLf
-    s = s & "' CorelDRAW'un standart çubuğu (dile göre adı değişebildiği için iki yolla aranır)" & vbCrLf
-    s = s & "Private Function HedefCubuk(cbs As Object) As Object" & vbCrLf
-    s = s & "    Dim cb As Object, ad As String" & vbCrLf
+    s = s & "' Sonucu kayda yazar (kurulum, bitiş mesajında gösterir) ve günlüğe ekler" & vbCrLf
+    s = s & "Private Sub DurumYaz(ByVal metin As String)" & vbCrLf
     s = s & "    On Error Resume Next" & vbCrLf
-    s = s & "    Set cb = cbs.Item(""Standard"")" & vbCrLf
-    s = s & "    If cb Is Nothing Then" & vbCrLf
-    s = s & "        For Each cb In cbs" & vbCrLf
+    s = s & "    SaveSetting AYAR_UYG, ""Kurulum"", ""dugmeDurumu"", metin" & vbCrLf
+    s = s & "    Gunluk metin" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "' Kendi çubuğumuz dışındaki görünen çubuklarda düğmelerimizi arar" & vbCrLf
+    s = s & "Private Sub OtekiCubuklar(cbs As Object, bulunan() As Long, yerler As String)" & vbCrLf
+    s = s & "    Dim q As Long, nb As Long, cb As Object, ad As String, gorunur As Boolean, bakilan As Long" & vbCrLf
+    s = s & "    On Error Resume Next" & vbCrLf
+    s = s & "    nb = 0" & vbCrLf
+    s = s & "    nb = cbs.Count" & vbCrLf
+    s = s & "    For q = 1 To nb" & vbCrLf
+    s = s & "        Set cb = Nothing" & vbCrLf
+    s = s & "        Set cb = cbs.Item(q)" & vbCrLf
+    s = s & "        If Not cb Is Nothing Then" & vbCrLf
     s = s & "            ad = """"" & vbCrLf
     s = s & "            ad = cb.Name" & vbCrLf
-    s = s & "            If LCase$(Left$(ad, 7)) = ""standar"" Then Exit For" & vbCrLf
-    s = s & "        Next cb" & vbCrLf
-    s = s & "        If LCase$(Left$(ad, 7)) <> ""standar"" Then Set cb = Nothing" & vbCrLf
-    s = s & "    End If" & vbCrLf
-    s = s & "    Set HedefCubuk = cb" & vbCrLf
-    s = s & "End Function" & vbCrLf
-    s = s & "" & vbCrLf
-    s = s & "' i. aracın standart çubuktaki düğmesini bulur (yoksa Nothing)." & vbCrLf
-    s = s & "' Düğme, eklenirken saklanan kimliğiyle aranır. Kimlik okunamadıysa: düğmeler çubuğun sonuna" & vbCrLf
-    s = s & "' eklenmişti; çubuktaki düğme sayısı o günden beri değişmediyse yerleri bellidir." & vbCrLf
-    s = s & "Private Function DugmeBul(cb As Object, ByVal i As Long) As Object" & vbCrLf
-    s = s & "    Dim kimlik As String, n As Long, q As Long, c As Object, k As String, sayi As Long" & vbCrLf
-    s = s & "    On Error Resume Next" & vbCrLf
-    s = s & "    kimlik = GetSetting(AYAR_UYG, ""Kurulum"", ""dugme"" & i, """")" & vbCrLf
-    s = s & "    n = cb.Controls.Count" & vbCrLf
-    s = s & "    If kimlik <> """" Then" & vbCrLf
-    s = s & "        For q = n To 1 Step -1" & vbCrLf
-    s = s & "            Set c = Nothing" & vbCrLf
-    s = s & "            Set c = cb.Controls.Item(q)" & vbCrLf
-    s = s & "            k = """"" & vbCrLf
-    s = s & "            k = c.ID" & vbCrLf
-    s = s & "            If k <> """" Then" & vbCrLf
-    s = s & "                If StrComp(k, kimlik, vbTextCompare) = 0 Then" & vbCrLf
-    s = s & "                    Set DugmeBul = c" & vbCrLf
-    s = s & "                    Exit Function" & vbCrLf
+    s = s & "            gorunur = False" & vbCrLf
+    s = s & "            gorunur = cb.Visible" & vbCrLf
+    s = s & "            If gorunur Then" & vbCrLf
+    s = s & "                If StrComp(ad, CUBUK_ADI, vbTextCompare) <> 0 Then" & vbCrLf
+    s = s & "                    bakilan = bakilan + 1" & vbCrLf
+    s = s & "                    CubukSusle cb, bulunan, False, yerler" & vbCrLf
     s = s & "                End If" & vbCrLf
     s = s & "            End If" & vbCrLf
-    s = s & "        Next q" & vbCrLf
-    s = s & "    Else" & vbCrLf
-    s = s & "        sayi = Val(GetSetting(AYAR_UYG, ""Kurulum"", ""sayi"", ""0""))" & vbCrLf
-    s = s & "        If sayi > 0 And n = sayi And n - ARAC_SAYISI + i >= 1 Then" & vbCrLf
-    s = s & "            Set DugmeBul = cb.Controls.Item(n - ARAC_SAYISI + i)" & vbCrLf
     s = s & "        End If" & vbCrLf
-    s = s & "    End If" & vbCrLf
-    s = s & "End Function" & vbCrLf
+    s = s & "    Next q" & vbCrLf
+    s = s & "    Gunluk nb & "" çubuktan görünen "" & bakilan & "" tanesine bakıldı""" & vbCrLf
+    s = s & "End Sub" & vbCrLf
     s = s & "" & vbCrLf
-    s = s & "' Araç düğmelerini standart çubuğun sonuna ekler (zaten varsa eklemez, yalnızca yeniler)." & vbCrLf
-    s = s & "Private Function StandartaEkle(cbs As Object) As Boolean" & vbCrLf
-    s = s & "    Dim cb As Object, i As Long, ctl As Object, kimlik As String, once As Long, sonra As Long" & vbCrLf
+    s = s & "' Bir çubuktaki düğmelerimizi süsler; bulunan(i) = i. aracın şimdiye dek bulunan düğme sayısı." & vbCrLf
+    s = s & "' Düğme, adında ya da ipucunda ""modAtolye.<makro>"" geçmesinden (CorelDRAW'un verdiği varsayılan ad)" & vbCrLf
+    s = s & "' ya da bizim verdiğimiz ad ve ipucundan tanınır. Kendi çubuğumuzda adından tanınamayan düğme" & vbCrLf
+    s = s & "' sırasından tanınır (i. düğme = i. araç): böylece tanıyamadığımız için yenisini eklemeyiz." & vbCrLf
+    s = s & "Private Sub CubukSusle(cb As Object, bulunan() As Long, ByVal bizim As Boolean, yerler As String)" & vbCrLf
+    s = s & "    Dim w As Long, n As Long, ctl As Object, i As Long, cubukAdi As String, taninan() As Boolean" & vbCrLf
     s = s & "    Dim makro As String, baslik As String, ipucu As String, ikonYolu As String" & vbCrLf
     s = s & "    On Error Resume Next" & vbCrLf
-    s = s & "    Set cb = HedefCubuk(cbs)" & vbCrLf
-    s = s & "    If cb Is Nothing Then Exit Function" & vbCrLf
-    s = s & "    For i = 1 To ARAC_SAYISI" & vbCrLf
-    s = s & "        AracBilgi i, makro, baslik, ipucu, ikonYolu" & vbCrLf
+    s = s & "    n = 0" & vbCrLf
+    s = s & "    n = cb.Controls.Count" & vbCrLf
+    s = s & "    If n <= 0 Then Exit Sub" & vbCrLf
+    s = s & "    cubukAdi = ""?""" & vbCrLf
+    s = s & "    cubukAdi = cb.Name" & vbCrLf
+    s = s & "    ReDim taninan(1 To n)" & vbCrLf
+    s = s & "    For w = 1 To n" & vbCrLf
     s = s & "        Set ctl = Nothing" & vbCrLf
-    s = s & "        If GetSetting(AYAR_UYG, ""Kurulum"", ""yer"", """") = ""standart"" Then Set ctl = DugmeBul(cb, i)" & vbCrLf
-    s = s & "        If ctl Is Nothing Then" & vbCrLf
-    s = s & "            once = 0" & vbCrLf
-    s = s & "            once = cb.Controls.Count" & vbCrLf
-    s = s & "            Gunluk ""standart çubukta "" & once & "" düğme var; '"" & makro & ""' ekleniyor""" & vbCrLf
-    s = s & "            Set ctl = cb.Controls.AddCustomButton(MAKRO_KATEGORI, PROJE & "".modAtolye."" & makro)" & vbCrLf
-    s = s & "            Gunluk ""ekleme çağrısı döndü""" & vbCrLf
-    s = s & "            If ctl Is Nothing Then Exit Function" & vbCrLf
-    s = s & "            ' Düğme gerçekten çubuğa girdi mi?" & vbCrLf
-    s = s & "            sonra = 0" & vbCrLf
-    s = s & "            sonra = cb.Controls.Count" & vbCrLf
-    s = s & "            If sonra <= once Then Exit Function" & vbCrLf
-    s = s & "            kimlik = """"" & vbCrLf
-    s = s & "            kimlik = ctl.ID" & vbCrLf
-    s = s & "            SaveSetting AYAR_UYG, ""Kurulum"", ""dugme"" & i, kimlik" & vbCrLf
-    s = s & "        End If" & vbCrLf
-    s = s & "        DugmeSusle ctl, baslik, ipucu, ikonYolu" & vbCrLf
-    s = s & "    Next i" & vbCrLf
-    s = s & "    SaveSetting AYAR_UYG, ""Kurulum"", ""sayi"", CStr(cb.Controls.Count)" & vbCrLf
-    s = s & "    StandartaEkle = True" & vbCrLf
-    s = s & "End Function" & vbCrLf
-    s = s & "" & vbCrLf
-    s = s & "' Standart çubuktaki düğmelerimizin adını ve simgesini yerinde yeniden uygular" & vbCrLf
-    s = s & "Private Sub StandartYenile(cbs As Object)" & vbCrLf
-    s = s & "    Dim cb As Object, i As Long, ctl As Object" & vbCrLf
-    s = s & "    Dim makro As String, baslik As String, ipucu As String, ikonYolu As String" & vbCrLf
-    s = s & "    On Error Resume Next" & vbCrLf
-    s = s & "    Set cb = HedefCubuk(cbs)" & vbCrLf
-    s = s & "    If cb Is Nothing Then Exit Sub" & vbCrLf
-    s = s & "    For i = 1 To ARAC_SAYISI" & vbCrLf
-    s = s & "        Set ctl = Nothing" & vbCrLf
-    s = s & "        Set ctl = DugmeBul(cb, i)" & vbCrLf
+    s = s & "        Set ctl = cb.Controls.Item(w)" & vbCrLf
     s = s & "        If Not ctl Is Nothing Then" & vbCrLf
-    s = s & "            AracBilgi i, makro, baslik, ipucu, ikonYolu" & vbCrLf
-    s = s & "            DugmeSusle ctl, baslik, ipucu, ikonYolu" & vbCrLf
+    s = s & "            i = HangiArac(ctl)" & vbCrLf
+    s = s & "            If i > 0 Then" & vbCrLf
+    s = s & "                AracBilgi i, makro, baslik, ipucu, ikonYolu" & vbCrLf
+    s = s & "                DugmeSusle ctl, baslik, ipucu, ikonYolu" & vbCrLf
+    s = s & "                bulunan(i) = bulunan(i) + 1" & vbCrLf
+    s = s & "                taninan(w) = True" & vbCrLf
+    s = s & "                yerler = yerler & IIf(yerler = """", """", "", "") & cubukAdi" & vbCrLf
+    s = s & "                Gunluk ""'"" & makro & ""' düğmesi '"" & cubukAdi & ""' çubuğunda bulundu ("" & w & "". sırada)""" & vbCrLf
+    s = s & "            End If" & vbCrLf
+    s = s & "        End If" & vbCrLf
+    s = s & "    Next w" & vbCrLf
+    s = s & "    If Not bizim Then Exit Sub" & vbCrLf
+    s = s & "    For i = 1 To ARAC_SAYISI" & vbCrLf
+    s = s & "        If bulunan(i) = 0 And i <= n Then" & vbCrLf
+    s = s & "            If Not taninan(i) Then" & vbCrLf
+    s = s & "                Set ctl = Nothing" & vbCrLf
+    s = s & "                Set ctl = cb.Controls.Item(i)" & vbCrLf
+    s = s & "                If Not ctl Is Nothing Then" & vbCrLf
+    s = s & "                    AracBilgi i, makro, baslik, ipucu, ikonYolu" & vbCrLf
+    s = s & "                    DugmeSusle ctl, baslik, ipucu, ikonYolu" & vbCrLf
+    s = s & "                    bulunan(i) = 1" & vbCrLf
+    s = s & "                    yerler = yerler & IIf(yerler = """", """", "", "") & cubukAdi" & vbCrLf
+    s = s & "                    Gunluk ""'"" & makro & ""' düğmesi '"" & cubukAdi & ""' çubuğunda sırasından tanındı""" & vbCrLf
+    s = s & "                End If" & vbCrLf
+    s = s & "            End If" & vbCrLf
     s = s & "        End If" & vbCrLf
     s = s & "    Next i" & vbCrLf
     s = s & "End Sub" & vbCrLf
     s = s & "" & vbCrLf
-    s = s & "' Çubuktaki araçlar. Yeni bir araç eklemek için ARAC_SAYISI artırılır ve buraya bir ""Case"" yazılır." & vbCrLf
-    s = s & "Private Sub AracBilgi(ByVal i As Long, ByRef makro As String, ByRef baslik As String, _" & vbCrLf
-    s = s & "                      ByRef ipucu As String, ByRef ikonYolu As String)" & vbCrLf
+    s = s & "' Düğme bizim araçlarımızdan birine aitse aracın sırasını, değilse 0 döndürür" & vbCrLf
+    s = s & "Private Function HangiArac(ctl As Object) As Long" & vbCrLf
+    s = s & "    Dim ad As String, ip As String, i As Long, anahtar As String" & vbCrLf
+    s = s & "    Dim makro As String, baslik As String, ipucu As String" & vbCrLf
+    s = s & "    On Error Resume Next" & vbCrLf
+    s = s & "    ad = ctl.Caption" & vbCrLf
+    s = s & "    ip = ctl.ToolTipText" & vbCrLf
+    s = s & "    If ad = """" And ip = """" Then Exit Function" & vbCrLf
+    s = s & "    For i = 1 To ARAC_SAYISI" & vbCrLf
+    s = s & "        AracAdlari i, makro, baslik, ipucu" & vbCrLf
+    s = s & "        anahtar = ""modAtolye."" & makro" & vbCrLf
+    s = s & "        If InStr(1, ad, anahtar, vbTextCompare) > 0 Or InStr(1, ip, anahtar, vbTextCompare) > 0 Then" & vbCrLf
+    s = s & "            HangiArac = i" & vbCrLf
+    s = s & "            Exit Function" & vbCrLf
+    s = s & "        End If" & vbCrLf
+    s = s & "        If StrComp(ad, baslik, vbTextCompare) = 0 And StrComp(ip, ipucu, vbTextCompare) = 0 Then" & vbCrLf
+    s = s & "            HangiArac = i" & vbCrLf
+    s = s & "            Exit Function" & vbCrLf
+    s = s & "        End If" & vbCrLf
+    s = s & "    Next i" & vbCrLf
+    s = s & "End Function" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "' Araçlar. Yeni bir araç eklemek için ARAC_SAYISI artırılır, buraya bir ""Case"" yazılır ve" & vbCrLf
+    s = s & "' AracBilgi'ye simgesi eklenir." & vbCrLf
+    s = s & "Private Sub AracAdlari(ByVal i As Long, ByRef makro As String, ByRef baslik As String, ByRef ipucu As String)" & vbCrLf
     s = s & "    Select Case i" & vbCrLf
     s = s & "        Case 1" & vbCrLf
     s = s & "            makro = ""Dizme""" & vbCrLf
     s = s & "            baslik = ""Otomatik Dizme""" & vbCrLf
     s = s & "            ipucu = ""Otomatik Dizme (Nesting): seçili nesneleri malzemeye en az fire ile dizer""" & vbCrLf
-    s = s & "            ikonYolu = IkonYaz(""simge_dizme.ico"", IkonDizme())" & vbCrLf
     s = s & "    End Select" & vbCrLf
     s = s & "End Sub" & vbCrLf
     s = s & "" & vbCrLf
-    s = s & "' Var olan çubuğun düğmelerinin adını ve simgesini yerinde yeniden uygular. Düğmeler silinmez." & vbCrLf
-    s = s & "' Yeni sürümde eklenmiş bir araç çubukta yoksa sona eklenir." & vbCrLf
-    s = s & "Private Sub DugmeleriYenile(cb As Object)" & vbCrLf
-    s = s & "    Dim i As Long, n As Long, ctl As Object, uyari As String" & vbCrLf
-    s = s & "    Dim makro As String, baslik As String, ipucu As String, ikonYolu As String" & vbCrLf
-    s = s & "    On Error Resume Next" & vbCrLf
-    s = s & "    n = cb.Controls.Count" & vbCrLf
-    s = s & "    For i = 1 To ARAC_SAYISI" & vbCrLf
-    s = s & "        AracBilgi i, makro, baslik, ipucu, ikonYolu" & vbCrLf
-    s = s & "        If i <= n Then" & vbCrLf
-    s = s & "            Set ctl = Nothing" & vbCrLf
-    s = s & "            Set ctl = cb.Controls.Item(i)" & vbCrLf
-    s = s & "            If Not ctl Is Nothing Then DugmeSusle ctl, baslik, ipucu, ikonYolu" & vbCrLf
-    s = s & "        Else" & vbCrLf
-    s = s & "            uyari = DugmeEkle(cb, makro, baslik, ipucu, ikonYolu)" & vbCrLf
-    s = s & "        End If" & vbCrLf
-    s = s & "    Next i" & vbCrLf
-    s = s & "End Sub" & vbCrLf
-    s = s & "" & vbCrLf
-    s = s & "' Çubuğa bütün araçların düğmelerini ekler. Uyarı varsa metnini döndürür." & vbCrLf
-    s = s & "Private Function DugmeleriEkle(cb As Object) As String" & vbCrLf
-    s = s & "    Dim i As Long, uyari As String, sonuc As String" & vbCrLf
-    s = s & "    Dim makro As String, baslik As String, ipucu As String, ikonYolu As String" & vbCrLf
-    s = s & "    For i = 1 To ARAC_SAYISI" & vbCrLf
-    s = s & "        AracBilgi i, makro, baslik, ipucu, ikonYolu" & vbCrLf
-    s = s & "        uyari = DugmeEkle(cb, makro, baslik, ipucu, ikonYolu)" & vbCrLf
-    s = s & "        If uyari <> """" And sonuc = """" Then sonuc = uyari" & vbCrLf
-    s = s & "    Next i" & vbCrLf
-    s = s & "    DugmeleriEkle = sonuc" & vbCrLf
-    s = s & "End Function" & vbCrLf
-    s = s & "" & vbCrLf
-    s = s & "Private Sub CubukKur(ByVal sessiz As Boolean)" & vbCrLf
-    s = s & "    Dim cbs As Object, cb As Object, sonuc As String" & vbCrLf
-    s = s & "" & vbCrLf
-    s = s & "    Set cbs = CubukListesi()" & vbCrLf
-    s = s & "    If cbs Is Nothing Then" & vbCrLf
-    s = s & "        If Not sessiz Then ElleKurulumMesaji ""Araç çubukları listesine erişilemedi.""" & vbCrLf
-    s = s & "        Exit Sub" & vbCrLf
-    s = s & "    End If" & vbCrLf
-    s = s & "" & vbCrLf
-    s = s & "    ' Eskisi varsa kaldır" & vbCrLf
-    s = s & "    On Error Resume Next" & vbCrLf
-    s = s & "    cbs.Item(CUBUK_ADI).Delete" & vbCrLf
-    s = s & "    Err.Clear" & vbCrLf
-    s = s & "    Set cb = cbs.Add(CUBUK_ADI, 1, False)   ' 1 = üst bara yerleş" & vbCrLf
-    s = s & "    On Error GoTo 0" & vbCrLf
-    s = s & "    If cb Is Nothing Then" & vbCrLf
-    s = s & "        If Not sessiz Then ElleKurulumMesaji ""Yeni araç çubuğu oluşturulamadı.""" & vbCrLf
-    s = s & "        Exit Sub" & vbCrLf
-    s = s & "    End If" & vbCrLf
-    s = s & "" & vbCrLf
-    s = s & "    sonuc = DugmeleriEkle(cb)" & vbCrLf
-    s = s & "" & vbCrLf
-    s = s & "    On Error Resume Next" & vbCrLf
-    s = s & "    cb.Visible = True" & vbCrLf
-    s = s & "    On Error GoTo 0" & vbCrLf
-    s = s & "" & vbCrLf
-    s = s & "    If sessiz Then Exit Sub" & vbCrLf
-    s = s & "    If sonuc = """" Then" & vbCrLf
-    s = s & "        MsgBox ""'"" & CUBUK_ADI & ""' araç çubuğu eklendi."" & vbCrLf & vbCrLf & _" & vbCrLf
-    s = s & "               ""Görmüyorsanız: Pencere > Araç Çubukları > "" & CUBUK_ADI & vbCrLf & _" & vbCrLf
-    s = s & "               ""Çubuk sıkışıp yalnızca » işareti görünüyorsa: Pencere > Araç Çubukları >"" & vbCrLf & _" & vbCrLf
-    s = s & "               ""'Araç Çubuklarını Kilitle' işaretini kaldırın, çubuğu solundaki noktalı tutamaktan"" & vbCrLf & _" & vbCrLf
-    s = s & "               ""tutup boş bir yere (ya da alt satıra) sürükleyin."", _" & vbCrLf
-    s = s & "               vbInformation, ""Atölye Araçları""" & vbCrLf
-    s = s & "    Else" & vbCrLf
-    s = s & "        MsgBox ""Araç çubuğu eklendi fakat bir uyarı var:"" & vbCrLf & sonuc, vbExclamation, ""Atölye Araçları""" & vbCrLf
-    s = s & "    End If" & vbCrLf
+    s = s & "' Aracın adları ve simge dosyasının yolu (simge dosyası yoksa yazılır)" & vbCrLf
+    s = s & "Private Sub AracBilgi(ByVal i As Long, ByRef makro As String, ByRef baslik As String, _" & vbCrLf
+    s = s & "                      ByRef ipucu As String, ByRef ikonYolu As String)" & vbCrLf
+    s = s & "    AracAdlari i, makro, baslik, ipucu" & vbCrLf
+    s = s & "    Select Case i" & vbCrLf
+    s = s & "        Case 1" & vbCrLf
+    s = s & "            ikonYolu = IkonYaz(""simge_dizme.ico"", IkonDizme())" & vbCrLf
+    s = s & "    End Select" & vbCrLf
     s = s & "End Sub" & vbCrLf
     s = s & "" & vbCrLf
     s = s & "Private Function CubukListesi() As Object" & vbCrLf
@@ -798,7 +774,7 @@ Private Function K_modAtolye_1() As String
     s = s & "    On Error Resume Next" & vbCrLf
     s = s & "    ctl.Caption = baslik" & vbCrLf
     s = s & "    ctl.ToolTipText = ipucu" & vbCrLf
-    s = s & "    ctl.Description = ipucu" & vbCrLf
+    s = s & "    ctl.DescriptionText = ipucu" & vbCrLf
     s = s & "    If ikonYolu <> """" Then" & vbCrLf
     s = s & "        Err.Clear" & vbCrLf
     s = s & "        ctl.SetCustomIcon ikonYolu" & vbCrLf
@@ -820,11 +796,11 @@ Private Function K_modAtolye_1() As String
     s = s & "           ""üst bardaki bir araç çubuğuna sürükleyip bırakın."", vbExclamation, ""Atölye Araçları""" & vbCrLf
     s = s & "End Sub" & vbCrLf
     s = s & "" & vbCrLf
-    s = s & "' Kurulum günlüğüne satır ekler. Yalnızca düğmelerin ilk kuruluşunda kullanılır; her adım" & vbCrLf
-    s = s & "' başlamadan önce yazılır ki CorelDRAW bir adımda takılırsa günlüğün son satırı yerini göstersin." & vbCrLf
+    s = s & "' Kurulum günlüğüne satır ekler; yalnızca kurulum sırasında (AracCubuguKurulum) yazar." & vbCrLf
     s = s & "Private Sub Gunluk(ByVal metin As String)" & vbCrLf
     s = s & "    Dim f As Integer, k As String" & vbCrLf
     s = s & "    On Error Resume Next" & vbCrLf
+    s = s & "    If Not gunlukAcik Then Exit Sub" & vbCrLf
     s = s & "    k = DosyaKlasoru()" & vbCrLf
     s = s & "    If k = """" Then Exit Sub" & vbCrLf
     s = s & "    f = FreeFile" & vbCrLf
@@ -937,11 +913,6 @@ Private Function K_modAtolye_1() As String
     s = s & "    s = s & ""FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF605246FF605246FF605246FF605246FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF6052""" & vbCrLf
     s = s & "    s = s & ""46FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF6052""" & vbCrLf
     s = s & "    s = s & ""46FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF280000002000000040000000010020000000000000100000C40E0000C40E000000000000000000006052""" & vbCrLf
-    K_modAtolye_1 = s
-End Function
-
-Private Function K_modAtolye_2() As String
-    Dim s As String
     s = s & "    s = s & ""46FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF6052""" & vbCrLf
     s = s & "    s = s & ""46FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF605246FF6052""" & vbCrLf
     s = s & "    s = s & ""46FF605246FF605246FF605246FF605246FF605246FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF""" & vbCrLf
@@ -949,6 +920,11 @@ Private Function K_modAtolye_2() As String
     s = s & "    s = s & ""FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF605246FF605246FF605246FF605246FFFFFFFFFFFFFFFFFFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFFFFFFFFFFFFFFFFF5C54""" & vbCrLf
     s = s & "    s = s & ""F0FF5C54F0FF5C54F0FF5C54F0FF5C54F0FF5C54F0FFFFFFFFFFFFFFFFFF605246FF605246FF605246FF605246FFFFFFFFFFFFFFFFFFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFFFFF""" & vbCrLf
     s = s & "    s = s & ""FFFFFFFFFFFF5C54F0FF5C54F0FF5C54F0FF5C54F0FF5C54F0FF5C54F0FFFFFFFFFFFFFFFFFF605246FF605246FF605246FF605246FFFFFFFFFFFFFFFFFFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B2""" & vbCrLf
+    K_modAtolye_1 = s
+End Function
+
+Private Function K_modAtolye_2() As String
+    Dim s As String
     s = s & "    s = s & ""14FFA6B214FFFFFFFFFFFFFFFFFF5C54F0FF5C54F0FF5C54F0FF5C54F0FF5C54F0FF5C54F0FFFFFFFFFFFFFFFFFF605246FF605246FF605246FF605246FFFFFFFFFFFFFFFFFFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B2""" & vbCrLf
     s = s & "    s = s & ""14FFA6B214FFA6B214FFA6B214FFFFFFFFFFFFFFFFFF5C54F0FF5C54F0FF5C54F0FF5C54F0FF5C54F0FF5C54F0FFFFFFFFFFFFFFFFFF605246FF605246FF605246FF605246FFFFFFFFFFFFFFFFFFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B2""" & vbCrLf
     s = s & "    s = s & ""14FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFFFFFFFFFFFFFFFFF5C54F0FF5C54F0FF5C54F0FF5C54F0FF5C54F0FF5C54F0FFFFFFFFFFFFFFFFFF605246FF605246FF605246FF605246FFFFFFFFFFFFFFFFFFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B2""" & vbCrLf
