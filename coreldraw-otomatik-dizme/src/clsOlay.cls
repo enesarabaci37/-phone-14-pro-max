@@ -35,6 +35,7 @@ End Sub
 
 Private Sub Adim(ByVal yon As Long)
     Dim v As Double, st As Double
+    If Frm Is Nothing Then Exit Sub
     v = Frm.SayiOku(tb.Text)
     If Tamsayi Then
         st = 1
@@ -47,13 +48,16 @@ Private Sub Adim(ByVal yon As Long)
 End Sub
 
 Private Sub tb_Change()
+    If Frm Is Nothing Then Exit Sub
     Frm.AyarDegisti
 End Sub
 
 Private Sub cb_Change()
+    If Frm Is Nothing Then Exit Sub
     Frm.AyarDegisti
 End Sub
 
 Private Sub ch_Click()
+    If Frm Is Nothing Then Exit Sub
     Frm.AyarDegisti
 End Sub

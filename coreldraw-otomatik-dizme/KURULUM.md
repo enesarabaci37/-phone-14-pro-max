@@ -17,6 +17,7 @@ CorelDRAW için Türkçe dizme (nesting) eklentisi.
 
 ## Sınama (CorelDRAW gerektirmez)
 - `python3 araclar/motor_testi.py` — gerçek şekil motorunun Python karşılığını sınar: çakışma, nesneler arası en kısa mesafe, plaka sınırı, döndürme, başlangıç köşesi, kontur payı, kutu sayılan nesneler, rastgele işler. `shapely` kuruluysa bağımsız bir kesin denetim de yapılır (çakışma, mesafe, "biraz daha kayabilecekken duran" nesne).
+- `python3 araclar/kurulum_sinama.py` — kurulumun kod yazma adımını sınar: kod düzenleyicisi taklit edilip içine arıza konur (çağrı hata verir, bağlantı kopar, modül yazdırmaz). Sonuçta ya yeni kodun tamamı yazılmış ya da eski kod aynen kalmış olmalıdır; yarım modül kabul edilmez.
 - `python3 araclar/vba_sinama.py [hizli|tam|yuk TOHUM ADET MOD]` — **VBA kodunun kendisini** sınar: `araclar/vba_cevir.py` motor yordamlarını Python'a çevirir (diziler sınır denetimli, `And`/`Or` kısa devresiz, `ByRef`, `Long` yuvarlaması taklit edilir) ve aynı denetimlerden geçirir. VBA sonucu Python karşılığıyla aynı çıkmalıdır.
 
 Sınanamayan kısım: nesnelerin CorelDRAW'dan okunması, sayfaya yerleştirilmesi ve pencere.

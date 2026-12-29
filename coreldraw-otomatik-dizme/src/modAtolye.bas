@@ -22,7 +22,45 @@ Private Const CUBUK_SURUM As String = "4"
 
 ' ---- Araçlar ----
 Public Sub Dizme()
-    frmDizme.Show vbModeless
+    Dim ad As String
+    On Error Resume Next
+    ad = GetSetting(AYAR_UYG, "Kurulum", "form", "")
+    On Error GoTo 0
+    If ad = "" Or StrComp(ad, "frmDizme", vbTextCompare) = 0 Then
+        frmDizme.Show vbModeless
+    Else
+        ' Kurulum pencereyi yedek adla kurmuş (bkz. Kurulum: FormKur)
+        PencereAc ad
+    End If
+End Sub
+
+' Adı verilen pencereyi açar; zaten açıksa onu öne getirir. Açılamazsa asıl pencereye döner.
+Private Sub PencereAc(ByVal ad As String)
+    Dim f As Object, i As Long, nm As String
+    On Error Resume Next
+    For i = 0 To UserForms.Count - 1
+        nm = ""
+        nm = UserForms(i).Name
+        If nm <> "" Then
+            If StrComp(nm, ad, vbTextCompare) = 0 Then Set f = UserForms(i)
+        End If
+    Next i
+    If f Is Nothing Then Set f = UserForms.Add(ad)
+    On Error GoTo 0
+    If f Is Nothing Then
+        frmDizme.Show vbModeless
+    Else
+        f.Show vbModeless
+    End If
+End Sub
+
+' Açık kalmış Atölye Araçları pencerelerini kapatır (kurulum, kodu değiştirmeden önce çağırır)
+Public Sub PencereleriKapat()
+    Dim i As Long
+    On Error Resume Next
+    For i = UserForms.Count - 1 To 0 Step -1
+        Unload UserForms(i)
+    Next i
 End Sub
 
 ' ---- Araç düğmelerini baştan kur (elle çalıştırmak için) ----

@@ -734,6 +734,23 @@ Private Sub UserForm_QueryClose(Cancel As Integer, CloseMode As Integer)
         Exit Sub
     End If
     SonAyarlariKaydet
+    OlaylariBirak
+End Sub
+
+' Olay nesneleri pencereyi, pencere de onları tutar. Bu bağ koparılmazsa pencere kapatılsa bile
+' bellekte asılı kalır (dizme tabloları boşalmaz, kurulum da pencerenin kodunu değiştiremeyebilir).
+Private Sub OlaylariBirak()
+    Dim o As Object
+    On Error Resume Next
+    If olaylar Is Nothing Then Exit Sub
+    For Each o In olaylar
+        Set o.tb = Nothing
+        Set o.sp = Nothing
+        Set o.cb = Nothing
+        Set o.ch = Nothing
+        Set o.Frm = Nothing
+    Next o
+    Set olaylar = Nothing
 End Sub
 
 ' Pencere en son nerede kapatıldıysa orada açılır

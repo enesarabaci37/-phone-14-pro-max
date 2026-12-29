@@ -9,11 +9,14 @@ Option Explicit
 '=====================================================================
 
 Private Const PROJE As String = "GlobalMacros"
+Private Const AYAR_UYG As String = "AtolyeAraclari"
+Private Const BLOK As Long = 100          ' kod, bu kadar satýrlýk parçalar hâlinde yazýlýr
 Private rapor As String
 Private hataVar As Boolean
+Private sonHata As String
 
 Public Sub Kur()
-    Dim vbeObj As Object, prj As Object, p As Object, kaydet As Object
+    Dim vbeObj As Object, prj As Object, kaydet As Object, formAdi As String
 
     rapor = ""
     hataVar = False
@@ -24,18 +27,30 @@ Public Sub Kur()
         MsgBox "VBA düzenleyicisine eriþilemedi: " & Err.Description, vbExclamation, "Atölye Araçlarý - Kurulum"
         Exit Sub
     End If
-    For Each p In vbeObj.VBProjects
-        If LCase$(p.Name) = LCase$(PROJE) Then Set prj = p
-    Next p
+    Set prj = ProjeBul()
     If prj Is Nothing Then
         MsgBox "'" & PROJE & "' projesi bulunamadý.", vbExclamation, "Atölye Araçlarý - Kurulum"
         Exit Sub
     End If
 
-    BilesenKur prj, "clsOlay", 2, K_clsOlay_1()
-    BilesenKur prj, "modAtolye", 1, K_modAtolye_1() & K_modAtolye_2()
-    BilesenKur prj, "frmDizme", 3, K_frmDizme_1() & K_frmDizme_2() & K_frmDizme_3() & K_frmDizme_4() & K_frmDizme_5() & K_frmDizme_6() & K_frmDizme_7()
-    BaslangicKur prj, K_baslangic_1()
+    ' 1) Baþlatýcý. Önce o kurulur: açýk kalmýþ Otomatik Dizme penceresini kapatabilmek için.
+    If Not BilesenKur(prj, "modAtolye", 1, K_modAtolye_1() & K_modAtolye_2()) Then hataVar = True
+    If Not hataVar Then
+        Application.GMSManager.RunMacro PROJE, "modAtolye.PencereleriKapat"
+        Err.Clear
+    End If
+
+    ' 2) Pencere
+    If Not hataVar Then
+        formAdi = FormKur(prj, K_frmDizme_1() & K_frmDizme_2() & K_frmDizme_3() & K_frmDizme_4() & K_frmDizme_5() & K_frmDizme_6() & K_frmDizme_7())
+        If formAdi = "" Then hataVar = True
+    End If
+
+    ' 3) Olay sýnýfý ve otomatik baþlatma
+    If Not hataVar Then
+        If Not BilesenKur(prj, "clsOlay", 2, K_clsOlay_1()) Then hataVar = True
+    End If
+    If Not hataVar Then BaslangicKur prj, K_baslangic_1()
 
     ' Kaydet
     Err.Clear
@@ -49,31 +64,45 @@ Public Sub Kur()
         rapor = rapor & "• GlobalMacros kaydedildi." & vbCrLf
     End If
 
-    ' Araç çubuðu
+    ' Araç düðmesi
     If Not hataVar Then
         Err.Clear
         Application.GMSManager.RunMacro PROJE, "modAtolye.AracCubuguOtomatik"
         If Err.Number <> 0 Then
-            rapor = rapor & "• Araç çubuðu otomatik eklenemedi (" & Err.Description & ")." & vbCrLf & _
+            rapor = rapor & "• Araç düðmesi otomatik eklenemedi (" & Err.Description & ")." & vbCrLf & _
                     "  Araçlar > Betikler > Betikler > GlobalMacros > modAtolye > AracCubuguKur ile ekleyin." & vbCrLf
             Err.Clear
         Else
-            rapor = rapor & "• 'Atölye Araçlarý' araç çubuðu eklendi." & vbCrLf
+            rapor = rapor & "• Araç düðmesi hazýr." & vbCrLf
         End If
     End If
 
     If hataVar Then
-        MsgBox "Kurulum tamamlanamadý:" & vbCrLf & vbCrLf & rapor, vbExclamation, "Atölye Araçlarý - Kurulum"
+        MsgBox "Kurulum tamamlanamadý:" & vbCrLf & vbCrLf & rapor & vbCrLf & _
+               "Yazýlamayan parçanýn önceki sürümü yerinde býrakýldý." & vbCrLf & vbCrLf & _
+               "ÇÖZÜM: CorelDRAW'u tamamen kapatýp açýn ve Otomatik Dizme düðmesine" & vbCrLf & _
+               "BASMADAN bu kurulumu yeniden çalýþtýrýn.", _
+               vbExclamation, "Atölye Araçlarý - Kurulum"
     Else
         MsgBox "Kurulum tamamlandý." & vbCrLf & vbCrLf & rapor & vbCrLf & _
                "Bu boþ belgeyi KAYDETMEDEN kapatabilirsiniz." & vbCrLf & _
-               "Kullaným: nesneleri seçin, üst bardaki logolu düðmeye basýn.", _
+               "Kullaným: nesneleri seçin, üst bardaki Otomatik Dizme düðmesine basýn.", _
                vbInformation, "Atölye Araçlarý - Kurulum"
     End If
 End Sub
 
-Private Sub BilesenKur(prj As Object, ByVal adi As String, ByVal tur As Long, ByVal kod As String)
-    Dim c As Object, cm As Object
+Private Function ProjeBul() As Object
+    Dim p As Object
+    On Error Resume Next
+    For Each p In Application.VBE.VBProjects
+        If LCase$(p.Name) = LCase$(PROJE) Then Set ProjeBul = p
+    Next p
+    Err.Clear
+End Function
+
+' Bileþen yoksa ekler, kodunu yazar. Olaný rapora iþler; baþarýlýysa True döner.
+Private Function BilesenKur(prj As Object, ByVal adi As String, ByVal tur As Long, ByVal kod As String) As Boolean
+    Dim c As Object
     On Error Resume Next
     Set c = prj.VBComponents.Item(adi)
     Err.Clear
@@ -81,30 +110,244 @@ Private Sub BilesenKur(prj As Object, ByVal adi As String, ByVal tur As Long, By
         Set c = prj.VBComponents.Add(tur)
         If Err.Number <> 0 Or c Is Nothing Then
             rapor = rapor & "• " & adi & " eklenemedi (" & Err.Description & ")." & vbCrLf
-            hataVar = True
-            Exit Sub
+            Err.Clear
+            Exit Function
         End If
         c.Name = adi
         If Err.Number <> 0 Then
-            rapor = rapor & "• " & adi & " adý verilemedi (" & Err.Description & ")." & vbCrLf & _
-                    "  CorelDRAW'u kapatýp açýn ve kurulumu tekrar çalýþtýrýn." & vbCrLf
+            rapor = rapor & "• " & adi & " adý verilemedi (" & Err.Description & ")." & vbCrLf
             Err.Clear
             prj.VBComponents.Remove c
-            hataVar = True
-            Exit Sub
+            Err.Clear
+            Exit Function
         End If
     End If
-    Set cm = c.CodeModule
-    If cm.CountOfLines > 0 Then cm.DeleteLines 1, cm.CountOfLines
-    cm.AddFromString kod
-    If Err.Number <> 0 Then
-        rapor = rapor & "• " & adi & " kodu yazýlamadý (" & Err.Description & ")." & vbCrLf
-        hataVar = True
-        Err.Clear
-    Else
+    If KodYaz(prj, adi, kod) Then
         rapor = rapor & "• " & adi & " kuruldu." & vbCrLf
+        BilesenKur = True
+    Else
+        rapor = rapor & "• " & adi & " kodu yazýlamadý (" & sonHata & ")." & vbCrLf
     End If
+End Function
+
+' Pencereyi kurar; kurulan bileþenin adýný döndürür (kurulamadýysa "").
+' Asýl ad "frmDizme"dir. CorelDRAW o bileþene yazdýrmýyorsa kod, yedek adla yeni bir bileþene
+' kurulur; baþlatýcý (modAtolye.Dizme) hangi adýn geçerli olduðunu kayýttan okur.
+Private Function FormKur(prj As Object, ByVal kod As String) As String
+    Dim k As Long, q As Long, ad As String, secilen As String, cm As Object, say As Long
+    On Error Resume Next
+    For k = 1 To 3
+        ad = "frmDizme"
+        If k > 1 Then ad = ad & k
+        If BilesenKur(prj, ad, 3, kod) Then
+            secilen = ad
+            Exit For
+        End If
+    Next k
+    If secilen = "" Then Exit Function
+    SaveSetting AYAR_UYG, "Kurulum", "form", secilen
+    If k > 1 Then rapor = rapor & "  (pencere '" & secilen & "' yedek adýyla kuruldu; kullanýmda fark yoktur)" & vbCrLf
+
+    ' Kullanýlmayan yedek bileþenlerin kodu boþaltýlýr
+    For q = 2 To 3
+        ad = "frmDizme" & q
+        If StrComp(ad, secilen, vbTextCompare) <> 0 Then
+            Set cm = Nothing
+            Set cm = prj.VBComponents.Item(ad).CodeModule
+            If Not cm Is Nothing Then
+                say = 0
+                say = cm.CountOfLines
+                If say > 0 Then cm.DeleteLines 1, say
+            End If
+            Err.Clear
+        End If
+    Next q
+    FormKur = secilen
+End Function
+
+Private Function KodModulu(prj As Object, ByVal adi As String) As Object
+    Dim c As Object
+    On Error Resume Next
+    Set c = prj.VBComponents.Item(adi)
+    If c Is Nothing Then
+        ' Proje nesnesiyle baðlantý kopmuþ olabilir: yeniden bulunur
+        Err.Clear
+        Set prj = ProjeBul()
+        Set c = prj.VBComponents.Item(adi)
+    End If
+    If Not c Is Nothing Then Set KodModulu = c.CodeModule
+    Err.Clear
+End Function
+
+' Ýlk hatayý (aþamasýyla birlikte) saklar; rapora o yazýlýr
+Private Sub HataYaz(ByVal asama As String)
+    If sonHata = "" Then sonHata = asama & ": " & Err.Description & " [" & Hex$(Err.Number) & "]"
 End Sub
+
+' Modülün satýr sayýsý. Okunamazsa modül yeniden alýnýp bir kez daha denenir; yine olmazsa -1.
+Private Function SatirSay(prj As Object, ByVal adi As String, cm As Object) As Long
+    Dim v As Long
+    On Error Resume Next
+    Err.Clear
+    v = cm.CountOfLines
+    If Err.Number <> 0 Then
+        DoEvents
+        Set cm = KodModulu(prj, adi)
+        Err.Clear
+        v = cm.CountOfLines
+        If Err.Number <> 0 Then v = -1
+    End If
+    Err.Clear
+    SatirSay = v
+End Function
+
+' "adet" satýrlýk metni modülün SONUNA ekler; hata olursa modülü yeniden alýp dener. Eklendiyse True.
+' Yer, her seferinde modülün o anki satýr sayýsýndan bulunur: satýrlar hiçbir durumda araya girmez.
+Private Function SatirEkle(prj As Object, ByVal adi As String, cm As Object, _
+                           ByVal metin As String, ByVal adet As Long, ByVal asama As String) As Boolean
+    Dim once As Long, deneme As Long, v As Long
+    On Error Resume Next
+    once = SatirSay(prj, adi, cm)
+    If once < 0 Then Exit Function
+    For deneme = 1 To 4
+        Err.Clear
+        cm.InsertLines once + 1, metin
+        If Err.Number = 0 Then
+            SatirEkle = True
+            Exit Function
+        End If
+        HataYaz asama
+        DoEvents
+        Set cm = KodModulu(prj, adi)
+        v = SatirSay(prj, adi, cm)
+        If v = once + adet Then
+            SatirEkle = True                ' hata verdi ama yazmýþ
+            Exit Function
+        End If
+        If v <> once Then Exit Function     ' beklenmeyen durum: dokunma
+    Next deneme
+End Function
+
+' Modülden satýr siler; hata olursa modülü yeniden alýp dener. Silindiyse True.
+Private Function SatirSil(prj As Object, ByVal adi As String, cm As Object, ByVal ilk As Long, ByVal adet As Long) As Boolean
+    Dim once As Long, deneme As Long, v As Long
+    On Error Resume Next
+    If adet <= 0 Then
+        SatirSil = True
+        Exit Function
+    End If
+    once = SatirSay(prj, adi, cm)
+    If once < 0 Then Exit Function
+    For deneme = 1 To 3
+        Err.Clear
+        cm.DeleteLines ilk, adet
+        If Err.Number = 0 Then
+            SatirSil = True
+            Exit Function
+        End If
+        HataYaz "eski kod silinirken"
+        DoEvents
+        Set cm = KodModulu(prj, adi)
+        v = SatirSay(prj, adi, cm)
+        If v = once - adet Then
+            SatirSil = True                 ' hata verdi ama silmiþ
+            Exit Function
+        End If
+        If v <> once Then Exit Function     ' beklenmeyen durum: dokunma
+    Next deneme
+End Function
+
+' Bileþenin kodunu yenisiyle deðiþtirir.
+' Yeni kod önce eskisinin ALTINA, parça parça yazýlýr; tamamý yazýlýnca eskisi silinir. Böylece yazma
+' yarýda kalýrsa yazýlan kýsým geri alýnýr ve eski kod yerinde durur (araç çalýþmaya devam eder).
+' Bir çaðrý hata verirse kod modülü yeniden alýnýp kaldýðý yerden sürdürülür: CorelDRAW, kodu
+' deðiþen projeyi sýfýrlarken düzenleyici nesneleriyle baðlantýyý koparabiliyor.
+Private Function KodYaz(prj As Object, ByVal adi As String, ByVal kod As String) As Boolean
+    Dim satir() As String, n As Long, eski As Long, i As Long, j As Long, q As Long
+    Dim cm As Object, blok As String, v As Long, yazilir As Boolean
+
+    On Error Resume Next
+    sonHata = ""
+    satir = Split(kod, vbCrLf)
+    n = UBound(satir) + 1
+    Do While n > 0                           ' sondaki boþ satýrlar yazýlmaz
+        If Len(Trim$(satir(n - 1))) > 0 Then Exit Do
+        n = n - 1
+    Loop
+    If n = 0 Then
+        sonHata = "yazýlacak kod boþ"
+        Exit Function
+    End If
+
+    Set cm = KodModulu(prj, adi)
+    If cm Is Nothing Then
+        sonHata = "kod modülüne eriþilemedi"
+        Exit Function
+    End If
+    eski = SatirSay(prj, adi, cm)
+    If eski < 0 Then
+        sonHata = "kod modülü okunamadý"
+        Exit Function
+    End If
+
+    ' Deneme satýrý: modül hem yazdýrýyor hem sildiriyor mu? (Yazdýrýp sildirmeseydi yeni kod
+    ' eskisinin altýnda kalýrdý; bu yüzden asýl koda baþlamadan önce ikisi de denenir.)
+    yazilir = SatirEkle(prj, adi, cm, "' kurulum denemesi", 1, "deneme satýrý yazýlýrken")
+    If yazilir Then yazilir = SatirSil(prj, adi, cm, eski + 1, 1)
+
+    i = 0                                    ' yeni koddan yazýlmýþ satýr sayýsý
+    Do While yazilir And i < n
+        j = i + BLOK
+        If j > n Then j = n
+        ' Parça, satýr devamýnýn (" _") ortasýnda ya da boþ satýrla bitmesin
+        Do While j < n
+            If Right$(satir(j - 1), 2) <> " _" And Len(Trim$(satir(j - 1))) > 0 Then Exit Do
+            j = j + 1
+        Loop
+        blok = satir(i)
+        For q = i + 1 To j - 1
+            blok = blok & vbCrLf & satir(q)
+        Next q
+        If SatirEkle(prj, adi, cm, blok, j - i, "satýr " & (i + 1) & " yazýlýrken") Then
+            i = j
+        Else
+            yazilir = False
+        End If
+    Loop
+
+    If i < n Then
+        ' Yarýda kaldý: yazýlan kýsým geri alýnýr
+        Set cm = KodModulu(prj, adi)
+        v = SatirSay(prj, adi, cm)
+        If v > eski Then SatirSil prj, adi, cm, eski + 1, v - eski
+        ' Modül zaten boþsa kod bir de tek parça olarak denenir
+        If eski = 0 Then
+            If SatirSay(prj, adi, cm) = 0 Then
+                Err.Clear
+                cm.AddFromString kod
+                If Err.Number = 0 Then
+                    KodYaz = True
+                Else
+                    v = SatirSay(prj, adi, cm)
+                    If v > 0 Then SatirSil prj, adi, cm, 1, v
+                End If
+                Err.Clear
+            End If
+        End If
+        Exit Function
+    End If
+
+    ' Yeni kodun tamamý yazýldý: eski kod silinir
+    If eski > 0 Then
+        If Not SatirSil(prj, adi, cm, 1, eski) Then
+            ' Eskisi silinemedi: yeni yazýlan geri alýnýr, eski kod kalýr
+            v = SatirSay(prj, adi, cm)
+            If v = eski + n Then SatirSil prj, adi, cm, eski + 1, n
+            Exit Function
+        End If
+    End If
+    KodYaz = True
+End Function
 
 Private Sub BaslangicKur(prj As Object, ByVal kod As String)
     Dim c As Object, cm As Object, mevcut As String
@@ -124,12 +367,13 @@ Private Sub BaslangicKur(prj As Object, ByVal kod As String)
         rapor = rapor & "• ThisMacroStorage'da baþka bir baþlangýç kodu var; otomatik baþlatma eklenmedi." & vbCrLf
         Exit Sub
     End If
+    Err.Clear
     cm.AddFromString kod
     If Err.Number <> 0 Then
         rapor = rapor & "• Otomatik baþlatma eklenemedi (" & Err.Description & ")." & vbCrLf
         Err.Clear
     Else
-        rapor = rapor & "• CorelDRAW açýlýþýnda araç çubuðu otomatik gelecek." & vbCrLf
+        rapor = rapor & "• CorelDRAW açýlýþýnda araç düðmesi otomatik gelecek." & vbCrLf
     End If
 End Sub
 
@@ -160,6 +404,7 @@ Private Function K_clsOlay_1() As String
     s = s & "" & vbCrLf
     s = s & "Private Sub Adim(ByVal yon As Long)" & vbCrLf
     s = s & "    Dim v As Double, st As Double" & vbCrLf
+    s = s & "    If Frm Is Nothing Then Exit Sub" & vbCrLf
     s = s & "    v = Frm.SayiOku(tb.Text)" & vbCrLf
     s = s & "    If Tamsayi Then" & vbCrLf
     s = s & "        st = 1" & vbCrLf
@@ -172,14 +417,17 @@ Private Function K_clsOlay_1() As String
     s = s & "End Sub" & vbCrLf
     s = s & "" & vbCrLf
     s = s & "Private Sub tb_Change()" & vbCrLf
+    s = s & "    If Frm Is Nothing Then Exit Sub" & vbCrLf
     s = s & "    Frm.AyarDegisti" & vbCrLf
     s = s & "End Sub" & vbCrLf
     s = s & "" & vbCrLf
     s = s & "Private Sub cb_Change()" & vbCrLf
+    s = s & "    If Frm Is Nothing Then Exit Sub" & vbCrLf
     s = s & "    Frm.AyarDegisti" & vbCrLf
     s = s & "End Sub" & vbCrLf
     s = s & "" & vbCrLf
     s = s & "Private Sub ch_Click()" & vbCrLf
+    s = s & "    If Frm Is Nothing Then Exit Sub" & vbCrLf
     s = s & "    Frm.AyarDegisti" & vbCrLf
     s = s & "End Sub" & vbCrLf
     s = s & "" & vbCrLf
@@ -211,7 +459,45 @@ Private Function K_modAtolye_1() As String
     s = s & "" & vbCrLf
     s = s & "' ---- Araçlar ----" & vbCrLf
     s = s & "Public Sub Dizme()" & vbCrLf
-    s = s & "    frmDizme.Show vbModeless" & vbCrLf
+    s = s & "    Dim ad As String" & vbCrLf
+    s = s & "    On Error Resume Next" & vbCrLf
+    s = s & "    ad = GetSetting(AYAR_UYG, ""Kurulum"", ""form"", """")" & vbCrLf
+    s = s & "    On Error GoTo 0" & vbCrLf
+    s = s & "    If ad = """" Or StrComp(ad, ""frmDizme"", vbTextCompare) = 0 Then" & vbCrLf
+    s = s & "        frmDizme.Show vbModeless" & vbCrLf
+    s = s & "    Else" & vbCrLf
+    s = s & "        ' Kurulum pencereyi yedek adla kurmuþ (bkz. Kurulum: FormKur)" & vbCrLf
+    s = s & "        PencereAc ad" & vbCrLf
+    s = s & "    End If" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "' Adý verilen pencereyi açar; zaten açýksa onu öne getirir. Açýlamazsa asýl pencereye döner." & vbCrLf
+    s = s & "Private Sub PencereAc(ByVal ad As String)" & vbCrLf
+    s = s & "    Dim f As Object, i As Long, nm As String" & vbCrLf
+    s = s & "    On Error Resume Next" & vbCrLf
+    s = s & "    For i = 0 To UserForms.Count - 1" & vbCrLf
+    s = s & "        nm = """"" & vbCrLf
+    s = s & "        nm = UserForms(i).Name" & vbCrLf
+    s = s & "        If nm <> """" Then" & vbCrLf
+    s = s & "            If StrComp(nm, ad, vbTextCompare) = 0 Then Set f = UserForms(i)" & vbCrLf
+    s = s & "        End If" & vbCrLf
+    s = s & "    Next i" & vbCrLf
+    s = s & "    If f Is Nothing Then Set f = UserForms.Add(ad)" & vbCrLf
+    s = s & "    On Error GoTo 0" & vbCrLf
+    s = s & "    If f Is Nothing Then" & vbCrLf
+    s = s & "        frmDizme.Show vbModeless" & vbCrLf
+    s = s & "    Else" & vbCrLf
+    s = s & "        f.Show vbModeless" & vbCrLf
+    s = s & "    End If" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "' Açýk kalmýþ Atölye Araçlarý pencerelerini kapatýr (kurulum, kodu deðiþtirmeden önce çaðýrýr)" & vbCrLf
+    s = s & "Public Sub PencereleriKapat()" & vbCrLf
+    s = s & "    Dim i As Long" & vbCrLf
+    s = s & "    On Error Resume Next" & vbCrLf
+    s = s & "    For i = UserForms.Count - 1 To 0 Step -1" & vbCrLf
+    s = s & "        Unload UserForms(i)" & vbCrLf
+    s = s & "    Next i" & vbCrLf
     s = s & "End Sub" & vbCrLf
     s = s & "" & vbCrLf
     s = s & "' ---- Araç düðmelerini baþtan kur (elle çalýþtýrmak için) ----" & vbCrLf
@@ -624,6 +910,11 @@ Private Function K_modAtolye_1() As String
     s = s & "    s = s & ""FFFFFFFFFFFFFFFFFFFFFFFFFFFF605246FF605246FF605246FF605246FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF""" & vbCrLf
     s = s & "    s = s & ""FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF605246FF605246FF605246FF605246FFFFFFFFFFFFFFFFFFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFFFFFFFFFFFFFFFFF5C54""" & vbCrLf
     s = s & "    s = s & ""F0FF5C54F0FF5C54F0FF5C54F0FF5C54F0FF5C54F0FFFFFFFFFFFFFFFFFF605246FF605246FF605246FF605246FFFFFFFFFFFFFFFFFFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFFFFF""" & vbCrLf
+    K_modAtolye_1 = s
+End Function
+
+Private Function K_modAtolye_2() As String
+    Dim s As String
     s = s & "    s = s & ""FFFFFFFFFFFF5C54F0FF5C54F0FF5C54F0FF5C54F0FF5C54F0FF5C54F0FFFFFFFFFFFFFFFFFF605246FF605246FF605246FF605246FFFFFFFFFFFFFFFFFFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B2""" & vbCrLf
     s = s & "    s = s & ""14FFA6B214FFFFFFFFFFFFFFFFFF5C54F0FF5C54F0FF5C54F0FF5C54F0FF5C54F0FF5C54F0FFFFFFFFFFFFFFFFFF605246FF605246FF605246FF605246FFFFFFFFFFFFFFFFFFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B2""" & vbCrLf
     s = s & "    s = s & ""14FFA6B214FFA6B214FFA6B214FFFFFFFFFFFFFFFFFF5C54F0FF5C54F0FF5C54F0FF5C54F0FF5C54F0FF5C54F0FFFFFFFFFFFFFFFFFF605246FF605246FF605246FF605246FFFFFFFFFFFFFFFFFFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B2""" & vbCrLf
@@ -632,11 +923,6 @@ Private Function K_modAtolye_1() As String
     s = s & "    s = s & ""FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF605246FF605246FF605246FF605246FFFFFFFFFFFFFFFFFFA6B214FFA6B214FFA6B214FFA6B214FFA6B2""" & vbCrLf
     s = s & "    s = s & ""14FFA6B214FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF605246FF605246FF605246FF605246FFFFFFFFFFFFFFFFFFA6B214FFA6B214FFA6B2""" & vbCrLf
     s = s & "    s = s & ""14FFA6B214FFA6B214FFA6B214FFFFFFFFFFFFFFFFFF5C54F0FF5C54F0FF5C54F0FF5C54F0FF5C54F0FF5C54F0FF5C54F0FF5C54F0FFFFFFFFFFFFFFFFFF1EC4AAFF1EC4AAFF1EC4AAFF1EC4AAFF1EC4AAFF1EC4AAFFFFFFFFFFFFFFFFFF605246FF605246FF605246FF605246FFFFFFFFFFFFFFFFFFA6B2""" & vbCrLf
-    K_modAtolye_1 = s
-End Function
-
-Private Function K_modAtolye_2() As String
-    Dim s As String
     s = s & "    s = s & ""14FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFFFFFFFFFFFFFFFFF5C54F0FF5C54F0FF5C54F0FF5C54F0FF5C54F0FF5C54F0FF5C54F0FF5C54F0FFFFFFFFFFFFFFFFFF1EC4AAFF1EC4AAFF1EC4AAFF1EC4AAFF1EC4AAFF1EC4AAFFFFFFFFFFFFFFFFFF605246FF605246FF605246FF605246FFFFFF""" & vbCrLf
     s = s & "    s = s & ""FFFFFFFFFFFFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFFFFFFFFFFFFFFFFF5C54F0FF5C54F0FF5C54F0FF5C54F0FF5C54F0FF5C54F0FF5C54F0FF5C54F0FFFFFFFFFFFFFFFFFF1EC4AAFF1EC4AAFF1EC4AAFF1EC4AAFF1EC4AAFF1EC4AAFFFFFFFFFFFFFFFFFF605246FF605246FF6052""" & vbCrLf
     s = s & "    s = s & ""46FF605246FFFFFFFFFFFFFFFFFFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFA6B214FFFFFFFFFFFFFFFFFF5C54F0FF5C54F0FF5C54F0FF5C54F0FF5C54F0FF5C54F0FF5C54F0FF5C54F0FFFFFFFFFFFFFFFFFF1EC4AAFF1EC4AAFF1EC4AAFF1EC4AAFF1EC4AAFF1EC4AAFFFFFFFFFFFFFFFFFF6052""" & vbCrLf
@@ -1495,6 +1781,23 @@ Private Function K_frmDizme_2() As String
     s = s & "        Exit Sub" & vbCrLf
     s = s & "    End If" & vbCrLf
     s = s & "    SonAyarlariKaydet" & vbCrLf
+    s = s & "    OlaylariBirak" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "" & vbCrLf
+    s = s & "' Olay nesneleri pencereyi, pencere de onlarý tutar. Bu bað koparýlmazsa pencere kapatýlsa bile" & vbCrLf
+    s = s & "' bellekte asýlý kalýr (dizme tablolarý boþalmaz, kurulum da pencerenin kodunu deðiþtiremeyebilir)." & vbCrLf
+    s = s & "Private Sub OlaylariBirak()" & vbCrLf
+    s = s & "    Dim o As Object" & vbCrLf
+    s = s & "    On Error Resume Next" & vbCrLf
+    s = s & "    If olaylar Is Nothing Then Exit Sub" & vbCrLf
+    s = s & "    For Each o In olaylar" & vbCrLf
+    s = s & "        Set o.tb = Nothing" & vbCrLf
+    s = s & "        Set o.sp = Nothing" & vbCrLf
+    s = s & "        Set o.cb = Nothing" & vbCrLf
+    s = s & "        Set o.ch = Nothing" & vbCrLf
+    s = s & "        Set o.Frm = Nothing" & vbCrLf
+    s = s & "    Next o" & vbCrLf
+    s = s & "    Set olaylar = Nothing" & vbCrLf
     s = s & "End Sub" & vbCrLf
     s = s & "" & vbCrLf
     s = s & "' Pencere en son nerede kapatýldýysa orada açýlýr" & vbCrLf
@@ -2029,6 +2332,11 @@ Private Function K_frmDizme_2() As String
     s = s & "            .Width = Max2((pMatW - 2 * pKenar) * sc, 1): .Height = Max2((hs - 2 * pKenar) * sc, 1)" & vbCrLf
     s = s & "            .BackStyle = fmBackStyleTransparent" & vbCrLf
     s = s & "            .BorderStyle = fmBorderStyleSingle" & vbCrLf
+    K_frmDizme_2 = s
+End Function
+
+Private Function K_frmDizme_3() As String
+    Dim s As String
     s = s & "            .BorderColor = RGB(215, 215, 215)" & vbCrLf
     s = s & "        End With" & vbCrLf
     s = s & "    End If" & vbCrLf
@@ -2046,11 +2354,6 @@ Private Function K_frmDizme_2() As String
     s = s & "                .Height = Max2(h * sc, 1)" & vbCrLf
     s = s & "                .BorderStyle = fmBorderStyleSingle" & vbCrLf
     s = s & "                If rO(k) <> 0 Then" & vbCrLf
-    K_frmDizme_2 = s
-End Function
-
-Private Function K_frmDizme_3() As String
-    Dim s As String
     s = s & "                    .BackColor = RGB(214, 232, 160)" & vbCrLf
     s = s & "                    .BorderColor = RGB(120, 150, 30)" & vbCrLf
     s = s & "                Else" & vbCrLf
@@ -2698,6 +3001,11 @@ Private Function K_frmDizme_3() As String
     s = s & "'=====================================================================" & vbCrLf
     s = s & "'  GERÇEK ÞEKÝL DÝZME" & vbCrLf
     s = s & "'  Nesnelerin dýþ hatlarý okunur, ince bir ýzgaraya iþlenir ve parçalar" & vbCrLf
+    K_frmDizme_3 = s
+End Function
+
+Private Function K_frmDizme_4() As String
+    Dim s As String
     s = s & "'  birbirinin boþluklarýna oturtulur (0 / 90 / 180 / 270 derece)." & vbCrLf
     s = s & "'  Bir nesnenin þekli okunamazsa o nesne kutu (dikdörtgen) sayýlýr." & vbCrLf
     s = s & "'=====================================================================" & vbCrLf
@@ -2713,11 +3021,6 @@ Private Function K_frmDizme_3() As String
     s = s & "' Seçimdeki nesnelerin dýþ hatlarýný okur. Seçim deðiþmediyse eski okuma kullanýlýr." & vbCrLf
     s = s & "' Belge birimi mm iken çaðrýlmalýdýr." & vbCrLf
     s = s & "Private Sub SekilleriOku(ByVal m As Long)" & vbCrLf
-    K_frmDizme_3 = s
-End Function
-
-Private Function K_frmDizme_4() As String
-    Dim s As String
     s = s & "    Dim i As Long, imza As String, sh As Shape, t0 As Single" & vbCrLf
     s = s & "    Dim gx As Double, gy As Double, gw As Double, gh As Double" & vbCrLf
     s = s & "" & vbCrLf
@@ -3336,6 +3639,11 @@ Private Function K_frmDizme_4() As String
     s = s & "                        dK = KonturHucre(i, cz)" & vbCrLf
     s = s & "                        If dK > 0 Then MaskeGenislet off, nx, ny, dK" & vbCrLf
     s = s & "                        For satir = 0 To ny - 1" & vbCrLf
+    K_frmDizme_4 = s
+End Function
+
+Private Function K_frmDizme_5() As String
+    Dim s As String
     s = s & "                            If mL(off + satir) <= mR(off + satir) Then dolu = dolu + 1" & vbCrLf
     s = s & "                        Next satir" & vbCrLf
     s = s & "                    End If" & vbCrLf
@@ -3350,11 +3658,6 @@ Private Function K_frmDizme_4() As String
     s = s & "                    gen = 0" & vbCrLf
     s = s & "                    For satir = 0 To ny - 1" & vbCrLf
     s = s & "                        If mR(off + satir) - mL(off + satir) + 1 > gen Then" & vbCrLf
-    K_frmDizme_4 = s
-End Function
-
-Private Function K_frmDizme_5() As String
-    Dim s As String
     s = s & "                            gen = mR(off + satir) - mL(off + satir) + 1" & vbCrLf
     s = s & "                            mGenisSat(i, o) = satir" & vbCrLf
     s = s & "                        End If" & vbCrLf
@@ -3953,6 +4256,11 @@ Private Function K_frmDizme_5() As String
     s = s & "                ex = 0: ey = 0: W = srcGW(i): H = srcGH(i)" & vbCrLf
     s = s & "            End If" & vbCrLf
     s = s & "            son = srcIlk(i) + srcAdet(i) - 1" & vbCrLf
+    K_frmDizme_5 = s
+End Function
+
+Private Function K_frmDizme_6() As String
+    Dim s As String
     s = s & "            For j = srcIlk(i) To son" & vbCrLf
     s = s & "                ' iç zincirler (ptSol = 2) yaslamada kullanýlmaz" & vbCrLf
     s = s & "                If ptSol(j) <> 2 Then" & vbCrLf
@@ -3966,11 +4274,6 @@ Private Function K_frmDizme_5() As String
     s = s & "                        Case 1" & vbCrLf
     s = s & "                            t = u: u = H - v: v = t" & vbCrLf
     s = s & "                        Case 2" & vbCrLf
-    K_frmDizme_5 = s
-End Function
-
-Private Function K_frmDizme_6() As String
-    Dim s As String
     s = s & "                            u = W - u: v = H - v" & vbCrLf
     s = s & "                        Case 3" & vbCrLf
     s = s & "                            t = u: u = v: v = W - t" & vbCrLf
@@ -4509,6 +4812,11 @@ Private Function K_frmDizme_6() As String
     s = s & "                                                                kSonJB = j - ilkB - 1" & vbCrLf
     s = s & "                                                            End If" & vbCrLf
     s = s & "                                                        End If" & vbCrLf
+    K_frmDizme_6 = s
+End Function
+
+Private Function K_frmDizme_7() As String
+    Dim s As String
     s = s & "                                                    ElseIf py <= alt + TOL Then" & vbCrLf
     s = s & "                                                        c = alt - py - ek" & vbCrLf
     s = s & "                                                        If c < 0 Then c = 0" & vbCrLf
@@ -4518,11 +4826,6 @@ Private Function K_frmDizme_6() As String
     s = s & "                                                        End If" & vbCrLf
     s = s & "                                                    ElseIf py < ust - TOL Then" & vbCrLf
     s = s & "                                                        If py <= (ust + alt) / 2 Then" & vbCrLf
-    K_frmDizme_6 = s
-End Function
-
-Private Function K_frmDizme_7() As String
-    Dim s As String
     s = s & "                                                            d = 0" & vbCrLf
     s = s & "                                                            kSonJB = j - ilkB - 1" & vbCrLf
     s = s & "                                                        End If" & vbCrLf
